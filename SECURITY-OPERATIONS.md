@@ -12,6 +12,7 @@ Audit snapshot: 2026-12-18 (extended web-threat and frontend review).
 - GitHub security alert workflow now watches workflow/configuration, Supabase, SQL, JS/TS, package manifests, index.html, and security documentation changes. It retries the Supabase alert three times and creates/reuses a GitHub issue if the primary notification cannot be confirmed.
 - Escaped dynamic game catalog fields before HTML insertion. CodeQL passed in both repos; static migration review found no issues.
 - Added a strict-origin-when-cross-origin referrer policy and noreferrer to external store windows in both identical index.html files.
+- Hardened backup-controlled frontend data: custom store URLs are accepted only as HTTPS URLs, download-history links are escaped and revalidated, and profile avatars use the validated image-data helper instead of inserting imported data directly.
 - Frontend static scan: no eval(), new Function(), or document.write() found; 89 innerHTML assignments and 3 insertAdjacentHTML calls remain for contextual XSS review. This count is not a vulnerability count and does not certify every sink as safe.
 - No CSP meta policy was forced: the static app has extensive inline scripts/styles and depends on external services; a rushed restrictive policy could break authentication and app features. GitHub Pages response headers need hosting-level configuration, not HTML meta tags.
 
