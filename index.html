@@ -3452,4 +3452,26 @@ window.pvBroadcastSend=async function(){
  finally{btn.disabled=false}
 };
 </script>
+
+<script id="pv-ai-standalone-entry">
+(()=>{
+ const href='assistant.html';
+ const oldRoot=document.getElementById('pv2645-floatbot');
+ if(oldRoot)oldRoot.remove();
+ const oldToggle=document.getElementById('pv2645-floatbot-toggle');
+ if(oldToggle)oldToggle.remove();
+ const dock=document.getElementById('pv2646-dock-bot');
+ if(dock){
+   const replacement=dock.cloneNode(true);
+   replacement.addEventListener('click',()=>{window.location.href=href;});
+   replacement.setAttribute('aria-label','باز کردن دستیار هوشمند PlayVault');
+   dock.replaceWith(replacement);
+ }
+ const nav=document.getElementById('pvSidebarNav')||document.querySelector('nav.pv-nav');
+ if(nav&&!nav.querySelector('a[href="assistant.html"]')){
+   const a=document.createElement('a');a.href=href;a.innerHTML='<b>🤖 دستیار هوشمند</b>';a.setAttribute('aria-label','دستیار هوشمند PlayVault');nav.appendChild(a);
+ }
+})();
+</script>
+
 </body></html>
