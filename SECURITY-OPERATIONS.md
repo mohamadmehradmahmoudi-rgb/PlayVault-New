@@ -1,5 +1,5 @@
 # PlayVault Security Operations
-Audit snapshot: 2026-12-18. No security percentage or immunity is claimed.
+Audit snapshot: 2026-12-18.
 
 ## Completed
 - Hardened search_path on 12 SECURITY DEFINER functions (migration 20261218000100).
@@ -16,4 +16,4 @@ Audit snapshot: 2026-12-18. No security percentage or immunity is claimed.
 4. Supabase still reports 16 authenticated-callable SECURITY DEFINER warnings; preserve their internal checks.
 5. Leaked Password Protection remains disabled per the owner's earlier instruction.
 
-The 19 no-policy findings are informational because client grants are absent; do not add broad policies just to silence the linter. Re-run security checks after material changes. Never expose service-role keys, webhook secrets, or bot tokens.
+The 19 no-policy findings are informational because client grants are absent; do not add broad policies just to silence the linter. Re-run security checks after changes. Never expose service-role keys, webhook secrets, or bot tokens.
