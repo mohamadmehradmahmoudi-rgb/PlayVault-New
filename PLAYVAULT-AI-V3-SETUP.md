@@ -3,7 +3,7 @@
 Date: 2026-12-18
 
 ## Deployed backend
-- Supabase Edge Function `playvault-ai`: version 17, ACTIVE, JWT verification enabled.
+- Supabase Edge Function `playvault-ai`: version 18, ACTIVE, JWT verification enabled.
 - Supabase Edge Function `playvault-ai-index`: version 1, ACTIVE, JWT verification enabled.
 - Existing Groq key remains server-side; no provider secret was added to the repository or browser code.
 - Fast text model default: `llama-3.1-8b-instant`.
@@ -19,7 +19,7 @@ Date: 2026-12-18
 - Image input supports PNG/JPEG/WebP up to 4 MB and is sent to the Groq vision model. The actual model availability depends on the connected Groq account.
 - Voice uses browser SpeechRecognition and SpeechSynthesis; browser/device support and microphone permission are required.
 - Stop aborts the browser's wait/request. It cannot guarantee that an upstream model request already received by the Edge Function is immediately cancelled.
-- UI code is identical in both repositories (same index.html blob SHA after commit).
+- UI code is identical in both repositories (same index.html blob SHA after the last synchronized commit).
 
 ## Database changes
 - pgvector extension installed in the `extensions` schema.
@@ -30,18 +30,17 @@ Date: 2026-12-18
 
 ## External configuration still required
 1. Add `OPENAI_API_KEY` to Supabase Edge Function Secrets. It is used only server-side for `text-embedding-3-small` embeddings. Then sign in as an administrator and use the assistant's **ایندکس دانش** button. It indexes existing documents; semantic retrieval becomes active after embeddings exist.
-2. Add `TAVILY_API_KEY` to Supabase Edge Function Secrets to enable live web search. The web-search toggle is already in the UI; without this secret the endpoint reports that web search is not configured.
+2. Add `TAVILY_API_KEY` to Supabase Edge Function Secrets to enable live web search. The web-search toggle is already in the UI; without this secret the endpoint reports that web search is not configured. Tavily's API uses a Bearer authorization header and the basic search endpoint.
 3. Do not paste either key into chat, website HTML, GitHub, or a public issue. A parent/guardian or authorized adult should manage provider accounts and billing where required.
 
 Supabase Edge Function Secrets page:
 https://supabase.com/dashboard/project/cjtfzplxfbyqhqtwwjlv/functions/secrets
 
 ## CI/CD status at report time
-- GitHub Pages build for PlayVault: in progress.
-- CodeQL for PlayVault: in progress.
-- GitHub Pages is only configured for the main PlayVault site in this report; no assertion is made that both pages deployments are complete.
-- PlayVault-New CodeQL: in progress.
-- Security alert workflows: latest runs completed successfully.
+- Latest GitHub Pages build for PlayVault: in progress.
+- Latest CodeQL for PlayVault: in progress.
+- Latest CodeQL for PlayVault-New: queued/in progress.
+- Security alert workflows: latest runs completed successfully at the time of the prior check; newer runs may still be queued.
 - Recheck the latest Actions runs before claiming deployment or security scans have passed.
 
 ## Honest completion boundary
