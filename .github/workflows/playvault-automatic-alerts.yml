@@ -1,0 +1,40 @@
+name: PlayVault automatic technical and security alerts
+
+on:
+  workflow_run:
+    workflows:
+      - Publish PlayVault release announcements
+      - PlayVault sensitive repository change alerts
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  alert:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify PlayVault admins about failed release or security automation
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+          test -n "$PLAYVAULT_RELEASE_SECRET" || { echo "Missing PLAYVAULT_RELEASE_SECRET"; exit 1; }
+          jq -n \
+            --arg event_key "gh-release-failure:$RUN_ID:$RUN_ATTEMPT" \
+            --arg source "github-actions" \
+            --arg title "یکی از فرایندهای انتشار یا امنیت PlayVault ناموفق شد" \
+            --arg summary "گردش‌کار PlayVault ناموفق بود: $WORKFLOW_NAME. تیم مدیریت باید گزارش اجرا را بررسی کند. جزئیات: $RUN_URL" \
+            '{event_key:$event_key,source:$source,title:$title,summary:$summary}' > alert.json
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-security-alert" \
+            --header "Content-Type: application/json" \
+            --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
+            --data-binary @alert.json
