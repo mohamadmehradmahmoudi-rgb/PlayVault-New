@@ -1447,10 +1447,24 @@ const PV_DEFAULT_URL='https://cjtfzplxfbyqhqtwwjlv.supabase.co';const PV_DEFAULT
 async function pvRequestPasswordReset(){try{pvInit();if(!pvBotHumanCheck()){pvMsg('درخواست خودکار یا خیلی سریع شناسایی شد؛ چند لحظه صبر کن و دوباره تلاش کن.');return;}const out=document.getElementById('pvOnlineMsg');const email=(document.getElementById('pvEmail')?.value||'').trim();if(!pvSupabase){if(out)out.textContent='اتصال Supabase در دسترس نیست.';return;}if(!email||!/^\S+@\S+\.\S+$/.test(email)){if(out)out.textContent='ابتدا ایمیل حساب را وارد کن.';return;}const redirectTo=window.location.origin+window.location.pathname;const captchaToken=pvTurnstileTokenForAuth();const {error}=await pvSupabase.auth.resetPasswordForEmail(email,{redirectTo,...(captchaToken?{captchaToken}:{})});pvTurnstileReset();if(error)throw error;if(out)out.textContent='اگر این ایمیل حساب معتبری داشته باشد، لینک بازیابی برای آن ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.';}catch(e){const out=document.getElementById('pvOnlineMsg');if(out)out.textContent='ارسال لینک بازیابی ناموفق بود: '+(e.message||'خطا');}}
 async function pvCompletePasswordRecovery(){try{const input=document.getElementById('pvRecoveryPassword'),out=document.getElementById('pvRecoveryMsg');const password=input?.value||'';if(password.length<10){if(out)out.textContent='رمز جدید باید حداقل ۱۰ کاراکتر باشد.';return;}if(!pvSupabase){if(out)out.textContent='اتصال Supabase در دسترس نیست.';return;}const {error}=await pvSupabase.auth.updateUser({password});if(error)throw error;if(input)input.value='';const panel=document.getElementById('pvPasswordRecoveryPanel');if(panel)panel.hidden=true;const msg=document.getElementById('pvOnlineMsg');if(msg)msg.textContent='رمز عبور با موفقیت تغییر کرد. اکنون می‌توانی با رمز جدید وارد شوی.';}catch(e){const out=document.getElementById('pvRecoveryMsg');if(out)out.textContent='تغییر رمز انجام نشد: '+(e.message||'خطا');}}
 function pvShowPasswordRecovery(){const panel=document.getElementById('pvPasswordRecoveryPanel');if(panel){panel.hidden=false;showView('login');const out=document.getElementById('pvRecoveryMsg');if(out)out.textContent='لینک بازیابی تأیید شد؛ رمز جدیدت را وارد کن.';}}
-let pvAuthFirstInteractionAt=0;
+let pvAuthFirstInteractionAt=0,pvAuthLastAttemptAt=0;
 function pvAuthMarkInteraction(){if(!pvAuthFirstInteractionAt)pvAuthFirstInteractionAt=Date.now();}
-['pvEmail','pvDisplay','pvPassword'].forEach(id=>{const field=document.getElementById(id);if(field){field.addEventListener('focus',pvAuthMarkInteraction,{once:true});field.addEventListener('input',pvAuthMarkInteraction,{once:true});}});
-function pvBotHumanCheck(){const trap=document.getElementById('pvBotWebsite');if(trap&&trap.value.trim())return false;if(!pvAuthFirstInteractionAt)return false;return Date.now()-pvAuthFirstInteractionAt>=1200;}
+['pvEmail','pvDisplay','pvPassword'].forEach(id=>{const field=document.getElementById(id);if(field){field.addEventListener('focus',pvAuthMarkInteraction);field.addEventListener('input',pvAuthMarkInteraction);}});
+function pvBotHumanCheck(){
+ const trap=document.getElementById('pvBotWebsite');
+ if(trap&&trap.value.trim())return false;
+ const now=Date.now();
+ if(!pvAuthFirstInteractionAt||now-pvAuthFirstInteractionAt<1500)return false;
+ if(now-pvAuthLastAttemptAt<4000)return false;
+ let state={start:now,count:0,last:0};
+ try{const saved=JSON.parse(localStorage.getItem('pv_auth_guard_v2')||'null');if(saved&&typeof saved==='object')state={...state,...saved};}catch(_){}
+ if(!Number.isFinite(Number(state.start))||now-Number(state.start)>600000)state={start:now,count:0,last:0};
+ if(Number(state.count)>=5||now-Number(state.last)<4000)return false;
+ state.count=Number(state.count||0)+1;state.last=now;
+ try{localStorage.setItem('pv_auth_guard_v2',JSON.stringify(state));}catch(_){}
+ pvAuthLastAttemptAt=now;pvAuthFirstInteractionAt=0;
+ return true;
+}
 const PV_TURNSTILE_SITE_KEY='';
 let pvTurnstileToken='',pvTurnstileWidgetId=null,pvTurnstileScriptLoading=false;
 function pvTurnstileInit(){
