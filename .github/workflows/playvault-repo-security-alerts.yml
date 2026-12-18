@@ -1,0 +1,43 @@
+name: PlayVault sensitive repository change alerts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "supabase/**"
+      - "**/*.sql"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-security-change-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  alert-admins:
+    if: ${{ github.event.deleted == false }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send sensitive repository change alert to PlayVault admins
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$PLAYVAULT_RELEASE_SECRET" || { echo "Missing PLAYVAULT_RELEASE_SECRET"; exit 1; }
+          jq -n \
+            --arg event_key "github-sensitive-push:$COMMIT_SHA" \
+            --arg source "github-sensitive-files" \
+            --arg title "تغییر فایل حساس در مخزن PlayVault" \
+            --arg summary "یک commit در فایل‌های حساس مخزن ثبت شد. اگر این تغییر را خودت یا یکی از همکاران مجاز انجام نداده‌اید، آن را بررسی کنید. جزئیات: $COMMIT_URL" \
+            '{event_key:$event_key,source:$source,title:$title,summary:$summary}' > security-alert.json
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-security-alert" \
+            --header "Content-Type: application/json" \
+            --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
+            --data-binary @security-alert.json
