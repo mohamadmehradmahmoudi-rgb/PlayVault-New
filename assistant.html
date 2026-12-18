@@ -32,9 +32,15 @@ select{width:100%;background:#211e30;border:1px solid #51446e;color:#fff;border-
 .composer-wrap{border-top:1px solid #ffffff15;padding:12px clamp(12px,3vw,30px) 15px;background:#100f18}.attachment{font-size:11px;color:#c4b5fd;min-height:20px;margin:0 4px 6px}.composer{display:flex;align-items:flex-end;gap:9px;max-width:1050px;margin:auto}.composer textarea{flex:1;min-width:0;max-height:150px;min-height:49px;resize:vertical;background:#1b1927;border:1px solid #49405e;border-radius:14px;padding:13px;color:white;outline:none;line-height:1.7}.composer textarea:focus{border-color:#9b7bf3;box-shadow:0 0 0 3px #8b5cf622}.send,.stop{height:49px;border:0;border-radius:13px;padding:0 19px;background:linear-gradient(110deg,#6d28d9,#8b5cf6);color:#fff;font-weight:800}.stop{background:#9f1239}.send:disabled{opacity:.5}.footnote{text-align:center;color:#777187;font-size:10px;margin-top:7px}
 @media(max-width:850px){body{overflow:hidden}header{height:62px;flex-basis:62px;padding:0 12px}.status-pill{display:none}main{display:flex;flex-direction:column;padding:8px;gap:8px}aside{flex:0 0 auto;max-height:170px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto}.side-title{grid-column:1/-1}.tool-grid{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}.tool-grid button{font-size:10px;padding:7px 3px}.settings{display:flex;gap:8px;align-items:center}.settings>div{flex:1;min-width:0}.note{display:none}.chat{flex:1}.chat-top{padding:9px 12px}.messages{padding:13px 10px}.welcome{padding:15px 8px}.welcome-orb{width:58px;height:58px;font-size:27px}.composer-wrap{padding:9px}.composer{gap:6px}.composer textarea{font-size:12px;padding:10px}.send,.stop{padding:0 12px}}
 @media(max-width:420px){.brand small{display:none}.back{font-size:10px;padding:8px}.tool-grid{grid-template-columns:repeat(4,1fr)}.tool-grid button{font-size:9px}.composer textarea{min-height:45px}.send,.stop{height:45px}}
+
+#providerNotice{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:9999;width:min(560px,calc(100vw - 28px));padding:14px 17px;border:1px solid #a78bfa88;border-radius:15px;background:#171326f5;color:#f5f3ff;box-shadow:0 18px 60px #000b;backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:12px;line-height:1.9}
+#providerNotice.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#providerNotice strong{display:block;color:#c4b5fd;font-size:13px;margin-bottom:3px}
+#providerNotice small{display:block;color:#c9c3d8}
+@media(max-width:720px){#providerNotice{top:76px}}
 </style>
 </head>
-<body>
+<body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
 <header>
  <div class="brand"><div class="logo">PV</div><div><b>PlayVault AI</b><small>دستیار هوشمند مستقل</small></div></div>
  <div class="header-actions"><span class="status-pill" id="providerBadge">Groq اصلی · OpenAI پشتیبان</span><a class="back" href="index.html">← بازگشت به PlayVault</a></div>
@@ -63,7 +69,7 @@ select{width:100%;background:#211e30;border:1px solid #51446e;color:#fff;border-
 <section class="chat">
  <div class="chat-top"><div><strong>گفت‌وگوی هوشمند</strong><br><small id="status">در حال بررسی اتصال حساب…</small></div><small id="sessionState">آماده‌سازی…</small></div>
  <div class="messages" id="messages" aria-live="polite">
-  <div class="welcome" id="welcome"><div class="welcome-orb">✦</div><h1>سلام! من PlayVault AI هستم</h1><p>سؤالت را بنویس، فایل یا تصویر بفرست، با صدا صحبت کن یا جست‌وجوی وب را روشن کن. اگر Groq پاسخ ندهد، سیستم به‌طور خودکار OpenAI را امتحان می‌کند.</p></div>
+  <div class="welcome" id="welcome"><div class="welcome-orb">✦</div><h1>سلام! من PlayVault AI هستم</h1><p>سؤالت را بنویس، فایل یا تصویر بفرست، با صدا صحبت کن یا جست‌وجوی وب را روشن کن. ابتدا OpenAI پاسخ می‌دهد؛ در صورت خطا Groq و در نهایت پشتیبان مستقل دانش PlayVault فعال می‌شود.</p></div>
  </div>
  <div class="composer-wrap">
   <div class="attachment" id="attachmentStatus"></div>
@@ -82,6 +88,7 @@ const SUPABASE_URL="https://cjtfzplxfbyqhqtwwjlv.supabase.co";
 const SUPABASE_KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/playvault-ai";
 const $=id=>document.getElementById(id);
+let providerNoticeTimer=null;function showProviderNotice(title,detail){const box=document.getElementById("providerNotice");if(!box)return;document.getElementById("providerNoticeTitle").textContent=title;document.getElementById("providerNoticeText").textContent=detail;box.classList.add("show");clearTimeout(providerNoticeTimer);providerNoticeTimer=setTimeout(()=>box.classList.remove("show"),6500);}
 let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false;
 const messages=$("messages"),prompt=$("prompt"),status=$("status");
 function setStatus(t){status.textContent=String(t||"");}
@@ -183,16 +190,18 @@ async function requestAnswer(){
  if(!history.length||history[history.length-1].role!=="user")return;
  let session;try{session=await ensureSession();}catch(e){setStatus(e.message);return;}
  const body={messages:history.slice(-10),conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value};
- controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال دریافت پاسخ از Groq…");
+ controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال دریافت پاسخ از OpenAI (سرویس اصلی)…");
  try{
   const response=await fetch(FUNCTION_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify(body)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"درخواست ناموفق بود.");
   conversationId=data.conversation_id||conversationId;history.push({role:"assistant",content:data.answer||"پاسخی دریافت نشد."});lastSources=Array.isArray(data.sources)?data.sources:[];renderAll();
-  const provider=data.provider_used==="openai"?"پشتیبان OpenAI":"Groq";
+  const provider=data.provider_used==="openai"?"OpenAI (اصلی)":data.provider_used==="groq"?"Groq (پشتیبان دوم)":"پشتیبان داخلی دانش PlayVault";
   const tier=data.model_tier==="vision"?"بینایی":data.model_tier==="complex"?"قدرتمند":"سریع";
-  let note="پاسخ آماده شد · "+provider+" · مدل "+tier;
-  if(data.fallback_used)note+=" · Groq خطا داد و پشتیبان فعال شد";
+  let note="پاسخ آماده شد · "+provider+(data.model_tier==="vision"?"":" · مدل "+tier);
+  if(data.fallback_stage==="groq"){note+=" · OpenAI پاسخ نداد؛ Groq فعال شد.";showProviderNotice("تغییر سرویس: OpenAI ← Groq","OpenAI پاسخ معتبر نداد. برای همین درخواست، Groq به‌عنوان پشتیبان دوم فعال شد.");}
+  else if(data.fallback_stage==="local_knowledge"){note+=" · هر دو سرویس هوش مصنوعی ناموفق بودند؛ حالت مستقل دانش فعال شد.";showProviderNotice("تغییر سرویس: پشتیبان داخلی PlayVault","OpenAI و Groq پاسخ ندادند. اکنون فقط راهنمای داخلی PlayVault استفاده شده؛ جست‌وجوی وب و تحلیل تصویر در این حالت فعال نیست.");}
+  else {note+=" · سرویس اصلی OpenAI";}
   if(data.knowledge_mode==="vector")note+=" · جست‌وجوی معنایی";
   if(data.web_search_used)note+=" · جست‌وجوی وب";
   if(webEnabled&&!data.web_search_configured)note+=" · Tavily تنظیم نشده";
@@ -231,7 +240,7 @@ $("indexBtn").addEventListener("click",async()=>{
  catch(e){setStatus(e&&e.message?e.message:"ایندکس دانش ناموفق بود.");}
 });
 (async()=>{
- try{await ensureSession();$("sessionState").textContent="حساب متصل است";setStatus("آماده گفت‌وگو · Groq اصلی و OpenAI پشتیبان");$("authNote").textContent="حساب PlayVault متصل است. تاریخچه و حافظه به همین حساب وابسته‌اند.";showAdminIndex();}
+ try{await ensureSession();$("sessionState").textContent="حساب متصل است";setStatus("آماده گفت‌وگو · OpenAI اصلی، Groq پشتیبان و دانش داخلی در مرحله سوم");$("authNote").textContent="حساب PlayVault متصل است. تاریخچه و حافظه به همین حساب وابسته‌اند.";showAdminIndex();}
  catch(e){$("sessionState").textContent="ورود لازم است";setStatus(e.message);$("authNote").textContent="برای استفاده از دستیار، ابتدا از صفحه اصلی PlayVault وارد حساب شو."; }
 })();
 renderAll();
