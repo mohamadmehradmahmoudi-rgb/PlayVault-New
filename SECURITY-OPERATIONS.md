@@ -12,15 +12,17 @@ Audit snapshot: 2026-12-18 (extended web-threat and frontend review).
 - GitHub security alert workflow now watches workflow/configuration, Supabase, SQL, JS/TS, package manifests, index.html, and security documentation changes. It retries the Supabase alert three times and creates/reuses a GitHub issue if the primary notification cannot be confirmed.
 - Escaped dynamic game catalog fields before HTML insertion. CodeQL passed in both repos; static migration review found no issues.
 - Added a strict-origin-when-cross-origin referrer policy and noreferrer to external store windows in both identical index.html files.
-- Hardened backup-controlled frontend data: custom store URLs are accepted only as HTTPS URLs, download-history links are escaped and revalidated, and profile avatars use the validated image-data helper instead of inserting imported data directly.
-- Frontend static scan: no eval(), new Function(), or document.write() found; 89 innerHTML assignments and 3 insertAdjacentHTML calls remain for contextual XSS review. This count is not a vulnerability count and does not certify every sink as safe.
+- Hardened backup-controlled frontend data: custom store URLs are accepted only as HTTPS URLs, download-history links are escaped and revalidated, and profile avatars use a strict bounded image-data validator.
+- Additional XSS/HTML-context fixes: escaped dynamic game emoji, notification/message IDs embedded in inline event attributes, community edit/delete IDs, payment status class values, and signed receipt URLs; added noreferrer to receipt links.
+- Latest index.html blob SHA is synchronized across both repos: c3db60ef8975448bdab65fe3c5853e28dbf4fc19.
+- Frontend static scan: no eval(), new Function(), document.write(), or outerHTML assignments found; 89 innerHTML assignments and 3 insertAdjacentHTML calls remain. Several unescaped attribute contexts found in this pass were fixed, but all remaining sinks still require contextual review; the count is not a vulnerability count and does not certify the page XSS-free.
 - No CSP meta policy was forced: the static app has extensive inline scripts/styles and depends on external services; a rushed restrictive policy could break authentication and app features. GitHub Pages response headers need hosting-level configuration, not HTML meta tags.
 
 ## Required configuration / remaining
 1. Turnstile is NOT active yet: the frontend site key is blank and Supabase Auth CAPTCHA protection has not been confirmed enabled. Create a Cloudflare Turnstile widget, put its Site Key in the frontend, then enable Supabase Auth CAPTCHA with the Secret Key in Authentication > Bot and Abuse Protection. Never put the Secret Key in HTML or GitHub.
 2. Add PLAYVAULT_RELEASE_SECRET to PlayVault-New Actions secrets. The workflow now falls back to a GitHub issue if the secret is missing, but Supabase/Telegram delivery will not work until the secret is configured. Never commit or paste the secret.
 3. Enroll/verify TOTP MFA for the sole admin (previous check: 1 admin, 0 verified factors). Admin-management and broadcast Edge Functions require AAL2; review direct admin RLS MFA enforcement after enrollment.
-4. Enable main branch protection in both repos: require PRs and CodeQL; block force-push/deletion. Current GitHub connection cannot change protection settings.
+4. Enable main branch protection in both repos: require PRs and CodeQL; block force-push/deletion. GitHub API read for branch protection returned 403 and rulesets were empty; the connected GitHub integration has no branch-protection write capability, so this remains a repository-owner action.
 5. Supabase still reports 16 authenticated-callable SECURITY DEFINER warnings; preserve their internal checks.
 6. Leaked Password Protection remains disabled per the owner's earlier instruction.
 
