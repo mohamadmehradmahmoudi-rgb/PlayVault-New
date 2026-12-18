@@ -2632,7 +2632,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
    lastSources=Array.isArray(data.sources)?data.sources:[];
    renderAll();
    const tier=data.model_tier==='vision'?'بینایی':data.model_tier==='complex'?'قدرتمند':'سریع';
-   status.textContent='پاسخ آماده شد · مدل '+tier+(data.knowledge_mode==='vector'?' · جست‌وجوی معنایی':'')+(data.web_search_used?' · جست‌وجوی وب':'');
+   status.textContent='پاسخ آماده شد · مدل '+tier+(data.knowledge_mode==='vector'?' · جست‌وجوی معنایی':'')+(data.web_search_used?' · جست‌وجوی وب':'')+(webEnabled&&!data.web_search_configured?' · وب نیازمند TAVILY_API_KEY':'')+(webEnabled&&data.web_search_configured&&!data.web_search_used?' · نتیجه وب دریافت نشد':'')+(!data.embeddings_configured?' · RAG معنایی نیازمند OPENAI_API_KEY':'');
    if(speakReplies)speak(data.answer||'');
    pendingImage='';pendingFileText='';pendingFileName='';updateAttachments();
   }catch(e){
