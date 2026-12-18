@@ -2503,7 +2503,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
  '<div id="pv2645-bot-messages" aria-live="polite"></div>'+
  '<div class="pv3-tools">'+
  '<button type="button" class="pv3-tool" id="pv3-new">＋ چت جدید</button><button type="button" class="pv3-tool" id="pv3-history">تاریخچه</button><button type="button" class="pv3-tool" id="pv3-memory">حافظه</button>'+
- '<button type="button" class="pv3-tool" id="pv3-file">📎 فایل</button><button type="button" class="pv3-tool" id="pv3-image">🖼️ تصویر</button><button type="button" class="pv3-tool" id="pv3-web" aria-pressed="false">🌐 وب</button><button type="button" class="pv3-tool" id="pv3-mic">🎙️ گفتار</button><button type="button" class="pv3-tool" id="pv3-speech">🔊 خواندن: خاموش</button>'+
+ '<button type="button" class="pv3-tool" id="pv3-file">📎 فایل</button><button type="button" class="pv3-tool" id="pv3-image">🖼️ تصویر</button><button type="button" class="pv3-tool" id="pv3-web" aria-pressed="false">🌐 وب</button><button type="button" class="pv3-tool" id="pv3-index" hidden>🧠 ایندکس دانش</button><button type="button" class="pv3-tool" id="pv3-mic">🎙️ گفتار</button><button type="button" class="pv3-tool" id="pv3-speech">🔊 خواندن: خاموش</button>'+
  '<select id="pv3-model" class="pv3-tool" aria-label="مدل پاسخ"><option value="auto">مدل خودکار</option><option value="fast">مدل سریع</option><option value="strong">مدل قدرتمند</option></select>'+
  '</div>'+
  '<div class="pv3-panels"><div id="pv3-history-panel" class="pv3-panel" hidden><div id="pv3-history-list">در حال بارگذاری…</div></div>'+
@@ -2673,8 +2673,19 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   recognition.onend=()=>{recognition=null;$('pv3-mic').classList.remove('active');};
   $('pv3-mic').classList.add('active');status.textContent='در حال شنیدن…';try{recognition.start();}catch(e){status.textContent='شروع میکروفون ممکن نشد.';}
  });
- toggle.addEventListener('click',()=>open(panel.hidden));$('pv3-close').addEventListener('click',()=>open(false));
- const dockBot=document.getElementById('pv2646-dock-bot');if(dockBot)dockBot.addEventListener('click',()=>open(panel.hidden));
+ async function showAdminIndex(){
+  try{const session=await ensureSession();const {data}=await pvSupabase.from('profiles').select('role').eq('id',session.user.id).maybeSingle();$('pv3-index').hidden=data?.role!=='admin';}
+  catch{$('pv3-index').hidden=true;}
+ }
+ $('pv3-index').addEventListener('click',async()=>{
+  try{const session=await ensureSession();status.textContent='در حال ساخت Embedding برای اسناد دانش…';
+   const response=await fetch('https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-ai-index',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_'},body:'{}'});
+   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'ایندکس دانش ناموفق بود.');
+   status.textContent='RAG معنایی آماده شد: '+data.indexed+' سند از '+data.total+' سند ایندکس شد.';
+  }catch(e){status.textContent=e?.message||'ایندکس دانش ناموفق بود.';}
+ });
+ toggle.addEventListener('click',()=>{const willOpen=panel.hidden;open(willOpen);if(willOpen)showAdminIndex();});$('pv3-close').addEventListener('click',()=>open(false));
+ const dockBot=document.getElementById('pv2646-dock-bot');if(dockBot)dockBot.addEventListener('click',()=>{const willOpen=panel.hidden;open(willOpen);if(willOpen)showAdminIndex();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)open(false);});
  renderAll();
 })();
