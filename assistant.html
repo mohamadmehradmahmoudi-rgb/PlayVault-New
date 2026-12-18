@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11111b">
+<title>PlayVault AI | دستیار هوشمند</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b12;--panel:#151521;--panel2:#1d1b2b;--line:#343044;--text:#f5f3ff;--muted:#aaa5bd;--purple:#8b5cf6;--cyan:#23d5ab;--danger:#fb7185}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 75% -15%,#35205f 0,transparent 42%),radial-gradient(ellipse at 0% 100%,#123b3b 0,transparent 30%),var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{height:70px;flex:0 0 70px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff17;background:#0d0c15cc;backdrop-filter:blur(16px);gap:14px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#23d5ab);color:#0b0b12;font-weight:1000;font-size:19px;box-shadow:0 8px 25px #8b5cf633}.brand b{font-size:16px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.header-actions{display:flex;align-items:center;gap:9px}.status-pill{font-size:11px;color:#c4b5fd;border:1px solid #8b5cf655;background:#8b5cf615;padding:7px 10px;border-radius:999px}
+.back{color:#e9ddff;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:9px 13px;font-size:12px}.back:hover{border-color:var(--purple)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr);gap:15px;padding:15px;max-width:1600px;width:100%;margin:auto}
+aside,.chat{min-height:0;background:#13121cdd;border:1px solid #ffffff17;border-radius:19px;box-shadow:0 20px 70px #0005}
+aside{padding:17px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.side-title{font-size:12px;color:#c4b5fd;font-weight:800;letter-spacing:.3px}
+.primary{border:0;border-radius:12px;padding:12px;background:linear-gradient(110deg,#6d28d9,#8b5cf6);color:#fff;font-weight:800}
+.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 11px;font-size:12px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tool-grid button{min-height:42px}
+.field-label{font-size:11px;color:var(--muted);display:block;margin-bottom:7px}
+select{width:100%;background:#211e30;border:1px solid #51446e;color:#fff;border-radius:10px;padding:10px;outline:none}
+.web-toggle{width:100%;border:1px solid #4d4266;background:#201d2d;color:#d9ccff;border-radius:10px;padding:11px;font-size:12px}.web-toggle[aria-pressed=true]{background:#4c1d95;border-color:#a78bfa;color:white}
+.note{font-size:11px;color:var(--muted);line-height:1.9}.history-list{display:grid;gap:6px}.history-item{display:flex;align-items:center;gap:5px;border-bottom:1px solid #ffffff12;padding:7px 0}.history-item button:first-child{min-width:0;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;color:#e8e4f5;font-size:11px}.history-item button:not(:first-child){font-size:10px;padding:5px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:10px;background:#171622}.panel[hidden]{display:none!important}.panel textarea{width:100%;min-height:85px;resize:vertical;background:#0f0e17;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}
+.chat{display:flex;flex-direction:column;overflow:hidden;position:relative}
+.chat-top{padding:13px 18px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;gap:10px}.chat-top strong{font-size:14px}.chat-top small{font-size:11px;color:var(--muted)}
+.messages{flex:1;min-height:0;overflow:auto;padding:22px clamp(14px,4vw,48px);display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.welcome{max-width:720px;margin:auto;text-align:center;padding:35px 20px}.welcome-orb{width:76px;height:76px;margin:0 auto 18px;border-radius:25px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#a78bfa 30%,#5b21b6 75%);box-shadow:0 0 50px #8b5cf655;font-size:34px}.welcome h1{font-size:clamp(23px,3vw,34px);margin:0 0 10px}.welcome p{color:var(--muted);line-height:2;font-size:13px}
+.message{width:min(850px,100%);display:flex;flex-direction:column;gap:6px}.message.user{align-self:flex-start}.message.assistant{align-self:flex-end}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:13px;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:#1a1925;color:#f5f3ff}.message.user .bubble{background:#33265a;border-color:#8b5cf666}.msg-actions{display:flex;gap:6px;flex-wrap:wrap}.msg-actions button{border:1px solid var(--line);background:#171622;color:#c9c3d8;border-radius:8px;padding:5px 8px;font-size:10px}.sources{display:flex;flex-wrap:wrap;gap:7px}.sources a{font-size:11px;color:#c4b5fd;text-decoration:underline;overflow-wrap:anywhere}
+.composer-wrap{border-top:1px solid #ffffff15;padding:12px clamp(12px,3vw,30px) 15px;background:#100f18}.attachment{font-size:11px;color:#c4b5fd;min-height:20px;margin:0 4px 6px}.composer{display:flex;align-items:flex-end;gap:9px;max-width:1050px;margin:auto}.composer textarea{flex:1;min-width:0;max-height:150px;min-height:49px;resize:vertical;background:#1b1927;border:1px solid #49405e;border-radius:14px;padding:13px;color:white;outline:none;line-height:1.7}.composer textarea:focus{border-color:#9b7bf3;box-shadow:0 0 0 3px #8b5cf622}.send,.stop{height:49px;border:0;border-radius:13px;padding:0 19px;background:linear-gradient(110deg,#6d28d9,#8b5cf6);color:#fff;font-weight:800}.stop{background:#9f1239}.send:disabled{opacity:.5}.footnote{text-align:center;color:#777187;font-size:10px;margin-top:7px}
+@media(max-width:850px){body{overflow:hidden}header{height:62px;flex-basis:62px;padding:0 12px}.status-pill{display:none}main{display:flex;flex-direction:column;padding:8px;gap:8px}aside{flex:0 0 auto;max-height:170px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto}.side-title{grid-column:1/-1}.tool-grid{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}.tool-grid button{font-size:10px;padding:7px 3px}.settings{display:flex;gap:8px;align-items:center}.settings>div{flex:1;min-width:0}.note{display:none}.chat{flex:1}.chat-top{padding:9px 12px}.messages{padding:13px 10px}.welcome{padding:15px 8px}.welcome-orb{width:58px;height:58px;font-size:27px}.composer-wrap{padding:9px}.composer{gap:6px}.composer textarea{font-size:12px;padding:10px}.send,.stop{padding:0 12px}}
+@media(max-width:420px){.brand small{display:none}.back{font-size:10px;padding:8px}.tool-grid{grid-template-columns:repeat(4,1fr)}.tool-grid button{font-size:9px}.composer textarea{min-height:45px}.send,.stop{height:45px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">PV</div><div><b>PlayVault AI</b><small>دستیار هوشمند مستقل</small></div></div>
+ <div class="header-actions"><span class="status-pill" id="providerBadge">Groq اصلی · OpenAI پشتیبان</span><a class="back" href="index.html">← بازگشت به PlayVault</a></div>
+</header>
+<main>
+<aside>
+ <div class="side-title">ابزارهای دستیار</div>
+ <button class="primary" id="newChat">＋ گفت‌وگوی جدید</button>
+ <div class="tool-grid">
+  <button class="secondary" id="historyBtn">🕘 تاریخچه</button>
+  <button class="secondary" id="memoryBtn">🧠 حافظه</button>
+  <button class="secondary" id="fileBtn">📎 فایل</button>
+  <button class="secondary" id="imageBtn">🖼️ تصویر</button>
+  <button class="secondary" id="micBtn">🎙️ گفتار</button>
+  <button class="secondary" id="speechBtn">🔊 بلندخوانی: خاموش</button>
+  <button class="secondary" id="indexBtn" hidden>🧩 ایندکس دانش</button>
+ </div>
+ <div class="settings">
+  <div><label class="field-label" for="modelSelect">حالت پاسخ</label><select id="modelSelect"><option value="auto">خودکار</option><option value="fast">سریع</option><option value="strong">قدرتمند</option></select></div>
+ </div>
+ <button class="web-toggle" id="webBtn" aria-pressed="false">🌐 جست‌وجوی اینترنت: خاموش</button>
+ <div class="panel" id="historyPanel" hidden><div class="side-title">گفت‌وگوهای قبلی</div><div class="history-list" id="historyList">در حال بارگذاری…</div></div>
+ <div class="panel" id="memoryPanel" hidden><label class="field-label"><input id="memoryEnabled" type="checkbox"> حافظه برای این حساب فعال باشد</label><textarea id="memoryText" maxlength="4000" placeholder="متنی که خودت می‌خواهی در حافظه حساب ذخیره شود…"></textarea><button class="secondary" id="saveMemory">ذخیره حافظه</button><div class="note" id="memoryStatus"></div></div>
+ <div class="note" id="authNote">برای استفاده از چت‌بات باید وارد حساب PlayVault شده باشی. نشست ورود سایت در همین مرورگر استفاده می‌شود.</div>
+</aside>
+<section class="chat">
+ <div class="chat-top"><div><strong>گفت‌وگوی هوشمند</strong><br><small id="status">در حال بررسی اتصال حساب…</small></div><small id="sessionState">آماده‌سازی…</small></div>
+ <div class="messages" id="messages" aria-live="polite">
+  <div class="welcome" id="welcome"><div class="welcome-orb">✦</div><h1>سلام! من PlayVault AI هستم</h1><p>سؤالت را بنویس، فایل یا تصویر بفرست، با صدا صحبت کن یا جست‌وجوی وب را روشن کن. اگر Groq پاسخ ندهد، سیستم به‌طور خودکار OpenAI را امتحان می‌کند.</p></div>
+ </div>
+ <div class="composer-wrap">
+  <div class="attachment" id="attachmentStatus"></div>
+  <form class="composer" id="chatForm"><textarea id="prompt" rows="1" maxlength="3000" placeholder="پیامت را اینجا بنویس… (Ctrl + Enter برای ارسال)" aria-label="متن پیام"></textarea><button class="send" id="sendBtn" type="submit">ارسال</button><button class="stop" id="stopBtn" type="button" hidden>توقف</button></form>
+  <div class="footnote">پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند؛ اطلاعات مهم را بررسی کن.</div>
+ </div>
+ <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.pdf,.docx,text/plain,text/markdown,text/csv,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+ <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+"use strict";
+const SUPABASE_URL="https://cjtfzplxfbyqhqtwwjlv.supabase.co";
+const SUPABASE_KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
+const FUNCTION_URL=SUPABASE_URL+"/functions/v1/playvault-ai";
+const $=id=>document.getElementById(id);
+let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false;
+const messages=$("messages"),prompt=$("prompt"),status=$("status");
+function setStatus(t){status.textContent=String(t||"");}
+function scroll(){messages.scrollTop=messages.scrollHeight;}
+function safeUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:"";}catch(_){return "";}}
+function initClient(){
+ if(client)return client;
+ const url=localStorage.getItem("pv_sup_url")||SUPABASE_URL;
+ const key=localStorage.getItem("pv_sup_key")||SUPABASE_KEY;
+ client=window.supabase.createClient(url,key);
+ return client;
+}
+async function ensureSession(){
+ const sb=initClient();const result=await sb.auth.getSession();
+ if(result.error)throw result.error;
+ if(!result.data||!result.data.session)throw new Error("وارد حساب PlayVault نیستی. ابتدا از صفحه اصلی وارد شو.");
+ return result.data.session;
+}
+function renderMessage(item,index){
+ const wrap=document.createElement("article");wrap.className="message "+(item.role==="user"?"user":"assistant");
+ const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=String(item.content||"");wrap.appendChild(bubble);
+ if(item.role==="assistant"&&index===history.length-1&&lastSources.length){
+  const links=document.createElement("div");links.className="sources";
+  lastSources.forEach(s=>{const href=safeUrl(s.url);if(!href)return;const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||"منبع وب";links.appendChild(a);});
+  if(links.childElementCount)wrap.appendChild(links);
+ }
+ const actions=document.createElement("div");actions.className="msg-actions";
+ if(item.role==="user"){
+  const edit=document.createElement("button");edit.type="button";edit.textContent="ویرایش";edit.addEventListener("click",()=>{prompt.value=item.content;history=history.slice(0,index);editing=true;renderAll();prompt.focus();});actions.appendChild(edit);
+ }else{
+  const copy=document.createElement("button");copy.type="button";copy.textContent="کپی";copy.addEventListener("click",()=>navigator.clipboard&&navigator.clipboard.writeText(item.content).then(()=>setStatus("پاسخ کپی شد.")).catch(()=>setStatus("کپی در این مرورگر در دسترس نیست.")));actions.appendChild(copy);
+  const read=document.createElement("button");read.type="button";read.textContent="بلندخوانی";read.addEventListener("click",()=>speak(item.content));actions.appendChild(read);
+  if(index===history.length-1){const regen=document.createElement("button");regen.type="button";regen.textContent="تولید مجدد";regen.addEventListener("click",regenerate);actions.appendChild(regen);}
+ }
+ wrap.appendChild(actions);messages.appendChild(wrap);
+}
+function renderAll(){
+ messages.replaceChildren();
+ if(!history.length){const welcome=document.createElement("div");welcome.className="welcome";welcome.innerHTML='<div class="welcome-orb">✦</div><h1>سلام! من PlayVault AI هستم</h1><p>سؤالت را بنویس، فایل یا تصویر بفرست، با صدا صحبت کن یا جست‌وجوی وب را روشن کن.</p>';messages.appendChild(welcome);}
+ history.forEach(renderMessage);scroll();
+}
+function updateAttachments(){const p=[];if(pendingImage)p.push("تصویر آماده ارسال");if(pendingFileText)p.push("فایل: "+pendingFileName);$("attachmentStatus").textContent=p.join(" · ");}
+function speak(text){
+ if(!("speechSynthesis" in window)){setStatus("بلندخوانی در این مرورگر پشتیبانی نمی‌شود.");return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||""));u.lang=/[\u0600-\u06FF]/.test(text)?"fa-IR":"en-US";u.rate=1;speechSynthesis.speak(u);
+}
+async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
+async function extractFile(file){
+ if(!file||file.size>6*1024*1024)throw new Error("حجم فایل باید حداکثر ۶ مگابایت باشد.");
+ const name=file.name||"file";
+ if(/\.pdf$/i.test(name)||file.type==="application/pdf"){
+  const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+  const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;let out="";
+  for(let p=1;p<=Math.min(pdf.numPages,12);p++){const page=await pdf.getPage(p);const tc=await page.getTextContent();out+="\n"+tc.items.map(x=>x.str||"").join(" ");}
+  return out.slice(0,18000);
+ }
+ if(/\.docx$/i.test(name)){if(!window.mammoth)await loadScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js");const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return String(result.value||"").slice(0,18000);}
+ if(/\.(txt|md|csv|json)$/i.test(name)||/^text\/|application\/json/.test(file.type))return (await file.text()).slice(0,18000);
+ throw new Error("این نوع فایل پشتیبانی نمی‌شود. PDF، DOCX، TXT، MD، CSV یا JSON انتخاب کن.");
+}
+async function attachImage(file){
+ if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))throw new Error("فقط PNG، JPG و WebP پشتیبانی می‌شوند.");
+ if(file.size>4*1024*1024)throw new Error("حجم تصویر باید حداکثر ۴ مگابایت باشد.");
+ pendingImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("خواندن تصویر ناموفق بود."));reader.readAsDataURL(file);});
+ updateAttachments();
+}
+async function loadHistory(){
+ const list=$("historyList");list.textContent="در حال بارگذاری…";
+ try{
+  await ensureSession();const r=await client.rpc("pv_ai_list_conversations",{p_limit:30});if(r.error)throw r.error;
+  list.replaceChildren();if(!Array.isArray(r.data)||!r.data.length){list.textContent="هنوز گفت‌وگویی ذخیره نشده است.";return;}
+  r.data.forEach(item=>{
+   const row=document.createElement("div");row.className="history-item";
+   const open=document.createElement("button");open.type="button";open.textContent=(item.title||"گفت‌وگو")+" · "+(item.message_count||0)+" پیام";open.addEventListener("click",()=>loadConversation(item.id));
+   const rename=document.createElement("button");rename.type="button";rename.className="secondary";rename.textContent="نام";rename.addEventListener("click",async()=>{const title=window.prompt("نام جدید گفت‌وگو:",item.title||"");if(!title)return;const x=await client.rpc("pv_ai_rename_conversation",{p_id:item.id,p_title:title});if(x.error){setStatus("تغییر نام انجام نشد.");return;}loadHistory();});
+   const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="حذف";del.addEventListener("click",async()=>{if(!window.confirm("این گفت‌وگو حذف شود؟"))return;const x=await client.rpc("pv_ai_delete_conversation",{p_id:item.id});if(x.error){setStatus("حذف گفت‌وگو انجام نشد.");return;}if(conversationId===item.id){conversationId=null;history=[];renderAll();}loadHistory();});
+   row.append(open,rename,del);list.appendChild(row);
+  });
+ }catch(e){list.textContent=e&&e.message?e.message:"بارگذاری تاریخچه انجام نشد.";}
+}
+async function loadConversation(id){
+ try{await ensureSession();const r=await client.rpc("pv_ai_get_conversation",{p_id:id});if(r.error)throw r.error;conversationId=r.data.id;history=Array.isArray(r.data.messages)?r.data.messages:[];lastSources=[];renderAll();$("historyPanel").hidden=true;setStatus("گفت‌وگو بارگذاری شد.");}
+ catch(e){setStatus(e&&e.message?e.message:"گفت‌وگو بارگذاری نشد.");}
+}
+async function loadMemory(){
+ try{await ensureSession();const r=await client.rpc("pv_ai_get_context",{p_conversation_id:conversationId});if(r.error)throw r.error;$("memoryEnabled").checked=!!r.data.memory_enabled;$("memoryText").value=r.data.memory_text||"";$("memoryStatus").textContent="حافظه فقط برای همین حساب ذخیره می‌شود.";}
+ catch(e){$("memoryStatus").textContent=e&&e.message?e.message:"خواندن حافظه انجام نشد.";}
+}
+async function saveMemory(){
+ try{await ensureSession();const enabled=$("memoryEnabled").checked;const r=await client.rpc("pv_ai_update_memory",{p_memory_text:enabled?$("memoryText").value:"",p_enabled:enabled});if(r.error)throw r.error;$("memoryStatus").textContent=enabled?"حافظه ذخیره و فعال شد.":"حافظه غیرفعال شد و متن آن پاک شد.";}
+ catch(e){$("memoryStatus").textContent=e&&e.message?e.message:"ذخیره حافظه انجام نشد.";}
+}
+async function showAdminIndex(){
+ try{const session=await ensureSession();const r=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();$("indexBtn").hidden=!(r.data&&r.data.role==="admin");}
+ catch(_){$("indexBtn").hidden=true;}
+}
+async function requestAnswer(){
+ if(!history.length||history[history.length-1].role!=="user")return;
+ let session;try{session=await ensureSession();}catch(e){setStatus(e.message);return;}
+ const body={messages:history.slice(-10),conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value};
+ controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال دریافت پاسخ از Groq…");
+ try{
+  const response=await fetch(FUNCTION_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify(body)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"درخواست ناموفق بود.");
+  conversationId=data.conversation_id||conversationId;history.push({role:"assistant",content:data.answer||"پاسخی دریافت نشد."});lastSources=Array.isArray(data.sources)?data.sources:[];renderAll();
+  const provider=data.provider_used==="openai"?"پشتیبان OpenAI":"Groq";
+  const tier=data.model_tier==="vision"?"بینایی":data.model_tier==="complex"?"قدرتمند":"سریع";
+  let note="پاسخ آماده شد · "+provider+" · مدل "+tier;
+  if(data.fallback_used)note+=" · Groq خطا داد و پشتیبان فعال شد";
+  if(data.knowledge_mode==="vector")note+=" · جست‌وجوی معنایی";
+  if(data.web_search_used)note+=" · جست‌وجوی وب";
+  if(webEnabled&&!data.web_search_configured)note+=" · Tavily تنظیم نشده";
+  if(webEnabled&&data.web_search_configured&&!data.web_search_used)note+=" · نتیجه وب دریافت نشد";
+  setStatus(note);if(speakReplies)speak(data.answer||"");
+  pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();
+ }catch(e){setStatus(e&&e.name==="AbortError"?"درخواست متوقف شد.":(e&&e.message?e.message:"خطای نامشخص"));}
+ finally{controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
+}
+async function regenerate(){if(controller)return;if(history.length&&history[history.length-1].role==="assistant")history.pop();if(!history.length||history[history.length-1].role!=="user"){setStatus("پیامی برای تولید مجدد پیدا نشد.");return;}renderAll();await requestAnswer();}
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=prompt.value.trim();if(!q||controller)return;prompt.value="";history.push({role:"user",content:q});renderAll();await requestAnswer();});
+prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("chatForm").requestSubmit();}});
+$("stopBtn").addEventListener("click",()=>{if(controller)controller.abort();});
+$("newChat").addEventListener("click",()=>{conversationId=null;history=[];lastSources=[];pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();renderAll();setStatus("گفت‌وگوی تازه آماده است.");});
+$("historyBtn").addEventListener("click",()=>{const p=$("historyPanel");p.hidden=!p.hidden;if(!p.hidden)loadHistory();});
+$("memoryBtn").addEventListener("click",()=>{const p=$("memoryPanel");p.hidden=!p.hidden;if(!p.hidden)loadMemory();});
+$("saveMemory").addEventListener("click",saveMemory);
+$("fileBtn").addEventListener("click",()=>$("fileInput").click());
+$("imageBtn").addEventListener("click",()=>$("imageInput").click());
+$("fileInput").addEventListener("change",async e=>{try{const f=e.target.files&&e.target.files[0];if(!f)return;setStatus("در حال استخراج متن فایل…");pendingFileText=await extractFile(f);pendingFileName=f.name;updateAttachments();setStatus("فایل آماده تحلیل است؛ پرسشت را بنویس.");}catch(err){setStatus(err&&err.message?err.message:"خواندن فایل انجام نشد.");}finally{e.target.value="";}});
+$("imageInput").addEventListener("change",async e=>{try{const f=e.target.files&&e.target.files[0];if(!f)return;setStatus("در حال آماده‌سازی تصویر…");await attachImage(f);setStatus("تصویر آماده تحلیل است؛ پرسشت را بنویس.");}catch(err){setStatus(err&&err.message?err.message:"خواندن تصویر انجام نشد.");}finally{e.target.value="";}});
+$("webBtn").addEventListener("click",()=>{webEnabled=!webEnabled;$("webBtn").setAttribute("aria-pressed",String(webEnabled));$("webBtn").textContent=webEnabled?"🌐 جست‌وجوی اینترنت: روشن":"🌐 جست‌وجوی اینترنت: خاموش";setStatus(webEnabled?"جست‌وجوی وب برای پیام بعدی درخواست می‌شود.":"جست‌وجوی وب خاموش شد.");});
+$("speechBtn").addEventListener("click",()=>{speakReplies=!speakReplies;$("speechBtn").textContent=speakReplies?"🔊 بلندخوانی: روشن":"🔊 بلندخوانی: خاموش";if(!speakReplies&&"speechSynthesis"in window)speechSynthesis.cancel();});
+$("micBtn").addEventListener("click",()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){setStatus("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از ورودی صوتی صفحه‌کلید استفاده کن.");return;}
+ if(recognition){recognition.stop();recognition=null;return;}
+ recognition=new Speech();recognition.lang="fa-IR";recognition.interimResults=true;recognition.continuous=false;
+ recognition.onresult=e=>{let text="";for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;prompt.value=text;};
+ recognition.onerror=()=>setStatus("تشخیص گفتار ناموفق بود یا مجوز میکروفون داده نشد.");
+ recognition.onend=()=>{recognition=null;};
+ setStatus("در حال شنیدن…");try{recognition.start();}catch(_){setStatus("شروع میکروفون ممکن نشد.");}
+});
+$("indexBtn").addEventListener("click",async()=>{
+ try{const session=await ensureSession();setStatus("در حال ایندکس دانش…");const r=await fetch(SUPABASE_URL+"/functions/v1/playvault-ai-index",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:"{}"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"ایندکس دانش ناموفق بود.");setStatus("ایندکس دانش انجام شد: "+d.indexed+" از "+d.total+" سند.");}
+ catch(e){setStatus(e&&e.message?e.message:"ایندکس دانش ناموفق بود.");}
+});
+(async()=>{
+ try{await ensureSession();$("sessionState").textContent="حساب متصل است";setStatus("آماده گفت‌وگو · Groq اصلی و OpenAI پشتیبان");$("authNote").textContent="حساب PlayVault متصل است. تاریخچه و حافظه به همین حساب وابسته‌اند.";showAdminIndex();}
+ catch(e){$("sessionState").textContent="ورود لازم است";setStatus(e.message);$("authNote").textContent="برای استفاده از دستیار، ابتدا از صفحه اصلی PlayVault وارد حساب شو."; }
+})();
+renderAll();
+})();
+</script>
+</body></html>
