@@ -6,14 +6,18 @@ Audit snapshot: 2026-12-18.
 - Revoked PUBLIC/anon execution from 16 sensitive RPCs; preserved authenticated access and internal identity/ownership/MFA checks (migration 20261218120138).
 - Verified 43 public SECURITY DEFINER functions: 0 executable by anon; 16 by authenticated.
 - 19 RLS/no-policy tables have no anon/authenticated grants; both Storage buckets are private.
-- Moderation webhook secret is in Vault (64 chars), read by its DB trigger, and verified by a service_role-only function. Telegram webhook checks Telegram's secret-token header.
+- Moderation webhook secret is in Vault and read by its DB trigger; verification is service_role-only. Telegram webhook checks Telegram's secret-token header.
+- Auth audit monitoring now alerts on admin sign-ins, repeated sign-up attempts, bursts of 10 or more sign-ups in 10 minutes, and sensitive account/MFA changes (migration 20261218143000).
+- Login form now adds honeypot, minimum interaction time, a 4-second client cooldown, and a local limit of 5 attempts per 10 minutes. These browser checks are friction only, not a server-side security boundary.
+- GitHub security alert workflow now watches workflow/configuration, Supabase, SQL, JS/TS, package manifests, index.html, and security documentation changes. It retries the Supabase alert three times and creates/reuses a GitHub issue if the primary notification cannot be confirmed.
 - Escaped dynamic game catalog fields before HTML insertion. CodeQL passed in both repos; static migration review found no issues.
 
-## Remaining
-1. Enroll/verify TOTP MFA for the sole admin (1 admin, 0 verified factors). Admin-management and broadcast Edge Functions require AAL2; review direct admin RLS MFA enforcement after enrollment.
-2. Add PLAYVAULT_RELEASE_SECRET to PlayVault-New Actions secrets. Its alert workflow failed because it is missing; PlayVault's succeeded. Never commit or paste the secret.
-3. Enable main branch protection in both repos: require PRs and CodeQL; block force-push/deletion. Current GitHub connection cannot change protection settings; no rulesets were returned.
-4. Supabase still reports 16 authenticated-callable SECURITY DEFINER warnings; preserve their internal checks.
-5. Leaked Password Protection remains disabled per the owner's earlier instruction.
+## Required configuration / remaining
+1. Turnstile is NOT active yet: the frontend site key is blank and Supabase Auth CAPTCHA protection has not been confirmed enabled. Create a Cloudflare Turnstile widget, put its Site Key in the frontend, then enable Supabase Auth CAPTCHA with the Secret Key in Authentication > Bot and Abuse Protection. Never put the Secret Key in HTML or GitHub.
+2. Add PLAYVAULT_RELEASE_SECRET to PlayVault-New Actions secrets. The workflow now falls back to a GitHub issue if the secret is missing, but Supabase/Telegram delivery will not work until the secret is configured. Never commit or paste the secret.
+3. Enroll/verify TOTP MFA for the sole admin (previous check: 1 admin, 0 verified factors). Admin-management and broadcast Edge Functions require AAL2; review direct admin RLS MFA enforcement after enrollment.
+4. Enable main branch protection in both repos: require PRs and CodeQL; block force-push/deletion. Current GitHub connection cannot change protection settings.
+5. Supabase still reports 16 authenticated-callable SECURITY DEFINER warnings; preserve their internal checks.
+6. Leaked Password Protection remains disabled per the owner's earlier instruction.
 
 The 19 no-policy findings are informational because client grants are absent; do not add broad policies just to silence the linter. Re-run security checks after changes. Never expose service-role keys, webhook secrets, or bot tokens.
