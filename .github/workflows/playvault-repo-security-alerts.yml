@@ -40,6 +40,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           ISSUE_TITLE="Security alert delivery needs attention"
@@ -49,7 +50,7 @@ jobs:
           SENT=false
           if [[ -n "$PLAYVAULT_RELEASE_SECRET" ]]; then
             jq -n \
-              --arg event_key "github-$EVENT_NAME-$GITHUB_REPOSITORY-$COMMIT_SHA" \
+              --arg event_key "github-$EVENT_NAME-$COMMIT_SHA-$GITHUB_RUN_ID" \
               --arg source "github-sensitive-repository-change" \
               --arg title "تغییر حساس در مخزن $GITHUB_REPOSITORY" \
               --arg summary "$SUMMARY" \
@@ -94,7 +95,7 @@ jobs:
             "$SUMMARY" \
             "Check the repository Actions secret PLAYVAULT_RELEASE_SECRET and the Supabase playvault-security-alert function. This issue is an operational fallback; it does not mean the Supabase/Telegram notification was delivered. Workflow: $RUN_URL")"
           jq -n --arg title "$ISSUE_TITLE" --arg body "$body" \
-            '{title:$title,body:$body,labels:["security"]}' > issue.json
+            '{title:$title,body:$body}' > issue.json
           curl --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
             -H "Accept: application/vnd.github+json" \
