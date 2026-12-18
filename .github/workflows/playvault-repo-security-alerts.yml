@@ -1,43 +1,105 @@
-name: PlayVault sensitive repository change alerts
+name: PlayVault security change alerts
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/**"
+      - ".github/**"
       - "supabase/**"
       - "**/*.sql"
+      - "**/*.js"
+      - "**/*.ts"
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "index.html"
+      - "SECURITY-OPERATIONS.md"
+  workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
-  group: playvault-security-change-${{ github.sha }}
+  group: playvault-security-alert-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   alert-admins:
-    if: ${{ github.event.deleted == false }}
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Send sensitive repository change alert to PlayVault admins
+      - name: Notify PlayVault security system with safe GitHub fallback
         shell: bash
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
           COMMIT_SHA: ${{ github.sha }}
-          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          test -n "$PLAYVAULT_RELEASE_SECRET" || { echo "Missing PLAYVAULT_RELEASE_SECRET"; exit 1; }
-          jq -n \
-            --arg event_key "github-sensitive-push:$COMMIT_SHA" \
-            --arg source "github-sensitive-files" \
-            --arg title "تغییر فایل حساس در مخزن PlayVault" \
-            --arg summary "یک commit در فایل‌های حساس مخزن ثبت شد. اگر این تغییر را خودت یا یکی از همکاران مجاز انجام نداده‌اید، آن را بررسی کنید. جزئیات: $COMMIT_URL" \
-            '{event_key:$event_key,source:$source,title:$title,summary:$summary}' > security-alert.json
+          ISSUE_TITLE="Security alert delivery needs attention"
+          COMMIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$COMMIT_SHA"
+          SUMMARY="A security-sensitive change was detected in $GITHUB_REPOSITORY. Event: $EVENT_NAME. Ref: $REF_NAME. Actor: $ACTOR. Commit: $COMMIT_URL"
+
+          SENT=false
+          if [[ -n "$PLAYVAULT_RELEASE_SECRET" ]]; then
+            jq -n \
+              --arg event_key "github-$EVENT_NAME-$GITHUB_REPOSITORY-$COMMIT_SHA" \
+              --arg source "github-sensitive-repository-change" \
+              --arg title "تغییر حساس در مخزن $GITHUB_REPOSITORY" \
+              --arg summary "$SUMMARY" \
+              '{event_key:$event_key,source:$source,title:$title,summary:$summary}' > security-alert.json
+
+            for attempt in 1 2 3; do
+              code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" \
+                --connect-timeout 10 --max-time 25 \
+                --request POST \
+                --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-security-alert" \
+                --header "Content-Type: application/json" \
+                --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
+                --data-binary @security-alert.json || true)"
+              if [[ "$code" =~ ^2[0-9][0-9]$ ]] && jq -e '.ok == true' response.json >/dev/null 2>&1; then
+                SENT=true
+                break
+              fi
+              echo "Security alert delivery attempt $attempt failed (HTTP ${code:-unknown})."
+              sleep "$attempt"
+            done
+          else
+            echo "::warning::PLAYVAULT_RELEASE_SECRET is missing; using GitHub issue fallback."
+          fi
+
+          if [[ "$SENT" == "true" ]]; then
+            echo "Security event delivered to PlayVault admin notification system."
+            exit 0
+          fi
+
+          echo "::warning::Primary security notification was not delivered. Creating or reusing a GitHub issue."
+          existing="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100")"
+          if jq -e --arg title "$ISSUE_TITLE" 'any(.[]; .title == $title)' <<< "$existing" >/dev/null; then
+            echo "An open fallback issue already exists."
+            exit 0
+          fi
+
+          body="$(printf '%s\n\n%s\n\n%s\n' \
+            "The primary PlayVault security-alert endpoint did not confirm delivery." \
+            "$SUMMARY" \
+            "Check the repository Actions secret PLAYVAULT_RELEASE_SECRET and the Supabase playvault-security-alert function. This issue is an operational fallback; it does not mean the Supabase/Telegram notification was delivered. Workflow: $RUN_URL")"
+          jq -n --arg title "$ISSUE_TITLE" --arg body "$body" \
+            '{title:$title,body:$body,labels:["security"]}' > issue.json
           curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
             --request POST \
-            --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-security-alert" \
-            --header "Content-Type: application/json" \
-            --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
-            --data-binary @security-alert.json
+            --data-binary @issue.json \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/issues"
+          echo "GitHub fallback issue created. The missing secret still needs to be configured.";
