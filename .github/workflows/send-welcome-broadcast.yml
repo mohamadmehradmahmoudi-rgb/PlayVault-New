@@ -1,0 +1,33 @@
+name: Send PlayVault Welcome Message
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Choose SEND_WELCOME to send the approved welcome message once"
+        required: true
+        type: choice
+        options:
+          - DO_NOT_SEND
+          - SEND_WELCOME
+        default: DO_NOT_SEND
+
+permissions:
+  contents: read
+
+jobs:
+  send-welcome:
+    if: ${{ inputs.confirm == 'SEND_WELCOME' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send welcome message to PlayVault channels
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+        run: |
+          test -n "$PLAYVAULT_RELEASE_SECRET" || { echo "Missing PLAYVAULT_RELEASE_SECRET repository secret"; exit 1; }
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-welcome-broadcast" \
+            --header "Content-Type: application/json" \
+            --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
+            --data '{"confirm":"SEND_WELCOME"}'
