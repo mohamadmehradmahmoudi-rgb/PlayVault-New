@@ -237,6 +237,9 @@ async function requestAnswer(){
  const body={messages:history.slice(-10),conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value};
  controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال اتصال به سرویس اصلی OpenAI…");
  const typing=document.createElement("div");typing.className="typing-indicator";typing.id="pvTyping";typing.innerHTML='<span>در حال بررسی سرویس‌ها و آماده‌سازی پاسخ</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(typing);scroll();
+ const phases=webEnabled?["در حال جست‌وجوی وب و بررسی منابع…","در حال ارزیابی اطلاعات و آماده‌سازی پاسخ…","در حال تولید پاسخ…"]:["در حال پردازش پیام…","در حال بررسی دانش داخلی…","در حال آماده‌سازی پاسخ…"];
+ const typingLabel=typing.querySelector("span");let phase=0;if(typingLabel)typingLabel.textContent=phases[0];
+ const phaseTimer=setInterval(()=>{phase=(phase+1)%phases.length;if(typingLabel)typingLabel.textContent=phases[phase];},2600);
  try{
   const response=await fetch(FUNCTION_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify(body)});
   const data=await response.json().catch(()=>({}));
@@ -255,7 +258,7 @@ async function requestAnswer(){
   setStatus(note);if(speakReplies){const bubbles=messages.querySelectorAll(".message.assistant .bubble");speak(data.answer||"",bubbles[bubbles.length-1]||null);}
   pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();
  }catch(e){setStatus(e&&e.name==="AbortError"?"درخواست متوقف شد.":(e&&e.message?e.message:"خطای نامشخص"));}
- finally{const typing=document.getElementById("pvTyping");if(typing)typing.remove();controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
+ finally{clearInterval(phaseTimer);const typing=document.getElementById("pvTyping");if(typing)typing.remove();controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
 }
 async function regenerate(){if(controller)return;if(history.length&&history[history.length-1].role==="assistant")history.pop();if(!history.length||history[history.length-1].role!=="user"){setStatus("پیامی برای تولید مجدد پیدا نشد.");return;}renderAll();await requestAnswer();}
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=prompt.value.trim();if(!q||controller)return;prompt.value="";history.push({role:"user",content:q});renderAll();await requestAnswer();});
