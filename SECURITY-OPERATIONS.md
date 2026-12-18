@@ -1,5 +1,5 @@
 # PlayVault Security Operations
-Audit snapshot: 2026-12-18.
+Audit snapshot: 2026-12-18 (extended web-threat and frontend review).
 
 ## Completed
 - Hardened search_path on 12 SECURITY DEFINER functions (migration 20261218000100).
@@ -11,6 +11,9 @@ Audit snapshot: 2026-12-18.
 - Login form now adds honeypot, minimum interaction time, a 4-second client cooldown, and a local limit of 5 attempts per 10 minutes. These browser checks are friction only, not a server-side security boundary.
 - GitHub security alert workflow now watches workflow/configuration, Supabase, SQL, JS/TS, package manifests, index.html, and security documentation changes. It retries the Supabase alert three times and creates/reuses a GitHub issue if the primary notification cannot be confirmed.
 - Escaped dynamic game catalog fields before HTML insertion. CodeQL passed in both repos; static migration review found no issues.
+- Added a strict-origin-when-cross-origin referrer policy and noreferrer to external store windows in both identical index.html files.
+- Frontend static scan: no eval(), new Function(), or document.write() found; 89 innerHTML assignments and 3 insertAdjacentHTML calls remain for contextual XSS review. This count is not a vulnerability count and does not certify every sink as safe.
+- No CSP meta policy was forced: the static app has extensive inline scripts/styles and depends on external services; a rushed restrictive policy could break authentication and app features. GitHub Pages response headers need hosting-level configuration, not HTML meta tags.
 
 ## Required configuration / remaining
 1. Turnstile is NOT active yet: the frontend site key is blank and Supabase Auth CAPTCHA protection has not been confirmed enabled. Create a Cloudflare Turnstile widget, put its Site Key in the frontend, then enable Supabase Auth CAPTCHA with the Secret Key in Authentication > Bot and Abuse Protection. Never put the Secret Key in HTML or GitHub.
