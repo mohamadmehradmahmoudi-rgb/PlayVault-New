@@ -2470,39 +2470,213 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
 <script id="pv2645-floating-assistant">
 (()=>{
  if(document.getElementById('pv2645-floatbot'))return;
- const root=document.createElement('section');root.id='pv2645-floatbot';root.innerHTML=`
- <div id="pv2645-floatbot-panel" hidden role="dialog" aria-label="دستیار هوشمند PlayVault">
-  <div class="pv2645-bot-head"><strong>🤖 دستیار PlayVault</strong><small>گفت‌وگوی هوشمند</small><button type="button" id="pv2645-bot-close" aria-label="بستن">×</button></div>
-  <div id="pv2645-bot-messages" aria-live="polite"><div class="pv2645-bot-msg ai">سلام! من دستیار PlayVault هستم. سؤالت را درباره سایت، بازی‌ها یا امکاناتش بنویس.</div></div>
-  <div id="pv2645-bot-status">برای پاسخ هوشمند، ورود به حساب و استقرار تابع playvault-ai لازم است.</div>
-  <form id="pv2645-bot-form"><input id="pv2645-bot-input" maxlength="2000" autocomplete="off" placeholder="پیامت را بنویس…"><button type="submit">ارسال</button></form>
- </div>
- <button id="pv2645-floatbot-toggle" type="button" aria-expanded="false"><span class="pv2645-bot-icon">🤖</span><span>دستیار PlayVault</span></button>`;
+ const root=document.createElement('section');root.id='pv2645-floatbot';
+ const style=document.createElement('style');
+ style.textContent=[
+ '#pv2645-floatbot{font-family:inherit}',
+ '#pv2645-floatbot-panel{width:min(440px,calc(100vw - 24px));height:min(690px,calc(100dvh - 105px));background:var(--panel,#101116);border:1px solid #8b5cf688;border-radius:22px;box-shadow:0 24px 80px #000b;overflow:hidden}',
+ '.pv3-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(120deg,#17151f,#252038);color:#fff}',
+ '.pv3-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#a78bfa 30%,#5b21b6 72%);box-shadow:0 0 22px #8b5cf6aa;animation:pv3pulse 3s ease-in-out infinite}',
+ '@keyframes pv3pulse{50%{transform:scale(1.08);box-shadow:0 0 32px #8b5cf6dd}}',
+ '.pv3-headcopy{display:flex;flex-direction:column;gap:2px}.pv3-headcopy small{opacity:.75;font-size:10px}',
+ '.pv3-headactions{margin-right:auto;display:flex;gap:5px}.pv3-headactions button,.pv3-tool,.pv3-action{border:1px solid var(--line,#444);border-radius:9px;background:var(--panel2,#20212a);color:var(--text,#fff);padding:7px 9px;cursor:pointer;font-size:11px}',
+ '.pv3-headactions button{background:#ffffff18;color:white;border-color:#ffffff30;font-size:16px}',
+ '#pv2645-bot-messages{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}',
+ '.pv3-message{max-width:92%;display:flex;flex-direction:column;gap:5px}.pv3-message.user{align-self:flex-end}.pv3-message.assistant{align-self:flex-start}',
+ '.pv3-bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:13px;padding:11px 13px;border:1px solid var(--line,#444);border-radius:15px;background:var(--panel2,#20212a);color:var(--text,#fff)}',
+ '.pv3-message.user .pv3-bubble{background:#33265a;border-color:#8b5cf688;color:#fff}.pv3-actions{display:flex;gap:5px;flex-wrap:wrap}.pv3-action{font-size:10px;padding:4px 7px}',
+ '.pv3-sources{display:flex;flex-wrap:wrap;gap:6px}.pv3-sources a{font-size:10px;color:#a78bfa;text-decoration:underline;overflow-wrap:anywhere}',
+ '.pv3-tools{display:flex;gap:6px;flex-wrap:wrap;padding:9px 10px 4px;border-top:1px solid var(--line,#444)}.pv3-tool.active{background:#6d28d9;color:#fff;border-color:#8b5cf6}',
+ '.pv3-tool:disabled{opacity:.5;cursor:not-allowed}.pv3-panels{padding:0 10px}.pv3-panel{border:1px solid var(--line,#444);border-radius:12px;padding:10px;margin:6px 0;background:var(--panel2,#20212a);max-height:180px;overflow:auto}.pv3-panel[hidden]{display:none!important}',
+ '.pv3-history-item{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line,#444)}.pv3-history-item:last-child{border:0}.pv3-history-item>button:first-child{flex:1;text-align:right;background:none;border:0;color:var(--text,#fff);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}',
+ '.pv3-memory textarea{width:100%;min-height:72px;background:var(--bg,#111);color:var(--text,#fff);border:1px solid var(--line,#444);border-radius:9px;padding:8px;resize:vertical}',
+ '.pv3-memory label{display:flex;gap:7px;align-items:center;font-size:12px;margin-bottom:8px}',
+ '.pv3-composer{display:flex;gap:7px;align-items:end;padding:10px;border-top:1px solid var(--line,#444)}#pv2645-bot-input{flex:1;min-width:0;max-height:110px;resize:vertical;border:1px solid var(--line,#444);border-radius:12px;padding:10px;background:var(--panel2,#20212a);color:var(--text,#fff);font:inherit;font-size:13px}',
+ '.pv3-send,.pv3-stop{border:0;border-radius:11px;padding:10px 12px;background:#6d28d9;color:#fff;font-weight:700;cursor:pointer}.pv3-stop{background:#9f1239}.pv3-meta{font-size:10px;color:var(--muted,#aaa);padding:0 12px 8px;min-height:18px}',
+ '#pv2645-floatbot-toggle{background:linear-gradient(120deg,#17151f,#6d28d9)!important;border:1px solid #a78bfa!important;box-shadow:0 10px 28px #5b21b666!important}',
+ '@media(max-width:760px){#pv2645-floatbot-panel{width:calc(100vw - 16px);height:min(620px,calc(100dvh - 96px));bottom:calc(78px + env(safe-area-inset-bottom))!important}}',
+ '@media(prefers-reduced-motion:reduce){.pv3-orb{animation:none}}'
+ ].join('');
+ document.head.appendChild(style);
+ root.innerHTML='<div id="pv2645-floatbot-panel" hidden role="dialog" aria-label="دستیار هوشمند PlayVault" aria-modal="false">'+
+ '<div class="pv3-head"><div class="pv3-orb" aria-hidden="true">✦</div><div class="pv3-headcopy"><strong>PlayVault AI</strong><small>دستیار هوشمند · V3</small></div><div class="pv3-headactions"><button type="button" id="pv3-close" aria-label="بستن">×</button></div></div>'+
+ '<div id="pv2645-bot-messages" aria-live="polite"></div>'+
+ '<div class="pv3-tools">'+
+ '<button type="button" class="pv3-tool" id="pv3-new">＋ چت جدید</button><button type="button" class="pv3-tool" id="pv3-history">تاریخچه</button><button type="button" class="pv3-tool" id="pv3-memory">حافظه</button>'+
+ '<button type="button" class="pv3-tool" id="pv3-file">📎 فایل</button><button type="button" class="pv3-tool" id="pv3-image">🖼️ تصویر</button><button type="button" class="pv3-tool" id="pv3-web" aria-pressed="false">🌐 وب</button><button type="button" class="pv3-tool" id="pv3-mic">🎙️ گفتار</button><button type="button" class="pv3-tool" id="pv3-speech">🔊 خواندن: خاموش</button>'+
+ '<select id="pv3-model" class="pv3-tool" aria-label="مدل پاسخ"><option value="auto">مدل خودکار</option><option value="fast">مدل سریع</option><option value="strong">مدل قدرتمند</option></select>'+
+ '</div>'+
+ '<div class="pv3-panels"><div id="pv3-history-panel" class="pv3-panel" hidden><div id="pv3-history-list">در حال بارگذاری…</div></div>'+
+ '<div id="pv3-memory-panel" class="pv3-panel pv3-memory" hidden><label><input id="pv3-memory-enabled" type="checkbox"> حافظه شخصی فعال باشد</label><textarea id="pv3-memory-text" maxlength="4000" placeholder="اطلاعاتی که می‌خواهی دستیار در گفت‌وگوهای بعدی به خاطر بسپارد…"></textarea><button type="button" class="pv3-tool active" id="pv3-memory-save">ذخیره تنظیمات حافظه</button><span id="pv3-memory-status" class="pv3-meta"></span></div>'+
+ '<div id="pv3-attachment-status" class="pv3-meta"></div></div>'+
+ '<div id="pv2645-bot-status" class="pv3-meta">برای استفاده از دستیار وارد حساب شو.</div>'+
+ '<form id="pv2645-bot-form" class="pv3-composer"><textarea id="pv2645-bot-input" rows="2" maxlength="3000" autocomplete="off" placeholder="پیامت را بنویس… (Ctrl + Enter برای ارسال)"></textarea><button type="submit" class="pv3-send" id="pv3-send">ارسال</button><button type="button" class="pv3-stop" id="pv3-stop" hidden>توقف</button></form>'+
+ '<input id="pv3-file-input" type="file" accept=".txt,.md,.csv,.json,.pdf,.docx,text/plain,text/markdown,text/csv,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>'+
+ '<input id="pv3-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>'+
+ '</div><button id="pv2645-floatbot-toggle" type="button" aria-expanded="false"><span class="pv2645-bot-icon">✦</span><span>PlayVault AI</span></button>';
  document.body.appendChild(root);
- const panel=root.querySelector('#pv2645-floatbot-panel'),toggle=root.querySelector('#pv2645-floatbot-toggle'),messages=root.querySelector('#pv2645-bot-messages'),input=root.querySelector('#pv2645-bot-input'),status=root.querySelector('#pv2645-bot-status');
- let history=[];
- const scrollToLatest=()=>{requestAnimationFrame(()=>{const last=messages.lastElementChild;messages.scrollTo({top:messages.scrollHeight,behavior:'smooth'});if(last&&typeof last.scrollIntoView==='function')last.scrollIntoView({block:'end',behavior:'smooth'});});};
- const add=(text,role='ai')=>{const el=document.createElement('div');el.className='pv2645-bot-msg '+role;el.textContent=String(text||'');messages.appendChild(el);scrollToLatest();if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>scrollToLatest());ro.observe(el);el.addEventListener('animationend',()=>ro.disconnect(),{once:true});}};
- const showTyping=()=>{const el=document.createElement('div');el.className='pv2645-bot-msg ai pv2645-bot-typing';el.setAttribute('role','status');el.innerHTML='<span>مشاور در حال نوشتن</span><span class="pv2645-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(el);scrollToLatest();return el;};
- const open=(v)=>{panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));if(v)input.focus();};
- toggle.addEventListener('click',()=>open(panel.hidden));root.querySelector('#pv2645-bot-close').addEventListener('click',()=>open(false));const dockBot=document.getElementById('pv2646-dock-bot');if(dockBot)dockBot.addEventListener('click',()=>open(panel.hidden));
- root.querySelector('#pv2645-bot-form').addEventListener('submit',async e=>{
-  e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';add(q,'user');history.push({role:'user',content:q});history=history.slice(-10);status.textContent='در حال دریافت پاسخ…';const typing=showTyping();
+ const $=id=>root.querySelector('#'+id);
+ const panel=$('pv2645-floatbot-panel'),toggle=$('pv2645-floatbot-toggle'),messagesEl=$('pv2645-bot-messages'),input=$('pv2645-bot-input'),status=$('pv2645-bot-status');
+ let history=[],conversationId=null,pendingImage='',pendingFileText='',pendingFileName='',webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false;
+ const scroll=()=>requestAnimationFrame(()=>{messagesEl.scrollTop=messagesEl.scrollHeight;});
+ const open=v=>{panel.hidden=!v;toggle.setAttribute('aria-expanded',String(v));if(v)input.focus();};
+ const safeUrl=url=>{try{const u=new URL(url);return u.protocol==='https:'?u.href:''}catch{return ''}};
+ function renderMessage(item,index){
+  const wrap=document.createElement('article');wrap.className='pv3-message '+(item.role==='user'?'user':'assistant');
+  const bubble=document.createElement('div');bubble.className='pv3-bubble';bubble.textContent=String(item.content||'');wrap.appendChild(bubble);
+  if(item.role==='assistant'&&index===history.length-1&&lastSources.length){
+   const links=document.createElement('div');links.className='pv3-sources';
+   lastSources.forEach(source=>{const href=safeUrl(source.url);if(!href)return;const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.title||'منبع';links.appendChild(a);});
+   if(links.childElementCount)wrap.appendChild(links);
+  }
+  const actions=document.createElement('div');actions.className='pv3-actions';
+  if(item.role==='user'){
+   const edit=document.createElement('button');edit.type='button';edit.className='pv3-action';edit.textContent='ویرایش';edit.addEventListener('click',()=>{input.value=item.content;history=history.slice(0,index);editing=true;renderAll();input.focus();});actions.appendChild(edit);
+  }else{
+   const copy=document.createElement('button');copy.type='button';copy.className='pv3-action';copy.textContent='کپی';copy.addEventListener('click',()=>navigator.clipboard?.writeText(item.content).then(()=>status.textContent='پاسخ کپی شد.').catch(()=>status.textContent='کپی در این مرورگر در دسترس نیست.'));actions.appendChild(copy);
+   const read=document.createElement('button');read.type='button';read.className='pv3-action';read.textContent='بلندخوانی';read.addEventListener('click',()=>speak(item.content));actions.appendChild(read);
+   if(index===history.length-1){const regen=document.createElement('button');regen.type='button';regen.className='pv3-action';regen.textContent='تولید مجدد';regen.addEventListener('click',regenerate);actions.appendChild(regen);}
+  }
+  wrap.appendChild(actions);messagesEl.appendChild(wrap);
+ }
+ function renderAll(){
+  messagesEl.replaceChildren();
+  if(!history.length){const welcome=document.createElement('div');welcome.className='pv3-message assistant';const b=document.createElement('div');b.className='pv3-bubble';b.textContent='سلام! من PlayVault AI هستم. می‌توانی سؤال بپرسی، تصویر یا فایل بفرستی، از وب جست‌وجو کنی یا با صدا صحبت کنی.';welcome.appendChild(b);messagesEl.appendChild(welcome);}
+  history.forEach(renderMessage);scroll();
+ }
+ async function ensureSession(){
+  if(typeof pvInit==='function'&&!pvSupabase)pvInit();
+  if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');
+  const {data,error}=await pvSupabase.auth.getSession();if(error)throw error;
+  if(!data?.session)throw Error('برای استفاده از دستیار ابتدا وارد حساب شو.');
+  return data.session;
+ }
+ async function loadHistory(){
+  const list=$('pv3-history-list');list.textContent='در حال بارگذاری…';
+  try{await ensureSession();const {data,error}=await pvSupabase.rpc('pv_ai_list_conversations',{p_limit:30});if(error)throw error;
+   list.replaceChildren();if(!Array.isArray(data)||!data.length){list.textContent='هنوز گفت‌وگویی ذخیره نشده است.';return;}
+   data.forEach(item=>{
+    const row=document.createElement('div');row.className='pv3-history-item';
+    const openBtn=document.createElement('button');openBtn.type='button';openBtn.textContent=(item.title||'گفت‌وگو')+' · '+(item.message_count||0)+' پیام';openBtn.addEventListener('click',()=>loadConversation(item.id));
+    const rename=document.createElement('button');rename.type='button';rename.className='pv3-action';rename.textContent='نام';rename.addEventListener('click',async()=>{const title=prompt('نام جدید گفت‌وگو:',item.title||'');if(!title)return;const {error}=await pvSupabase.rpc('pv_ai_rename_conversation',{p_id:item.id,p_title:title});if(error){status.textContent='تغییر نام انجام نشد.';return;}loadHistory();});
+    const del=document.createElement('button');del.type='button';del.className='pv3-action';del.textContent='حذف';del.addEventListener('click',async()=>{if(!confirm('این گفت‌وگو و پیام‌هایش حذف شود؟'))return;const {error}=await pvSupabase.rpc('pv_ai_delete_conversation',{p_id:item.id});if(error){status.textContent='حذف گفت‌وگو انجام نشد.';return;}if(conversationId===item.id){conversationId=null;history=[];renderAll();}loadHistory();});
+    row.append(openBtn,rename,del);list.appendChild(row);
+   });
+  }catch(e){list.textContent=e?.message||'بارگذاری تاریخچه انجام نشد.';}
+ }
+ async function loadConversation(id){
+  try{await ensureSession();const {data,error}=await pvSupabase.rpc('pv_ai_get_conversation',{p_id:id});if(error)throw error;
+   conversationId=data.id;history=Array.isArray(data.messages)?data.messages:[];lastSources=[];renderAll();$('pv3-history-panel').hidden=true;status.textContent='گفت‌وگو بارگذاری شد.';
+  }catch(e){status.textContent=e?.message||'گفت‌وگو بارگذاری نشد.';}
+ }
+ async function loadMemory(){
+  try{await ensureSession();const {data,error}=await pvSupabase.rpc('pv_ai_get_context',{p_conversation_id:conversationId});if(error)throw error;
+   $('pv3-memory-enabled').checked=!!data.memory_enabled;$('pv3-memory-text').value=data.memory_text||'';$('pv3-memory-status').textContent='حافظه فقط برای همین حساب ذخیره می‌شود.';
+  }catch(e){$('pv3-memory-status').textContent=e?.message||'خواندن حافظه انجام نشد.';}
+ }
+ async function saveMemory(){
+  try{await ensureSession();const enabled=$('pv3-memory-enabled').checked;const text=$('pv3-memory-text').value;
+   const {error}=await pvSupabase.rpc('pv_ai_update_memory',{p_memory_text:enabled?text:'',p_enabled:enabled});if(error)throw error;
+   $('pv3-memory-status').textContent=enabled?'حافظه ذخیره و فعال شد.':'حافظه غیرفعال شد و متن آن پاک شد.';
+  }catch(e){$('pv3-memory-status').textContent=e?.message||'ذخیره حافظه انجام نشد.';}
+ }
+ function speak(text){
+  if(!('speechSynthesis' in window)){status.textContent='بلندخوانی در این مرورگر پشتیبانی نمی‌شود.';return;}
+  speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang=/[\u0600-\u06FF]/.test(text)?'fa-IR':'en-US';utterance.rate=1; speechSynthesis.speak(utterance);
+ }
+ function updateAttachments(){
+  const parts=[];if(pendingImage)parts.push('تصویر آماده ارسال');if(pendingFileText)parts.push('فایل: '+pendingFileName);
+  $('pv3-attachment-status').textContent=parts.join(' · ');
+ }
+ async function loadScript(src){
+  return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+ }
+ async function extractFile(file){
+  if(!file||file.size>6*1024*1024)throw Error('حجم فایل باید حداکثر ۶ مگابایت باشد.');
+  const name=file.name||'file';
+  if(/\.pdf$/i.test(name)||file.type==='application/pdf'){
+   const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+   pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+   const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;let out='';
+   for(let p=1;p<=Math.min(pdf.numPages,12);p++){const page=await pdf.getPage(p);const tc=await page.getTextContent();out+='\\n'+tc.items.map(x=>x.str||'').join(' ');}
+   return out.slice(0,18000);
+  }
+  if(/\.docx$/i.test(name)){
+   if(!window.mammoth)await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+   const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return String(result.value||'').slice(0,18000);
+  }
+  if(/\.(txt|md|csv|json)$/i.test(name)||/^text\/|application\/json/.test(file.type))return (await file.text()).slice(0,18000);
+  throw Error('این نوع فایل پشتیبانی نمی‌شود. PDF، DOCX، TXT، MD، CSV یا JSON انتخاب کن.');
+ }
+ async function attachImage(file){
+  if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('فقط PNG، JPG و WebP پشتیبانی می‌شوند.');
+  if(file.size>4*1024*1024)throw Error('حجم تصویر باید حداکثر ۴ مگابایت باشد.');
+  pendingImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('خواندن تصویر ناموفق بود.'));reader.readAsDataURL(file);});
+  updateAttachments();
+ }
+ async function requestAnswer(){
+  if(!history.length||history[history.length-1].role!=='user')return;
+  const session=await ensureSession();
+  const body={messages:history.slice(-10),conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$('pv3-model').value};
+  controller=new AbortController();$('pv3-stop').hidden=false;$('pv3-send').disabled=true;status.textContent='در حال فکرکردن و آماده‌سازی پاسخ…';
   try{
-   if(typeof pvInit==='function'&&!pvSupabase)pvInit();
-   if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');
-   const {data:sessionData,error:sessionError}=await pvSupabase.auth.getSession();
-   if(sessionError)throw sessionError;
-   if(!sessionData?.session)throw Error('برای استفاده از دستیار هوشمند، ابتدا وارد حساب شو.');
-   const {data,error}=await pvSupabase.functions.invoke('playvault-ai',{body:{messages:history}});
-   if(error)throw error;
-   const answer=data?.answer||data?.reply||data?.message;
-   if(typeof answer!=='string'||!answer.trim())throw Error('تابع playvault-ai پاسخ قابل‌خواندن برنگرداند.');
-   add(answer,'ai');history.push({role:'assistant',content:answer});history=history.slice(-10);status.textContent='پاسخ از تابع هوش مصنوعی دریافت شد.';
-  }catch(err){const m=err?.message||'خطای نامشخص';add('پاسخ دریافت نشد: '+m,'ai');status.textContent='بررسی کن تابع playvault-ai در Supabase با همین نام Deploy شده باشد.';}
-  finally{typing.remove();scrollToLatest();}
+   const response=await fetch('https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-ai',{
+    method:'POST',signal:controller.signal,
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_'},
+    body:JSON.stringify(body)
+   });
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(data.error||'درخواست ناموفق بود.');
+   conversationId=data.conversation_id||conversationId;
+   history.push({role:'assistant',content:data.answer||'پاسخی دریافت نشد.'});
+   lastSources=Array.isArray(data.sources)?data.sources:[];
+   renderAll();
+   const tier=data.model_tier==='vision'?'بینایی':data.model_tier==='complex'?'قدرتمند':'سریع';
+   status.textContent='پاسخ آماده شد · مدل '+tier+(data.knowledge_mode==='vector'?' · جست‌وجوی معنایی':'')+(data.web_search_used?' · جست‌وجوی وب':'');
+   if(speakReplies)speak(data.answer||'');
+   pendingImage='';pendingFileText='';pendingFileName='';updateAttachments();
+  }catch(e){
+   if(e?.name==='AbortError'){status.textContent='درخواست از سمت رابط متوقف شد. ممکن است پردازش سمت سرور فوراً متوقف نشود.';}
+   else{status.textContent=e?.message||'خطای نامشخص';}
+  }finally{controller=null;$('pv3-stop').hidden=true;$('pv3-send').disabled=false;scroll();}
+ }
+ async function regenerate(){
+  if(controller)return;
+  if(history.length&&history[history.length-1].role==='assistant')history.pop();
+  if(!history.length||history[history.length-1].role!=='user'){status.textContent='پیامی برای تولید مجدد پیدا نشد.';return;}
+  renderAll();await requestAnswer();
+ }
+ $('pv2645-bot-form').addEventListener('submit',async e=>{
+  e.preventDefault();const q=input.value.trim();if(!q||controller)return;
+  input.value='';history.push({role:'user',content:q});renderAll();
+  await requestAnswer();
  });
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('pv2645-bot-form').requestSubmit();}});
+ $('pv3-stop').addEventListener('click',()=>{if(controller)controller.abort();});
+ $('pv3-new').addEventListener('click',()=>{conversationId=null;history=[];lastSources=[];pendingImage='';pendingFileText='';pendingFileName='';updateAttachments();renderAll();status.textContent='گفت‌وگوی تازه آماده است.';});
+ $('pv3-history').addEventListener('click',()=>{const box=$('pv3-history-panel');box.hidden=!box.hidden;if(!box.hidden)loadHistory();});
+ $('pv3-memory').addEventListener('click',()=>{const box=$('pv3-memory-panel');box.hidden=!box.hidden;if(!box.hidden)loadMemory();});
+ $('pv3-memory-save').addEventListener('click',saveMemory);
+ $('pv3-file').addEventListener('click',()=>$('pv3-file-input').click());
+ $('pv3-image').addEventListener('click',()=>$('pv3-image-input').click());
+ $('pv3-file-input').addEventListener('change',async e=>{try{const file=e.target.files?.[0];if(!file)return;status.textContent='در حال استخراج متن فایل…';pendingFileText=await extractFile(file);pendingFileName=file.name;updateAttachments();status.textContent='فایل آماده تحلیل است؛ پرسشت را بنویس.';}catch(err){status.textContent=err?.message||'خواندن فایل انجام نشد.';}finally{e.target.value='';}});
+ $('pv3-image-input').addEventListener('change',async e=>{try{const file=e.target.files?.[0];if(!file)return;status.textContent='در حال آماده‌سازی تصویر…';await attachImage(file);status.textContent='تصویر آماده تحلیل است؛ پرسشت را بنویس.';}catch(err){status.textContent=err?.message||'خواندن تصویر انجام نشد.';}finally{e.target.value='';}});
+ $('pv3-web').addEventListener('click',()=>{webEnabled=!webEnabled;$('pv3-web').classList.toggle('active',webEnabled);$('pv3-web').setAttribute('aria-pressed',String(webEnabled));status.textContent=webEnabled?'جست‌وجوی وب درخواست می‌شود؛ فعال‌بودن کلید Tavily در سرور لازم است.':'جست‌وجوی وب خاموش شد.';});
+ $('pv3-speech').addEventListener('click',()=>{speakReplies=!speakReplies;$('pv3-speech').textContent=speakReplies?'🔊 خواندن: روشن':'🔊 خواندن: خاموش';if(!speakReplies&&'speechSynthesis'in window)speechSynthesis.cancel();});
+ $('pv3-mic').addEventListener('click',()=>{
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از ورودی صوتی صفحه‌کلید استفاده کن.';return;}
+  if(recognition){recognition.stop();recognition=null;$('pv3-mic').classList.remove('active');return;}
+  recognition=new Speech();recognition.lang='fa-IR';recognition.interimResults=true;recognition.continuous=false;
+  recognition.onresult=e=>{let text='';for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;input.value=text;};
+  recognition.onerror=()=>{status.textContent='تشخیص گفتار ناموفق بود یا مجوز میکروفون داده نشد.';};
+  recognition.onend=()=>{recognition=null;$('pv3-mic').classList.remove('active');};
+  $('pv3-mic').classList.add('active');status.textContent='در حال شنیدن…';try{recognition.start();}catch(e){status.textContent='شروع میکروفون ممکن نشد.';}
+ });
+ toggle.addEventListener('click',()=>open(panel.hidden));$('pv3-close').addEventListener('click',()=>open(false));
+ const dockBot=document.getElementById('pv2646-dock-bot');if(dockBot)dockBot.addEventListener('click',()=>open(panel.hidden));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)open(false);});
+ renderAll();
 })();
 </script>
 
