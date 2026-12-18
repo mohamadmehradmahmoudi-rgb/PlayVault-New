@@ -1,0 +1,71 @@
+name: Publish PlayVault release announcements
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the published release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Validate curated public changelog
+        id: manifest
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          FILE="release-notes/${RELEASE_TAG}.json"
+          if [ ! -f "$FILE" ]; then
+            echo "Missing $FILE. Add a curated release manifest before publishing the GitHub release."
+            exit 1
+          fi
+          python - "$FILE" "$RELEASE_TAG" > /tmp/playvault-release.json <<'PY'
+          import json, re, sys
+          path, tag = sys.argv[1], sys.argv[2]
+          with open(path, encoding="utf-8") as f:
+              data = json.load(f)
+          allowed = {"version", "title", "summary", "visual_changes", "features_added", "features_removed", "bug_fixes"}
+          if set(data) - allowed:
+              raise SystemExit("Unsupported fields found. Only user-visible UI/features/bug-fix fields are allowed.")
+          expected = tag[1:] if tag.startswith("v") else tag
+          version = str(data.get("version", "")).strip()
+          if version not in {tag, expected}:
+              raise SystemExit("Manifest version must match the published Git tag.")
+          data["version"] = tag
+          if not str(data.get("title", "")).strip():
+              raise SystemExit("A release title is required.")
+          if not str(data.get("summary", "")).strip():
+              raise SystemExit("A short release summary is required.")
+          for key in ("visual_changes", "features_added", "features_removed", "bug_fixes"):
+              value = data.get(key, [])
+              if not isinstance(value, list) or len(value) > 10 or any(not isinstance(x, str) or not x.strip() or len(x) > 180 for x in value):
+                  raise SystemExit(f"{key} must be a list of up to 10 short text items.")
+              data[key] = [x.strip() for x in value]
+          if not any(data[k] for k in ("visual_changes", "features_added", "features_removed", "bug_fixes")):
+              raise SystemExit("At least one user-visible change is required.")
+          print(json.dumps(data, ensure_ascii=False))
+          PY
+
+      - name: Send announcement to PlayVault
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          SUPABASE_URL: https://cjtfzplxfbyqhqtwwjlv.supabase.co
+        run: |
+          set -euo pipefail
+          if [ -z "$PLAYVAULT_RELEASE_SECRET" ]; then
+            echo "Add PLAYVAULT_RELEASE_SECRET to GitHub Actions secrets."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/functions/v1/playvault-release-announcer" \
+            -H "Content-Type: application/json" \
+            -H "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
+            --data-binary @/tmp/playvault-release.json
