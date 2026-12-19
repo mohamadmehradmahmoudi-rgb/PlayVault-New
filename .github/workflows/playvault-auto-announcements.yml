@@ -31,11 +31,11 @@ jobs:
         with:
           script: |
             const commit = context.payload.head_commit || {};
-            const message = String(commit.message || 'به‌روزرسانی PlayVault').split('\\n')[0].trim().slice(0, 120);
+            const message = String(commit.message || 'به‌روزرسانی PlayVault').split('\n')[0].trim().slice(0, 120);
             const files = [...new Set([...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])])].slice(0, 30);
             const removed = new Set(commit.removed || []);
-            const visual = files.filter(p => /\\.(css|svg|png|jpe?g|webp|ico)$/i.test(p));
-            const code = files.filter(p => /\\.(html|js|json)$/i.test(p) && !removed.has(p));
+            const visual = files.filter(p => /\.(css|svg|png|jpe?g|webp|ico)$/i.test(p));
+            const code = files.filter(p => /\.(html|js|json)$/i.test(p) && !removed.has(p));
             const deleted = files.filter(p => removed.has(p));
             const bugFix = /fix|bug|رفع.?اشکال|اصلاح.?باگ/i.test(message);
             const feature = /feat|feature|add|new|قابلیت|امکان|افزودن/i.test(message);
