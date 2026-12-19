@@ -118,7 +118,7 @@ main{grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;max-width:none}as
  <div class="note" id="authNote">برای استفاده از چت‌بات باید وارد حساب PlayVault شده باشی. نشست ورود سایت در همین مرورگر استفاده می‌شود.</div>
 </aside>
 <section class="chat">
- <div class="chat-top"><div><strong id="chatTitle">گفت‌وگوی جدید</strong><br><small id="status">در حال بررسی اتصال حساب…</small></div><small id="sessionState">آماده‌سازی…</small></div>
+ <div class="chat-top"><div><strong id="chatTitle">گفت‌وگوی جدید</strong><br><small id="status">در حال بررسی اتصال حساب…</small></div><div class="chat-top-actions"><button class="secondary" id="shareChatBtn" type="button">اشتراک‌گذاری گفتگو</button><small id="sessionState">آماده‌سازی…</small></div></div>
  <div class="messages" id="messages" aria-live="polite">
   <div class="welcome" id="welcome"><div class="welcome-orb">✦</div><h1>سلام! من PlayVault AI هستم</h1><p>سؤالت را بنویس، فایل یا تصویر بفرست، با صدا صحبت کن یا جست‌وجوی وب را روشن کن. ابتدا OpenAI پاسخ می‌دهد؛ در صورت خطا Groq و در نهایت پشتیبان مستقل دانش PlayVault فعال می‌شود.</p></div>
  </div>
@@ -141,7 +141,7 @@ const SUPABASE_KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/playvault-ai";
 const $=id=>document.getElementById(id);
 let providerNoticeTimer=null;function showProviderNotice(title,detail){const box=document.getElementById("providerNotice");if(!box)return;document.getElementById("providerNoticeTitle").textContent=title;document.getElementById("providerNoticeText").textContent=detail;box.classList.add("show");clearTimeout(providerNoticeTimer);providerNoticeTimer=setTimeout(()=>box.classList.remove("show"),6500);}
-let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[];
+let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[],allowUnload=false;
 const messages=$("messages"),prompt=$("prompt"),status=$("status");
  const sidebar=$("sidebarToggle"),sidePanel=document.querySelector("aside"),scrim=$("sidebarScrim");
  function toggleSidebar(open){if(!sidePanel||!scrim||!sidebar)return;sidePanel.classList.toggle("open",open);scrim.classList.toggle("show",open);sidebar.setAttribute("aria-expanded",String(open));}
@@ -151,7 +151,7 @@ const messages=$("messages"),prompt=$("prompt"),status=$("status");
 function setStatus(t){status.textContent=String(t||"");}
 function showSaveDialog(next){exitContinuation=typeof next==="function"?next:null;$("saveModal").hidden=false;$("keepChat").focus();}
 function closeSaveDialog(){$("saveModal").hidden=true;}
-async function finishSaveChoice(keep){const next=exitContinuation;exitContinuation=null;try{if(keep){if(conversationId){setStatus("گفتگو در تاریخچهٔ حساب نگه داشته شد.");}else if(history.length){localStorage.setItem("pv_ai_saved_draft",JSON.stringify({messages:history,created_at:new Date().toISOString()}));setStatus("پیش‌نویس گفتگو در همین مرورگر ذخیره شد.");}}else{if(conversationId){await ensureSession();const r=await client.rpc("pv_ai_delete_conversation",{p_id:conversationId});if(r.error)throw r.error;}localStorage.removeItem("pv_ai_saved_draft");setStatus("گفتگو ذخیره نشد.");}}catch(e){setStatus(e&&e.message?e.message:"ذخیره‌سازی انجام نشد.");return;}closeSaveDialog();if(next)next();}
+async function finishSaveChoice(keep){const next=exitContinuation;exitContinuation=null;try{if(keep){if(conversationId){setStatus("گفتگو در تاریخچهٔ حساب نگه داشته شد.");}else if(history.length){localStorage.setItem("pv_ai_saved_draft",JSON.stringify({messages:history,created_at:new Date().toISOString()}));setStatus("پیش‌نویس گفتگو در همین مرورگر ذخیره شد.");}}else{if(conversationId){await ensureSession();const r=await client.rpc("pv_ai_delete_conversation",{p_id:conversationId});if(r.error)throw r.error;}localStorage.removeItem("pv_ai_saved_draft");setStatus("گفتگو ذخیره نشد.");}}catch(e){setStatus(e&&e.message?e.message:"ذخیره‌سازی انجام نشد.");return;}closeSaveDialog();if(next){allowUnload=true;next();}}
 $("keepChat").addEventListener("click",()=>finishSaveChoice(true));$("discardChat").addEventListener("click",()=>finishSaveChoice(false));
 $("saveModal").addEventListener("click",e=>{if(e.target.id==="saveModal")closeSaveDialog();});
 function startFreshChat(){conversationId=null;history=[];lastSources=[];pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();$("chatTitle").textContent="گفت‌وگوی جدید";renderAll();setStatus("گفت‌وگوی تازه آماده است.");}
@@ -297,6 +297,7 @@ $("stopBtn").addEventListener("click",()=>{if(controller)controller.abort();});
 $("newChat").addEventListener("click",()=>{if(history.length)showSaveDialog(startFreshChat);else startFreshChat();});
 $("historyBtn").addEventListener("click",()=>{const p=$("historyPanel");p.hidden=!p.hidden;if(!p.hidden)loadHistory();});
 $("historySearch").addEventListener("input",renderHistoryList);
+$("shareChatBtn").addEventListener("click",async()=>{const text=history.map(m=>(m.role==="user"?"شما: ":"PlayVault AI: ")+m.content).join("\n\n");if(!text){setStatus("گفتگویی برای اشتراک‌گذاری وجود ندارد.");return;}try{if(navigator.share)await navigator.share({title:"گفتگوی PlayVault AI",text});else{await navigator.clipboard.writeText(text);setStatus("متن گفتگو کپی شد.");}}catch(_){}});
 $("backLink").addEventListener("click",e=>{if(!history.length)return;e.preventDefault();showSaveDialog(()=>{window.location.href="index.html";});});
 $("memoryBtn").addEventListener("click",()=>{const p=$("memoryPanel");p.hidden=!p.hidden;if(!p.hidden)loadMemory();});
 $("saveMemory").addEventListener("click",saveMemory);
@@ -325,7 +326,7 @@ $("indexBtn").addEventListener("click",async()=>{
  catch(e){$("sessionState").textContent="ورود لازم است";setStatus(e.message);$("authNote").textContent="برای استفاده از دستیار، ابتدا از صفحه اصلی PlayVault وارد حساب شو."; }
 })();
 renderAll();
-window.addEventListener("beforeunload",e=>{if(history.length){e.preventDefault();e.returnValue="";}});
+window.addEventListener("beforeunload",e=>{if(history.length&&!allowUnload){e.preventDefault();e.returnValue="";}});
 })();
 </script>
 </body></html>
