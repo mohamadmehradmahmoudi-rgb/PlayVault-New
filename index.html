@@ -3487,7 +3487,7 @@ html.pv-page-suspended *,body.pv-page-suspended *{animation-play-state:paused!im
  const animatedSelector='.hero-art,.hero-art .orbit,.hero-art .floating,#pv253-particles,.pv78-cursor-glow,.pv84-ripple,.pv253-reveal,[data-pv-animate]';
  const imageSelector='img:not([loading="eager"])';
  let observer=null,mutation=null,scanQueued=false;
- function setSuspended(){const hidden=doc.hidden||!doc.hasFocus?.();html.classList.toggle('pv-page-suspended',!!hidden);body?.classList.toggle('pv-page-suspended',!!hidden);}
+ let windowFocused=true;function setSuspended(){const hidden=doc.hidden||!windowFocused;html.classList.toggle('pv-page-suspended',!!hidden);body?.classList.toggle('pv-page-suspended',!!hidden);}
  function watchElement(el){
   if(!(el instanceof Element))return;
   if(el.matches(animatedSelector)&&observer)observer.observe(el);
@@ -3506,8 +3506,8 @@ html.pv-page-suspended *,body.pv-page-suspended *{animation-play-state:paused!im
  doc.addEventListener('visibilitychange',setSuspended,{passive:true});
  window.addEventListener('pagehide',()=>{html.classList.add('pv-page-suspended');body.classList.add('pv-page-suspended');},{passive:true});
  window.addEventListener('pageshow',setSuspended,{passive:true});
- window.addEventListener('focus',setSuspended,{passive:true});
- window.addEventListener('blur',setSuspended,{passive:true});
+ window.addEventListener('focus',()=>{windowFocused=true;setSuspended();},{passive:true});
+ window.addEventListener('blur',()=>{windowFocused=false;setSuspended();},{passive:true});
  if('MutationObserver'in window&&body){mutation=new MutationObserver(records=>{for(const rec of records)for(const node of rec.addedNodes)if(node.nodeType===1)watchElement(node);});mutation.observe(body,{childList:true,subtree:true});}
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',scheduleScan,{once:true});else scheduleScan();
  // Let the browser decode images asynchronously and defer only those outside the first screen.
