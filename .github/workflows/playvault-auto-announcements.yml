@@ -47,7 +47,7 @@ jobs:
               title: message || 'به‌روزرسانی PlayVault',
               summary,
               visual_changes: visual.map(p => 'به‌روزرسانی فایل ظاهری: ' + p),
-              features_added: feature ? code.map(p => 'تغییر فایل برنامه: ' + p) : [],
+              features_added: code.map(p => 'به‌روزرسانی عملکردی فایل: ' + p),
               features_removed: deleted.map(p => 'حذف فایل: ' + p),
               bug_fixes: bugFix ? ['تغییر با عنوان اصلاح/رفع اشکال ثبت شد.'] : []
             };
