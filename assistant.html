@@ -330,6 +330,7 @@ $("indexBtn").addEventListener("click",async()=>{
 })();
 renderAll();
 window.addEventListener("beforeunload",e=>{if(history.length&&!allowUnload){e.preventDefault();e.returnValue="";}});
+window.history.pushState({pvChat:true},"",window.location.href);window.addEventListener("popstate",()=>{if(history.length&&!allowUnload){window.history.pushState({pvChat:true},"",window.location.href);showSaveDialog(()=>{allowUnload=true;window.location.href="index.html";});}});
 })();
 </script>
 </body></html>
