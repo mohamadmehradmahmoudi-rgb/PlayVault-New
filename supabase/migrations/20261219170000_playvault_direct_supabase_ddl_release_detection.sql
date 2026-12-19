@@ -145,3 +145,8 @@ execute function public.pv_capture_release_ddl();
 create event trigger pv_release_drop_watch
 on sql_drop
 execute function public.pv_capture_release_drop();
+
+-- These SECURITY DEFINER helpers are internal-only; the cron job and event triggers run as their owner.
+revoke all on function public.pv_capture_release_ddl() from public, anon, authenticated;
+revoke all on function public.pv_capture_release_drop() from public, anon, authenticated;
+revoke all on function public.pv_flush_release_ddl_events() from public, anon, authenticated;
