@@ -92,18 +92,18 @@ function translateNode(node){
  if(!node||node.nodeType!==3)return;
  const raw=node.nodeValue||'', trimmed=raw.trim(); if(!trimmed)return;
  const parent=node.parentElement;if(!parent||parent.closest('script,style,noscript,textarea,[contenteditable="true"],.notranslate,[translate="no"]'))return;
- const original=nodeOriginals.get(node)||sourceText(trimmed);if(!rows[original]&&original!==trimmed)return;
- nodeOriginals.set(node,original);
+ const saved=nodeOriginals.get(node);const original=saved&&saved.rendered===trimmed?saved.original:sourceText(trimmed);if(!rows[original]&&original!==trimmed)return;
  const translated=(dictionaries[current]&&dictionaries[current][original])||original;
  const lead=raw.match(/^\s*/)?.[0]||'',tail=raw.match(/\s*$/)?.[0]||'';
- const next=lead+translated+tail;if(node.nodeValue!==next)node.nodeValue=next;
+ const next=lead+translated+tail;nodeOriginals.set(node,{original,rendered:translated});if(node.nodeValue!==next)node.nodeValue=next;
 }
 function translateAttributes(el){
  if(!el||el.nodeType!==1||el.closest('script,style,noscript,.notranslate,[translate="no"]'))return;
  ['placeholder','title','aria-label'].forEach(key=>{
   if(!el.hasAttribute(key))return;let store=attrOriginals.get(el);if(!store){store={};attrOriginals.set(el,store);}
-  const raw=el.getAttribute(key),original=store[key]||sourceText(raw);if(!rows[original]&&original!==raw)return;store[key]=original;
-  el.setAttribute(key,(dictionaries[current]&&dictionaries[current][original])||original);
+  const raw=el.getAttribute(key),saved=store[key],original=saved&&saved.rendered===raw?saved.original:sourceText(raw);if(!rows[original]&&original!==raw)return;
+  const translated=(dictionaries[current]&&dictionaries[current][original])||original;store[key]={original,rendered:translated};
+  el.setAttribute(key,translated);
  });
 }
 function scan(root){
