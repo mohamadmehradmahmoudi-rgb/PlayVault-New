@@ -15,10 +15,42 @@ on:
       - '**/*.json'
       - '**/*.webmanifest'
       - '**/*.svg'
+      - '**/*.png'
+      - '**/*.jpg'
+      - '**/*.jpeg'
+      - '**/*.webp'
+      - '**/*.ico'
+      - '**/*.sql'
+      - 'supabase/**'
       - 'assets/**'
       - 'images/**'
       - 'icons/**'
   workflow_dispatch:
+    inputs:
+      title:
+        description: "عنوان اطلاعیه (برای تغییرات خارج از GitHub مثل Supabase)"
+        required: true
+        type: string
+      summary:
+        description: "خلاصه تغییرات انجام‌شده"
+        required: true
+        type: string
+      visual_changes:
+        description: "تغییرات ظاهری؛ هر مورد در یک خط"
+        required: false
+        type: string
+      features_added:
+        description: "قابلیت‌ها و تغییرات عملکردی؛ هر مورد در یک خط"
+        required: false
+        type: string
+      features_removed:
+        description: "موارد حذف‌شده؛ هر مورد در یک خط"
+        required: false
+        type: string
+      bug_fixes:
+        description: "اشکال‌های برطرف‌شده؛ هر مورد در یک خط"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -36,26 +68,39 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
+            const isManual = context.eventName === 'workflow_dispatch';
             const commit = context.payload.head_commit || {};
-            const message = String(commit.message || 'به‌روزرسانی PlayVault').split('\n')[0].trim().slice(0, 120);
+            const inputs = context.payload.inputs || {};
+            const clean = (value, max = 350) => String(value || '').trim().slice(0, max);
+            const list = (value) => String(value || '').split(/\\r?\\n/).map(x => x.trim()).filter(Boolean).slice(0, 10);
+            const message = clean(inputs.title || commit.message || 'به‌روزرسانی PlayVault', 120).split('\\n')[0];
             const files = [...new Set([...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])])].slice(0, 30);
             const removed = new Set(commit.removed || []);
-            const visual = files.filter(p => /\.(css|svg|png|jpe?g|webp|ico)$/i.test(p));
-            const code = files.filter(p => /\.(html|js|json)$/i.test(p) && !removed.has(p));
-            const deleted = files.filter(p => removed.has(p));
+            const visual = isManual
+              ? list(inputs.visual_changes)
+              : files.filter(p => /\\.(css|svg|png|jpe?g|webp|ico)$/i.test(p)).map(p => 'فایل ظاهری به‌روزرسانی شد: ' + p);
+            const code = isManual
+              ? list(inputs.features_added)
+              : files.filter(p => /\\.(html|js|mjs|ts|tsx|jsx|json|sql)$/i.test(p) && !removed.has(p)).map(p => 'فایل کد/عملکرد به‌روزرسانی شد: ' + p);
+            const deleted = isManual
+              ? list(inputs.features_removed)
+              : files.filter(p => removed.has(p)).map(p => 'فایل حذف‌شده: ' + p);
             const bugFix = /fix|bug|رفع.?اشکال|اصلاح.?باگ/i.test(message);
-            const feature = /feat|feature|add|new|قابلیت|امکان|افزودن/i.test(message);
-            const summary = files.length
-              ? 'در این به‌روزرسانی، فایل‌های مرتبط با سایت تغییر کرده‌اند: ' + files.slice(0, 8).join('، ') + (files.length > 8 ? ' و ' + (files.length - 8) + ' فایل دیگر.' : '.')
-              : 'یک به‌روزرسانی در مخزن اصلی PlayVault ثبت شد.';
+            const fixes = isManual ? list(inputs.bug_fixes) : (bugFix ? ['این تغییر با عنوان اصلاح/رفع اشکال ثبت شده است.'] : []);
+            const summary = clean(inputs.summary, 350) || (files.length
+              ? 'فایل‌های زیر در مخزن اصلی PlayVault تغییر کرده‌اند: ' + files.slice(0, 8).join('، ') + (files.length > 8 ? ' و ' + (files.length - 8) + ' فایل دیگر.' : '.')
+              : 'یک به‌روزرسانی در PlayVault ثبت شد.');
+            const version = isManual
+              ? 'manual-' + String(context.runNumber)
+              : 'auto-' + context.sha.slice(0, 8);
             const payload = {
-              version: 'auto-' + context.sha.slice(0, 8),
-              title: message || 'به‌روزرسانی PlayVault',
+              version,
+              title: message,
               summary,
-              visual_changes: visual.map(p => 'به‌روزرسانی فایل ظاهری: ' + p),
-              features_added: code.map(p => 'به‌روزرسانی عملکردی فایل: ' + p),
-              features_removed: deleted.map(p => 'حذف فایل: ' + p),
-              bug_fixes: bugFix ? ['تغییر با عنوان اصلاح/رفع اشکال ثبت شد.'] : []
+              visual_changes: visual,
+              features_added: code,
+              features_removed: deleted,
+              bug_fixes: fixes
             };
             core.setOutput('payload', JSON.stringify(payload));
       - name: Send announcement to PlayVault site and Telegram
@@ -65,11 +110,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${PLAYVAULT_RELEASE_SECRET:-}" ]; then
-            echo "::error::Missing repository secret PLAYVAULT_RELEASE_SECRET. Add the same value configured in Supabase Edge Function secrets."
+            echo "::error::Missing repository secret PLAYVAULT_RELEASE_SECRET."
             exit 1
           fi
-          curl --fail-with-body --silent --show-error \
+          response="$(curl --fail-with-body --silent --show-error \
             -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-release-announcer" \
             -H "Content-Type: application/json" \
             -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
-            --data "${RELEASE_PAYLOAD}"
+            --data "${RELEASE_PAYLOAD}")"
+          echo "$response"
+          echo "$response" | jq -e '.ok == true' >/dev/null
