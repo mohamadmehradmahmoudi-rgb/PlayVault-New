@@ -84,6 +84,9 @@ main{grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;max-width:none}as
 .send,.stop{height:42px;border-radius:50px;background:#eee;color:#050505;padding:0 17px}.stop{background:#555;color:#fff}.footnote{color:#777}
 .save-modal[hidden]{display:none}.save-modal{position:fixed;inset:0;z-index:20000;background:#000b;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)}.save-card{width:min(420px,100%);background:#1c1c1c;border:1px solid #555;border-radius:20px;padding:24px;color:#fff;box-shadow:0 24px 80px #000}.save-symbol{width:42px;height:42px;border-radius:12px;background:#333;display:grid;place-items:center;font-size:21px}.save-card h2{font-size:19px;margin:17px 0 8px}.save-card p{color:#bbb;font-size:13px;line-height:2}.save-actions{display:flex;gap:9px;margin:20px 0 12px}.save-actions>*{flex:1}.save-card>small{color:#888;font-size:10px;line-height:1.8}
 @media(max-width:850px){main{display:flex;flex-direction:column;padding:0}aside{top:62px;width:min(86vw,330px);border-left:1px solid #333}.chat{flex:1}.chat-top{padding:10px 14px}.messages{padding:13px 12px}.sidebar-bottom{display:flex}.chat-top-actions .secondary{display:none}}
+
+/* Final neutralize remaining accent colors */
+#providerNotice{border-color:#666}#providerNotice strong{color:#eee}.typing-indicator{border-color:#444;background:#1a1a1a}.typing-dots i{background:#ddd}.speech-word.active{background:#555;color:#fff;box-shadow:0 0 0 3px #ffffff22}.welcome-orb{background:#242424;color:#fff}.logo{background:#eee;color:#111}.send{background:#eee;color:#111}.send:hover{background:#ccc}
 </style>
 </head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
@@ -322,7 +325,7 @@ $("indexBtn").addEventListener("click",async()=>{
  catch(e){setStatus(e&&e.message?e.message:"ایندکس دانش ناموفق بود.");}
 });
 (async()=>{
- try{await ensureSession();$("sessionState").textContent="حساب متصل است";$("providerBadge").textContent="OpenAI اصلی · Groq پشتیبان";setStatus("آماده گفت‌وگو · OpenAI اصلی، Groq پشتیبان و دانش داخلی در مرحله سوم");$("authNote").textContent="حساب PlayVault متصل است. تاریخچه و حافظه به همین حساب وابسته‌اند.";showAdminIndex();}
+ try{await ensureSession();$("sessionState").textContent="حساب متصل است";$("providerBadge").textContent="OpenAI اصلی · Groq پشتیبان";setStatus("آماده گفت‌وگو · OpenAI اصلی، Groq پشتیبان و دانش داخلی در مرحله سوم");$("authNote").textContent="حساب PlayVault متصل است. تاریخچه و حافظه به همین حساب وابسته‌اند.";showAdminIndex();loadHistory();}
  catch(e){$("sessionState").textContent="ورود لازم است";setStatus(e.message);$("authNote").textContent="برای استفاده از دستیار، ابتدا از صفحه اصلی PlayVault وارد حساب شو."; }
 })();
 renderAll();
