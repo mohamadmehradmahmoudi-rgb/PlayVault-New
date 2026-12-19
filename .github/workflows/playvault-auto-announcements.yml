@@ -21,6 +21,8 @@ on:
       - '**/*.webp'
       - '**/*.ico'
       - '**/*.sql'
+      - '**/*.yml'
+      - '**/*.yaml'
       - 'supabase/**'
       - 'assets/**'
       - 'images/**'
@@ -28,27 +30,11 @@ on:
   workflow_dispatch:
     inputs:
       title:
-        description: "عنوان اطلاعیه (برای تغییرات خارج از GitHub مثل Supabase)"
-        required: true
+        description: "عنوان اطلاعیه برای تغییرات خارج از GitHub (در صورت نبود diff)"
+        required: false
         type: string
       summary:
-        description: "خلاصه تغییرات انجام‌شده"
-        required: true
-        type: string
-      visual_changes:
-        description: "تغییرات ظاهری؛ هر مورد در یک خط"
-        required: false
-        type: string
-      features_added:
-        description: "قابلیت‌ها و تغییرات عملکردی؛ هر مورد در یک خط"
-        required: false
-        type: string
-      features_removed:
-        description: "موارد حذف‌شده؛ هر مورد در یک خط"
-        required: false
-        type: string
-      bug_fixes:
-        description: "اشکال‌های برطرف‌شده؛ هر مورد در یک خط"
+        description: "خلاصه تغییرات (در صورت نبود diff)"
         required: false
         type: string
 
@@ -61,62 +47,62 @@ concurrency:
 
 jobs:
   announce:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - name: Build a factual change summary
-        id: manifest
-        uses: actions/github-script@v7
+      - name: Checkout exact pushed revision
+        uses: actions/checkout@v4
         with:
-          script: |
-            const isManual = context.eventName === 'workflow_dispatch';
-            const commit = context.payload.head_commit || {};
-            const inputs = context.payload.inputs || {};
-            const clean = (value, max = 350) => String(value || '').trim().slice(0, max);
-            const list = (value) => String(value || '').split(/\\r?\\n/).map(x => x.trim()).filter(Boolean).slice(0, 10);
-            const message = clean(inputs.title || commit.message || 'به‌روزرسانی PlayVault', 120).split('\\n')[0];
-            const files = [...new Set([...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])])].slice(0, 30);
-            const removed = new Set(commit.removed || []);
-            const visual = isManual
-              ? list(inputs.visual_changes)
-              : files.filter(p => /\\.(css|svg|png|jpe?g|webp|ico)$/i.test(p)).map(p => 'فایل ظاهری به‌روزرسانی شد: ' + p);
-            const code = isManual
-              ? list(inputs.features_added)
-              : files.filter(p => /\\.(html|js|mjs|ts|tsx|jsx|json|sql)$/i.test(p) && !removed.has(p)).map(p => 'فایل کد/عملکرد به‌روزرسانی شد: ' + p);
-            const deleted = isManual
-              ? list(inputs.features_removed)
-              : files.filter(p => removed.has(p)).map(p => 'فایل حذف‌شده: ' + p);
-            const bugFix = /fix|bug|رفع.?اشکال|اصلاح.?باگ/i.test(message);
-            const fixes = isManual ? list(inputs.bug_fixes) : (bugFix ? ['این تغییر با عنوان اصلاح/رفع اشکال ثبت شده است.'] : []);
-            const summary = clean(inputs.summary, 350) || (files.length
-              ? 'فایل‌های زیر در مخزن اصلی PlayVault تغییر کرده‌اند: ' + files.slice(0, 8).join('، ') + (files.length > 8 ? ' و ' + (files.length - 8) + ' فایل دیگر.' : '.')
-              : 'یک به‌روزرسانی در PlayVault ثبت شد.');
-            const version = isManual
-              ? 'manual-' + String(context.runNumber)
-              : 'auto-' + context.sha.slice(0, 8);
-            const payload = {
-              version,
-              title: message,
-              summary,
-              visual_changes: visual,
-              features_added: code,
-              features_removed: deleted,
-              bug_fixes: fixes
-            };
-            core.setOutput('payload', JSON.stringify(payload));
-      - name: Send announcement to PlayVault site and Telegram
+          fetch-depth: 0
+      - name: Build bounded commit diff
+        id: change
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="${{ github.event.before }}"
+          HEAD="${{ github.sha }}"
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            DIFF="$(git show --format= --no-ext-diff --unified=3 "$HEAD" -- . ':!*.lock' ':!*.min.js' ':!*.map' | head -c 30000 || true)"
+          else
+            DIFF="$(git diff --no-ext-diff --unified=3 "$BASE" "$HEAD" -- . ':!*.lock' ':!*.min.js' ':!*.map' | head -c 30000 || true)"
+          fi
+          if [[ -z "$DIFF" ]]; then
+            echo "::error::No analyzable diff found; no announcement sent."
+            exit 1
+          fi
+          {
+            echo 'diff<<PLAYVAULT_DIFF'
+            printf '%s\n' "$DIFF"
+            echo 'PLAYVAULT_DIFF'
+          } >> "$GITHUB_OUTPUT"
+      - name: Analyze changes with AI and broadcast
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
-          RELEASE_PAYLOAD: ${{ steps.manifest.outputs.payload }}
+          CHANGE_DIFF: ${{ steps.change.outputs.diff }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
         run: |
           set -euo pipefail
           if [ -z "${PLAYVAULT_RELEASE_SECRET:-}" ]; then
             echo "::error::Missing repository secret PLAYVAULT_RELEASE_SECRET."
             exit 1
           fi
+          payload="$(jq -n --arg version "auto-${COMMIT_SHA:0:8}" --arg commit_message "$COMMIT_MESSAGE" --arg commit_sha "$COMMIT_SHA" --arg diff "$CHANGE_DIFF" '{version:$version,commit_message:$commit_message,commit_sha:$commit_sha,diff:$diff}')"
           response="$(curl --fail-with-body --silent --show-error \
-            -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-release-announcer" \
+            -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-smart-release-analyzer" \
             -H "Content-Type: application/json" \
             -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
-            --data "${RELEASE_PAYLOAD}")"
-          echo "$response"
+            --data "$payload")"
+          echo "$response" | jq '{ok, analyzer, model, manifest, delivery, error}'
           echo "$response" | jq -e '.ok == true' >/dev/null
+  manual_announce:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain manual releases are not AI-analyzed
+        run: |
+          echo "Manual dashboard-only changes require a factual release manifest."
+          echo "This workflow's automatic AI analysis is designed for Git commits with a source diff."
+          echo "No broadcast was sent by this manual fallback."
+          exit 1
