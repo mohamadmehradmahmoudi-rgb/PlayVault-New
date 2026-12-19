@@ -1431,10 +1431,7 @@ function showView(name){const logged=document.body.classList.contains('pv-authen
 function applyTheme(){document.body.classList.remove('light');document.documentElement.classList.remove('light');localStorage.setItem('pv_theme','dark');}
 function toggleTheme(){applyTheme();}applyTheme();
 
-//  multilingual: Google Translate widget (requires internet; translation quality is machine-generated).
-function pvGoogleTranslateInit(){if(window.google&&google.translate){new google.translate.TranslateElement({pageLanguage:'fa',includedLanguages:'fa,en,es,fr,de,zh-CN',autoDisplay:false},'pvGoogleTranslate');}}
-function pvSelectLanguage(code){localStorage.setItem('pv_lang',code);let sel=document.querySelector('.goog-te-combo');if(sel){sel.value=code;sel.dispatchEvent(new Event('change'));}else if(code==='fa'){location.reload();}else{alert('برای ترجمه، اتصال اینترنت و بارگذاری سرویس ترجمه لازم است.');}}
-const pvLangSel=document.getElementById('pvLang');if(pvLangSel){pvLangSel.value=localStorage.getItem('pv_lang')||'fa';pvLangSel.addEventListener('change',()=>pvSelectLanguage(pvLangSel.value));}
+// Internal PlayVault translation engine. Language dictionaries are bundled locally.
 $('#loginOpen').onclick=()=>showView('login');$('#pv254Preview').addEventListener('click',e=>{if(e.target===$('#pv254Preview'))pv254ClosePreview()});$('#closeDetail').onclick=closeDetailView;$('#detail').addEventListener('click',e=>{if(e.target===$('#detail'))closeDetailView()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pv254Preview').classList.contains('hidden'))pv254ClosePreview();else if(!$('#detail').classList.contains('hidden'))closeDetailView()}});$('#deviceFilter').onclick=()=>{$('#deviceFilter').classList.toggle('active');render()};$('#search').oninput=render;$('#genre').onchange=render;$('#platform').onchange=render;$('#sort').onchange=render;genres();render();document.addEventListener('pointermove',e=>{let c=e.target.closest('.pv254-card');if(!c||e.pointerType==='touch')return;let r=c.getBoundingClientRect();c.style.setProperty('--pv254-x',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--pv254-y',((e.clientY-r.top)/r.height*100)+'%')},{passive:true});pv20RenderNotifications();const deviceLabel=document.getElementById('deviceLabel');if(deviceLabel)deviceLabel.textContent='دستگاه شناسایی‌شده: '+pvDevice;
 
 // PlayVault : top-bar notification center and Plus presentation.
@@ -1518,10 +1515,7 @@ async function pvSignUp(){try{pvInit();if(!pvBotHumanCheck()){pvMsg('درخوا�
 
 
 
-</script><div id="pvGoogleTranslate" style="display:none"></div><script defer src="https://translate.google.com/translate_a/element.js?cb=pvGoogleTranslateInit">
-
-
-</script><script>
+</script><script src="translations.js"></script><script>
 // : custom cursor removed; retain ripple, gentle shake, and supported touch feedback
 (()=>{const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;document.addEventListener('click',e=>{if(reduced)return;const r=document.createElement('span');r.className='pv-ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),700);const target=e.target.closest('button,a,.card,.mini,.view-tab,[role="button"]');if(target){document.body.classList.remove('pv-page-shake');void document.body.offsetWidth;document.body.classList.add('pv-page-shake');setTimeout(()=>document.body.classList.remove('pv-page-shake'),180);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}});})();
 
