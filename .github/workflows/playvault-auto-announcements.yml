@@ -2,8 +2,7 @@ name: PlayVault automatic release announcements
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - '**/*.html'
       - '**/*.js'
@@ -30,11 +29,27 @@ on:
   workflow_dispatch:
     inputs:
       title:
-        description: "عنوان اطلاعیه برای تغییرات خارج از GitHub (در صورت نبود diff)"
-        required: false
+        description: "عنوان اطلاعیه برای تغییرات خارج از GitHub"
+        required: true
         type: string
       summary:
-        description: "خلاصه تغییرات (در صورت نبود diff)"
+        description: "خلاصه دقیق تغییرات"
+        required: true
+        type: string
+      visual_changes:
+        description: "تغییرات ظاهری؛ هر مورد در یک خط"
+        required: false
+        type: string
+      features_added:
+        description: "قابلیت‌ها و تغییرات عملکردی؛ هر مورد در یک خط"
+        required: false
+        type: string
+      features_removed:
+        description: "قابلیت‌های حذف‌شده؛ هر مورد در یک خط"
+        required: false
+        type: string
+      bug_fixes:
+        description: "اشکال‌های برطرف‌شده؛ هر مورد در یک خط"
         required: false
         type: string
 
@@ -42,19 +57,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: playvault-announcement-${{ github.ref }}
+  group: playvault-release-announcement-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  announce:
+  ai_analyze_and_broadcast:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout exact pushed revision
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Build bounded commit diff
+
+      - name: Build bounded source diff
         id: change
         shell: bash
         run: |
@@ -67,15 +84,28 @@ jobs:
             DIFF="$(git diff --no-ext-diff --unified=3 "$BASE" "$HEAD" -- . ':!*.lock' ':!*.min.js' ':!*.map' | head -c 30000 || true)"
           fi
           if [[ -z "$DIFF" ]]; then
-            echo "::error::No analyzable diff found; no announcement sent."
+            echo "::error::No source diff found; no announcement sent."
             exit 1
           fi
+          DELIMITER="PV_DIFF_$(openssl rand -hex 16)"
           {
-            echo 'diff<<PLAYVAULT_DIFF'
+            echo "diff<<$DELIMITER"
             printf '%s\n' "$DIFF"
-            echo 'PLAYVAULT_DIFF'
+            echo "$DELIMITER"
           } >> "$GITHUB_OUTPUT"
-      - name: Analyze changes with AI and broadcast
+
+      - name: Verify secret is configured without exposing it
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PLAYVAULT_RELEASE_SECRET:-}" ]]; then
+            echo "::error::GitHub repository secret PLAYVAULT_RELEASE_SECRET is missing."
+            exit 1
+          fi
+          echo "GitHub release secret is present (value is not logged)."
+
+      - name: Ask Groq to analyze the diff and publish the release
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
           CHANGE_DIFF: ${{ steps.change.outputs.diff }}
@@ -84,25 +114,48 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${PLAYVAULT_RELEASE_SECRET:-}" ]; then
-            echo "::error::Missing repository secret PLAYVAULT_RELEASE_SECRET."
-            exit 1
-          fi
           payload="$(jq -n --arg version "auto-${COMMIT_SHA:0:8}" --arg commit_message "$COMMIT_MESSAGE" --arg commit_sha "$COMMIT_SHA" --arg diff "$CHANGE_DIFF" '{version:$version,commit_message:$commit_message,commit_sha:$commit_sha,diff:$diff}')"
-          response="$(curl --fail-with-body --silent --show-error \
+          response="$(curl --fail-with-body --silent --show-error --max-time 80 \
             -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-smart-release-analyzer" \
             -H "Content-Type: application/json" \
             -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
             --data "$payload")"
           echo "$response" | jq '{ok, analyzer, model, manifest, delivery, error}'
           echo "$response" | jq -e '.ok == true' >/dev/null
-  manual_announce:
+
+  manual_release:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Explain manual releases are not AI-analyzed
+      - name: Publish manually described Supabase-only changes
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          TITLE: ${{ inputs.title }}
+          SUMMARY: ${{ inputs.summary }}
+          VISUAL: ${{ inputs.visual_changes }}
+          ADDED: ${{ inputs.features_added }}
+          REMOVED: ${{ inputs.features_removed }}
+          FIXES: ${{ inputs.bug_fixes }}
+          RUN_NUMBER: ${{ github.run_number }}
+        shell: bash
         run: |
-          echo "Manual dashboard-only changes require a factual release manifest."
-          echo "This workflow's automatic AI analysis is designed for Git commits with a source diff."
-          echo "No broadcast was sent by this manual fallback."
-          exit 1
+          set -euo pipefail
+          if [[ -z "${PLAYVAULT_RELEASE_SECRET:-}" ]]; then
+            echo "::error::GitHub repository secret PLAYVAULT_RELEASE_SECRET is missing."
+            exit 1
+          fi
+          payload="$(jq -n --arg version "manual-$RUN_NUMBER" --arg title "$TITLE" --arg summary "$SUMMARY" --arg visual "$VISUAL" --arg added "$ADDED" --arg removed "$REMOVED" --arg fixes "$FIXES" '{
+            version:$version,title:$title,summary:$summary,
+            visual_changes:($visual|split("\n")|map(select(length>0))),
+            features_added:($added|split("\n")|map(select(length>0))),
+            features_removed:($removed|split("\n")|map(select(length>0))),
+            bug_fixes:($fixes|split("\n")|map(select(length>0)))
+          }')"
+          response="$(curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-release-announcer" \
+            -H "Content-Type: application/json" \
+            -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
+            --data "$payload")"
+          echo "$response" | jq '{ok,version,site_notifications_sent,telegram_messages_sent,channel_message_sent,errors}'
+          echo "$response" | jq -e '.ok == true' >/dev/null
