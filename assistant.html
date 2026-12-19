@@ -5,18 +5,18 @@
 <meta name="theme-color" content="#11111b">
 <title>PlayVault AI | دستیار هوشمند</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0b12;--panel:#151521;--panel2:#1d1b2b;--line:#343044;--text:#f5f3ff;--muted:#aaa5bd;--purple:#8b5cf6;--cyan:#23d5ab;--danger:#fb7185}
-*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 75% -15%,#35205f 0,transparent 42%),radial-gradient(ellipse at 0% 100%,#123b3b 0,transparent 30%),var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+:root{color-scheme:dark;--bg:#000;--panel:#171717;--panel2:#242424;--line:#3a3a3a;--text:#f5f5f5;--muted:#a3a3a3;--purple:#d4d4d4;--cyan:#bdbdbd;--danger:#999}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:#000;color:var(--text);display:flex;flex-direction:column;overflow:hidden}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
 header{height:70px;flex:0 0 70px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff17;background:#0d0c15cc;backdrop-filter:blur(16px);gap:14px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#23d5ab);color:#0b0b12;font-weight:1000;font-size:19px;box-shadow:0 8px 25px #8b5cf633}.brand b{font-size:16px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#eee;color:#080808;font-weight:1000;font-size:19px;box-shadow:0 8px 25px #8b5cf633}.brand b{font-size:16px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .header-actions{display:flex;align-items:center;gap:9px}.status-pill{font-size:11px;color:#c4b5fd;border:1px solid #8b5cf655;background:#8b5cf615;padding:7px 10px;border-radius:999px}
 .back{color:#e9ddff;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:9px 13px;font-size:12px}.back:hover{border-color:var(--purple)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr);gap:15px;padding:15px;max-width:1600px;width:100%;margin:auto}
 aside,.chat{min-height:0;background:#13121cdd;border:1px solid #ffffff17;border-radius:19px;box-shadow:0 20px 70px #0005}
 aside{padding:17px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .side-title{font-size:12px;color:#c4b5fd;font-weight:800;letter-spacing:.3px}
-.primary{border:0;border-radius:12px;padding:12px;background:linear-gradient(110deg,#6d28d9,#8b5cf6);color:#fff;font-weight:800}
+.primary{border:0;border-radius:12px;padding:12px;background:#eee;color:#080808;font-weight:800}
 .secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 11px;font-size:12px}
 .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tool-grid button{min-height:42px}
 .field-label{font-size:11px;color:var(--muted);display:block;margin-bottom:7px}
@@ -28,12 +28,12 @@ select{width:100%;background:#211e30;border:1px solid #51446e;color:#fff;border-
 .chat-top{padding:13px 18px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;gap:10px}.chat-top strong{font-size:14px}.chat-top small{font-size:11px;color:var(--muted)}
 .messages{flex:1;min-height:0;overflow:auto;padding:22px clamp(14px,4vw,48px);display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
 .welcome{max-width:720px;margin:auto;text-align:center;padding:35px 20px}.welcome-orb{width:76px;height:76px;margin:0 auto 18px;border-radius:25px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#a78bfa 30%,#5b21b6 75%);box-shadow:0 0 50px #8b5cf655;font-size:34px}.welcome h1{font-size:clamp(23px,3vw,34px);margin:0 0 10px}.welcome p{color:var(--muted);line-height:2;font-size:13px}
-.message{width:min(850px,100%);display:flex;flex-direction:column;gap:6px}.message.user{align-self:flex-start}.message.assistant{align-self:flex-end}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:13px;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:#1a1925;color:#f5f3ff}.message.user .bubble{background:#33265a;border-color:#8b5cf666}.msg-actions{display:flex;gap:6px;flex-wrap:wrap}.msg-actions button{border:1px solid var(--line);background:#171622;color:#c9c3d8;border-radius:8px;padding:5px 8px;font-size:10px}.sources{display:flex;flex-wrap:wrap;gap:7px}.sources a{font-size:11px;color:#c4b5fd;text-decoration:underline;overflow-wrap:anywhere}
+.message{width:min(850px,100%);display:flex;flex-direction:column;gap:6px}.message.user{align-self:flex-start}.message.assistant{align-self:flex-end}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font-size:13px;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:#1a1925;color:#f5f3ff}.message.user .bubble{background:#292929;border-color:#555}.msg-actions{display:flex;gap:6px;flex-wrap:wrap}.msg-actions button{border:1px solid var(--line);background:#171622;color:#c9c3d8;border-radius:8px;padding:5px 8px;font-size:10px}.sources{display:flex;flex-wrap:wrap;gap:7px}.sources a{font-size:11px;color:#c4b5fd;text-decoration:underline;overflow-wrap:anywhere}
 .composer-wrap{border-top:1px solid #ffffff15;padding:12px clamp(12px,3vw,30px) 15px;background:#100f18}.attachment{font-size:11px;color:#c4b5fd;min-height:20px;margin:0 4px 6px}.composer{display:flex;align-items:flex-end;gap:9px;max-width:1050px;margin:auto}.composer textarea{flex:1;min-width:0;max-height:150px;min-height:49px;resize:vertical;background:#1b1927;border:1px solid #49405e;border-radius:14px;padding:13px;color:white;outline:none;line-height:1.7}.composer textarea:focus{border-color:#9b7bf3;box-shadow:0 0 0 3px #8b5cf622}.send,.stop{height:49px;border:0;border-radius:13px;padding:0 19px;background:linear-gradient(110deg,#6d28d9,#8b5cf6);color:#fff;font-weight:800}.stop{background:#9f1239}.send:disabled{opacity:.5}.footnote{text-align:center;color:#777187;font-size:10px;margin-top:7px}
 @media(max-width:850px){body{overflow:hidden}header{height:62px;flex-basis:62px;padding:0 12px}.status-pill{display:none}main{display:flex;flex-direction:column;padding:8px;gap:8px}aside{flex:0 0 auto;max-height:170px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto}.side-title{grid-column:1/-1}.tool-grid{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}.tool-grid button{font-size:10px;padding:7px 3px}.settings{display:flex;gap:8px;align-items:center}.settings>div{flex:1;min-width:0}.note{display:none}.chat{flex:1}.chat-top{padding:9px 12px}.messages{padding:13px 10px}.welcome{padding:15px 8px}.welcome-orb{width:58px;height:58px;font-size:27px}.composer-wrap{padding:9px}.composer{gap:6px}.composer textarea{font-size:12px;padding:10px}.send,.stop{padding:0 12px}}
 @media(max-width:420px){.brand small{display:none}.back{font-size:10px;padding:8px}.tool-grid{grid-template-columns:repeat(4,1fr)}.tool-grid button{font-size:9px}.composer textarea{min-height:45px}.send,.stop{height:45px}}
 
-#providerNotice{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:9999;width:min(560px,calc(100vw - 28px));padding:14px 17px;border:1px solid #a78bfa88;border-radius:15px;background:#171326f5;color:#f5f3ff;box-shadow:0 18px 60px #000b;backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:12px;line-height:1.9}
+#providerNotice{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:9999;width:min(560px,calc(100vw - 28px));padding:14px 17px;border:1px solid #a78bfa88;border-radius:15px;background:#171717f5;color:#f5f5f5;box-shadow:0 18px 60px #000b;backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:12px;line-height:1.9}
 #providerNotice.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #providerNotice strong{display:block;color:#c4b5fd;font-size:13px;margin-bottom:3px}
 #providerNotice small{display:block;color:#c9c3d8}
@@ -64,8 +64,26 @@ select{width:100%;background:#211e30;border:1px solid #51446e;color:#fff;border-
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 
-/* Monochrome theme to match the main PlayVault site */
-html{filter:grayscale(1)}
+/* Monochrome theme */
+html{background:#000}
+
+/* Monochrome, ChatGPT-inspired layout */
+header{background:#0b0b0b;border-bottom:1px solid #262626}.logo{background:#eee;color:#050505;box-shadow:none}.status-pill{color:#ddd;border-color:#555;background:#1a1a1a}
+main{grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;max-width:none}aside{border:0;border-left:1px solid #262626;border-radius:0;background:#171717;box-shadow:none;padding:18px 14px;gap:12px}.chat{border:0;border-radius:0;background:#000;box-shadow:none}
+.side-brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px}.side-brand b{display:block;font-size:15px}.side-brand small,.sidebar-bottom small{display:block;color:#999;font-size:11px;margin-top:3px}.side-mark,.account-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eee;color:#111;font-weight:900}
+.history-search{display:flex;align-items:center;gap:8px;background:#242424;border:1px solid #3b3b3b;border-radius:12px;padding:0 11px;color:#ddd}.history-search span{font-size:22px}.history-search input{min-width:0;width:100%;height:42px;border:0;outline:0;background:transparent;color:#fff;font-size:12px}
+.primary{background:#eee;color:#050505;border-radius:12px}.secondary,.tool-grid button{background:#242424;border-color:#414141;color:#eee}.secondary:hover,.tool-grid button:hover{background:#333;border-color:#777}
+.web-toggle{background:#242424;border-color:#444;color:#eee}.web-toggle[aria-pressed=true]{background:#444;border-color:#aaa;color:#fff}
+.history-list{gap:3px}.history-item{border:0;padding:2px 0}.history-item button:first-child{border-radius:9px;padding:10px 9px;color:#eee}.history-item button:first-child:hover{background:#2b2b2b}
+.panel{border:0;background:transparent;padding:5px 0}.panel textarea{background:#222;border-color:#444}.sidebar-bottom{margin-top:auto;border-top:1px solid #333;padding:13px 5px 4px;display:flex;align-items:center;gap:10px}.account-avatar{background:#333;color:#fff;border:1px solid #555}
+.chat-top{background:#080808;border-bottom:1px solid #222;padding:14px 22px}.chat-top-actions{display:flex;align-items:center;gap:10px}.chat-top-actions .secondary{font-size:11px}
+.messages{max-width:1000px;width:100%;margin:0 auto;padding:24px clamp(14px,4vw,70px)}.welcome-orb{background:#242424;border:1px solid #555;color:#fff;box-shadow:none}.welcome p{color:#aaa}
+.bubble{background:#181818;border:1px solid #303030;color:#f5f5f5;border-radius:18px;font-size:14px}.message.user .bubble{background:#262626;border-color:#454545}.message.assistant .bubble{background:#090909;border-color:transparent}
+.msg-actions button{background:transparent;border-color:transparent;color:#aaa;font-size:11px}.msg-actions button:hover{background:#222;color:#fff;border-color:#444}.sources a{color:#ddd}
+.composer-wrap{background:#000;border-top:0}.composer{background:#1b1b1b;border:1px solid #444;border-radius:24px;padding:6px;max-width:900px}.composer textarea{background:transparent;border:0;box-shadow:none!important;resize:none;min-height:44px;max-height:180px;padding:10px 13px}.composer textarea:focus{border:0}
+.send,.stop{height:42px;border-radius:50px;background:#eee;color:#050505;padding:0 17px}.stop{background:#555;color:#fff}.footnote{color:#777}
+.save-modal[hidden]{display:none}.save-modal{position:fixed;inset:0;z-index:20000;background:#000b;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)}.save-card{width:min(420px,100%);background:#1c1c1c;border:1px solid #555;border-radius:20px;padding:24px;color:#fff;box-shadow:0 24px 80px #000}.save-symbol{width:42px;height:42px;border-radius:12px;background:#333;display:grid;place-items:center;font-size:21px}.save-card h2{font-size:19px;margin:17px 0 8px}.save-card p{color:#bbb;font-size:13px;line-height:2}.save-actions{display:flex;gap:9px;margin:20px 0 12px}.save-actions>*{flex:1}.save-card>small{color:#888;font-size:10px;line-height:1.8}
+@media(max-width:850px){main{display:flex;flex-direction:column;padding:0}aside{top:62px;width:min(86vw,330px);border-left:1px solid #333}.chat{flex:1}.chat-top{padding:10px 14px}.messages{padding:13px 12px}.sidebar-bottom{display:flex}.chat-top-actions .secondary{display:none}}
 </style>
 </head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
@@ -73,10 +91,12 @@ html{filter:grayscale(1)}
 <header>
  <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="باز کردن ابزارهای دستیار" aria-expanded="false">☰</button>
  <div class="brand"><div class="logo">PV</div><div><b>PlayVault AI</b><small>دستیار هوشمند مستقل</small></div></div>
- <div class="header-actions"><span class="status-pill" id="providerBadge">OpenAI اصلی · Groq پشتیبان</span><a class="back" href="index.html">← بازگشت به PlayVault</a></div>
+ <div class="header-actions"><span class="status-pill" id="providerBadge">OpenAI اصلی · Groq پشتیبان</span><a class="back" id="backLink" href="index.html">← بازگشت به PlayVault</a></div>
 </header>
 <main>
 <aside>
+ <div class="side-brand"><span class="side-mark">PV</span><div><b>PlayVault AI</b><small>دستیار هوشمند</small></div></div>
+ <div class="history-search"><span>⌕</span><input id="historySearch" type="search" placeholder="جست‌وجوی گفتگوها…" aria-label="جست‌وجوی گفتگوها"></div>
  <div class="side-title">ابزارهای دستیار</div>
  <button class="primary" id="newChat">＋ گفت‌وگوی جدید</button>
  <div class="tool-grid">
@@ -92,12 +112,13 @@ html{filter:grayscale(1)}
   <div><label class="field-label" for="modelSelect">حالت پاسخ</label><select id="modelSelect"><option value="auto">خودکار</option><option value="fast">سریع</option><option value="strong">قدرتمند</option></select></div>
  </div>
  <button class="web-toggle" id="webBtn" aria-pressed="false">🌐 جست‌وجوی اینترنت: خاموش</button>
- <div class="panel" id="historyPanel" hidden><div class="side-title">گفت‌وگوهای قبلی</div><div class="history-list" id="historyList">در حال بارگذاری…</div></div>
+ <div class="panel" id="historyPanel"><div class="side-title">گفت‌وگوهای قبلی</div><div class="history-list" id="historyList">در حال بارگذاری…</div></div>
  <div class="panel" id="memoryPanel" hidden><label class="field-label"><input id="memoryEnabled" type="checkbox"> حافظه برای این حساب فعال باشد</label><textarea id="memoryText" maxlength="4000" placeholder="متنی که خودت می‌خواهی در حافظه حساب ذخیره شود…"></textarea><button class="secondary" id="saveMemory">ذخیره حافظه</button><div class="note" id="memoryStatus"></div></div>
+ <div class="sidebar-bottom"><span class="account-avatar">PV</span><div><b>حساب PlayVault</b><small>دستیار هوشمند</small></div></div>
  <div class="note" id="authNote">برای استفاده از چت‌بات باید وارد حساب PlayVault شده باشی. نشست ورود سایت در همین مرورگر استفاده می‌شود.</div>
 </aside>
 <section class="chat">
- <div class="chat-top"><div><strong>گفت‌وگوی هوشمند</strong><br><small id="status">در حال بررسی اتصال حساب…</small></div><small id="sessionState">آماده‌سازی…</small></div>
+ <div class="chat-top"><div><strong id="chatTitle">گفت‌وگوی جدید</strong><br><small id="status">در حال بررسی اتصال حساب…</small></div><small id="sessionState">آماده‌سازی…</small></div>
  <div class="messages" id="messages" aria-live="polite">
   <div class="welcome" id="welcome"><div class="welcome-orb">✦</div><h1>سلام! من PlayVault AI هستم</h1><p>سؤالت را بنویس، فایل یا تصویر بفرست، با صدا صحبت کن یا جست‌وجوی وب را روشن کن. ابتدا OpenAI پاسخ می‌دهد؛ در صورت خطا Groq و در نهایت پشتیبان مستقل دانش PlayVault فعال می‌شود.</p></div>
  </div>
@@ -110,6 +131,7 @@ html{filter:grayscale(1)}
  <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 </section>
 </main>
+<div class="save-modal" id="saveModal" hidden role="dialog" aria-modal="true" aria-labelledby="saveTitle"><div class="save-card"><div class="save-symbol">▤</div><h2 id="saveTitle">این گفتگو ذخیره بشه؟</h2><p>اگر ذخیره کنی، در تاریخچهٔ حساب PlayVault باقی می‌مونه و بعداً می‌تونی ادامه‌اش بدی.</p><div class="save-actions"><button id="discardChat" type="button" class="secondary">نه، ذخیره نکن</button><button id="keepChat" type="button" class="primary">بله، ذخیره کن</button></div><small>بستن مستقیم تب ممکن است فقط پیام تأیید خروج مرورگر را نمایش دهد.</small></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -119,7 +141,7 @@ const SUPABASE_KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/playvault-ai";
 const $=id=>document.getElementById(id);
 let providerNoticeTimer=null;function showProviderNotice(title,detail){const box=document.getElementById("providerNotice");if(!box)return;document.getElementById("providerNoticeTitle").textContent=title;document.getElementById("providerNoticeText").textContent=detail;box.classList.add("show");clearTimeout(providerNoticeTimer);providerNoticeTimer=setTimeout(()=>box.classList.remove("show"),6500);}
-let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false;
+let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[];
 const messages=$("messages"),prompt=$("prompt"),status=$("status");
  const sidebar=$("sidebarToggle"),sidePanel=document.querySelector("aside"),scrim=$("sidebarScrim");
  function toggleSidebar(open){if(!sidePanel||!scrim||!sidebar)return;sidePanel.classList.toggle("open",open);scrim.classList.toggle("show",open);sidebar.setAttribute("aria-expanded",String(open));}
@@ -127,6 +149,13 @@ const messages=$("messages"),prompt=$("prompt"),status=$("status");
  if(scrim)scrim.addEventListener("click",()=>toggleSidebar(false));
  if(sidePanel)sidePanel.addEventListener("click",e=>{if(e.target.closest("button")&&window.matchMedia("(max-width: 850px)").matches&&e.target.id!=="sidebarToggle")toggleSidebar(false);});
 function setStatus(t){status.textContent=String(t||"");}
+function showSaveDialog(next){exitContinuation=typeof next==="function"?next:null;$("saveModal").hidden=false;$("keepChat").focus();}
+function closeSaveDialog(){$("saveModal").hidden=true;}
+async function finishSaveChoice(keep){const next=exitContinuation;exitContinuation=null;try{if(keep){if(conversationId){setStatus("گفتگو در تاریخچهٔ حساب نگه داشته شد.");}else if(history.length){localStorage.setItem("pv_ai_saved_draft",JSON.stringify({messages:history,created_at:new Date().toISOString()}));setStatus("پیش‌نویس گفتگو در همین مرورگر ذخیره شد.");}}else{if(conversationId){await ensureSession();const r=await client.rpc("pv_ai_delete_conversation",{p_id:conversationId});if(r.error)throw r.error;}localStorage.removeItem("pv_ai_saved_draft");setStatus("گفتگو ذخیره نشد.");}}catch(e){setStatus(e&&e.message?e.message:"ذخیره‌سازی انجام نشد.");return;}closeSaveDialog();if(next)next();}
+$("keepChat").addEventListener("click",()=>finishSaveChoice(true));$("discardChat").addEventListener("click",()=>finishSaveChoice(false));
+$("saveModal").addEventListener("click",e=>{if(e.target.id==="saveModal")closeSaveDialog();});
+function startFreshChat(){conversationId=null;history=[];lastSources=[];pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();$("chatTitle").textContent="گفت‌وگوی جدید";renderAll();setStatus("گفت‌وگوی تازه آماده است.");}
+function renderHistoryList(){const list=$("historyList");list.replaceChildren();const q=($("historySearch")?.value||"").trim().toLocaleLowerCase();const rows=historyCache.filter(x=>!q||String(x.title||"").toLocaleLowerCase().includes(q));if(!rows.length){list.textContent=historyCache.length?"گفتگویی با این عبارت پیدا نشد.":"هنوز گفتگویی ذخیره نشده است.";return;}rows.forEach(item=>{const row=document.createElement("div");row.className="history-item";const open=document.createElement("button");open.type="button";open.textContent=(item.title||"گفت‌وگو")+" · "+(item.message_count||0);open.addEventListener("click",()=>loadConversation(item.id));const more=document.createElement("button");more.type="button";more.className="secondary";more.textContent="⋯";more.title="تغییر نام یا حذف";more.addEventListener("click",async()=>{const action=window.prompt("برای این گفتگو بنویس: rename یا delete","rename");if(action==="rename"){const title=window.prompt("نام جدید گفتگو:",item.title||"");if(!title)return;const x=await client.rpc("pv_ai_rename_conversation",{p_id:item.id,p_title:title});if(x.error){setStatus("تغییر نام انجام نشد.");return;}loadHistory();}else if(action==="delete"){if(!window.confirm("این گفتگو حذف شود؟"))return;const x=await client.rpc("pv_ai_delete_conversation",{p_id:item.id});if(x.error){setStatus("حذف گفتگو انجام نشد.");return;}if(conversationId===item.id)startFreshChat();loadHistory();}});row.append(open,more);list.appendChild(row);});}
 function scroll(){messages.scrollTop=messages.scrollHeight;}
 function safeUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:"";}catch(_){return "";}}
 function initClient(){
@@ -155,6 +184,9 @@ function renderMessage(item,index){
   const edit=document.createElement("button");edit.type="button";edit.textContent="ویرایش";edit.addEventListener("click",()=>{prompt.value=item.content;history=history.slice(0,index);editing=true;renderAll();prompt.focus();});actions.appendChild(edit);
  }else{
   const copy=document.createElement("button");copy.type="button";copy.textContent="کپی";copy.addEventListener("click",()=>navigator.clipboard&&navigator.clipboard.writeText(item.content).then(()=>setStatus("پاسخ کپی شد.")).catch(()=>setStatus("کپی در این مرورگر در دسترس نیست.")));actions.appendChild(copy);
+  const like=document.createElement("button");like.type="button";like.textContent="♡ پسندیدم";like.addEventListener("click",()=>{localStorage.setItem("pv_ai_feedback_"+(conversationId||"local")+"_"+index,"like");like.textContent="♥ پسندیده شد";dislike.textContent="♧ نپسندیدم";setStatus("بازخورد ثبت شد.");});actions.appendChild(like);
+  const dislike=document.createElement("button");dislike.type="button";dislike.textContent="♧ نپسندیدم";dislike.addEventListener("click",()=>{localStorage.setItem("pv_ai_feedback_"+(conversationId||"local")+"_"+index,"dislike");dislike.textContent="☹ ثبت شد";like.textContent="♡ پسندیدم";setStatus("بازخورد ثبت شد.");});actions.appendChild(dislike);
+  const share=document.createElement("button");share.type="button";share.textContent="اشتراک‌گذاری";share.addEventListener("click",async()=>{try{if(navigator.share)await navigator.share({title:"PlayVault AI",text:item.content});else{await navigator.clipboard.writeText(item.content);setStatus("متن پاسخ کپی شد.");}}catch(_){}});actions.appendChild(share);
   const read=document.createElement("button");read.type="button";read.textContent="بلندخوانی";read.addEventListener("click",()=>speak(item.content,bubble));actions.appendChild(read);
   if(index===history.length-1){const regen=document.createElement("button");regen.type="button";regen.textContent="تولید مجدد";regen.addEventListener("click",regenerate);actions.appendChild(regen);}
  }
@@ -209,17 +241,11 @@ async function loadHistory(){
  try{
   await ensureSession();const r=await client.rpc("pv_ai_list_conversations",{p_limit:30});if(r.error)throw r.error;
   list.replaceChildren();if(!Array.isArray(r.data)||!r.data.length){list.textContent="هنوز گفت‌وگویی ذخیره نشده است.";return;}
-  r.data.forEach(item=>{
-   const row=document.createElement("div");row.className="history-item";
-   const open=document.createElement("button");open.type="button";open.textContent=(item.title||"گفت‌وگو")+" · "+(item.message_count||0)+" پیام";open.addEventListener("click",()=>loadConversation(item.id));
-   const rename=document.createElement("button");rename.type="button";rename.className="secondary";rename.textContent="نام";rename.addEventListener("click",async()=>{const title=window.prompt("نام جدید گفت‌وگو:",item.title||"");if(!title)return;const x=await client.rpc("pv_ai_rename_conversation",{p_id:item.id,p_title:title});if(x.error){setStatus("تغییر نام انجام نشد.");return;}loadHistory();});
-   const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="حذف";del.addEventListener("click",async()=>{if(!window.confirm("این گفت‌وگو حذف شود؟"))return;const x=await client.rpc("pv_ai_delete_conversation",{p_id:item.id});if(x.error){setStatus("حذف گفت‌وگو انجام نشد.");return;}if(conversationId===item.id){conversationId=null;history=[];renderAll();}loadHistory();});
-   row.append(open,rename,del);list.appendChild(row);
-  });
+  historyCache=Array.isArray(r.data)?r.data:[];renderHistoryList();
  }catch(e){list.textContent=e&&e.message?e.message:"بارگذاری تاریخچه انجام نشد.";}
 }
 async function loadConversation(id){
- try{await ensureSession();const r=await client.rpc("pv_ai_get_conversation",{p_id:id});if(r.error)throw r.error;conversationId=r.data.id;history=Array.isArray(r.data.messages)?r.data.messages:[];lastSources=[];renderAll();$("historyPanel").hidden=true;setStatus("گفت‌وگو بارگذاری شد.");}
+ try{await ensureSession();const r=await client.rpc("pv_ai_get_conversation",{p_id:id});if(r.error)throw r.error;conversationId=r.data.id;history=Array.isArray(r.data.messages)?r.data.messages:[];lastSources=[];$('chatTitle').textContent=String(r.data.title||'گفتگوی ذخیره‌شده');renderAll();$("historyPanel").hidden=true;setStatus("گفت‌وگو بارگذاری شد.");}
  catch(e){setStatus(e&&e.message?e.message:"گفت‌وگو بارگذاری نشد.");}
 }
 async function loadMemory(){
@@ -237,7 +263,7 @@ async function showAdminIndex(){
 async function requestAnswer(){
  if(!history.length||history[history.length-1].role!=="user")return;
  let session;try{session=await ensureSession();}catch(e){setStatus(e.message);return;}
- const latestUserMessage=history[history.length-1];
+ const latestUserMessage=history[history.length-1];$("chatTitle").textContent=String(latestUserMessage.content||"گفت‌وگوی جدید").slice(0,42);
  const body={messages:[{role:"user",content:String(latestUserMessage.content||"").slice(0,3000)}],conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value};
  controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال اتصال به سرویس اصلی OpenAI…");
  const typing=document.createElement("div");typing.className="typing-indicator";typing.id="pvTyping";typing.innerHTML='<span>در حال بررسی سرویس‌ها و آماده‌سازی پاسخ</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(typing);scroll();
@@ -268,8 +294,10 @@ async function regenerate(){if(controller)return;if(history.length&&history[hist
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=prompt.value.trim();if(!q||controller)return;prompt.value="";history.push({role:"user",content:q});renderAll();await requestAnswer();});
 prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("chatForm").requestSubmit();}});
 $("stopBtn").addEventListener("click",()=>{if(controller)controller.abort();});
-$("newChat").addEventListener("click",()=>{conversationId=null;history=[];lastSources=[];pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();renderAll();setStatus("گفت‌وگوی تازه آماده است.");});
+$("newChat").addEventListener("click",()=>{if(history.length)showSaveDialog(startFreshChat);else startFreshChat();});
 $("historyBtn").addEventListener("click",()=>{const p=$("historyPanel");p.hidden=!p.hidden;if(!p.hidden)loadHistory();});
+$("historySearch").addEventListener("input",renderHistoryList);
+$("backLink").addEventListener("click",e=>{if(!history.length)return;e.preventDefault();showSaveDialog(()=>{window.location.href="index.html";});});
 $("memoryBtn").addEventListener("click",()=>{const p=$("memoryPanel");p.hidden=!p.hidden;if(!p.hidden)loadMemory();});
 $("saveMemory").addEventListener("click",saveMemory);
 $("fileBtn").addEventListener("click",()=>$("fileInput").click());
@@ -297,6 +325,7 @@ $("indexBtn").addEventListener("click",async()=>{
  catch(e){$("sessionState").textContent="ورود لازم است";setStatus(e.message);$("authNote").textContent="برای استفاده از دستیار، ابتدا از صفحه اصلی PlayVault وارد حساب شو."; }
 })();
 renderAll();
+window.addEventListener("beforeunload",e=>{if(history.length){e.preventDefault();e.returnValue="";}});
 })();
 </script>
 </body></html>
