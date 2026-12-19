@@ -1,0 +1,69 @@
+name: PlayVault automatic release announcements
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.css'
+      - '**/*.json'
+      - 'assets/**'
+      - 'images/**'
+      - 'icons/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-announcement-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build a factual change summary
+        id: manifest
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commit = context.payload.head_commit || {};
+            const message = String(commit.message || 'به‌روزرسانی PlayVault').split('\\n')[0].trim().slice(0, 120);
+            const files = [...new Set([...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])])].slice(0, 30);
+            const removed = new Set(commit.removed || []);
+            const visual = files.filter(p => /\\.(css|svg|png|jpe?g|webp|ico)$/i.test(p));
+            const code = files.filter(p => /\\.(html|js|json)$/i.test(p) && !removed.has(p));
+            const deleted = files.filter(p => removed.has(p));
+            const bugFix = /fix|bug|رفع.?اشکال|اصلاح.?باگ/i.test(message);
+            const feature = /feat|feature|add|new|قابلیت|امکان|افزودن/i.test(message);
+            const summary = files.length
+              ? 'در این به‌روزرسانی، فایل‌های مرتبط با سایت تغییر کرده‌اند: ' + files.slice(0, 8).join('، ') + (files.length > 8 ? ' و ' + (files.length - 8) + ' فایل دیگر.' : '.')
+              : 'یک به‌روزرسانی در مخزن اصلی PlayVault ثبت شد.';
+            const payload = {
+              version: 'auto-' + context.sha.slice(0, 8),
+              title: message || 'به‌روزرسانی PlayVault',
+              summary,
+              visual_changes: visual.map(p => 'به‌روزرسانی فایل ظاهری: ' + p),
+              features_added: feature ? code.map(p => 'تغییر فایل برنامه: ' + p) : [],
+              features_removed: deleted.map(p => 'حذف فایل: ' + p),
+              bug_fixes: bugFix ? ['تغییر با عنوان اصلاح/رفع اشکال ثبت شد.'] : []
+            };
+            core.setOutput('payload', JSON.stringify(payload));
+      - name: Send announcement to PlayVault site and Telegram
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          RELEASE_PAYLOAD: ${{ steps.manifest.outputs.payload }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PLAYVAULT_RELEASE_SECRET:-}" ]; then
+            echo "::error::Missing repository secret PLAYVAULT_RELEASE_SECRET. Add the same value configured in Supabase Edge Function secrets."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-release-announcer" \
+            -H "Content-Type: application/json" \
+            -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
+            --data "${RELEASE_PAYLOAD}"
