@@ -87,6 +87,7 @@ main{grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;max-width:none}as
 
 /* Final neutralize remaining accent colors */
 #providerNotice{border-color:#666}#providerNotice strong{color:#eee}.typing-indicator{border-color:#444;background:#1a1a1a}.typing-dots i{background:#ddd}.speech-word.active{background:#555;color:#fff;box-shadow:0 0 0 3px #ffffff22}.welcome-orb{background:#242424;color:#fff}.logo{background:#eee;color:#111}.send{background:#eee;color:#111}.send:hover{background:#ccc}
+.pv-lang-control{background:#171717;color:#f5f5f5;border:1px solid #3a3a3a;border-radius:10px;padding:8px;font-size:12px;max-width:118px}
 </style>
 </head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
@@ -94,7 +95,7 @@ main{grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;max-width:none}as
 <header>
  <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="باز کردن ابزارهای دستیار" aria-expanded="false">☰</button>
  <div class="brand"><div class="logo">PV</div><div><b>PlayVault AI</b><small>دستیار هوشمند مستقل</small></div></div>
- <div class="header-actions"><span class="status-pill" id="providerBadge">OpenAI اصلی · Groq پشتیبان</span><a class="back" id="backLink" href="index.html">← بازگشت به PlayVault</a></div>
+ <div class="header-actions"><label class="pv-lang-control" for="pvLang">🌐</label><select id="pvLang" class="pv-lang-control" aria-label="Select language"></select><span class="status-pill" id="providerBadge">OpenAI اصلی · Groq پشتیبان</span><a class="back" id="backLink" href="index.html">← بازگشت به PlayVault</a></div>
 </header>
 <main>
 <aside>
@@ -333,4 +334,5 @@ window.addEventListener("beforeunload",e=>{if(history.length&&!allowUnload){e.pr
 window.history.pushState({pvChat:true},"",window.location.href);window.addEventListener("popstate",()=>{if(history.length&&!allowUnload){window.history.pushState({pvChat:true},"",window.location.href);showSaveDialog(()=>{allowUnload=true;window.location.href="index.html";});}});
 })();
 </script>
+<script src="translations.js"></script>
 </body></html>
