@@ -1,0 +1,134 @@
+/* PlayVault internal i18n — no third-party translation widget or external translation requests. */
+(function(){
+'use strict';
+const rows = {
+"فارسی":["Persian","Persa","Persan","Persisch","波斯语"],
+"زبان":["Language","Idioma","Langue","Sprache","语言"],
+"حالت آفلاین":["Offline mode","Modo sin conexión","Mode hors ligne","Offline-Modus","离线模式"],
+"دنیای کشف بازی":["Discover games","Descubrir juegos","Découvrir des jeux","Spiele entdecken","发现游戏"],
+"لاگین":["Login","Iniciar sesión","Connexion","Anmelden","登录"],
+"کتابخانه":["Library","Biblioteca","Bibliothèque","Bibliothek","游戏库"],
+"حساب من":["My account","Mi cuenta","Mon compte","Mein Konto","我的账户"],
+"اعلان‌ها":["Notifications","Notificaciones","Notifications","Benachrichtigungen","通知"],
+"انجمن":["Community","Comunidad","Communauté","Community","社区"],
+"بازخورد و پیشنهادات":["Feedback & suggestions","Comentarios y sugerencias","Avis et suggestions","Feedback & Vorschläge","反馈与建议"],
+"بات تحلیل متن":["Text analysis bot","Bot de análisis de texto","Bot d’analyse de texte","Textanalyse-Bot","文本分析机器人"],
+"پیام خصوصی":["Direct messages","Mensajes directos","Messages privés","Direktnachrichten","私信"],
+"مدیریت":["Admin","Administración","Administration","Verwaltung","管理"],
+"درباره":["About","Acerca de","À propos","Über","关于"],
+"امکانات جدید":["What's new","Novedades","Nouveautés","Neuigkeiten","新功能"],
+"مشاهده همه":["View all","Ver todo","Tout afficher","Alle anzeigen","查看全部"],
+"بازی بعدی‌ات را":["Find your next","Encuentra tu próximo","Trouve ton prochain","Finde dein nächstes","寻找你的下一款"],
+"پیدا کن.":["game.","juego.","jeu.","Spiel.","游戏。"],
+"کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.":["Discover, review, and follow games in one library.","Descubre, reseña y sigue juegos en una sola biblioteca.","Découvre, évalue et suis des jeux dans une seule bibliothèque.","Entdecke, bewerte und verfolge Spiele in einer Bibliothek.","在一个游戏库中发现、评价和关注游戏。"],
+"کشف بازی‌ها":["Explore games","Explorar juegos","Explorer les jeux","Spiele entdecken","探索游戏"],
+"ورود / ثبت‌نام":["Log in / Sign up","Iniciar sesión / Registrarse","Connexion / Inscription","Anmelden / Registrieren","登录 / 注册"],
+"بازی در نمونه":["Try a game","Probar un juego","Essayer un jeu","Spiel ausprobieren","试玩游戏"],
+"نظر و امتیاز":["Reviews & ratings","Reseñas y valoraciones","Avis et notes","Bewertungen","评价与评分"],
+"به دنیای بازی‌ها":["Welcome to the world of games","Bienvenido al mundo de los juegos","Bienvenue dans le monde des jeux","Willkommen in der Welt der Spiele","欢迎来到游戏世界"],
+"خوش آمدی.":["Welcome.","Te damos la bienvenida.","Bienvenue.","Willkommen.","欢迎。"],
+"حساب آنلاین PlayVault با ایمیل و رمز عبور مدیریت می‌شود.":["Your PlayVault account is managed with your email and password.","Tu cuenta de PlayVault se gestiona con tu correo y contraseña.","Votre compte PlayVault est géré avec votre e-mail et votre mot de passe.","Dein PlayVault-Konto wird mit E-Mail und Passwort verwaltet.","PlayVault 账户使用邮箱和密码管理。"],
+"ورود یا ساخت حساب":["Log in or create an account","Inicia sesión o crea una cuenta","Connectez-vous ou créez un compte","Anmelden oder Konto erstellen","登录或创建账户"],
+"اگر تازه واردی، نام نمایشی را هم وارد کن و ثبت‌نام را بزن.":["New here? Enter a display name and select Sign up.","¿Eres nuevo? Introduce un nombre visible y pulsa Registrarse.","Nouveau ici ? Saisissez un nom affiché puis choisissez S’inscrire.","Neu hier? Gib einen Anzeigenamen ein und wähle Registrieren.","首次使用？输入显示名称并点击注册。"],
+"وب‌سایت":["Website","Sitio web","Site web","Website","网站"],
+"ایمیل":["Email","Correo electrónico","E-mail","E-Mail","电子邮件"],
+"نام نمایشی":["Display name","Nombre visible","Nom affiché","Anzeigename","显示名称"],
+"(برای ثبت‌نام)":["(for sign-up)","(para registrarte)","(pour l’inscription)","(für die Registrierung)","（用于注册）"],
+"رمز عبور":["Password","Contraseña","Mot de passe","Passwort","密码"],
+"ورود به حساب":["Log in","Iniciar sesión","Se connecter","Anmelden","登录"],
+"ساخت حساب جدید":["Create new account","Crear una cuenta","Créer un compte","Neues Konto erstellen","创建新账户"],
+"فراموشی رمز عبور؟ ارسال لینک بازیابی":["Forgot password? Send recovery link","¿Olvidaste tu contraseña? Enviar enlace","Mot de passe oublié ? Envoyer un lien","Passwort vergessen? Wiederherstellungslink senden","忘记密码？发送重置链接"],
+"تنظیم رمز جدید":["Set a new password","Establecer nueva contraseña","Définir un nouveau mot de passe","Neues Passwort festlegen","设置新密码"],
+"رمز جدید":["New password","Nueva contraseña","Nouveau mot de passe","Neues Passwort","新密码"],
+"ذخیره رمز جدید":["Save new password","Guardar nueva contraseña","Enregistrer le nouveau mot de passe","Neues Passwort speichern","保存新密码"],
+"کتابخانه بازی‌ها":["Game library","Biblioteca de juegos","Bibliothèque de jeux","Spielebibliothek","游戏库"],
+"جست‌وجو و فیلتر بازی‌های منتشرشده در کتابخانه PlayVault":["Search and filter games in the PlayVault library","Busca y filtra juegos publicados en PlayVault","Rechercher et filtrer les jeux de la bibliothèque PlayVault","Spiele in der PlayVault-Bibliothek suchen und filtern","搜索并筛选 PlayVault 游戏库中的游戏"],
+"همه ژانرها":["All genres","Todos los géneros","Tous les genres","Alle Genres","所有类型"],
+"همه پلتفرم‌ها":["All platforms","Todas las plataformas","Toutes les plateformes","Alle Plattformen","所有平台"],
+"فقط دستگاه من":["My device only","Solo mi dispositivo","Mon appareil uniquement","Nur mein Gerät","仅我的设备"],
+"نام":["Name","Nombre","Nom","Name","名称"],
+"امتیاز کاربران":["User rating","Valoración de usuarios","Note des utilisateurs","Nutzerbewertung","用户评分"],
+"ژانر":["Genre","Género","Genre","Genre","类型"],
+"کتابخانه سروری PlayVault":["PlayVault server library","Biblioteca del servidor PlayVault","Bibliothèque serveur PlayVault","PlayVault-Serverbibliothek","PlayVault 服务器游戏库"],
+"در حال دریافت فهرست از سرور…":["Loading list from server…","Cargando lista del servidor…","Chargement de la liste du serveur…","Liste wird vom Server geladen…","正在从服务器获取列表…"],
+"علاقه‌مندی‌ها":["Favorites","Favoritos","Favoris","Favoriten","收藏"],
+"❤️ علاقه‌مندی‌های من":["❤️ My favorites","❤️ Mis favoritos","❤️ Mes favoris","❤️ Meine Favoriten","❤️ 我的收藏"],
+"دانلودهای من":["My downloads","Mis descargas","Mes téléchargements","Meine Downloads","我的下载"],
+"⬇️ دانلودهای من":["⬇️ My downloads","⬇️ Mis descargas","⬇️ Mes téléchargements","⬇️ Meine Downloads","⬇️ 我的下载"],
+"برای دیدن تنظیمات وارد حساب شو.":["Log in to view settings.","Inicia sesión para ver la configuración.","Connectez-vous pour voir les paramètres.","Melde dich an, um die Einstellungen zu sehen.","登录后查看设置。"],
+"تازه‌سازی":["Refresh","Actualizar","Actualiser","Aktualisieren","刷新"],
+"ارسال":["Send","Enviar","Envoyer","Senden","发送"],
+"جست‌وجو":["Search","Buscar","Rechercher","Suchen","搜索"],
+"مسدودسازی":["Block","Bloquear","Bloquer","Blockieren","屏蔽"],
+"یک گفتگو انتخاب کن":["Select a conversation","Selecciona una conversación","Sélectionnez une conversation","Wähle einen Chat aus","选择一个对话"],
+"← بازگشت به PlayVault":["← Back to PlayVault","← Volver a PlayVault","← Retour à PlayVault","← Zurück zu PlayVault","← 返回 PlayVault"],
+"درباره PlayVault":["About PlayVault","Acerca de PlayVault","À propos de PlayVault","Über PlayVault","关于 PlayVault"],
+"🔔 مرکز اعلان‌ها":["🔔 Notification center","🔔 Centro de notificaciones","🔔 Centre de notifications","🔔 Benachrichtigungscenter","🔔 通知中心"],
+"خواندن همه":["Mark all as read","Marcar todo como leído","Tout marquer comme lu","Alle als gelesen markieren","全部标为已读"],
+"حساب و تنظیمات":["Account & settings","Cuenta y configuración","Compte et paramètres","Konto & Einstellungen","账户与设置"],
+"دسترسی سریع":["Quick access","Acceso rápido","Accès rapide","Schnellzugriff","快速访问"],
+"🔐 امنیت حساب":["🔐 Account security","🔐 Seguridad de la cuenta","🔐 Sécurité du compte","🔐 Kontosicherheit","🔐 账户安全"],
+"ورود و ثبت‌نام فقط از طریق Supabase Auth انجام می‌شود.":["Login and registration are handled through Supabase Auth only.","El inicio de sesión y el registro se gestionan únicamente mediante Supabase Auth.","La connexion et l’inscription passent uniquement par Supabase Auth.","Anmeldung und Registrierung erfolgen ausschließlich über Supabase Auth.","登录和注册仅通过 Supabase Auth 处理。"],
+"رمز عبور در localStorage ذخیره نمی‌شود.":["Passwords are not stored in localStorage.","Las contraseñas no se guardan en localStorage.","Les mots de passe ne sont pas stockés dans localStorage.","Passwörter werden nicht in localStorage gespeichert.","密码不会存储在 localStorage 中。"],
+"اطلاعات نمایشی و تنظیمات محلی از اعتبارنامه‌های ورود جدا هستند.":["Display information and local settings are separate from login credentials.","Los datos visibles y la configuración local están separados de las credenciales.","Les informations affichées et les paramètres locaux sont séparés des identifiants.","Anzeigedaten und lokale Einstellungen sind von den Anmeldedaten getrennt.","显示信息和本地设置与登录凭据分开保存。"],
+"سطح دسترسی مدیر باید از دیتابیس تأیید شود.":["Admin privileges must be verified by the database.","Los permisos de administrador deben verificarse en la base de datos.","Les droits administrateur doivent être vérifiés par la base de données.","Administratorrechte müssen von der Datenbank bestätigt werden.","管理员权限必须由数据库验证。"],
+"پشتیبان اطلاعات":["Data backup","Copia de seguridad","Sauvegarde des données","Datensicherung","数据备份"],
+"دانلود پشتیبان":["Download backup","Descargar copia","Télécharger la sauvegarde","Backup herunterladen","下载备份"],
+"بازیابی پشتیبان":["Restore backup","Restaurar copia","Restaurer la sauvegarde","Backup wiederherstellen","恢复备份"],
+"📱 سازگاری":["📱 Compatibility","📱 Compatibilidad","📱 Compatibilité","📱 Kompatibilität","📱 兼容性"],
+"دستگاه شما":["Your device","Tu dispositivo","Votre appareil","Dein Gerät","你的设备"],
+"✉️ راه ارتباطی":["✉️ Contact","✉️ Contacto","✉️ Contact","✉️ Kontakt","✉️ 联系方式"],
+"برای ارتباط عمومی و پشتیبانی PlayVault از راه‌های زیر استفاده کنید:":["For general questions and PlayVault support, use the following channels:","Para consultas generales y soporte de PlayVault, utiliza estos canales:","Pour les questions générales et l’assistance PlayVault, utilisez les moyens suivants :","Für allgemeine Fragen und PlayVault-Support nutze diese Kontaktwege:","如需一般咨询或 PlayVault 支持，请使用以下方式："],
+"ایمیل پشتیبانی:":["Support email:","Correo de soporte:","E-mail d’assistance :","Support-E-Mail:","支持邮箱："],
+"کانال رسمی تلگرام:":["Official Telegram channel:","Canal oficial de Telegram:","Chaîne Telegram officielle :","Offizieller Telegram-Kanal:","官方 Telegram 频道："]
+};
+const languages=['en','es','fr','de','zh-CN'];
+const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
+const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
+const nodeOriginals=new WeakMap(), attrOriginals=new WeakMap();
+let current='fa', applying=false;
+function sourceText(value){if(rows[value]!==undefined)return value;for(const lang of languages){const found=reverse[lang][value];if(found)return found;}return value;}
+function translateNode(node){
+ if(!node||node.nodeType!==3)return;
+ const raw=node.nodeValue||'', trimmed=raw.trim(); if(!trimmed)return;
+ const parent=node.parentElement;if(!parent||parent.closest('script,style,noscript,textarea,[contenteditable="true"],.notranslate,[translate="no"]'))return;
+ const original=nodeOriginals.get(node)||sourceText(trimmed);if(!rows[original]&&original!==trimmed)return;
+ nodeOriginals.set(node,original);
+ const translated=(dictionaries[current]&&dictionaries[current][original])||original;
+ const lead=raw.match(/^\s*/)?.[0]||'',tail=raw.match(/\s*$/)?.[0]||'';
+ const next=lead+translated+tail;if(node.nodeValue!==next)node.nodeValue=next;
+}
+function translateAttributes(el){
+ if(!el||el.nodeType!==1||el.closest('script,style,noscript,.notranslate,[translate="no"]'))return;
+ ['placeholder','title','aria-label'].forEach(key=>{
+  if(!el.hasAttribute(key))return;let store=attrOriginals.get(el);if(!store){store={};attrOriginals.set(el,store);}
+  const raw=el.getAttribute(key),original=store[key]||sourceText(raw);if(!rows[original]&&original!==raw)return;store[key]=original;
+  el.setAttribute(key,(dictionaries[current]&&dictionaries[current][original])||original);
+ });
+}
+function scan(root){
+ if(!root)return;
+ if(root.nodeType===3){translateNode(root);return;}
+ if(root.nodeType===1)translateAttributes(root);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))translateNode(node);
+ if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(translateAttributes);
+}
+function setLanguage(code){
+ if(!dictionaries[code])code='fa';current=code;
+ try{localStorage.setItem('pv_lang',code);}catch(_){}
+ document.documentElement.lang=code;document.documentElement.dir=code==='fa'?'rtl':'ltr';
+ scan(document.body);translateAttributes(document.documentElement);
+ const selector=document.getElementById('pvLang');if(selector&&selector.value!==code)selector.value=code;
+ document.dispatchEvent(new CustomEvent('pv:languagechange',{detail:{language:code}}));
+}
+window.PV_I18N={setLanguage,getLanguage:()=>current,availableLanguages:['fa',...languages],translate:scan};
+function boot(){
+ const selector=document.getElementById('pvLang');
+ if(selector){selector.innerHTML='<option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option>';selector.addEventListener('change',()=>setLanguage(selector.value));}
+ const saved=(()=>{try{return localStorage.getItem('pv_lang')||'fa';}catch(_){return 'fa';}})();
+ setLanguage(saved);
+ const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
