@@ -1441,7 +1441,7 @@ $('#loginOpen').onclick=()=>showView('login');$('#pv254Preview').addEventListene
 function pv21ToggleBell(force){const p=document.getElementById('pvBellPanel');if(!p)return;const open=force===undefined?p.classList.contains('hidden'):!force;p.classList.toggle('hidden',open);pv21RenderBell();}
 function pv21RenderBell(){const n=pv20Notifs(),unread=n.filter(x=>!x.read).length;const c=document.getElementById('pvBellCount');if(c){c.textContent=unread>99?'99+':(unread||'');c.style.display=unread?'grid':'none'}const b=document.getElementById('pvBellPreview');if(b)b.innerHTML=n.length?n.slice(0,5).map(x=>`<button class="pv-bell-item" onclick="pv20OpenNotification(${esc(JSON.stringify(x.id))});pv21ToggleBell(false)"><b>${esc(x.title||'اعلان')}</b><small>${esc(x.body||'')}</small><time>${new Date(x.time||Date.now()).toLocaleString('fa-IR')}</time></button>`).join(''):'<p class="muted" style="padding:12px">اعلان تازه‌ای نداری.</p>';const count=document.getElementById('pv20NotifCount');if(count)count.textContent=unread?`(${unread})`:''}
 function pv21PlusInfo(){alert('اشتراک PlayVault Plus هنوز برای خرید فعال نشده است. بعد از اتصال درگاه پرداخت معتبر، امکان خرید و فعال‌سازی اضافه می‌شود.')}
-async function pv21LoadCloudNotifications(){try{if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data:s}=await pvSupabase.auth.getSession();if(!s?.session)return;const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at').order('created_at',{ascending:false}).limit(50);if(error)return;let local=pv20Notifs();for(const x of (data||[])){if(!local.some(n=>n.cloudId===x.id))local.push({id:'cloud-'+x.id,cloudId:x.id,title:x.title,body:x.body,read:!!x.read_at,time:Date.parse(x.created_at)||Date.now(),type:'cloud'});}save(pv20NotifsKey,local.slice(-100));pv20RenderNotifications();pv21RenderBell();}catch(e){/* Cloud notifications remain unavailable until SQL setup is applied. */}}
+async function pv21LoadCloudNotifications(){try{if(document.hidden)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data:s}=await pvSupabase.auth.getSession();if(!s?.session)return;const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at').order('created_at',{ascending:false}).limit(50);if(error)return;let local=pv20Notifs();for(const x of (data||[])){if(!local.some(n=>n.cloudId===x.id))local.push({id:'cloud-'+x.id,cloudId:x.id,title:x.title,body:x.body,read:!!x.read_at,time:Date.parse(x.created_at)||Date.now(),type:'cloud'});}save(pv20NotifsKey,local.slice(-100));pv20RenderNotifications();pv21RenderBell();}catch(e){/* Cloud notifications remain unavailable until SQL setup is applied. */}}
 document.addEventListener('DOMContentLoaded',()=>{setTimeout(pv21LoadCloudNotifications,1200);setInterval(pv21LoadCloudNotifications,60000);});
 const pv21BellObserver=new MutationObserver(()=>pv21RenderBell());document.addEventListener('DOMContentLoaded',pv21RenderBell);setTimeout(pv21RenderBell,0);
 
@@ -2077,7 +2077,7 @@ async function pv245QuickAdminEntry(){const msg=document.getElementById('pv245Qu
 // Login-only analytics. No page-view tracking. One event per browser tab session.
 const pv246Device=()=>{const ua=navigator.userAgent||'';if(/iPad|iPhone|iPod/i.test(ua))return'iOS';if(/Android/i.test(ua))return'Android';if(/Windows|Macintosh|Linux|CrOS/i.test(ua))return'Desktop';return'Other'};
 function pv246SessionId(userId){const key='pv246_login_session_'+userId;let id=sessionStorage.getItem(key);if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2));sessionStorage.setItem(key,id)}return id}
-async function pv246Heartbeat(){try{if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data}=await pvSupabase.auth.getSession();const u=data?.session?.user;if(!u)return;const sid=pv246SessionId(u.id);await pvSupabase.rpc('pv246_touch_presence',{p_session_id:sid,p_device:pv246Device()})}catch(e){console.debug('V24.6 presence:',e.message||e)}}
+async function pv246Heartbeat(){try{if(document.hidden)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data}=await pvSupabase.auth.getSession();const u=data?.session?.user;if(!u)return;const sid=pv246SessionId(u.id);await pvSupabase.rpc('pv246_touch_presence',{p_session_id:sid,p_device:pv246Device()})}catch(e){console.debug('V24.6 presence:',e.message||e)}}
 async function pv246RecordLogin(user){try{if(!user?.id)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const sid=pv246SessionId(user.id);const {error}=await pvSupabase.rpc('pv246_record_login',{p_session_id:sid,p_device:pv246Device()});if(error)console.warn('V24.6 login analytics:',error.message);await pv246Heartbeat()}catch(e){console.warn('V24.6 login analytics:',e.message||e)}}
 function pv246RenderRecent(rows){const list=(rows||[]).slice();const groups=new Map();for(const x of list){const name=x.display_name||'کاربر',device=x.device||'Other',stamp=x.created_at?new Date(x.created_at):null,day=stamp&&!isNaN(stamp)?stamp.toLocaleDateString('fa-IR'):'نامشخص',key=name+'|'+device+'|'+day;let g=groups.get(key);if(!g){g={name,device,day,count:0,last:stamp};groups.set(key,g)}g.count++;if(stamp&&(!g.last||stamp>g.last))g.last=stamp;}const rowsHtml=[...groups.values()].sort((a,b)=>(b.last?.getTime()||0)-(a.last?.getTime()||0)).map(g=>`<div class="pv246-login-row" data-search="${pv22Esc((g.name+' '+g.device+' '+g.day).toLowerCase())}"><span><b>${pv22Esc(g.name)}</b><br><small>${pv22Esc(g.device)} · ${pv22Esc(g.day)}</small></span><span><b class="pv246-count">${g.count.toLocaleString('fa-IR')} ورود</b><small>${g.last?g.last.toLocaleTimeString('fa-IR'):'—'}</small></span></div>`).join('');return `<details class="pv246-history-shell"><summary class="pv246-history-toggle"><b>آخرین ورودها · ${groups.size.toLocaleString('fa-IR')} مورد</b><span>⌄</span></summary><div class="pv246-history-body"><input class="pv246-history-search" type="search" placeholder="جستجوی نام یا دستگاه…" oninput="pv246FilterHistory(this)"><div class="pv246-history-list">${rowsHtml||'<p class="muted">ورودی ثبت نشده است.</p>'}</div></div></details>`;}function pv246FilterHistory(input){const q=(input.value||'').trim().toLowerCase();input.parentElement.querySelectorAll('[data-search]').forEach(row=>row.style.display=row.dataset.search.includes(q)?'':'none');}
 async function pv246AdminLoginAnalytics(){const out=document.getElementById('pv246LoginAnalytics');if(!out)return;try{if(!pvSupabase)pvInit();if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر تأیید نشد.');const {data,error}=await pvSupabase.rpc('pv246_admin_login_analytics');if(error)throw error;const d=data||{},devices=d.devices||[],recent=d.recent||[];const total=Number(d.total_logins||0),max=Math.max(1,...devices.map(x=>Number(x.count||0)));out.innerHTML=`<div class="pv246-metrics"><div class="pv246-metric"><strong>${Number(d.online_count||0).toLocaleString('fa-IR')}</strong><small>آنلاین در ۲ دقیقه اخیر</small></div><div class="pv246-metric"><strong>${total.toLocaleString('fa-IR')}</strong><small>ورودهای یکتا (نیازمند فیلتر روزانه سرور)</small></div></div><h4>تفکیک دستگاه‌ها</h4>${devices.map(x=>`<div class="pv246-device-row"><span>${pv22Esc(x.device||'Other')}</span><b>${Number(x.count||0).toLocaleString('fa-IR')}</b></div><div class="pv246-device-bar"><span style="width:${Math.min(100,Number(x.count||0)/max*100)}%"></span></div>`).join('')||'<p class="muted">هنوز ورودی ثبت نشده است.</p>'}<h4>آخرین ورودها</h4>${pv246RenderRecent(recent)}<p class="muted">زمان آنلاین بودن بر اساس آخرین ضربان در ۲ دقیقه اخیر محاسبه می‌شود. شمارش ورودها و تفکیک دستگاه‌ها تا اعمال اصلاح SQL سمت سرور ممکن است شامل روزهای قبل باشد.</p>`;}catch(e){out.textContent='بارگذاری آمار ناموفق بود: '+(e.message||'خطا')+'. ابتدا SQL نسخه 24.6 را در Supabase اجرا کن.'}}
@@ -3474,4 +3474,44 @@ window.pvBroadcastSend=async function(){
 })();
 </script>
 
+
+<!-- V28.6: background and off-screen workload governor; keeps visible design unchanged. -->
+<style id="pv2860-runtime-governor">
+html.pv-page-suspended *,body.pv-page-suspended *{animation-play-state:paused!important}
+.pv-runtime-offscreen{animation-play-state:paused!important}
+</style>
+<script id="pv2860-runtime-governor">
+(()=>{'use strict';
+ if(window.__pv2860Governor)return;window.__pv2860Governor=true;
+ const doc=document,html=doc.documentElement,body=doc.body;
+ const animatedSelector='.hero-art,.hero-art .orbit,.hero-art .floating,#pv253-particles,.pv78-cursor-glow,.pv84-ripple,.pv253-reveal,[data-pv-animate]';
+ const imageSelector='img:not([loading="eager"])';
+ let observer=null,mutation=null,scanQueued=false;
+ function setSuspended(){const hidden=doc.hidden||!doc.hasFocus?.();html.classList.toggle('pv-page-suspended',!!hidden);body?.classList.toggle('pv-page-suspended',!!hidden);}
+ function watchElement(el){
+  if(!(el instanceof Element))return;
+  if(el.matches(animatedSelector)&&observer)observer.observe(el);
+  if(el.matches(imageSelector)){
+   try{el.decoding='async';const r=el.getBoundingClientRect();if(r.top>innerHeight*1.25||r.bottom<0)el.loading='lazy';}catch(_){}
+  }
+  if(el.querySelectorAll){el.querySelectorAll(animatedSelector).forEach(x=>observer?.observe(x));el.querySelectorAll(imageSelector).forEach(img=>{try{img.decoding='async';const r=img.getBoundingClientRect();if(r.top>innerHeight*1.25||r.bottom<0)img.loading='lazy';}catch(_){}});}
+ }
+ function scan(){scanQueued=false;watchElement(body);}
+ function scheduleScan(){if(scanQueued)return;scanQueued=true;if('requestIdleCallback'in window)requestIdleCallback(scan,{timeout:1200});else setTimeout(scan,120);}
+ if('IntersectionObserver'in window){
+  observer=new IntersectionObserver(entries=>{for(const entry of entries){entry.target.classList.toggle('pv-runtime-offscreen',!entry.isIntersecting);}}, {root:null,rootMargin:'100px 0px',threshold:0});
+  doc.querySelectorAll(animatedSelector).forEach(el=>observer.observe(el));
+ }
+ setSuspended();
+ doc.addEventListener('visibilitychange',setSuspended,{passive:true});
+ window.addEventListener('pagehide',()=>{html.classList.add('pv-page-suspended');body.classList.add('pv-page-suspended');},{passive:true});
+ window.addEventListener('pageshow',setSuspended,{passive:true});
+ window.addEventListener('focus',setSuspended,{passive:true});
+ window.addEventListener('blur',setSuspended,{passive:true});
+ if('MutationObserver'in window&&body){mutation=new MutationObserver(records=>{for(const rec of records)for(const node of rec.addedNodes)if(node.nodeType===1)watchElement(node);});mutation.observe(body,{childList:true,subtree:true});}
+ if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',scheduleScan,{once:true});else scheduleScan();
+ // Let the browser decode images asynchronously and defer only those outside the first screen.
+ window.addEventListener('load',scheduleScan,{once:true,passive:true});
+})();
+</script>
 </body></html>
