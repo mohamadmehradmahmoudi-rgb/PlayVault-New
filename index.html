@@ -3885,7 +3885,10 @@ async function privateConsole(hostId,owner){
       };
     });
   }catch(error){
-    $('pvEmergencyPrivateStatus').textContent='خطا در دریافت گزارش خصوصی: '+(error.message||'نامشخص');
+    const detail=String(error?.message||'');
+    $('pvEmergencyPrivateStatus').textContent=detail.includes('mfa_required')
+      ?'برای مشاهده گزارش‌های امنیتی و کنترل حالت امن، ابتدا تأیید دومرحله‌ای حساب مالک را کامل کن.'
+      :'خطا در دریافت گزارش خصوصی: '+(detail||'نامشخص');
   }
 }
 async function check(){
