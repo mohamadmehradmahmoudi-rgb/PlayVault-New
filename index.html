@@ -1305,7 +1305,7 @@ const promoImgs={1:'https://images.minecraft.net/content/dam/games/minecraft/key
 // Replace legacy covers with the promotional image mapping; invalid URLs gracefully fall back to the game's icon.
 function priceMarkup(g){let v=priceData[g.id];if(v===undefined||v==='')return `<span class="price-tag unknown">قیمت درج نشده</span>`;return `<span class="price-tag ${v==='رایگان'?'free':''}">💰 ${v}</span>`}
 function coverMarkup(g){let url=g.img||promoImgs[g.id]||coverImgs[g.id];return url?`<div class="cover has-img"><img loading="lazy" decoding="async" src="${esc(url)}" alt="${esc(g.n)} — تصویر بازی" onerror="pvImageFallback(this)"><span class="cover-emoji">${esc(g.e)}</span></div>`:`<div class="cover pv-cover-fallback"><span class="cover-emoji">${esc(g.e)}</span></div>`}
-function pv254Badge(g){if([1,13,14,20].includes(g.id))return '<span class="pv254-badge pv254-featured">✦ FEATURED</span>';if([3,5,7,10,17,22].includes(g.id))return '<span class="pv254-badge pv254-popular">🔥 POPULAR</span>';if([38,39,40].includes(g.id))return '<span class="pv254-badge pv254-new">✧ DISCOVER</span>';return ''}
+function pv254Badge(g){if([1,13,14,20].includes(g.id))return '<span class="pv254-badge pv254-featured">✦ FEATURED</span>';if([3,5,7,10,17,22].includes(g.id))return '<span class="pv254-badge pv254-popular">🔥 محبوب</span>';if([38,39,40].includes(g.id))return '<span class="pv254-badge pv254-new">✧ تازه</span>';return ''}
 function renderCard(g){
  let isFav=current&&(userFav().includes(g.id));
  let cardImage=g.img||promoImgs[g.id]||coverImgs[g.id];
@@ -3814,7 +3814,7 @@ async function privateConsole(hostId,owner){
   panel.innerHTML='<h3>🚨 محافظ اضطراری PlayVault · پنل خصوصی امنیت</h3>'+
     '<p>این گزارش فقط برای مالک و مدیران تأییدشده قابل مشاهده است؛ پیش از تأیید مالک هیچ پیام عمومی یا تلگرامی ارسال نمی‌شود.</p>'+
     '<div id="pvEmergencyPrivateStatus">در حال دریافت وضعیت…</div>'+
-    (owner?'<div class="pv-emergency-private-actions" style="margin:12px 0;padding:12px;border:1px solid #f59e0b;border-radius:12px;background:#241b08"><b>کنترل دستی مالک</b><button type="button" id="pvEmergencyManualOn">فعال‌سازی دستی حالت امن</button><button type="button" id="pvEmergencyManualOff">بازگردانی دستی به حالت عادی</button><small style="display:block;color:#fde68a;margin-top:6px">این کنترل فقط برای مالک نمایش داده می‌شود. مالک حتی در Safe Mode دسترسی کامل خود را حفظ می‌کند.</small></div>':'')+
+    (owner?'<div class="pv-emergency-private-actions" style="margin:12px 0;padding:12px;border:1px solid #f59e0b;border-radius:12px;background:#241b08"><b>کنترل دستی مالک</b><button type="button" id="pvEmergencyManualOn">فعال‌سازی دستی حالت امن</button><button type="button" id="pvEmergencyManualOff">بازگردانی دستی به حالت عادی</button><small style="display:block;color:#fde68a;margin-top:6px">این کنترل فقط برای مالک نمایش داده می‌شود. مالک حتی در حالت امن دسترسی کامل خود را حفظ می‌کند.</small></div>':'')+
     '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button></div>'+
     '<h4>رخدادهای اضطراری</h4><div id="pvEmergencyPrivateIncidents"></div>'+
     '<h4>پایش یکپارچه سامانه‌های دفاعی</h4><div id="pvEmergencyPrivateSignals"></div>';
@@ -3877,9 +3877,9 @@ async function privateConsole(hostId,owner){
         if(!confirm(alreadyApproved?'اطلاعیه عمومی این رخداد دوباره بررسی یا ارسال شود؟':'با تأیید، اطلاعیه در سایت و کانال رسمی تلگرام منتشر و حالت امن دقیقاً پنج ساعت فعال می‌شود. ادامه؟'))return;
         const {data:result,error:approveError}=await pvSupabase.functions.invoke('playvault-emergency-public-broadcast',{body:{incident_id:button.dataset.pvEmergencyApprove}});
         if(approveError||result?.ok!==true){
-          alert((result?.site_notification_sent?'اعلان سایت ارسال شده و Safe Mode فعال است؛ ':'')+(result?.error==='mfa_required'?'ابتدا تأیید دومرحله‌ای حساب مالک را کامل کن.':result?.note||result?.error||approveError?.message||'ارسال اطلاعیه کامل نشد. از همین پنل می‌توان دوباره تلاش کرد.'));
+          alert((result?.site_notification_sent?'اعلان سایت ارسال شده و حالت امن فعال است؛ ':'')+(result?.error==='mfa_required'?'ابتدا تأیید دومرحله‌ای حساب مالک را کامل کن.':result?.note||result?.error||approveError?.message||'ارسال اطلاعیه کامل نشد. از همین پنل می‌توان دوباره تلاش کرد.'));
         }else{
-          alert(result?.already_sent?'اطلاعیه عمومی قبلاً ارسال شده است.':'رخداد تأیید شد؛ Safe Mode فعال و اطلاعیه عمومی در سایت و کانال تلگرام ارسال شد.');
+          alert(result?.already_sent?'اطلاعیه عمومی قبلاً ارسال شده است.':'رخداد تأیید شد؛ حالت امن فعال و اطلاعیه عمومی در سایت و کانال تلگرام ارسال شد.');
         }
         await privateConsole(hostId,true);check();
       };
