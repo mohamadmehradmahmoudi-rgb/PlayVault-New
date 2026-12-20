@@ -3839,6 +3839,7 @@ async function check(){
     if(wasLocked&&!locked){wasLocked=false;window.location.reload();return;}
     wasLocked=locked;
     $('pvEmergencyLock').hidden=!locked;
+    $('pvEmergencyLockUntil').textContent=locked&&mode?.until?'پایان خودکار حالت امن: '+new Date(mode.until).toLocaleString('fa-IR')+' · بازگشت عادی پس از پایان زمان':' ';
     if(locked){
       $('pvEmergencyOverlay').hidden=true;stopSiren();
       if(isAdmin()){
