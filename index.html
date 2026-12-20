@@ -3670,7 +3670,7 @@ window.pv23OpenConversation=async function(uid){
 <style id="pv-emergency-shield-css">
 #pvEmergencyOverlay,#pvEmergencyLock{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:#120707eF;backdrop-filter:blur(9px);overflow:auto}#pvEmergencyOverlay[hidden],#pvEmergencyLock[hidden]{display:none!important}
 .pv-emergency-alert{position:relative;width:min(760px,100%);min-height:440px;overflow:hidden;border:2px solid #ef4444;border-radius:26px;background:linear-gradient(145deg,#2b0909,#120808 65%,#2a0a0a);box-shadow:0 0 0 5px #ef444422,0 30px 100px #000d;color:#fff;padding:22px;isolation:isolate}
-#pvEmergencyFloaters{position:absolute;inset:0;z-index:1;pointer-events:none}.pv-emergency-float{z-index:1!important}#pvEmergencyLockAdminPanel{width:min(900px,92vw);max-height:58vh;overflow:auto;margin:18px auto 0;text-align:right}.pv-emergency-private-panel{grid-column:1/-1;margin:12px 0;padding:16px;border:1px solid #b91c1c;border-radius:16px;background:linear-gradient(145deg,#250b0b,#111218);color:#fff}.pv-emergency-private-panel p{line-height:1.8}.pv-emergency-private-actions{display:flex;gap:8px;flex-wrap:wrap}.pv-emergency-private-panel button{background:#7f1d1d;color:#fff;border:1px solid #fca5a5;border-radius:10px;padding:9px 13px;cursor:pointer}.pv-emergency-float{position:absolute;z-index:-1;max-width:180px;padding:8px 11px;border:1px solid #facc15aa;border-radius:12px;background:#3c3008e8;color:#fde68a;font-size:12px;font-weight:900;box-shadow:0 8px 26px #0008;animation:pvEmergencyFloat 3s ease-in-out infinite alternate;pointer-events:none}
+#pvEmergencyFloaters{position:absolute;inset:0;z-index:1;pointer-events:none}.pv-emergency-float{z-index:1!important}.pv-emergency-lock-card #pv34AdminMfaGate{display:block!important;max-width:760px;margin:16px auto;text-align:right}.pv-emergency-lock-card #pv34AdminMfaGate input{max-width:260px}.pv-emergency-lock-card #pv34AdminMfaGate button{margin:6px;padding:10px 14px;border-radius:10px}#pvEmergencyLockAdminPanel{width:min(900px,92vw);max-height:58vh;overflow:auto;margin:18px auto 0;text-align:right}.pv-emergency-private-panel{grid-column:1/-1;margin:12px 0;padding:16px;border:1px solid #b91c1c;border-radius:16px;background:linear-gradient(145deg,#250b0b,#111218);color:#fff}.pv-emergency-private-panel p{line-height:1.8}.pv-emergency-private-actions{display:flex;gap:8px;flex-wrap:wrap}.pv-emergency-private-panel button{background:#7f1d1d;color:#fff;border:1px solid #fca5a5;border-radius:10px;padding:9px 13px;cursor:pointer}.pv-emergency-float{position:absolute;z-index:-1;max-width:180px;padding:8px 11px;border:1px solid #facc15aa;border-radius:12px;background:#3c3008e8;color:#fde68a;font-size:12px;font-weight:900;box-shadow:0 8px 26px #0008;animation:pvEmergencyFloat 3s ease-in-out infinite alternate;pointer-events:none}
 @keyframes pvEmergencyFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
 .pv-emergency-main{position:relative;z-index:5;width:min(520px,100%);margin:38px auto 0;padding:24px;border:2px solid #ef4444;border-radius:22px;background:linear-gradient(145deg,#500d0d,#250808);box-shadow:0 16px 55px #000c;text-align:center}
 .pv-emergency-symbol{font-size:48px;color:#ff3b3b;text-shadow:0 0 24px #ef4444}.pv-emergency-main h2{color:#fff;font-size:24px;margin:10px 0}.pv-emergency-main p{line-height:1.9;color:#fee2e2}
@@ -3692,7 +3692,7 @@ window.pv23OpenConversation=async function(uid){
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let incident=null,lastId=null,ctx=null,osc=null,gain=null,sirenTimer=null,busy=false;
+let incident=null,lastId=null,ctx=null,osc=null,gain=null,sirenTimer=null,busy=false,mfaGateHome=null;
 
 const isOwner=()=>typeof pvServerRole!=='undefined'&&pvServerRole==='owner';
 const isAdmin=()=>typeof pvServerRole!=='undefined'&&pvServerRole==='admin';
@@ -3835,9 +3835,25 @@ async function check(){
     $('pvEmergencyLock').hidden=!locked;
     if(locked){
       $('pvEmergencyOverlay').hidden=true;stopSiren();
-      if(isAdmin())await privateConsole('pvEmergencyLockAdminPanel',false);
-      else $('pvEmergencyLockAdminPanel')?.replaceChildren();
+      if(isAdmin()){
+        const gate=$('pv34AdminMfaGate');
+        if(gate&&!mfaGateHome)mfaGateHome=gate.parentElement;
+        if(gate&&!gate.hidden){
+          $('pvEmergencyLockAdminPanel').appendChild(gate);
+          const setupButton=gate.querySelector('button[onclick*="showView"]');
+          if(setupButton){setupButton.disabled=true;setupButton.textContent='در حالت امن، راه‌اندازی جدید MFA ممکن نیست';}
+        }
+        await privateConsole('pvEmergencyLockAdminPanel',false);
+      }else $('pvEmergencyLockAdminPanel')?.replaceChildren();
       return;
+    }
+    if(mfaGateHome){
+      const gate=$('pv34AdminMfaGate');
+      if(gate&&gate.parentElement!==mfaGateHome){
+        mfaGateHome.appendChild(gate);
+        const setupButton=gate.querySelector('button[onclick*="showView"]');
+        if(setupButton){setupButton.disabled=false;setupButton.textContent='راه‌اندازی تأیید دومرحله‌ای';}
+      }
     }
     if(isOwner()){
       $('pvEmergencyOverlay').hidden=true;stopSiren();
