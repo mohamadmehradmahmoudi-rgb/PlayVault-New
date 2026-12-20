@@ -21,6 +21,7 @@ on:
       - '**/*.ico'
       - '**/*.sql'
       - '**/*.yml'
+      - '.github/workflows/**'
       - '**/*.yaml'
       - 'supabase/**'
       - 'assets/**'
@@ -111,7 +112,7 @@ jobs:
           stats = git("diff", "--numstat", base, head, "--").splitlines()
           total = 0
           for row in stats:
-              parts = row.split("\\t")
+              parts = row.split("\t")
               if len(parts) >= 3 and parts[0].isdigit() and parts[1].isdigit():
                   total += int(parts[0]) + int(parts[1])
           diff = git("diff", "--unified=0", base, head, "--")
@@ -122,8 +123,8 @@ jobs:
               re.I
           )
           protected_path = re.compile(
-              r"(^|/)(supabase|migrations|functions|\.github)(/|$)|(^|/)(package\\.json|"
-              r"package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock)$",
+              r"(^|/)(supabase|migrations|functions|\.github)(/|$)|(^|/)(package\.json|"
+              r"package-lock\.json|pnpm-lock\.yaml|yarn\\.lock)$",
               re.I
           )
           important = bool(critical.search(diff)) or any(protected_path.search(p) for p in changed)
@@ -132,10 +133,11 @@ jobs:
           print(f"Changed files: {len(changed)}; changed lines: {total}; protected/important: {important}")
           print(f"::notice::Announcement decision: {announce}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"announce={announce}\\n")
+              out.write(f"announce={announce}\n")
           PY
 
       - name: Verify secret is configured without exposing it
+        if: steps.impact.outputs.announce == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
         run: |
@@ -147,6 +149,7 @@ jobs:
           echo "GitHub release secret is present (value is not logged)."
 
       - name: Ask Groq to analyze the diff and publish the release
+        if: steps.impact.outputs.announce == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
           CHANGE_DIFF: ${{ steps.change.outputs.diff }}
