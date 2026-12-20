@@ -118,13 +118,13 @@ jobs:
           diff = git("diff", "--unified=0", base, head, "--")
           critical = re.compile(
               r"(auth|login|password|session|token|permission|role|admin|owner|security|"
-              r"moderation|payment|billing|database|supabase|migration|\\.sql|api|edge.?function|"
+              r"moderation|payment|billing|database|supabase|migration|\.sql|api|edge.?function|"
               r"webhook|secret|rls|policy|\.github/workflows)",
               re.I
           )
           protected_path = re.compile(
               r"(^|/)(supabase|migrations|functions|\.github)(/|$)|(^|/)(package\.json|"
-              r"package-lock\.json|pnpm-lock\.yaml|yarn\\.lock)$",
+              r"package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$",
               re.I
           )
           important = bool(critical.search(diff)) or any(protected_path.search(p) for p in changed)
@@ -159,7 +159,7 @@ jobs:
         run: |
           set -euo pipefail
           payload="$(jq -n --arg version "auto-${COMMIT_SHA:0:8}" --arg commit_message "$COMMIT_MESSAGE" --arg commit_sha "$COMMIT_SHA" --arg diff "$CHANGE_DIFF" '{version:$version,commit_message:$commit_message,commit_sha:$commit_sha,diff:$diff}')"
-          response="$(curl --fail-with-body --silent --show-error --max-time 80 \
+          response="$(curl --fail-with-body --silent --show-error --max-time 80 --retry 3 --retry-delay 2 --retry-max-time 30 \
             -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-smart-release-analyzer" \
             -H "Content-Type: application/json" \
             -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
