@@ -159,7 +159,7 @@ jobs:
         run: |
           set -euo pipefail
           payload="$(jq -n --arg version "auto-${COMMIT_SHA:0:8}" --arg commit_message "$COMMIT_MESSAGE" --arg commit_sha "$COMMIT_SHA" --arg diff "$CHANGE_DIFF" '{version:$version,commit_message:$commit_message,commit_sha:$commit_sha,diff:$diff}')"
-          response="$(curl --fail-with-body --silent --show-error --max-time 80 --retry 3 --retry-delay 2 --retry-max-time 30 \
+          response="$(curl --fail-with-body --silent --show-error --max-time 80 --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 45 \
             -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-smart-release-analyzer" \
             -H "Content-Type: application/json" \
             -H "x-playvault-release-secret: ${PLAYVAULT_RELEASE_SECRET}" \
