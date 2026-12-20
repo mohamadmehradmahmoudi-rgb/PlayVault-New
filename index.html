@@ -3793,8 +3793,8 @@ const pvSignalLabels={error:'خطا',warning:'هشدار',info:'اطلاع',noti
 function pvSignalSummary(value){
  const t=String(value||'');
  if(/ResizeObserver loop completed with undelivered notifications/i.test(t))return 'بخش نمایش پیام‌ها هنگام تغییر اندازه، چند بار هم‌زمان به‌روزرسانی شد. این خطای نمایشی مرورگر بود و به اطلاعات حساب یا بازی‌ها آسیبی نمی‌زند.';
- if(/Mozilla\\/5\\.0|AppleWebKit\\/|Chrome\\/|Safari\\//i.test(t)){const os=/Android/i.test(t)?'اندروید':/iPhone|iPad/i.test(t)?'آیفون یا آیپد':/Windows/i.test(t)?'ویندوز':/Macintosh|Mac OS/i.test(t)?'مک':'دستگاه دیگر';const browser=/Edg\\//i.test(t)?'اج':/Chrome\\//i.test(t)?'کروم':/Firefox\\//i.test(t)?'فایرفاکس':/Safari\\//i.test(t)?'سافاری':'مرورگر نامشخص';const v=t.match(/(?:Edg|Chrome|Firefox|Version)\\/([\\d.]+)/i);return os+' · '+browser+(v?' '+v[1]:'')}
- const m=t.match(/^A security-sensitive change was detected in (.+?)\\. Event: (.+?)\\. Ref: (.+?)\\. Actor: (.+?)\\. Commit: (.+)$/i);
+ if(t.includes('Mozilla/5.0')||t.includes('AppleWebKit/')||t.includes('Chrome/')||t.includes('Safari/')){const os=t.includes('Android')?'اندروید':/iPhone|iPad/i.test(t)?'آیفون یا آیپد':t.includes('Windows')?'ویندوز':/Macintosh|Mac OS/i.test(t)?'مک':'دستگاه دیگر';const browser=t.includes('Edg/')?'اج':t.includes('Chrome/')?'کروم':t.includes('Firefox/')?'فایرفاکس':t.includes('Safari/')?'سافاری':'مرورگر نامشخص';const v=t.match(/(?:Edg|Chrome|Firefox|Version)\/([\d.]+)/i);return os+' · '+browser+(v?' '+v[1]:'')}
+ const m=t.match(/^A security-sensitive change was detected in (.+?)\. Event: (.+?)\. Ref: (.+?)\. Actor: (.+?)\. Commit: (.+)$/i);
  if(m)return 'تغییر حساسی در مخزن '+m[1]+' ثبت شد. نوع رویداد: '+m[2]+'؛ شاخه: '+m[3]+'؛ انجام‌دهنده: '+m[4]+'؛ پیوند تغییر: '+m[5];
  return pvSignalLabels[t]||t;
 }
@@ -3841,7 +3841,7 @@ async function privateConsole(hostId,owner){
       try{
         const {data,error}=await pvSupabase.functions.invoke('playvault-owner-manual-safe-mode',{body:{enabled:true}});
         if(error)throw error;
-        if(!data?.ok)throw new Error(data?.error||'اعلان کامل نشد');
+        if(!data?.ok)throw new Error(data?.message||(data?.error==='mfa_required'?'ابتدا تأیید دومرحله‌ای حساب مالک را کامل کن.':data?.error||'اعلان کامل نشد'));
         alert(data?.telegram_sent===true?'حالت امن فعال شد و اعلان تلگرام ارسال شد.':data?.telegram_sent===false?'حالت امن فعال شد؛ ارسال تلگرام ناموفق بود و در پنل ثبت شد.':'حالت امن فعال شد؛ وضعیت اعلان در حال بررسی است.');
         await privateConsole(hostId,true);
       }catch(e){alert('فعال‌سازی حالت امن انجام نشد. جزئیات فنی در گزارش سرور ثبت شده است. کد: '+(e.message||'نامشخص'))}
@@ -3853,7 +3853,7 @@ async function privateConsole(hostId,owner){
       try{
         const {data,error}=await pvSupabase.functions.invoke('playvault-owner-manual-safe-mode',{body:{enabled:false}});
         if(error)throw error;
-        if(!data?.ok)throw new Error(data?.error||'اعلان کامل نشد');
+        if(!data?.ok)throw new Error(data?.message||(data?.error==='mfa_required'?'ابتدا تأیید دومرحله‌ای حساب مالک را کامل کن.':data?.error||'اعلان کامل نشد'));
         alert(data?.site_notification_sent===false?'حالت عادی بازگشت، اما اعلان داخل سایت ناموفق بود؛ تلگرام: '+(data?.telegram_sent?'موفق':'ناموفق'):data?.telegram_sent===true?'حالت عادی بازگشت و اعلان سایت و تلگرام ارسال شدند.':data?.telegram_sent===false?'حالت عادی بازگشت و اعلان سایت ثبت شد؛ تلگرام ناموفق بود و برای تلاش مجدد ثبت شد.':'حالت عادی بازگشت؛ وضعیت اعلان در حال بررسی است.');
         await privateConsole(hostId,true);
         check();
@@ -3877,7 +3877,7 @@ async function privateConsole(hostId,owner){
         if(!confirm(alreadyApproved?'اطلاعیه عمومی این رخداد دوباره بررسی یا ارسال شود؟':'با تأیید، اطلاعیه در سایت و کانال رسمی تلگرام منتشر و حالت امن دقیقاً پنج ساعت فعال می‌شود. ادامه؟'))return;
         const {data:result,error:approveError}=await pvSupabase.functions.invoke('playvault-emergency-public-broadcast',{body:{incident_id:button.dataset.pvEmergencyApprove}});
         if(approveError||result?.ok!==true){
-          alert((result?.site_notification_sent?'اعلان سایت ارسال شده و Safe Mode فعال است؛ ':'')+(result?.note||result?.error||approveError?.message||'ارسال اطلاعیه کامل نشد. از همین پنل می‌توان دوباره تلاش کرد.'));
+          alert((result?.site_notification_sent?'اعلان سایت ارسال شده و Safe Mode فعال است؛ ':'')+(result?.error==='mfa_required'?'ابتدا تأیید دومرحله‌ای حساب مالک را کامل کن.':result?.note||result?.error||approveError?.message||'ارسال اطلاعیه کامل نشد. از همین پنل می‌توان دوباره تلاش کرد.'));
         }else{
           alert(result?.already_sent?'اطلاعیه عمومی قبلاً ارسال شده است.':'رخداد تأیید شد؛ Safe Mode فعال و اطلاعیه عمومی در سایت و کانال تلگرام ارسال شد.');
         }
