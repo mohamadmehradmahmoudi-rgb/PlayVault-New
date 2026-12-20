@@ -3639,4 +3639,31 @@ function pvOwnerWarn(){return pvOwnerSanction('warning')}
  setTimeout(async()=>{try{if(!pvSupabase&&window.pvInit)pvInit();let {data}=await pvSupabase.auth.getSession();if(data?.session?.user)await pv2911RegisterDevice(data.session.user)}catch(_){}},1200);
  function init(){syncChecks()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
-</script><script id="pv2911-owner-alert-poll">setTimeout(()=>{if(typeof pvServerRole!=='undefined'&&pvServerRole==='owner'&&typeof window.pvOwnerLoadSecurityAlerts==='function')window.pvOwnerLoadSecurityAlerts()},2500);if(!window.__pv2911OwnerAlertPoll)window.__pv2911OwnerAlertPoll=setInterval(()=>{if(!document.hidden&&typeof pvServerRole!=='undefined'&&pvServerRole==='owner'&&typeof window.pvOwnerLoadSecurityAlerts==='function')window.pvOwnerLoadSecurityAlerts()},60000);</script></body></html>
+</script><script id="pv2911-owner-alert-poll">setTimeout(()=>{if(typeof pvServerRole!=='undefined'&&pvServerRole==='owner'&&typeof window.pvOwnerLoadSecurityAlerts==='function')window.pvOwnerLoadSecurityAlerts()},2500);if(!window.__pv2911OwnerAlertPoll)window.__pv2911OwnerAlertPoll=setInterval(()=>{if(!document.hidden&&typeof pvServerRole!=='undefined'&&pvServerRole==='owner'&&typeof window.pvOwnerLoadSecurityAlerts==='function')window.pvOwnerLoadSecurityAlerts()},60000);</script><script id="pv2911-chat-search-badges">
+window.pv23SearchUsers=async function(){
+ const q=(document.getElementById('pv23UserSearch')?.value||'').trim(),out=document.getElementById('pv23UserResults');
+ if(!out)return;if(typeof pv2645SearchTimer!=='undefined'&&pv2645SearchTimer)clearTimeout(pv2645SearchTimer);
+ if(q.length<2){out.innerHTML='<p class="pv2645-search-note">حداقل دو نویسه وارد کن.</p>';return;}
+ try{
+  const u=await pv22Auth();if(!u){out.innerHTML='<p class="pv2645-search-note">ابتدا وارد حساب آنلاین شو.</p>';return;}
+  out.innerHTML='<p class="pv2645-search-note">در حال جست‌وجوی حساب‌ها…</p>';
+  const {data,error}=await pvSupabase.rpc('pv2645_search_players',{search_term:q});if(error)throw error;
+  const rows=(data||[]).slice(0,5),ids=rows.map(x=>x.user_id).filter(Boolean),badges=await pv2911GetBadges(ids);
+  if(!rows.length){out.innerHTML='<p class="pv2645-search-note">حسابی با این نام پیدا نشد.</p>';return;}
+  out.innerHTML=rows.map(x=>{const uid=String(x.user_id||'');if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uid))return '';return '<button class="pv2645-search-result" type="button" data-conversation-id="'+uid+'"><span class="pv2645-result-avatar">'+pv2644AvatarMarkup(x.avatar||'🎮')+'</span><span class="pv2645-result-copy"><b>'+pv22Esc(x.display_name||'بازیکن')+'</b>'+pv2911BadgeHtml(badges.get(uid))+'<small>باز کردن گفت‌وگوی خصوصی</small></span></button>'}).join('')||'<p class="pv2645-search-note">نتیجه معتبری پیدا نشد.</p>';
+  out.querySelectorAll('[data-conversation-id]').forEach(b=>b.addEventListener('click',()=>pv23OpenConversation(b.dataset.conversationId)));
+ }catch(e){out.innerHTML='<p class="pv2645-search-note">جست‌وجو ناموفق بود: '+pv22Esc(e.message||'خطای نامشخص')+'</p>';}
+};
+window.pv23OpenConversation=async function(uid){
+ try{
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(uid)))throw Error('شناسه حساب معتبر نیست.');
+  const {data:p,error}=await pvSupabase.from('pv21_profiles').select('display_name').eq('user_id',uid).maybeSingle();if(error)throw error;
+  const badges=await pv2911GetBadges([uid]),title=document.getElementById('pv23ChatTitle');
+  if(title)title.innerHTML=pv22Esc(p?.display_name||'گفت‌وگوی بازیکن')+pv2911BadgeHtml(badges.get(uid));
+  const target=document.getElementById('pv22DmTarget');if(target)target.value=uid;
+  const button=document.getElementById('pv23BlockButton');
+  if(button){button.disabled=false;button.dataset.userId=uid;const u=await pv22Auth();const {data:blocked,error:be}=await pvSupabase.from('pv22_user_blocks').select('blocked_id').eq('blocker_id',u.id).eq('blocked_id',uid).maybeSingle();if(be)throw be;button.textContent=blocked?'رفع مسدودیت':'مسدودسازی';}
+  await pv22LoadDm();
+ }catch(e){const msg=document.getElementById('pv22DmMsg');if(msg)msg.textContent='گفتگو باز نشد: '+(e.message||'خطا');}
+};
+</script></body></html>
