@@ -3773,12 +3773,12 @@ function showAlert(row){
 function renderIncidentRows(rows,owner,mode){
   return (rows||[]).map(x=>{
     const chat=(x.chat||[]).map(m=>'<p><b>'+esc(m.sender_role==='user'?'کاربر':'راهنما')+':</b> '+esc(m.content)+'</p>').join('')||'<p>پیامی ثبت نشده است.</p>';
-    const approve=owner&&!mode.safe_mode&&!x.public_approved_at
-      ? '<button type="button" data-pv-emergency-approve="'+esc(x.id)+'">تأیید رخداد و فعال‌سازی Safe Mode پنج‌ساعته</button>'
+    const approve=owner
+      ? '<button type="button" data-pv-emergency-approve="'+esc(x.id)+'">'+(x.public_approved_at?'بررسی وضعیت / ارسال مجدد اطلاعیه عمومی':'تأیید رخداد، فعال‌سازی Safe Mode و اطلاع‌رسانی عمومی')+'</button>'
       : '';
     return '<article class="pv-emergency-owner-row"><b>خطر '+Number(x.risk_score).toLocaleString('fa-IR')+'٪ · '+esc(x.status)+'</b>'+
       '<p>'+esc(x.reason)+'</p><small>کاربر هدف: '+esc(x.target_user_id||'کاربر آنلاین واجد شرایط پیدا نشد')+' · '+esc(new Date(x.created_at).toLocaleString('fa-IR'))+'</small>'+
-      '<p>پیشنهاد: '+esc(x.recommendation||'ثبت نشده')+'</p><details><summary>گفت‌وگوی کاربر</summary>'+chat+'</details>'+approve+'</article>';
+      '<p>پیشنهاد: '+esc(x.recommendation||'ثبت نشده')+'</p><p>وضعیت اطلاع‌رسانی عمومی: '+esc(x.public_broadcast_status==='sent'?'ارسال‌شده به کانال عمومی':x.public_broadcast_status==='failed'?'ارسال تلگرام ناموفق؛ امکان تلاش مجدد':x.public_broadcast_status==='pending'?'در صف ارسال':'هنوز تأیید نشده')+'</p><details><summary>گفت‌وگوی کاربر</summary>'+chat+'</details>'+approve+'</article>';
   }).join('')||'<p>رخداد اضطراری ثبت نشده است.</p>';
 }
 function renderSignalRows(rows){
@@ -3807,10 +3807,15 @@ remove early safe mode exit  try{
     $('pvEmergencyPrivateSignals').innerHTML=renderSignalRows(data?.signals);
     $('pvEmergencyPrivateIncidents').querySelectorAll('[data-pv-emergency-approve]').forEach(button=>{
       button.onclick=async()=>{
-        if(!isOwner()||!confirm('با تأیید، اطلاعیه عمومی منتشر و Safe Mode پنج‌ساعته فعال می‌شود. ادامه؟'))return;
-        const {error:approveError}=await pvSupabase.rpc('pv_emergency_approve_and_lockdown',{p_incident_id:button.dataset.pvEmergencyApprove});
-        if(approveError){alert(approveError.message);return}
-        alert('رخداد تأیید شد و Safe Mode فعال شد.');
+        if(!isOwner())return;
+        const alreadyApproved=button.textContent.includes('ارسال مجدد');
+        if(!confirm(alreadyApproved?'اطلاعیه عمومی این رخداد دوباره بررسی یا ارسال شود؟':'با تأیید، اطلاعیه در سایت و کانال رسمی تلگرام منتشر و Safe Mode دقیقاً پنج‌ساعته فعال می‌شود. ادامه؟'))return;
+        const {data:result,error:approveError}=await pvSupabase.functions.invoke('playvault-emergency-public-broadcast',{body:{incident_id:button.dataset.pvEmergencyApprove}});
+        if(approveError||result?.ok!==true){
+          alert((result?.site_notification_sent?'اعلان سایت ارسال شده و Safe Mode فعال است؛ ':'')+(result?.note||result?.error||approveError?.message||'ارسال اطلاعیه کامل نشد. از همین پنل می‌توان دوباره تلاش کرد.'));
+        }else{
+          alert(result?.already_sent?'اطلاعیه عمومی قبلاً ارسال شده است.':'رخداد تأیید شد؛ Safe Mode فعال و اطلاعیه عمومی در سایت و کانال تلگرام ارسال شد.');
+        }
         await privateConsole(hostId,true);check();
       };
     });
