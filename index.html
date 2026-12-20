@@ -3803,9 +3803,10 @@ async function privateConsole(hostId,owner){
       if(!isOwner()||!confirm('Safe Mode به‌صورت دستی فعال شود؟ دسترسی کاربران و مدیران محدود می‌شود و مالک دسترسی کامل خواهد داشت.'))return;
       manualOn.disabled=true;
       try{
-        const {data,error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:true,p_reason:'owner_manual_activation'});
+        const {data,error}=await pvSupabase.functions.invoke('playvault-owner-manual-safe-mode',{body:{enabled:true}});
         if(error)throw error;
-        alert(data?.safe_mode?'Safe Mode دستی فعال شد.':'درخواست ثبت شد.');
+        if(!data?.ok)throw new Error(data?.error||'اعلان کامل نشد');
+        alert(data?.telegram_sent===true?'Safe Mode فعال شد و اعلان تلگرام ارسال شد.':data?.telegram_sent===false?'Safe Mode فعال شد؛ ارسال تلگرام ناموفق بود و در پنل ثبت شد.':'Safe Mode فعال شد؛ وضعیت اعلان در حال بررسی است.');
         await privateConsole(hostId,true);
       }catch(e){alert('فعال‌سازی دستی انجام نشد: '+(e.message||'خطا'))}
       finally{if(manualOn.isConnected)manualOn.disabled=false}
@@ -3814,9 +3815,10 @@ async function privateConsole(hostId,owner){
       if(!isOwner()||!confirm('Safe Mode فوراً خاموش و دسترسی عادی کاربران و مدیران بازگردانده شود؟'))return;
       manualOff.disabled=true;
       try{
-        const {data,error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:false,p_reason:'owner_manual_restore'});
+        const {data,error}=await pvSupabase.functions.invoke('playvault-owner-manual-safe-mode',{body:{enabled:false}});
         if(error)throw error;
-        alert(data?.safe_mode===false?'حالت عادی بازگردانده شد.':'درخواست ثبت شد.');
+        if(!data?.ok)throw new Error(data?.error||'اعلان کامل نشد');
+        alert(data?.telegram_sent===true?'حالت عادی بازگردانده شد و اعلان تلگرام ارسال شد.':data?.telegram_sent===false?'حالت عادی بازگشت؛ ارسال تلگرام ناموفق بود و ثبت شد.':'حالت عادی بازگشت؛ وضعیت اعلان در حال بررسی است.');
         await privateConsole(hostId,true);
         check();
       }catch(e){alert('بازگردانی انجام نشد: '+(e.message||'خطا'))}
