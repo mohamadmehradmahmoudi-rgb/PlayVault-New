@@ -3792,11 +3792,38 @@ async function privateConsole(hostId,owner){
   panel.innerHTML='<h3>🚨 PlayVault Emergency Shield · پنل خصوصی امنیت</h3>'+
     '<p>این گزارش فقط برای مالک و مدیران تأییدشده قابل مشاهده است؛ پیش از تأیید مالک هیچ پیام عمومی یا تلگرامی ارسال نمی‌شود.</p>'+
     '<div id="pvEmergencyPrivateStatus">در حال دریافت وضعیت…</div>'+
+    (owner?'<div class="pv-emergency-private-actions" style="margin:12px 0;padding:12px;border:1px solid #f59e0b;border-radius:12px;background:#241b08"><b>کنترل دستی مالک</b><button type="button" id="pvEmergencyManualOn">فعال‌سازی دستی Safe Mode</button><button type="button" id="pvEmergencyManualOff">بازگردانی دستی به حالت عادی</button><small style="display:block;color:#fde68a;margin-top:6px">این کنترل فقط برای مالک نمایش داده می‌شود. مالک حتی در Safe Mode دسترسی کامل خود را حفظ می‌کند.</small></div>':'')+
     '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button></div>'+
     '<h4>رخدادهای اضطراری</h4><div id="pvEmergencyPrivateIncidents"></div>'+
     '<h4>پایش یکپارچه سامانه‌های دفاعی</h4><div id="pvEmergencyPrivateSignals"></div>';
   $('pvEmergencyPrivateRefresh').onclick=()=>privateConsole(hostId,owner);
-remove early safe mode exit  try{
+  if(owner){
+    const manualOn=$('pvEmergencyManualOn'),manualOff=$('pvEmergencyManualOff');
+    if(manualOn)manualOn.onclick=async()=>{
+      if(!isOwner()||!confirm('Safe Mode به‌صورت دستی فعال شود؟ دسترسی کاربران و مدیران محدود می‌شود و مالک دسترسی کامل خواهد داشت.'))return;
+      manualOn.disabled=true;
+      try{
+        const {data,error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:true,p_reason:'owner_manual_activation'});
+        if(error)throw error;
+        alert(data?.safe_mode?'Safe Mode دستی فعال شد.':'درخواست ثبت شد.');
+        await privateConsole(hostId,true);
+      }catch(e){alert('فعال‌سازی دستی انجام نشد: '+(e.message||'خطا'))}
+      finally{if(manualOn.isConnected)manualOn.disabled=false}
+    };
+    if(manualOff)manualOff.onclick=async()=>{
+      if(!isOwner()||!confirm('Safe Mode فوراً خاموش و دسترسی عادی کاربران و مدیران بازگردانده شود؟'))return;
+      manualOff.disabled=true;
+      try{
+        const {data,error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:false,p_reason:'owner_manual_restore'});
+        if(error)throw error;
+        alert(data?.safe_mode===false?'حالت عادی بازگردانده شد.':'درخواست ثبت شد.');
+        await privateConsole(hostId,true);
+        check();
+      }catch(e){alert('بازگردانی انجام نشد: '+(e.message||'خطا'))}
+      finally{if(manualOff.isConnected)manualOff.disabled=false}
+    };
+  }
+  try{
     const {data,error}=await pvSupabase.rpc('pv_emergency_admin_dashboard');
     if(error)throw error;
     const mode=data?.mode||{};
