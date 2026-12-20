@@ -3818,7 +3818,7 @@ async function privateConsole(hostId,owner){
         const {data,error}=await pvSupabase.functions.invoke('playvault-owner-manual-safe-mode',{body:{enabled:false}});
         if(error)throw error;
         if(!data?.ok)throw new Error(data?.error||'اعلان کامل نشد');
-        alert(data?.telegram_sent===true?'حالت عادی بازگردانده شد و اعلان تلگرام ارسال شد.':data?.telegram_sent===false?'حالت عادی بازگشت؛ ارسال تلگرام ناموفق بود و ثبت شد.':'حالت عادی بازگشت؛ وضعیت اعلان در حال بررسی است.');
+        alert(data?.site_notification_sent===false?'حالت عادی بازگشت، اما اعلان داخل سایت ناموفق بود؛ تلگرام: '+(data?.telegram_sent?'موفق':'ناموفق'):data?.telegram_sent===true?'حالت عادی بازگشت و اعلان سایت و تلگرام ارسال شدند.':data?.telegram_sent===false?'حالت عادی بازگشت و اعلان سایت ثبت شد؛ تلگرام ناموفق بود و برای تلاش مجدد ثبت شد.':'حالت عادی بازگشت؛ وضعیت اعلان در حال بررسی است.');
         await privateConsole(hostId,true);
         check();
       }catch(e){alert('بازگردانی انجام نشد: '+(e.message||'خطا'))}
