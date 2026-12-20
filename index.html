@@ -3989,6 +3989,7 @@ function install(el){
   setTimeout(()=>refresh(el),220);
  });
  el.addEventListener('scroll',()=>refresh(el),{passive:true});
+ if('ResizeObserver' in window){const resizeObserver=new ResizeObserver(()=>refresh(el));resizeObserver.observe(el);}
  const observer=new MutationObserver(()=>{el.scrollTop=0;requestAnimationFrame(()=>refresh(el));});
  observer.observe(el,{childList:true});
  refresh(el);
