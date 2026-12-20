@@ -3669,7 +3669,7 @@ window.pv23OpenConversation=async function(uid){
 </script>
 <style id="pv-emergency-shield-css">
 #pvEmergencyOverlay,#pvEmergencyLock{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:#120707eF;backdrop-filter:blur(9px);overflow:auto}#pvEmergencyOverlay[hidden],#pvEmergencyLock[hidden]{display:none!important}
-.pv-emergency-alert{position:relative;width:min(760px,100%);min-height:440px;overflow:hidden;border:2px solid #ef4444;border-radius:26px;background:linear-gradient(145deg,#2b0909,#120808 65%,#2a0a0a);box-shadow:0 0 0 5px #ef444422,0 30px 100px #000d;color:#fff;padding:22px;isolation:isolate}
+.pv-emergency-alert{position:relative;width:min(1200px,96vw);height:min(88vh,920px);min-height:min(600px,88vh);overflow:hidden;border:2px solid #ef4444;border-radius:26px;background:linear-gradient(145deg,#2b0909,#120808 65%,#2a0a0a);box-shadow:0 0 0 5px #ef444422,0 30px 100px #000d;color:#fff;padding:22px;isolation:isolate}
 #pvEmergencyFloaters{position:absolute;inset:0;z-index:1;pointer-events:none}.pv-emergency-float{z-index:1!important}.pv-emergency-lock-card #pv34AdminMfaGate{display:block!important;max-width:760px;margin:16px auto;text-align:right}.pv-emergency-lock-card #pv34AdminMfaGate input{max-width:260px}.pv-emergency-lock-card #pv34AdminMfaGate button{margin:6px;padding:10px 14px;border-radius:10px}#pvEmergencyLockAdminPanel{width:min(900px,92vw);max-height:58vh;overflow:auto;margin:18px auto 0;text-align:right}.pv-emergency-private-panel{grid-column:1/-1;margin:12px 0;padding:16px;border:1px solid #b91c1c;border-radius:16px;background:linear-gradient(145deg,#250b0b,#111218);color:#fff}.pv-emergency-private-panel p{line-height:1.8}.pv-emergency-private-actions{display:flex;gap:8px;flex-wrap:wrap}.pv-emergency-private-panel button{background:#7f1d1d;color:#fff;border:1px solid #fca5a5;border-radius:10px;padding:9px 13px;cursor:pointer}.pv-emergency-float{position:absolute;z-index:-1;max-width:180px;padding:8px 11px;border:1px solid #facc15aa;border-radius:12px;background:#3c3008e8;color:#fde68a;font-size:12px;font-weight:900;box-shadow:0 8px 26px #0008;animation:pvEmergencyFloat 3s ease-in-out infinite alternate;pointer-events:none}
 @keyframes pvEmergencyFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
 .pv-emergency-main{position:relative;z-index:5;width:min(520px,100%);margin:38px auto 0;padding:24px;border:2px solid #ef4444;border-radius:22px;background:linear-gradient(145deg,#500d0d,#250808);box-shadow:0 16px 55px #000c;text-align:center}
@@ -3683,7 +3683,7 @@ window.pv23OpenConversation=async function(uid){
 #pvEmergencyLock{z-index:2147483100;background:#050505;color:#fff;text-align:center}.pv-emergency-lock-card{width:min(560px,100%);border:1px solid #f87171;border-radius:22px;padding:28px;background:#160909;box-shadow:0 20px 70px #000}
 #pvEmergencyOwnerPanel{margin:16px 0;padding:18px;border:1px solid #ef4444;border-radius:16px;background:#170909;color:#fff}#pvEmergencyOwnerPanel button{margin:4px;background:#541313;color:#fff}
 .pv-emergency-owner-row{padding:12px;margin:10px 0;border:1px solid #7f1d1d;border-radius:12px;background:#210b0b}
-@media(prefers-reduced-motion:reduce){.pv-emergency-float{animation:none}}
+@media(max-width:600px){.pv-emergency-alert{padding:10px}.pv-emergency-main{margin:18px auto 0;padding:16px}.pv-emergency-float{max-width:130px;font-size:10px}}@media(prefers-reduced-motion:reduce){.pv-emergency-float{animation:none}}
 </style>
 <div id="pvEmergencyOverlay" hidden aria-live="assertive"><section class="pv-emergency-alert" role="dialog" aria-modal="true" aria-labelledby="pvEmergencyTitle"><div id="pvEmergencyFloaters" aria-hidden="true"></div><div class="pv-emergency-main"><div class="pv-emergency-symbol">⚠️</div><h2 id="pvEmergencyTitle">هشدار امنیتی PlayVault</h2><div class="pv-emergency-risk">درصد خطر: <strong id="pvEmergencyRisk">۸۵٪</strong></div><p id="pvEmergencyReason"></p><p><strong>راهکار پیشنهادی:</strong> <span id="pvEmergencyRecommendation"></span></p><div class="pv-emergency-actions" id="pvEmergencyAlertActions"><button class="pv-emergency-primary" id="pvEmergencyAck" type="button">فهمیدم</button><button class="pv-emergency-secondary" id="pvEmergencyMore" type="button">بیشتر بدانم</button></div><div class="pv-emergency-chat" id="pvEmergencyChat" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>گفت‌وگوی راهنمای امنیتی</strong><button class="pv-emergency-primary" id="pvEmergencyExit" type="button">خروج</button></div><div class="pv-emergency-chatlog" id="pvEmergencyChatLog" aria-live="polite"></div><label for="pvEmergencyMessage">توضیح یا متن خطایی که دیدی</label><textarea id="pvEmergencyMessage" maxlength="1500" placeholder="چه کاری انجام می‌دادی و چه پیامی دیدی؟"></textarea><div class="pv-emergency-actions"><button class="pv-emergency-secondary" id="pvEmergencySend" type="button">ارسال پاسخ</button></div></div></div></section></div>
 <div id="pvEmergencyLock" hidden><section class="pv-emergency-lock-card" role="status"><div style="font-size:48px">🛡️</div><h1 style="color:#f87171">PlayVault در حالت امن است</h1><p>برای حفاظت از اطلاعات، دسترسی سایت موقتاً محدود شده است. در این بازه فقط مالک دسترسی کامل دارد.</p><p id="pvEmergencyLockUntil"></p><div id="pvEmergencyLockAdminPanel"></div></section></div>
@@ -3692,7 +3692,7 @@ window.pv23OpenConversation=async function(uid){
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let incident=null,lastId=null,ctx=null,osc=null,gain=null,sirenTimer=null,busy=false,mfaGateHome=null;
+let incident=null,lastId=null,ctx=null,osc=null,gain=null,sirenTimer=null,busy=false,mfaGateHome=null,wasLocked=false;
 
 const isOwner=()=>typeof pvServerRole!=='undefined'&&pvServerRole==='owner';
 const isAdmin=()=>typeof pvServerRole!=='undefined'&&pvServerRole==='admin';
@@ -3725,12 +3725,13 @@ function floaters(){
   const box=$('pvEmergencyFloaters');if(!box)return;
   box.replaceChildren();
   const labels=['⚠️ هشدار امنیتی','فعالیت مشکوک','نشست نیازمند بررسی','PlayVault Shield','اتصال غیرعادی','بررسی امنیتی','خطر احتمالی','امنیت حساب','رفتار غیرمعمول','بررسی نشست','محافظت اضطراری','هشدار سامانه'];
-  for(let i=0;i<36;i++){
+  for(let i=0;i<48;i++){
     const n=document.createElement('span');
     n.className='pv-emergency-float';
     n.textContent=labels[i%labels.length];
-    n.style.left=(2+Math.random()*84)+'%';
-    n.style.top=(2+Math.random()*86)+'%';
+    const col=i%8,row=Math.floor(i/8);
+    n.style.left=(2+col*12+Math.random()*3)+'%';
+    n.style.top=(2+row*16+Math.random()*3)+'%';
     n.style.animationDelay=(Math.random()*2)+'s';
     box.appendChild(n);
   }
@@ -3780,6 +3781,9 @@ function renderIncidentRows(rows,owner,mode){
       '<p>پیشنهاد: '+esc(x.recommendation||'ثبت نشده')+'</p><details><summary>گفت‌وگوی کاربر</summary>'+chat+'</details>'+approve+'</article>';
   }).join('')||'<p>رخداد اضطراری ثبت نشده است.</p>';
 }
+function renderSignalRows(rows){
+  return (rows||[]).map(s=>'<article class="pv-emergency-owner-row"><b>'+esc(s.severity||'info')+' · '+esc(s.source||'security')+'</b><p>'+esc(s.title||'رویداد امنیتی')+'</p><p>'+esc(s.summary||'')+'</p><small>'+esc(s.user_id||'بدون کاربر مشخص')+' · '+esc(s.path||'')+' · '+esc(s.created_at?new Date(s.created_at).toLocaleString('fa-IR'):'')+'</small></article>').join('')||'<p>هنوز رویداد تازه‌ای ثبت نشده است.</p>';
+}
 async function privateConsole(hostId,owner){
   const host=$(hostId);if(!host||!pvSupabase)return;
   let panel=$('pvEmergencyPrivatePanel');
@@ -3788,24 +3792,19 @@ async function privateConsole(hostId,owner){
   panel.innerHTML='<h3>🚨 PlayVault Emergency Shield · پنل خصوصی امنیت</h3>'+
     '<p>این گزارش فقط برای مالک و مدیران تأییدشده قابل مشاهده است؛ پیش از تأیید مالک هیچ پیام عمومی یا تلگرامی ارسال نمی‌شود.</p>'+
     '<div id="pvEmergencyPrivateStatus">در حال دریافت وضعیت…</div>'+
-    '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button><button type="button" id="pvEmergencyPrivateDisable" hidden>خروج از Safe Mode</button></div>'+
-    '<div id="pvEmergencyPrivateIncidents"></div>';
+    '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button></div>'+
+    '<h4>رخدادهای اضطراری</h4><div id="pvEmergencyPrivateIncidents"></div>'+
+    '<h4>پایش یکپارچه سامانه‌های دفاعی</h4><div id="pvEmergencyPrivateSignals"></div>';
   $('pvEmergencyPrivateRefresh').onclick=()=>privateConsole(hostId,owner);
-  $('pvEmergencyPrivateDisable').onclick=async()=>{
-    if(!isOwner()||!confirm('حالت امن غیرفعال شود؟'))return;
-    const {error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:false,p_reason:'owner_manual_disable'});
-    if(error){alert(error.message);return}
-    await privateConsole(hostId,true);check();
-  };
-  try{
+remove early safe mode exit  try{
     const {data,error}=await pvSupabase.rpc('pv_emergency_admin_dashboard');
     if(error)throw error;
     const mode=data?.mode||{};
     $('pvEmergencyPrivateStatus').textContent=mode.safe_mode
       ? '🛡️ حالت امن فعال تا '+new Date(mode.until).toLocaleString('fa-IR')+'. دسترسی کامل فقط برای مالک است.'
       : 'حالت امن غیرفعال است.';
-    $('pvEmergencyPrivateDisable').hidden=!(isOwner()&&mode.safe_mode);
     $('pvEmergencyPrivateIncidents').innerHTML=renderIncidentRows(data?.incidents,isOwner(),mode);
+    $('pvEmergencyPrivateSignals').innerHTML=renderSignalRows(data?.signals);
     $('pvEmergencyPrivateIncidents').querySelectorAll('[data-pv-emergency-approve]').forEach(button=>{
       button.onclick=async()=>{
         if(!isOwner()||!confirm('با تأیید، اطلاعیه عمومی منتشر و Safe Mode پنج‌ساعته فعال می‌شود. ادامه؟'))return;
@@ -3832,6 +3831,8 @@ async function check(){
     const {data:mode,error}=await pvSupabase.rpc('pv_emergency_public_status');
     if(error)throw error;
     const locked=!!mode?.safe_mode&&!isOwner();
+    if(wasLocked&&!locked){wasLocked=false;window.location.reload();return;}
+    wasLocked=locked;
     $('pvEmergencyLock').hidden=!locked;
     if(locked){
       $('pvEmergencyOverlay').hidden=true;stopSiren();
