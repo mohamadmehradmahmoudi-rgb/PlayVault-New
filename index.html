@@ -3670,7 +3670,7 @@ window.pv23OpenConversation=async function(uid){
 <style id="pv-emergency-shield-css">
 #pvEmergencyOverlay,#pvEmergencyLock{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:#120707eF;backdrop-filter:blur(9px);overflow:auto}#pvEmergencyOverlay[hidden],#pvEmergencyLock[hidden]{display:none!important}
 .pv-emergency-alert{position:relative;width:min(760px,100%);min-height:440px;overflow:hidden;border:2px solid #ef4444;border-radius:26px;background:linear-gradient(145deg,#2b0909,#120808 65%,#2a0a0a);box-shadow:0 0 0 5px #ef444422,0 30px 100px #000d;color:#fff;padding:22px;isolation:isolate}
-.pv-emergency-float{position:absolute;z-index:-1;max-width:180px;padding:8px 11px;border:1px solid #facc15aa;border-radius:12px;background:#3c3008e8;color:#fde68a;font-size:12px;font-weight:900;box-shadow:0 8px 26px #0008;animation:pvEmergencyFloat 3s ease-in-out infinite alternate;pointer-events:none}
+#pvEmergencyFloaters{position:absolute;inset:0;z-index:1;pointer-events:none}.pv-emergency-float{z-index:1!important}#pvEmergencyLockAdminPanel{width:min(900px,92vw);max-height:58vh;overflow:auto;margin:18px auto 0;text-align:right}.pv-emergency-private-panel{grid-column:1/-1;margin:12px 0;padding:16px;border:1px solid #b91c1c;border-radius:16px;background:linear-gradient(145deg,#250b0b,#111218);color:#fff}.pv-emergency-private-panel p{line-height:1.8}.pv-emergency-private-actions{display:flex;gap:8px;flex-wrap:wrap}.pv-emergency-private-panel button{background:#7f1d1d;color:#fff;border:1px solid #fca5a5;border-radius:10px;padding:9px 13px;cursor:pointer}.pv-emergency-float{position:absolute;z-index:-1;max-width:180px;padding:8px 11px;border:1px solid #facc15aa;border-radius:12px;background:#3c3008e8;color:#fde68a;font-size:12px;font-weight:900;box-shadow:0 8px 26px #0008;animation:pvEmergencyFloat 3s ease-in-out infinite alternate;pointer-events:none}
 @keyframes pvEmergencyFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
 .pv-emergency-main{position:relative;z-index:5;width:min(520px,100%);margin:38px auto 0;padding:24px;border:2px solid #ef4444;border-radius:22px;background:linear-gradient(145deg,#500d0d,#250808);box-shadow:0 16px 55px #000c;text-align:center}
 .pv-emergency-symbol{font-size:48px;color:#ff3b3b;text-shadow:0 0 24px #ef4444}.pv-emergency-main h2{color:#fff;font-size:24px;margin:10px 0}.pv-emergency-main p{line-height:1.9;color:#fee2e2}
@@ -3686,27 +3686,207 @@ window.pv23OpenConversation=async function(uid){
 @media(prefers-reduced-motion:reduce){.pv-emergency-float{animation:none}}
 </style>
 <div id="pvEmergencyOverlay" hidden aria-live="assertive"><section class="pv-emergency-alert" role="dialog" aria-modal="true" aria-labelledby="pvEmergencyTitle"><div id="pvEmergencyFloaters" aria-hidden="true"></div><div class="pv-emergency-main"><div class="pv-emergency-symbol">⚠️</div><h2 id="pvEmergencyTitle">هشدار امنیتی PlayVault</h2><div class="pv-emergency-risk">درصد خطر: <strong id="pvEmergencyRisk">۸۵٪</strong></div><p id="pvEmergencyReason"></p><p><strong>راهکار پیشنهادی:</strong> <span id="pvEmergencyRecommendation"></span></p><div class="pv-emergency-actions" id="pvEmergencyAlertActions"><button class="pv-emergency-primary" id="pvEmergencyAck" type="button">فهمیدم</button><button class="pv-emergency-secondary" id="pvEmergencyMore" type="button">بیشتر بدانم</button></div><div class="pv-emergency-chat" id="pvEmergencyChat" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>گفت‌وگوی راهنمای امنیتی</strong><button class="pv-emergency-primary" id="pvEmergencyExit" type="button">خروج</button></div><div class="pv-emergency-chatlog" id="pvEmergencyChatLog" aria-live="polite"></div><label for="pvEmergencyMessage">توضیح یا متن خطایی که دیدی</label><textarea id="pvEmergencyMessage" maxlength="1500" placeholder="چه کاری انجام می‌دادی و چه پیامی دیدی؟"></textarea><div class="pv-emergency-actions"><button class="pv-emergency-secondary" id="pvEmergencySend" type="button">ارسال پاسخ</button></div></div></div></section></div>
-<div id="pvEmergencyLock" hidden><section class="pv-emergency-lock-card" role="status"><div style="font-size:48px">🛡️</div><h1 style="color:#f87171">PlayVault در حالت امن است</h1><p>برای حفاظت از اطلاعات، دسترسی سایت موقتاً محدود شده است. در این بازه فقط مالک دسترسی کامل دارد.</p><p id="pvEmergencyLockUntil"></p></section></div>
+<div id="pvEmergencyLock" hidden><section class="pv-emergency-lock-card" role="status"><div style="font-size:48px">🛡️</div><h1 style="color:#f87171">PlayVault در حالت امن است</h1><p>برای حفاظت از اطلاعات، دسترسی سایت موقتاً محدود شده است. در این بازه فقط مالک دسترسی کامل دارد.</p><p id="pvEmergencyLockUntil"></p><div id="pvEmergencyLockAdminPanel"></div></section></div>
 <script id="pv-emergency-shield-runtime">
 (function(){
-'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let incident=null,lastId=null,ctx=null,osc=null,gain=null,sirenTimer=null,stopped=false,busy=false;
-const privileged=()=>typeof pvServerRole!=='undefined'&&(pvServerRole==='owner'||pvServerRole==='admin');
-function stopSiren(){if(sirenTimer){clearInterval(sirenTimer);sirenTimer=null}try{gain?.gain?.setTargetAtTime(0,ctx.currentTime,.03);osc?.stop()}catch(_){}osc=null;gain=null;if(ctx){try{ctx.close()}catch(_){}ctx=null}}
-async function siren(){stopSiren();try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();await ctx.resume();osc=ctx.createOscillator();gain=ctx.createGain();osc.type='sine';osc.frequency.value=740;gain.gain.value=.04;osc.connect(gain);gain.connect(ctx.destination);osc.start();let flip=false;sirenTimer=setInterval(()=>{flip=!flip;if(osc&&ctx)osc.frequency.setTargetAtTime(flip?960:620,ctx.currentTime,.04)},420);setTimeout(stopSiren,30000)}catch(_){stopSiren()}}
-function floaters(){const box=$('pvEmergencyFloaters');box.replaceChildren();const labels=['⚠️ هشدار امنیتی','فعالیت مشکوک','نشست نیازمند بررسی','PlayVault Shield','اتصال غیرعادی','بررسی امنیتی','خطر احتمالی','امنیت حساب'];for(let i=0;i<24;i++){const n=document.createElement('span');n.className='pv-emergency-float';n.textContent=labels[i%labels.length];n.style.left=(3+Math.random()*78)+'%';n.style.top=(3+Math.random()*82)+'%';n.style.animationDelay=(Math.random()*2)+'s';box.appendChild(n)}}
-function closeAlert(){stopSiren();$('pvEmergencyFloaters')?.replaceChildren();$('pvEmergencyChatLog')?.replaceChildren();const o=$('pvEmergencyOverlay');o.style.transition='opacity .35s';o.style.opacity='0';setTimeout(()=>{o.hidden=true;o.style.opacity='';o.style.transition=''},360);incident=null}
-async function ack(){if(!incident)return;try{const {error}=await pvSupabase.rpc('pv_emergency_acknowledge',{p_incident_id:incident.id});if(error)throw error;closeAlert()}catch(_){alert('ثبت تأیید هشدار ناموفق بود؛ اتصال اینترنت را بررسی کن.')}}
-function chatLine(role,text){const p=document.createElement('p');p.dataset.role=role;p.textContent=text;$('pvEmergencyChatLog').appendChild(p);$('pvEmergencyChatLog').scrollTop=$('pvEmergencyChatLog').scrollHeight}
-function showAlert(row){if(!row?.id||Number(row.risk_score)<85||privileged())return;incident=row;lastId=row.id;floaters();$('pvEmergencyRisk').textContent=Number(row.risk_score).toLocaleString('fa-IR')+'٪';$('pvEmergencyReason').textContent=row.reason||'فعالیت مشکوکی برای نشست شما شناسایی شده است.';$('pvEmergencyRecommendation').textContent=row.recommendation||'روی لینک ناشناس کلیک نکن و رمز یا کد ورودت را در اختیار کسی قرار نده.';$('pvEmergencyChat').hidden=true;$('pvEmergencyAlertActions').hidden=false;$('pvEmergencyChatLog').replaceChildren();$('pvEmergencyOverlay').hidden=false;$('pvEmergencyOverlay').style.opacity='1';siren()}
-async function ownerPanel(){if(pvServerRole!=='owner'||!pvSupabase)return;const host=$('pvOwnerControls');if(!host)return;let p=$('pvEmergencyOwnerPanel');if(!p){p=document.createElement('section');p.id='pvEmergencyOwnerPanel';p.innerHTML='<h3>🚨 PlayVault Emergency Shield</h3><p>گزارش‌ها فقط در پنل مالک و مدیران ثبت می‌شوند؛ این سامانه پیام تلگرامی ارسال نمی‌کند.</p><div id="pvEmergencyOwnerStatus"></div><button id="pvEmergencyOwnerRefresh" type="button">تازه‌سازی رخدادها</button><button id="pvEmergencyOwnerDisable" type="button">خروج از Safe Mode</button><div id="pvEmergencyOwnerIncidents"></div>';host.appendChild(p);$('pvEmergencyOwnerRefresh').onclick=ownerPanel;$('pvEmergencyOwnerDisable').onclick=async()=>{if(!confirm('حالت امن غیرفعال شود؟'))return;const {error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:false,p_reason:'owner_manual_disable'});if(error){alert(error.message);return}ownerPanel()}}
-try{const {data,error}=await pvSupabase.rpc('pv_emergency_owner_dashboard');if(error)throw error;const mode=data?.mode||{};$('pvEmergencyOwnerStatus').textContent=mode.safe_mode?'حالت امن فعال تا '+new Date(mode.until).toLocaleString('fa-IR'):'حالت امن غیرفعال است.';$('pvEmergencyOwnerIncidents').innerHTML=(data?.incidents||[]).map(x=>'<article class="pv-emergency-owner-row"><b>خطر '+Number(x.risk_score).toLocaleString('fa-IR')+'٪ · '+esc(x.status)+'</b><p>'+esc(x.reason)+'</p><small>کاربر هدف: '+esc(x.target_user_id||'کاربر آنلاین مشخص نشده')+' · '+esc(new Date(x.created_at).toLocaleString('fa-IR'))+'</small><p>پیشنهاد: '+esc(x.recommendation||'ثبت نشده')+'</p><details><summary>گفت‌وگوی کاربر</summary>'+((x.chat||[]).map(m=>'<p><b>'+esc(m.sender_role==='user'?'کاربر':'راهنما')+':</b> '+esc(m.content)+'</p>').join('')||'<p>پیامی ثبت نشده است.</p>')+'</details><button type="button" data-pv-emergency-approve="'+esc(x.id)+'">تأیید رخداد و فعال‌سازی Safe Mode پنج‌ساعته</button></article>').join('')||'<p>رخداد اضطراری ثبت نشده است.</p>';$('pvEmergencyOwnerIncidents').querySelectorAll('[data-pv-emergency-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('با تأیید، اطلاعیه برای کاربران ارسال و Safe Mode پنج‌ساعته فعال می‌شود. ادامه؟'))return;const {error:e}=await pvSupabase.rpc('pv_emergency_approve_and_lockdown',{p_incident_id:b.dataset.pvEmergencyApprove});if(e){alert(e.message);return}alert('رخداد تأیید و Safe Mode فعال شد.');ownerPanel()})}catch(e){$('pvEmergencyOwnerStatus').textContent='خطا در بارگذاری رخدادها: '+(e.message||'نامشخص')}}
-async function check(){if(!pvSupabase)return;try{const {data:s}=await pvSupabase.auth.getSession();if(!s?.session?.user){pvServerRole='user';window.__pvEmergencyRoleUser=null}else if(typeof pv23RefreshAdmin==='function'&&(pvServerRole==='user'||window.__pvEmergencyRoleUser!==s.session.user.id)){await pv23RefreshAdmin();window.__pvEmergencyRoleUser=s.session.user.id}const {data:m,error}=await pvSupabase.rpc('pv_emergency_public_status');if(error)throw error;const owner=pvServerRole==='owner',locked=!!m?.safe_mode&&!owner;$('pvEmergencyLock').hidden=!locked;if(locked){$('pvEmergencyLockUntil').textContent=m.until?'پایان محدودیت: '+new Date(m.until).toLocaleString('fa-IR'):'';$('pvEmergencyOverlay').hidden=true;stopSiren();return}if(owner){$('pvEmergencyOverlay').hidden=true;stopSiren();await ownerPanel();return}if(privileged()){$('pvEmergencyOverlay').hidden=true;stopSiren();return}const {data:a,error:ae}=await pvSupabase.rpc('pv_emergency_my_alert');if(ae)throw ae;if(a&&a.id!==lastId)showAlert(a);else if(!a&&incident)closeAlert()}catch(e){console.warn('Emergency Shield check:',e.message||e)}}
-$('pvEmergencyAck').onclick=ack;$('pvEmergencyExit').onclick=ack;
-$('pvEmergencyMore').onclick=()=>{if(!incident)return;$('pvEmergencyAlertActions').hidden=true;$('pvEmergencyChat').hidden=false;chatLine('assistant','من راهنمای امنیتی PlayVault هستم. نگران نباش؛ برای بررسی بهتر بگو درست قبل از هشدار چه کاری انجام می‌دادی یا چه خطایی دیدی؟')};
-$('pvEmergencySend').onclick=async()=>{const msg=$('pvEmergencyMessage').value.trim();if(!msg||!incident)return;chatLine('user',msg);$('pvEmergencyMessage').value='';const {data,error}=await pvSupabase.rpc('pv_emergency_chat_send',{p_incident_id:incident.id,p_message:msg});chatLine('assistant',error?'ارسال انجام نشد؛ اتصال اینترنت را بررسی کن.':(data?.reply||'پاسخت ثبت شد و برای تیم امنیت ارسال شد.'))};
-async function init(){if(typeof pvInit==='function')pvInit();if(!pvSupabase)return;await check();if(!window.__pvEmergencyPoll)window.__pvEmergencyPoll=setInterval(()=>{if(!document.hidden&&!busy){busy=true;check().finally(()=>busy=false)}},8000);if(typeof pvAuthOnChange==='function')pvAuthOnChange(()=>{pvServerRole='user';window.__pvEmergencyRoleUser=null;setTimeout(check,500)})}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else setTimeout(init,600);
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let incident=null,lastId=null,ctx=null,osc=null,gain=null,sirenTimer=null,busy=false;
+
+const isOwner=()=>typeof pvServerRole!=='undefined'&&pvServerRole==='owner';
+const isAdmin=()=>typeof pvServerRole!=='undefined'&&pvServerRole==='admin';
+const privileged=()=>isOwner()||isAdmin();
+
+function stopSiren(){
+  if(sirenTimer){clearInterval(sirenTimer);sirenTimer=null}
+  try{gain?.gain?.setTargetAtTime(0,ctx.currentTime,.03);osc?.stop()}catch(_){}
+  osc=null;gain=null;
+  if(ctx){try{ctx.close()}catch(_){}ctx=null}
+}
+async function siren(){
+  stopSiren();
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    ctx=new AC();await ctx.resume();
+    osc=ctx.createOscillator();gain=ctx.createGain();
+    osc.type='sine';osc.frequency.value=740;gain.gain.value=.04;
+    osc.connect(gain);gain.connect(ctx.destination);osc.start();
+    let flip=false;
+    sirenTimer=setInterval(()=>{
+      flip=!flip;
+      if(osc&&ctx)osc.frequency.setTargetAtTime(flip?960:620,ctx.currentTime,.04);
+    },420);
+    setTimeout(stopSiren,30000);
+  }catch(_){stopSiren()}
+}
+function floaters(){
+  const box=$('pvEmergencyFloaters');if(!box)return;
+  box.replaceChildren();
+  const labels=['⚠️ هشدار امنیتی','فعالیت مشکوک','نشست نیازمند بررسی','PlayVault Shield','اتصال غیرعادی','بررسی امنیتی','خطر احتمالی','امنیت حساب','رفتار غیرمعمول','بررسی نشست','محافظت اضطراری','هشدار سامانه'];
+  for(let i=0;i<36;i++){
+    const n=document.createElement('span');
+    n.className='pv-emergency-float';
+    n.textContent=labels[i%labels.length];
+    n.style.left=(2+Math.random()*84)+'%';
+    n.style.top=(2+Math.random()*86)+'%';
+    n.style.animationDelay=(Math.random()*2)+'s';
+    box.appendChild(n);
+  }
+}
+function closeAlert(){
+  stopSiren();
+  $('pvEmergencyFloaters')?.replaceChildren();
+  $('pvEmergencyChatLog')?.replaceChildren();
+  const overlay=$('pvEmergencyOverlay');
+  if(overlay){
+    overlay.style.transition='opacity .35s';overlay.style.opacity='0';
+    setTimeout(()=>{overlay.hidden=true;overlay.style.opacity='';overlay.style.transition=''},360);
+  }
+  incident=null;
+}
+async function acknowledge(){
+  if(!incident)return;
+  try{
+    const {error}=await pvSupabase.rpc('pv_emergency_acknowledge',{p_incident_id:incident.id});
+    if(error)throw error;
+    closeAlert();
+  }catch(_){alert('ثبت تأیید هشدار ناموفق بود؛ اتصال اینترنت را بررسی کن.')}
+}
+function chatLine(role,text){
+  const p=document.createElement('p');p.dataset.role=role;p.textContent=text;
+  $('pvEmergencyChatLog').appendChild(p);
+  $('pvEmergencyChatLog').scrollTop=$('pvEmergencyChatLog').scrollHeight;
+}
+function showAlert(row){
+  if(!row?.id||Number(row.risk_score)<85||privileged())return;
+  incident=row;lastId=row.id;floaters();
+  $('pvEmergencyRisk').textContent=Number(row.risk_score).toLocaleString('fa-IR')+'٪';
+  $('pvEmergencyReason').textContent=row.reason||'فعالیت مشکوکی برای نشست شما شناسایی شده است.';
+  $('pvEmergencyRecommendation').textContent=row.recommendation||'روی لینک ناشناس کلیک نکن و رمز یا کد ورودت را در اختیار کسی قرار نده.';
+  $('pvEmergencyChat').hidden=true;$('pvEmergencyAlertActions').hidden=false;
+  $('pvEmergencyChatLog').replaceChildren();$('pvEmergencyOverlay').hidden=false;
+  $('pvEmergencyOverlay').style.opacity='1';siren();
+}
+function renderIncidentRows(rows,owner,mode){
+  return (rows||[]).map(x=>{
+    const chat=(x.chat||[]).map(m=>'<p><b>'+esc(m.sender_role==='user'?'کاربر':'راهنما')+':</b> '+esc(m.content)+'</p>').join('')||'<p>پیامی ثبت نشده است.</p>';
+    const approve=owner&&!mode.safe_mode&&!x.public_approved_at
+      ? '<button type="button" data-pv-emergency-approve="'+esc(x.id)+'">تأیید رخداد و فعال‌سازی Safe Mode پنج‌ساعته</button>'
+      : '';
+    return '<article class="pv-emergency-owner-row"><b>خطر '+Number(x.risk_score).toLocaleString('fa-IR')+'٪ · '+esc(x.status)+'</b>'+
+      '<p>'+esc(x.reason)+'</p><small>کاربر هدف: '+esc(x.target_user_id||'کاربر آنلاین واجد شرایط پیدا نشد')+' · '+esc(new Date(x.created_at).toLocaleString('fa-IR'))+'</small>'+
+      '<p>پیشنهاد: '+esc(x.recommendation||'ثبت نشده')+'</p><details><summary>گفت‌وگوی کاربر</summary>'+chat+'</details>'+approve+'</article>';
+  }).join('')||'<p>رخداد اضطراری ثبت نشده است.</p>';
+}
+async function privateConsole(hostId,owner){
+  const host=$(hostId);if(!host||!pvSupabase)return;
+  let panel=$('pvEmergencyPrivatePanel');
+  if(!panel){panel=document.createElement('section');panel.id='pvEmergencyPrivatePanel';panel.className='pv-emergency-private-panel'}
+  if(panel.parentElement!==host)host.appendChild(panel);
+  panel.innerHTML='<h3>🚨 PlayVault Emergency Shield · پنل خصوصی امنیت</h3>'+
+    '<p>این گزارش فقط برای مالک و مدیران تأییدشده قابل مشاهده است؛ پیش از تأیید مالک هیچ پیام عمومی یا تلگرامی ارسال نمی‌شود.</p>'+
+    '<div id="pvEmergencyPrivateStatus">در حال دریافت وضعیت…</div>'+
+    '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button><button type="button" id="pvEmergencyPrivateDisable" hidden>خروج از Safe Mode</button></div>'+
+    '<div id="pvEmergencyPrivateIncidents"></div>';
+  $('pvEmergencyPrivateRefresh').onclick=()=>privateConsole(hostId,owner);
+  $('pvEmergencyPrivateDisable').onclick=async()=>{
+    if(!isOwner()||!confirm('حالت امن غیرفعال شود؟'))return;
+    const {error}=await pvSupabase.rpc('pv_emergency_set_safe_mode',{p_enabled:false,p_reason:'owner_manual_disable'});
+    if(error){alert(error.message);return}
+    await privateConsole(hostId,true);check();
+  };
+  try{
+    const {data,error}=await pvSupabase.rpc('pv_emergency_admin_dashboard');
+    if(error)throw error;
+    const mode=data?.mode||{};
+    $('pvEmergencyPrivateStatus').textContent=mode.safe_mode
+      ? '🛡️ حالت امن فعال تا '+new Date(mode.until).toLocaleString('fa-IR')+'. دسترسی کامل فقط برای مالک است.'
+      : 'حالت امن غیرفعال است.';
+    $('pvEmergencyPrivateDisable').hidden=!(isOwner()&&mode.safe_mode);
+    $('pvEmergencyPrivateIncidents').innerHTML=renderIncidentRows(data?.incidents,isOwner(),mode);
+    $('pvEmergencyPrivateIncidents').querySelectorAll('[data-pv-emergency-approve]').forEach(button=>{
+      button.onclick=async()=>{
+        if(!isOwner()||!confirm('با تأیید، اطلاعیه عمومی منتشر و Safe Mode پنج‌ساعته فعال می‌شود. ادامه؟'))return;
+        const {error:approveError}=await pvSupabase.rpc('pv_emergency_approve_and_lockdown',{p_incident_id:button.dataset.pvEmergencyApprove});
+        if(approveError){alert(approveError.message);return}
+        alert('رخداد تأیید شد و Safe Mode فعال شد.');
+        await privateConsole(hostId,true);check();
+      };
+    });
+  }catch(error){
+    $('pvEmergencyPrivateStatus').textContent='خطا در دریافت گزارش خصوصی: '+(error.message||'نامشخص');
+  }
+}
+async function check(){
+  if(!pvSupabase)return;
+  try{
+    const {data:sessionData}=await pvSupabase.auth.getSession();
+    const session=sessionData?.session;
+    if(!session?.user){
+      pvServerRole='user';window.__pvEmergencyRoleUser=null;
+    }else if(typeof pv23RefreshAdmin==='function'&&(pvServerRole==='user'||window.__pvEmergencyRoleUser!==session.user.id)){
+      await pv23RefreshAdmin();window.__pvEmergencyRoleUser=session.user.id;
+    }
+    const {data:mode,error}=await pvSupabase.rpc('pv_emergency_public_status');
+    if(error)throw error;
+    const locked=!!mode?.safe_mode&&!isOwner();
+    $('pvEmergencyLock').hidden=!locked;
+    if(locked){
+      $('pvEmergencyOverlay').hidden=true;stopSiren();
+      if(isAdmin())await privateConsole('pvEmergencyLockAdminPanel',false);
+      else $('pvEmergencyLockAdminPanel')?.replaceChildren();
+      return;
+    }
+    if(isOwner()){
+      $('pvEmergencyOverlay').hidden=true;stopSiren();
+      await privateConsole('pvOwnerControls',true);return;
+    }
+    if(isAdmin()){
+      $('pvEmergencyOverlay').hidden=true;stopSiren();
+      await privateConsole('pv34AdminTools',false);return;
+    }
+    $('pvEmergencyPrivatePanel')?.remove();
+    const {data:alertRow,error:alertError}=await pvSupabase.rpc('pv_emergency_my_alert');
+    if(alertError)throw alertError;
+    if(alertRow&&alertRow.id!==lastId)showAlert(alertRow);
+    else if(!alertRow&&incident)closeAlert();
+  }catch(error){console.warn('Emergency Shield check:',error.message||error)}
+}
+$('pvEmergencyAck').onclick=acknowledge;
+$('pvEmergencyExit').onclick=acknowledge;
+$('pvEmergencyMore').onclick=()=>{
+  if(!incident)return;
+  $('pvEmergencyAlertActions').hidden=true;$('pvEmergencyChat').hidden=false;
+  chatLine('assistant','من راهنمای امنیتی PlayVault هستم. نگران نباش؛ این هشدار به‌تنهایی به معنی هک‌شدن حساب نیست. لطفاً بگو درست قبل از هشدار چه کاری انجام می‌دادی و چه پیام خطایی دیدی؟ رمز، کد ورود یا توکن را ارسال نکن.');
+};
+$('pvEmergencySend').onclick=async()=>{
+  const message=$('pvEmergencyMessage').value.trim();if(!message||!incident)return;
+  chatLine('user',message);$('pvEmergencyMessage').value='';
+  $('pvEmergencySend').disabled=true;
+  try{
+    const {data,error}=await pvSupabase.functions.invoke('playvault-emergency-assistant',{
+      body:{incident_id:incident.id,message}
+    });
+    if(error)throw error;
+    chatLine('assistant',data?.reply||'پاسخت ثبت شد و برای بررسی به پنل خصوصی امنیت ارسال شد.');
+  }catch(_){chatLine('assistant','فعلاً ارتباط با راهنمای امنیتی برقرار نشد. لطفاً چند لحظه بعد دوباره تلاش کن.')}
+  finally{$('pvEmergencySend').disabled=false}
+};
+async function init(){
+  if(typeof pvInit==='function')pvInit();
+  if(!pvSupabase)return;
+  await check();
+  if(!window.__pvEmergencyPoll)window.__pvEmergencyPoll=setInterval(()=>{
+    if(!document.hidden&&!busy){busy=true;check().finally(()=>busy=false)}
+  },8000);
+  if(typeof pvAuthOnChange==='function')pvAuthOnChange(()=>{
+    pvServerRole='user';window.__pvEmergencyRoleUser=null;setTimeout(check,500);
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+else setTimeout(init,600);
 })();
 </script>
 
