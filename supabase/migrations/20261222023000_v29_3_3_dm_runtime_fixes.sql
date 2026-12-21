@@ -1,4 +1,4 @@
--- PlayVault V29.3.2: Safe Mode RPC gates, DM replies/typing and scanned attachments.
+-- PlayVault V29.3.3: Safe Mode RPC gates, DM replies/typing and scanned attachments.
 -- Production-tested on project cjtfzplxfbyqhqtwwjlv; all test data used in verification was rolled back.
 begin;
 
@@ -32,7 +32,7 @@ begin
   if v_until is null or v_until<=now() then return true; end if;
   return private.pv_emergency_is_owner(auth.uid());
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.pv_enqueue_storage_scan()
@@ -52,7 +52,7 @@ begin
   end if;
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.pv_dm_typing_access(p_conversation_id uuid, p_user_id uuid)
@@ -77,7 +77,7 @@ begin
     where (b.blocker_id=p_user_id and b.blocked_id=v_other)
        or (b.blocker_id=v_other and b.blocked_id=p_user_id));
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_log_safe_mode_delivery_result(p_actor_id uuid, p_event_key text, p_enabled boolean, p_telegram_sent boolean, p_admin_site_alert_sent boolean, p_alert_error text, p_alert_http_status integer)
@@ -104,7 +104,7 @@ begin
   ));
   return true;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_storage_scan_list_pending()
@@ -118,7 +118,7 @@ AS $function$
   where q.status in ('pending','error') and q.attempts<5
     and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments')
   order by q.created_at asc limit 50;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_storage_scan_record_result(p_id uuid, p_status text, p_sha256 text, p_detail text, p_attempts integer)
@@ -144,7 +144,7 @@ begin
   return jsonb_build_object('id',v_row.id,'bucket_id',v_row.bucket_id,
     'object_name',v_row.object_name,'status',v_row.status,'scanned_at',v_row.scanned_at);
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_dm_attachment_can_upload(p_receiver_id uuid)
@@ -185,7 +185,7 @@ AS $function$
        where (b.blocker_id=auth.uid() and b.blocked_id=p_receiver_id)
           or (b.blocker_id=p_receiver_id and b.blocked_id=auth.uid())
      );
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_dm_attachment_is_clean(p_object_name text)
@@ -206,7 +206,7 @@ AS $function$
          and q.object_name=p_object_name
          and q.status='clean'
      );
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv22_dm_unread_counts()
@@ -222,7 +222,7 @@ AS $function$
     and m.receiver_id=auth.uid()
     and m.read_at is null
   group by m.sender_id;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv22_public_user_badges(p_user_ids uuid[])
@@ -245,7 +245,7 @@ AS $function$
     ) then 'pro' else 'free' end as plan
   from (select distinct unnest(coalesce(p_user_ids,array[]::uuid[])) as user_id) ids
   where auth.uid() is not null and private.pv_emergency_access_allowed();
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv24_my_plan()
@@ -262,7 +262,7 @@ AS $function$
   FROM (SELECT 1) seed
   LEFT JOIN public.pv21_subscriptions s ON s.user_id=auth.uid()
   WHERE auth.uid() IS NOT NULL AND private.pv_emergency_access_allowed() AND NOT public.pv22_is_admin();
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv2645_search_players(search_term text)
@@ -297,7 +297,7 @@ AS $function$
                 WHEN a.public_name ILIKE (t.escaped_q||'%') ESCAPE '!' THEN 1 ELSE 2 END,
            LOWER(a.public_name)
   LIMIT 5;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_ai_list_conversations(p_limit integer DEFAULT 30)
@@ -312,7 +312,7 @@ AS $function$
   left join private.pv_ai_messages m on m.conversation_id=c.id and m.user_id=auth.uid()
   where auth.uid() is not null and private.pv_emergency_access_allowed() and c.user_id=auth.uid()
   group by c.id order by c.updated_at desc limit greatest(1,least(coalesce(p_limit,30),50));
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_ai_list_knowledge_for_embedding(p_limit integer DEFAULT 50)
@@ -326,7 +326,7 @@ AS $function$
     and public.pv_sensitive_stepup_valid() and public.pv22_is_admin()
     and k.embedding is null
   order by k.updated_at desc limit greatest(1,least(coalesce(p_limit,50),100));
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_ai_search_knowledge(p_query text, p_limit integer DEFAULT 5)
@@ -356,7 +356,7 @@ AS $function$
       AND k.content ILIKE '%'||left(btrim(p_query),80)||'%'))
   ORDER BY rank DESC,k.updated_at DESC
   LIMIT greatest(1,least(coalesce(p_limit,5),6));
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv_ai_search_knowledge_vector(p_embedding vector, p_limit integer DEFAULT 5)
@@ -370,7 +370,7 @@ AS $function$
   where auth.uid() is not null and private.pv_emergency_access_allowed() and k.embedding is not null
   order by k.embedding<=>p_embedding
   limit greatest(1,least(coalesce(p_limit,5),6));
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv2647_get_dm_conversation_id(p_other_user_id uuid)
@@ -398,7 +398,7 @@ begin
   order by c.created_at asc,c.id asc limit 1;
   return v_id;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv2647_set_dm_typing(p_conversation_id uuid, p_is_typing boolean)
@@ -422,7 +422,7 @@ begin
   end if;
   return true;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv2647_dm_typing_status(p_conversation_id uuid)
@@ -444,7 +444,7 @@ begin
   where t.conversation_id=p_conversation_id and t.user_id<>v_user
     and t.updated_at>now()-interval '8 seconds';
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv2647_send_dm_v2(p_receiver_id uuid, p_message text, p_attachments jsonb DEFAULT '[]'::jsonb, p_reply_to_message_id uuid DEFAULT NULL::uuid)
@@ -496,7 +496,7 @@ begin
   where id=v_new_id;
   return true;
 end;
-$function$
+$function$;
 
 
 revoke all on function public.pv_log_safe_mode_delivery_result(uuid,text,boolean,boolean,boolean,text,integer) from public,anon,authenticated;
@@ -620,7 +620,7 @@ begin
     exists(select 1 from public.pv22_user_blocks b where b.blocker_id=p_other_user_id and b.blocked_id=v_user)
       or exists(select 1 from public.pv22_blocks b where b.blocker_id=p_other_user_id and b.blocked_id=v_user);
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pv2647_toggle_dm_block(p_other_user_id uuid, p_block boolean)
@@ -645,7 +645,7 @@ begin
   end if;
   return true;
 end;
-$function$
+$function$;
 
 revoke all on function public.pv2647_dm_pair_status(uuid) from public,anon;
 grant execute on function public.pv2647_dm_pair_status(uuid) to authenticated;
