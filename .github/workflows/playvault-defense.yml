@@ -124,6 +124,8 @@ jobs:
             [[ -z "$encoded" ]] && continue
             item="$(printf '%s' "$encoded" | base64 -d)"
             id="$(jq -r '.id' <<< "$item")"
+            attempts="$(jq -r '.attempts' <<< "$item")"
+            attempts=$((attempts+1))
             signed_url="$(jq -r '.signed_url' <<< "$item")"
             file="$(mktemp)"
             result="error"
