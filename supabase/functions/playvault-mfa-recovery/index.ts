@@ -5,7 +5,7 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const OWNER_USER_ID = "db85d083-7359-4166-8916-a9237345dc58";
 const FACTOR_NAME = "PlayVault Admin Authenticator";
-const ORIGIN = "https://mohamadmehradmahmoodi-rgb.github.io";
+const ORIGIN = "https://mohamadmehradmahmoudi-rgb.github.io";
 
 const corsHeaders = {
   "access-control-allow-origin": ORIGIN,
@@ -71,8 +71,15 @@ Deno.serve(async (req: Request) => {
   try {
     let factors = await listAdminFactors(current.user.id);
     const target = factors.filter(isTargetFactor);
-    if (target.some((factor: any) => factor.status === "verified")) {
-      return reply({ ok: true, active: true, removed: 0, message: "target_factor_already_verified" });
+    const verified = target.find((factor: any) => factor.status === "verified");
+    if (verified) {
+      return reply({
+        ok: true,
+        active: true,
+        removed: 0,
+        message: "target_factor_already_verified",
+        factors: target.map((factor: any) => ({ factor_type: factor.factor_type, status: factor.status }))
+      });
     }
 
     const pending = target.filter((factor: any) => factor.status === "unverified");
