@@ -39,7 +39,8 @@ begin
     'پیام خصوصی جدید',
     coalesce(v_sender_name, 'بازیکن') || ': ' || v_preview,
     v_key
-  );
+  )
+  on conflict (idempotency_key) do nothing;
 
   return new;
 end;
