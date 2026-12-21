@@ -1816,7 +1816,7 @@ async function pvAskSensitivePassword(){
   dialog.innerHTML='<form method="dialog" style="min-width:min(320px,80vw)"><h3 style="margin-top:0">تأیید امنیتی</h3><p>برای ابزارهای حساس، رمز عبور همین حساب را دوباره وارد کن. این تأیید فقط برای ۱۰ دقیقه و همین نشست معتبر است.</p><label style="display:block;margin:12px 0">رمز عبور<input id="pvSensitivePassword" type="password" autocomplete="current-password" required style="display:block;width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"></label><div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" class="mini" type="button" id="pvSensitiveCancel">انصراف</button><button value="ok" class="btn primary" type="submit">تأیید و ادامه</button></div></form>';
   const form=dialog.querySelector('form'),input=dialog.querySelector('#pvSensitivePassword');
   dialog.querySelector('#pvSensitiveCancel').addEventListener('click',()=>{dialog.close();});
-  form.addEventListener('submit',e=>{e.preventDefault();const value=input.value;dialog.close();resolve(value);});
+  form.addEventListener('submit',e=>{e.preventDefault();const value=input.value;dialog.dataset.resolved='1';dialog.close();resolve(value);});
   dialog.addEventListener('close',()=>{if(!dialog.dataset.resolved)resolve('');dialog.remove();});
   document.body.appendChild(dialog);dialog.showModal();input.focus();
  });
