@@ -108,13 +108,15 @@ async function requireAdmin(req: Request) {
   if (!token) throw new Error("unauthorized");
   const { data, error } = await authDb.auth.getUser(token);
   if (error || !data.user) throw new Error("unauthorized");
-  // Verify a fresh password step-up recorded for this exact authenticated session.
-  const userDb = createClient(URL, ANON, {
-    global: { headers: { Authorization: "Bearer " + token } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: stepupValid, error: stepupError } = await userDb.rpc("pv_sensitive_stepup_valid");
-  if (stepupError || stepupValid !== true) throw new Error("mfa_required");
+  // The access token is validated by getUser before its MFA assurance claim is trusted.
+  let claims: Record<string, unknown>;
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    claims = JSON.parse(atob(payload));
+  } catch {
+    throw new Error("unauthorized");
+  }
+  if (claims.aal !== "aal2") throw new Error("mfa_required");
   const { data: member, error: memberError } = await adminDb.from("pv22_admins")
     .select("user_id").eq("user_id", data.user.id).maybeSingle();
   if (memberError) throw new Error("admin_check_failed");
