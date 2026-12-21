@@ -80,12 +80,13 @@ const AI_SYSTEM_PROMPT = `
 async function safeModeAllowsTelegramChat(chatId: number): Promise<boolean> {
   if (!db) return false;
   const { data, error } = await db.rpc("pv_emergency_public_status");
-  if (error) {
-    console.error("Telegram Safe Mode status check failed");
-    return Number.isSafeInteger(adminChatId) && adminChatId > 0 && chatId === adminChatId;
+  const ownerChat = Number.isSafeInteger(adminChatId) && adminChatId > 0 && chatId === adminChatId;
+  if (error || !data || typeof data.safe_mode !== "boolean") {
+    console.error("Telegram Safe Mode status check failed or returned invalid data");
+    return ownerChat;
   }
-  if (data?.safe_mode_active !== true) return true;
-  return Number.isSafeInteger(adminChatId) && adminChatId > 0 && chatId === adminChatId;
+  if (data.safe_mode !== true) return true;
+  return ownerChat;
 }
 
 async function sendSafeModeNotice(chatId: number) {
