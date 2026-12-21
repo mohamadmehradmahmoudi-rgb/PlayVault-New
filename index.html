@@ -1816,7 +1816,7 @@ async function pvAskSensitiveTotpCode(){
   dialog.innerHTML='<form style="min-width:min(320px,80vw)"><h3 style="margin-top:0">تأیید دومرحله‌ای</h3><p>کد شش‌رقمی برنامهٔ Authenticator را وارد کن تا ابزارهای حساس باز شوند.</p><label style="display:block;margin:12px 0">کد یک‌بارمصرف<input id="pvSensitiveTotpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required style="display:block;width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);letter-spacing:5px;text-align:center"></label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="mini" type="button" id="pvSensitiveTotpCancel">انصراف</button><button class="btn primary" type="submit">تأیید کد</button></div></form>';
   const form=dialog.querySelector('form'),input=dialog.querySelector('#pvSensitiveTotpCode');
   dialog.querySelector('#pvSensitiveTotpCancel').addEventListener('click',()=>dialog.close());
-  form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!/^\\d{6}$/.test(value)){input.setCustomValidity('کد باید شش رقم باشد.');input.reportValidity();return;}dialog.dataset.resolved='1';dialog.close();resolve(value);});
+  form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!/^\d{6}$/.test(value)){input.setCustomValidity('کد باید شش رقم باشد.');input.reportValidity();return;}dialog.dataset.resolved='1';dialog.close();resolve(value);});
   dialog.addEventListener('close',()=>{if(!dialog.dataset.resolved)resolve('');dialog.remove();});
   document.body.appendChild(dialog);dialog.showModal();input.focus();
  });
