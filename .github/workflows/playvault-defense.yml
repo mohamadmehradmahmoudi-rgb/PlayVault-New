@@ -1,4 +1,5 @@
 name: PlayVault Multi-Layer Defense
+# Re-run full defense scan after the workflow repair.
 
 on:
   push:
