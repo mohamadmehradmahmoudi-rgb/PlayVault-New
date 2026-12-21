@@ -57,12 +57,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker pull aquasecurity/trivy:0.77.0
+          docker pull aquasec/trivy:0.77.0
           mkdir -p "$HOME/.cache/trivy"
           docker run --rm \
             --volume "$PWD:/workspace:ro" \
             --volume "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasecurity/trivy:0.77.0 fs \
+            aquasec/trivy:0.77.0 fs \
             --cache-dir /root/.cache/trivy \
             --skip-dirs /workspace/.git,/workspace/node_modules \
             --scanners vuln,misconfig,secret \
