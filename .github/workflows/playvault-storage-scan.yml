@@ -68,7 +68,7 @@ jobs:
             sha=""
             if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 120 --output "$file" "$signed_url" >/dev/null 2>&1; then
               set +e
-              scan_output="$(clamscan --infected --no-summary --max-filesize=50M --max-scansize=250M "$file" 2>&1)"
+              scan_output="$(timeout --signal=TERM --kill-after=10s 90s clamscan --infected --no-summary --alert-exceeds-max --max-filesize=50M --max-scansize=250M --max-files=10000 --max-recursion=17 --max-scantime=0 "$file" 2>&1)"
               scan_code=$?
               set -e
               sha="$(sha256sum "$file" | awk '{print $1}')"
