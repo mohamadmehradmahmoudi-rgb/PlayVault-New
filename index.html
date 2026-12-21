@@ -1821,26 +1821,38 @@ async function pvAskSensitivePassword(){
   document.body.appendChild(dialog);dialog.showModal();input.focus();
  });
 }
+let pvSensitiveStepupPending=null;
 async function pvEnsureSensitiveStepup(){
  if(!pvSupabase)return false;
- try{
-  let check=await pvSupabase.rpc('pv_sensitive_stepup_valid');
-  if(check.error)throw check.error;
-  if(check.data===true)return true;
-  let password=await pvAskSensitivePassword();
-  if(!password)return false;
-  const result=await pvSupabase.functions.invoke('playvault-owner-stepup',{body:{password}});
-  password='';
-  if(result.error||!result.data?.ok)throw new Error(result.data?.error||result.error?.message||'تأیید امنیتی انجام نشد.');
-  check=await pvSupabase.rpc('pv_sensitive_stepup_valid');
-  if(check.error||check.data!==true)throw new Error('تأیید نشست از سمت سرور ثبت نشد.');
-  return true;
- }catch(e){
-  console.warn('Sensitive step-up rejected:',e?.message||'unknown');
-  const msg=document.getElementById('pv34AdminMfaMsg');
-  if(msg)msg.textContent='تأیید امنیتی انجام نشد؛ دسترسی حساس بسته ماند.';
-  return false;
- }
+ if(pvSensitiveStepupPending)return pvSensitiveStepupPending;
+ const attempt=(async()=>{
+  try{
+   let check=await pvSupabase.rpc('pv_sensitive_stepup_valid');
+   if(check.error)throw check.error;
+   if(check.data===true)return true;
+   const password=await pvAskSensitivePassword();
+   if(!password)return false;
+   const result=await pvSupabase.functions.invoke('playvault-owner-stepup',{body:{password}});
+   if(result.error||!result.data?.ok){
+    const reason=result.data?.error||result.error?.message||'تأیید امنیتی انجام نشد.';
+    const friendly=reason==='password_verification_failed'?'رمز عبور درست نیست. دوباره بررسی کن.':
+      reason==='session_id_missing'?'نشست ورود معتبر نیست؛ یک‌بار خارج شو و دوباره وارد شو.':
+      reason==='stepup_service_unavailable'?'سرویس تأیید امنیتی موقتاً در دسترس نیست.':
+      reason==='stepup_record_failed'?'ثبت تأیید امنیتی انجام نشد؛ دوباره تلاش کن.':reason;
+    throw new Error(friendly);
+   }
+   check=await pvSupabase.rpc('pv_sensitive_stepup_valid');
+   if(check.error||check.data!==true)throw new Error('رمز تأیید شد، اما بررسی نشست کامل نشد. صفحه را تازه‌سازی کن.');
+   return true;
+  }catch(e){
+   console.warn('Sensitive step-up rejected:',e?.message||'unknown');
+   const msg=document.getElementById('pv34AdminMfaMsg');
+   if(msg)msg.textContent='خطا: '+(e?.message||'تأیید امنیتی انجام نشد.');
+   return false;
+  }
+ })();
+ pvSensitiveStepupPending=attempt;
+ try{return await attempt;}finally{if(pvSensitiveStepupPending===attempt)pvSensitiveStepupPending=null;}
 }
 async function pv34AdminMfaGateAfterRole(roleOk){
  const tools=document.getElementById('pv34AdminTools'),gate=document.getElementById('pv34AdminMfaGate'),ownerBox=document.getElementById('pvOwnerControls');
