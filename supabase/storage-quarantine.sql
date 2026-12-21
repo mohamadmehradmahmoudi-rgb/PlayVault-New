@@ -174,3 +174,6 @@ using (
     )
   )
 );
+
+-- Trigger functions are not callable directly by client roles.
+revoke all on function private.pv_enqueue_storage_scan() from public, anon, authenticated;
