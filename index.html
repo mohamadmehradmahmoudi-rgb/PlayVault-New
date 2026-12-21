@@ -1520,10 +1520,14 @@ function pvBotHumanCheck(){
  if(trap&&trap.value.trim())return false;
  const now=Date.now();
  if(now-pvAuthLastAttemptAt<2500)return false;
- let state={start:now,count:0,last:0};
+ let state={start:now,count:0,last:0,blockedUntil:0};
  try{const saved=JSON.parse(localStorage.getItem('pv_auth_guard_v3')||'null');if(saved&&typeof saved==='object')state={...state,...saved};}catch(_){}
- if(!Number.isFinite(Number(state.start))||now-Number(state.start)>600000)state={start:now,count:0,last:0};
- if(Number(state.count)>=12||now-Number(state.last)<2500)return false;
+ // Migrate old counters and use a short rolling window so repeated failed attempts
+ // cannot lock a real user out for the remainder of a ten-minute window.
+ if(!Number.isFinite(Number(state.start))||now-Number(state.start)>60000)state={start:now,count:0,last:0,blockedUntil:0};
+ if(Number(state.blockedUntil)>now)return false;
+ if(Number(state.count)>=12){state={start:now,count:0,last:now,blockedUntil:now+30000};try{localStorage.setItem('pv_auth_guard_v3',JSON.stringify(state));}catch(_){}return false;}
+ if(now-Number(state.last)<2500)return false;
  state.count=Number(state.count||0)+1;state.last=now;
  try{localStorage.setItem('pv_auth_guard_v3',JSON.stringify(state));}catch(_){}
  pvAuthLastAttemptAt=now;pvAuthFirstInteractionAt=now;
