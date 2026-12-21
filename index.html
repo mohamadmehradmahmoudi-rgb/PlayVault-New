@@ -1827,8 +1827,7 @@ async function pv34MfaStartEnrollment(){
   const {data,error}=await pvSupabase.auth.mfa.enroll({factorType:'totp',friendlyName:'PlayVault Admin Authenticator'});
   if(error)throw error;
   pv34EnrollFactorId=data.id;
-  const {data:ch,error:ce}=await pvSupabase.auth.mfa.challenge({factorId:data.id});if(ce)throw ce;
-  pv34EnrollChallengeId=ch.id;
+  pv34EnrollChallengeId=null;
   const qr=document.getElementById('pv34MfaQr');if(qr)qr.src=data.totp.qr_code;
   document.getElementById('pv34MfaEnrollBox').hidden=false;
   if(st)st.textContent=recovery.removed?'عامل نیمه‌کاره از سمت سرور حذف شد؛ QR تازه ساخته شد. آن را اسکن و کد را همین‌جا وارد کن.':'QR تازه ساخته شد؛ آن را اسکن و کد را همین‌جا وارد کن.';
@@ -1837,15 +1836,33 @@ async function pv34MfaStartEnrollment(){
  finally{pv34MfaRecoveryBusy=false;}
 }
 async function pv34MfaConfirmEnrollment(){
+ const st=document.getElementById('pv34MfaStatus');
+ const input=document.getElementById('pv34MfaEnrollCode');
+ const button=document.querySelector('#pv34MfaEnrollBox button[onclick="pv34MfaConfirmEnrollment()"]');
+ if(button&&button.disabled)return;
  try{
-  const code=(document.getElementById('pv34MfaEnrollCode')?.value||'').trim();
-  if(!/^\d{6}$/.test(code)||!pv34EnrollFactorId||!pv34EnrollChallengeId)throw Error('کد شش‌رقمی معتبر وارد کن.');
-  const {error}=await pvSupabase.auth.mfa.verify({factorId:pv34EnrollFactorId,challengeId:pv34EnrollChallengeId,code});if(error)throw error;
+  const code=(input?.value||'').trim();
+  if(!/^\d{6}$/.test(code)||!pv34EnrollFactorId)throw Error('کد شش‌رقمی معتبر وارد کن.');
+  if(!pvSupabase)pvInit();
+  if(!pvSupabase)throw Error('اتصال امن به سرور برقرار نیست؛ صفحه را تازه‌سازی کن.');
+  if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='در حال بررسی کد…';}
+  if(st)st.textContent='در حال ساخت درخواست تازه و بررسی کد…';
+  // Create the challenge only when the user submits the code, not when the QR is first displayed.
+  const {data:challenge,error:challengeError}=await pvSupabase.auth.mfa.challenge({factorId:pv34EnrollFactorId});
+  if(challengeError)throw challengeError;
+  if(!challenge?.id)throw Error('درخواست تأیید تازه از سرور دریافت نشد؛ دوباره تلاش کن.');
+  pv34EnrollChallengeId=challenge.id;
+  const {error}=await pvSupabase.auth.mfa.verify({factorId:pv34EnrollFactorId,challengeId:pv34EnrollChallengeId,code});
+  if(error)throw error;
   pv34EnrollFactorId=null;pv34EnrollChallengeId=null;
   document.getElementById('pv34MfaEnrollBox').hidden=true;
-  const st=document.getElementById('pv34MfaStatus');if(st)st.textContent='تأیید دومرحله‌ای با موفقیت فعال شد.';
+  if(st)st.textContent='تأیید دومرحله‌ای با موفقیت فعال شد.';
   pv23AdminCheckAt=0;await pv23RefreshAdmin();
- }catch(e){const st=document.getElementById('pv34MfaStatus');if(st)st.textContent='تأیید انجام نشد: '+(e.code?e.code+' — ':'')+(e.message||'خطای نامشخص');}
+ }catch(e){
+  if(st)st.textContent='تأیید انجام نشد: '+(e.code?e.code+' — ':'')+(e.message||'خطای نامشخص')+'؛ کد تازه برنامه را امتحان کن.';
+ }finally{
+  if(button){button.disabled=false;button.textContent=button.dataset.originalText||'تأیید و فعال‌سازی';delete button.dataset.originalText;}
+ }
 }
 async function pvAskSensitiveTotpCode(){
  return new Promise(resolve=>{
