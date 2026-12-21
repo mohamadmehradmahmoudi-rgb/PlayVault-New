@@ -43,10 +43,213 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          clamscan --recursive --infected --no-summary \
-            --exclude-dir='^./.git$' \
-            --exclude-dir='^./node_modules$' \
-            --max-filesize=25M --max-scansize=100M .
+          timeout --signal=TERM --kill-after=30s 15m clamscan --recursive --infected --no-summary \
+            --alert-exceeds-max \
+            --max-filesize=25M --max-scansize=100M --max-files=10000 --max-recursion=17 --max-scantime=0 \
+            --exclude-dir='^./.git
+      
+      - name: Scan repository history for accidentally committed secrets
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan filesystem for vulnerable dependencies and risky configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull aquasec/trivy:0.77.0
+          mkdir -p "$HOME/.cache/trivy"
+          docker run --rm \
+            --volume "$PWD:/workspace:ro" \
+            --volume "$HOME/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.77.0 fs \
+            --cache-dir /root/.cache/trivy \
+            --skip-dirs /workspace/.git,/workspace/node_modules \
+            --scanners vuln,misconfig,secret \
+            --ignore-unfixed \
+            --severity CRITICAL,HIGH \
+            --exit-code 1 \
+            --timeout 10m \
+            --format table /workspace
+
+      - name: Record scan summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## PlayVault defense scan"
+            echo "- Revision: \`${GITHUB_SHA}\`"
+            echo "- ClamAV: scanned tracked working-tree files (excluding Git metadata and node_modules)."
+            echo "- Gitleaks: repository/history secret scan."
+            echo "- Trivy: critical/high filesystem, dependency, secret and configuration scan."
+            echo "- A passing workflow is not a guarantee that the deployed site or user-uploaded objects are malware-free."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package verified source snapshot
+        if: success() && github.event_name != 'pull_request'
+        shell: bash
+        run: git archive --format=tar.gz --output="playvault-source-${GITHUB_SHA}.tar.gz" "${GITHUB_SHA}"
+
+      - name: Retain verified source snapshot
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playvault-known-good-${{ github.sha }}
+          path: playvault-source-${{ github.sha }}.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  notify-owner:
+    name: Record and notify on a failed security scan
+    needs: repository-scans
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send incident to PlayVault security intake
+        id: intake
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PLAYVAULT_RELEASE_SECRET" ]]; then
+            echo "secret_missing=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          jq -n --arg event_type "playvault_security_scan_failed" --arg severity "high" --arg summary "PlayVault security scan failed (repository or Storage upload). Commit: $COMMIT_SHA. Workflow: $RUN_URL" --arg commit "$COMMIT_SHA" --arg workflow_url "$RUN_URL" '{event_type:$event_type,severity:$severity,summary:$summary,evidence:{source:"github_actions",commit:$commit,workflow_url:$workflow_url}}' > incident.json
+          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" --connect-timeout 10 --max-time 25 --request POST --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-incident-intake" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @incident.json || true)"
+          if [[ "$code" =~ ^2[0-9][0-9]$ ]] && jq -e '.ok == true' response.json >/dev/null 2>&1; then
+            echo "Incident recorded in PlayVault security intake."
+            exit 0
+          fi
+          echo "incident_delivery_failed=true" >> "$GITHUB_OUTPUT"
+          echo "Incident intake did not confirm delivery (HTTP ${code:-unknown})."
+
+      - name: Create GitHub fallback issue if intake is unavailable
+        if: steps.intake.outputs.secret_missing == 'true' || steps.intake.outputs.incident_delivery_failed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          title="PlayVault security scan failure needs review"
+          issues="$(curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GH_REPOSITORY/issues?state=open&per_page=100")"
+          if jq -e --arg title "$title" 'any(.[]; .title == $title)' <<< "$issues" >/dev/null; then
+            echo "An open security scan issue already exists."
+            exit 0
+          fi
+          body="Automated repository security scan failed. Review the workflow logs and determine whether the finding is malware, a secret, a vulnerable dependency, or a configuration issue. Commit: $COMMIT_SHA Workflow: $RUN_URL. Do not automatically delete files or block all users based only on a scanner result."
+          jq -n --arg title "$title" --arg body "$body" '{title:$title,body:$body}' > issue.json
+          curl --fail-with-body --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --request POST --data-binary @issue.json "https://api.github.com/repos/$GH_REPOSITORY/issues"
+ \
+            --exclude-dir='^./node_modules
+      
+      - name: Scan repository history for accidentally committed secrets
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan filesystem for vulnerable dependencies and risky configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull aquasec/trivy:0.77.0
+          mkdir -p "$HOME/.cache/trivy"
+          docker run --rm \
+            --volume "$PWD:/workspace:ro" \
+            --volume "$HOME/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.77.0 fs \
+            --cache-dir /root/.cache/trivy \
+            --skip-dirs /workspace/.git,/workspace/node_modules \
+            --scanners vuln,misconfig,secret \
+            --ignore-unfixed \
+            --severity CRITICAL,HIGH \
+            --exit-code 1 \
+            --timeout 10m \
+            --format table /workspace
+
+      - name: Record scan summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## PlayVault defense scan"
+            echo "- Revision: \`${GITHUB_SHA}\`"
+            echo "- ClamAV: scanned tracked working-tree files (excluding Git metadata and node_modules)."
+            echo "- Gitleaks: repository/history secret scan."
+            echo "- Trivy: critical/high filesystem, dependency, secret and configuration scan."
+            echo "- A passing workflow is not a guarantee that the deployed site or user-uploaded objects are malware-free."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package verified source snapshot
+        if: success() && github.event_name != 'pull_request'
+        shell: bash
+        run: git archive --format=tar.gz --output="playvault-source-${GITHUB_SHA}.tar.gz" "${GITHUB_SHA}"
+
+      - name: Retain verified source snapshot
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playvault-known-good-${{ github.sha }}
+          path: playvault-source-${{ github.sha }}.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  notify-owner:
+    name: Record and notify on a failed security scan
+    needs: repository-scans
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send incident to PlayVault security intake
+        id: intake
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PLAYVAULT_RELEASE_SECRET" ]]; then
+            echo "secret_missing=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          jq -n --arg event_type "playvault_security_scan_failed" --arg severity "high" --arg summary "PlayVault security scan failed (repository or Storage upload). Commit: $COMMIT_SHA. Workflow: $RUN_URL" --arg commit "$COMMIT_SHA" --arg workflow_url "$RUN_URL" '{event_type:$event_type,severity:$severity,summary:$summary,evidence:{source:"github_actions",commit:$commit,workflow_url:$workflow_url}}' > incident.json
+          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" --connect-timeout 10 --max-time 25 --request POST --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-incident-intake" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @incident.json || true)"
+          if [[ "$code" =~ ^2[0-9][0-9]$ ]] && jq -e '.ok == true' response.json >/dev/null 2>&1; then
+            echo "Incident recorded in PlayVault security intake."
+            exit 0
+          fi
+          echo "incident_delivery_failed=true" >> "$GITHUB_OUTPUT"
+          echo "Incident intake did not confirm delivery (HTTP ${code:-unknown})."
+
+      - name: Create GitHub fallback issue if intake is unavailable
+        if: steps.intake.outputs.secret_missing == 'true' || steps.intake.outputs.incident_delivery_failed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          title="PlayVault security scan failure needs review"
+          issues="$(curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GH_REPOSITORY/issues?state=open&per_page=100")"
+          if jq -e --arg title "$title" 'any(.[]; .title == $title)' <<< "$issues" >/dev/null; then
+            echo "An open security scan issue already exists."
+            exit 0
+          fi
+          body="Automated repository security scan failed. Review the workflow logs and determine whether the finding is malware, a secret, a vulnerable dependency, or a configuration issue. Commit: $COMMIT_SHA Workflow: $RUN_URL. Do not automatically delete files or block all users based only on a scanner result."
+          jq -n --arg title "$title" --arg body "$body" '{title:$title,body:$body}' > issue.json
+          curl --fail-with-body --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --request POST --data-binary @issue.json "https://api.github.com/repos/$GH_REPOSITORY/issues"
+ .
       
       - name: Scan repository history for accidentally committed secrets
         uses: gitleaks/gitleaks-action@v2.3.9
