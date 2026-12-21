@@ -1116,11 +1116,11 @@ body .pv294-compact-card .pv254-card-actions button{min-width:0;padding:9px 7px;
 </section>
 <section id="moderationBot" class="view-pane"><div class="pvbot-hero"><div><span class="pvbot-kicker">PLAYVAULT AI MODERATION · BETA</span><h2>🤖 مرکز نظارت هوشمند</h2><p>تحلیل متن‌های عمومی و کامنت‌ها، ثبت نتیجه و پیشنهاد اقدام برای مدیر.</p></div><div class="pvbot-orb">AI</div></div><div class="pvbot-grid"><div class="panel"><h3>تنظیمات اتصال</h3><details class="pv234-endpoint"><summary>تنظیم آدرس تابع</summary><input id="pvBotEndpoint" placeholder="https://PROJECT.supabase.co/functions/v1/pv-moderation"><button class="mini" onclick="pvBotSaveEndpoint()">ذخیره</button></details><p id="pvBotStatus" class="muted pv234-status"></p><p class="muted">کلید API فقط در Secrets سرور نگهداری شود.</p></div><div class="panel"><h3>آزمایش تحلیل</h3><label>متن عمومی برای بررسی<textarea id="pvBotSample" rows="5" placeholder="یک نمونه متن عمومی وارد کن…"></textarea></label><button class="btn primary" onclick="pvBotAnalyze()">تحلیل با بات</button><div id="pvBotResult" class="pvbot-result muted">نتیجه تحلیل پس از استقرار Function نمایش داده می‌شود.</div></div><div class="panel"><h3>چه چیزی تحلیل می‌شود؟</h3><ul><li>اسپم و ارسال تکراری</li><li>توهین و آزار</li><li>تهدید یا محتوای خطرناک</li><li>نشانه‌های مشکوک و سطح شدت</li></ul><p class="muted">بات پیشنهاد می‌دهد؛ اقدام جدی با تأیید مدیر انجام خواهد شد.</p></div><div class="panel"><h3>صف نظارت</h3><p class="muted">پس از راه‌اندازی سرور، موارد علامت‌گذاری‌شده و دلیل/شدت در این بخش قابل مشاهده خواهند بود.</p><button class="mini" onclick="pvBotRefreshQueue()">تلاش برای بارگذاری صف</button><div id="pvBotQueue" class="muted"></div></div></div></section>
 <section id="dm" class="view-pane"><div class="section-head"><div><p class="eyebrow">PRIVATE MESSAGES</p><h2>✉️ پیام‌های خصوصی</h2></div></div><div class="pv23-dm-layout"><aside class="panel"><h3>گفتگوها</h3><button class="mini" onclick="pv23LoadInbox()">↻ تازه‌سازی صندوق ورودی</button><div id="pv23Inbox" class="pv23-inbox"><p class="muted">برای دریافت گفتگوها وارد حساب آنلاین شو.</p></div><hr><h3>یافتن بازیکن</h3><input id="pv23UserSearch" placeholder="نام یا شناسه نمایشی بازیکن…" autocomplete="off" oninput="pv2645QueueUserSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();pv23SearchUsers()}"><button class="mini" type="button" onclick="pv23SearchUsers()">جست‌وجو</button><div id="pv23UserResults" aria-live="polite"></div></aside><div class="panel"><div class="pv23-chat-head"><b id="pv23ChatTitle">یک گفتگو انتخاب کن</b><button class="mini" onclick="pv23ToggleBlock()" id="pv23BlockButton" disabled>مسدودسازی</button></div><input id="pv22DmTarget" type="hidden"><div id="pv22DmMessages" class="pv23-chat-messages" style="max-height:380px;overflow:auto;margin:12px 0"></div><textarea id="pv22DmText" rows="3" style="width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام خصوصی..." maxlength="2000"></textarea><button class="btn primary" onclick="pv22SendDm()">ارسال پیام</button><p id="pv22DmMsg" class="muted"></p></div></div><p class="warning">پیام‌ها فقط از طریق Supabase و سیاست‌های RLS خوانده و ارسال می‌شوند. اجرای مهاجرت SQL نسخه 23.1 الزامی است.</p></section>
-<section id="pv23Admin" class="view-pane"><div style="max-width:1500px;margin:0 auto 14px;display:flex;justify-content:flex-start"><button class="mini" type="button" onclick="showView('catalog')" style="padding:10px 14px">← بازگشت به PlayVault</button></div><div class="section-head"><div><p class="eyebrow">مدیریت امن</p><h2>🛡️ پنل مدیریت PlayVault</h2><p class="muted">دسترسی این صفحه فقط پس از تأیید نقش مدیر در Supabase فعال می‌شود.</p></div></div><div class="panel" id="pv34AdminMfaGate" hidden style="margin:0 0 16px"><h3>🔐 تأیید دومرحله‌ای مدیر</h3><p id="pv34AdminMfaText" class="muted">برای دسترسی به ابزارهای مدیریت، تأیید دومرحله‌ای لازم است.</p><button class="mini" type="button" onclick="showView('profile')">راه‌اندازی تأیید دومرحله‌ای</button><div id="pv34AdminMfaChallengeBox" hidden style="margin-top:12px"><label for="pv34AdminMfaCode">کد شش‌رقمی برنامهٔ احراز هویت</label><input id="pv34AdminMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="btn primary" type="button" onclick="pv34AdminMfaVerify()">تأیید و بازکردن پنل مدیریت</button></div><p id="pv34AdminMfaMsg" class="muted" role="status"></p></div><article class="panel" id="pvOwnerControls" hidden style="grid-column:1/-1">
+<section id="pv23Admin" class="view-pane"><div style="max-width:1500px;margin:0 auto 14px;display:flex;justify-content:flex-start"><button class="mini" type="button" onclick="showView('catalog')" style="padding:10px 14px">← بازگشت به PlayVault</button></div><div class="section-head"><div><p class="eyebrow">مدیریت امن</p><h2>🛡️ پنل مدیریت PlayVault</h2><p class="muted">دسترسی این صفحه فقط پس از تأیید نقش مدیر در Supabase فعال می‌شود.</p></div></div><div class="panel" id="pv34AdminMfaGate" hidden style="margin:0 0 16px"><h3>🔐 تأیید امنیتی مدیر</h3><p id="pv34AdminMfaText" class="muted">برای دسترسی به ابزارهای حساس، تأیید دوبارهٔ رمز عبور لازم است.</p><button class="btn primary" type="button" onclick="pv34AdminMfaVerify()">تأیید دوباره با رمز عبور</button><div id="pv34AdminMfaChallengeBox" hidden></div><p id="pv34AdminMfaMsg" class="muted" role="status"></p></div><article class="panel" id="pvOwnerControls" hidden style="grid-column:1/-1">
 <h3>👑 مدیریت مالک</h3><p class="muted">این بخش فقط برای مالکِ تأییدشده در سرور نمایش داده می‌شود. مدیران اجازه تعیین یا عزل مدیر دیگر را ندارند.</p>
 <label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
 <label for="pvOwnerTargetId">شناسه حساب انتخاب‌شده</label><input id="pvOwnerTargetId" type="text" readonly placeholder="از نتایج جستجو انتخاب کن">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSetAdmin(true)">تعیین مدیر</button><button class="mini" type="button" onclick="pvOwnerSetAdmin(false)">عزل مدیر</button></div>
+<p class="muted" role="note">تغییر نقش مدیر از داخل سایت غیرفعال است؛ مدیریت نقش‌ها فقط از مسیر امن خارج از سایت انجام می‌شود.</p>
 <label for="pvOwnerReason">توضیح (اختیاری)</label><input id="pvOwnerReason" type="text" maxlength="500" placeholder="اختیاری">
 <label for="pvOwnerDuration">مدت محرومیت به ساعت (خالی = دائمی)</label><input id="pvOwnerDuration" type="number" min="1" max="8760" placeholder="مثلاً 24">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerBan()">محروم‌سازی</button><button class="mini" type="button" onclick="pvOwnerUnban()">رفع محرومیت</button><button class="mini" type="button" onclick="pvOwnerWarn()">اخطار</button></div>
@@ -1485,7 +1485,7 @@ $('#loginOpen').onclick=()=>showView('login');$('#pv254Preview').addEventListene
 function pv21ToggleBell(force){const p=document.getElementById('pvBellPanel');if(!p)return;const open=force===undefined?p.classList.contains('hidden'):!force;p.classList.toggle('hidden',open);pv21RenderBell();}
 function pv21RenderBell(){const n=pv20Notifs(),unread=n.filter(x=>!x.read).length;const c=document.getElementById('pvBellCount');if(c){c.textContent=unread>99?'99+':(unread||'');c.style.display=unread?'grid':'none'}const b=document.getElementById('pvBellPreview');if(b)b.innerHTML=n.length?n.slice(0,5).map(x=>`<button class="pv-bell-item" onclick="pv20OpenNotification(${esc(JSON.stringify(x.id))});pv21ToggleBell(false)"><b>${esc(x.title||'اعلان')}</b><small>${esc(x.body||'')}</small><time>${new Date(x.time||Date.now()).toLocaleString('fa-IR')}</time></button>`).join(''):'<p class="muted" style="padding:12px">اعلان تازه‌ای نداری.</p>';const count=document.getElementById('pv20NotifCount');if(count)count.textContent=unread?`(${unread})`:''}
 function pv21PlusInfo(){alert('اشتراک PlayVault Plus هنوز برای خرید فعال نشده است. بعد از اتصال درگاه پرداخت معتبر، امکان خرید و فعال‌سازی اضافه می‌شود.')}
-async function pv21LoadCloudNotifications(){try{if(document.hidden)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data:s}=await pvSupabase.auth.getSession();if(!s?.session)return;const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at').order('created_at',{ascending:false}).limit(50);if(error)return;let local=pv20Notifs();for(const x of (data||[])){if(!local.some(n=>n.cloudId===x.id))local.push({id:'cloud-'+x.id,cloudId:x.id,title:x.title,body:x.body,read:!!x.read_at,time:Date.parse(x.created_at)||Date.now(),type:'cloud'});}save(pv20NotifsKey,local.slice(-100));pv20RenderNotifications();pv21RenderBell();}catch(e){/* Cloud notifications remain unavailable until SQL setup is applied. */}}
+async function pv21LoadCloudNotifications(){try{if(document.hidden)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data:s}=await pvSupabase.auth.getSession();if(!s?.session)return;const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at,idempotency_key').order('created_at',{ascending:false}).limit(50);if(error)return;let local=pv20Notifs();for(const x of (data||[])){if(!local.some(n=>n.cloudId===x.id))const dmMatch=String(x.idempotency_key||'').match(/^dm:([0-9a-f-]{36}):([0-9a-f-]{36})$/i);local.push({id:'cloud-'+x.id,cloudId:x.id,title:x.title,body:x.body,read:!!x.read_at,time:Date.parse(x.created_at)||Date.now(),type:dmMatch?'dm':'cloud',senderId:dmMatch?dmMatch[1]:null,messageId:dmMatch?dmMatch[2]:null});}save(pv20NotifsKey,local.slice(-100));pv20RenderNotifications();pv21RenderBell();}catch(e){/* Cloud notifications remain unavailable until SQL setup is applied. */}}
 document.addEventListener('DOMContentLoaded',()=>{setTimeout(pv21LoadCloudNotifications,1200);setInterval(pv21LoadCloudNotifications,60000);});
 const pv21BellObserver=new MutationObserver(()=>pv21RenderBell());document.addEventListener('DOMContentLoaded',pv21RenderBell);setTimeout(pv21RenderBell,0);
 
@@ -1635,11 +1635,7 @@ async function pv22SendCommunity(){const input=document.getElementById('pv22Comm
 async function pv22LoadCommunity(){let box=document.getElementById('pv22CommunityMessages'),msg=document.getElementById('pv22CommunityMsg');if(!box||!msg)return;try{let u=await pv22Auth();if(!u){msg.textContent='ابتدا وارد حساب آنلاین شو.';return}let {data,error}=await pvSupabase.from('pv22_community_messages').select('id,user_id,display_name,body,created_at').order('created_at',{ascending:false}).limit(100);if(error){msg.textContent='خطا: '+error.message;return}const rows=(data||[]).reverse();const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];let byId=new Map();if(ids.length){const pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);if(pr.error){msg.textContent='پیام‌ها دریافت شدند؛ برای نمایش آواتار، مجوز خواندن پروفایل عمومی را در SQL فعال کن.';console.warn('Profile lookup:',pr.error.message)}else byId=new Map((pr.data||[]).map(p=>[p.user_id,p]))}box.innerHTML=rows.map(x=>{const p=byId.get(x.user_id)||{};const name=pv22Esc(p.display_name||x.display_name||'بازیکن');const avatar=pv2644AvatarMarkup(p.avatar||'🎮');const uid=pv22Esc(x.user_id||'');const validUid=/^[0-9a-f-]{36}$/i.test(uid);return `<article class="pv2644-chat-row"><button class="pv2644-chat-avatar" type="button" aria-label="نمایش پروفایل ${name}" ${validUid?`onclick="pv2644OpenProfile('${uid}')"`: 'disabled'}>${avatar}</button><div class="pv2644-chat-main"><button class="pv2644-chat-name" type="button" ${validUid?`onclick="pv2644OpenProfile('${uid}')"`:'disabled'}>${name}</button><div class="pv2644-chat-body">${pv22Esc(x.body||x.content||'')}</div><div class="pv2644-chat-meta"><span>${new Date(x.created_at).toLocaleString('fa-IR')}</span><details class="pv2646-msg-menu"><summary aria-label="گزینه‌های پیام">⋮</summary><div class="pv2646-msg-actions"><button type="button" onclick="pv22Report('community',${esc(JSON.stringify(x.id))})">🚩 گزارش</button>${x.user_id===u.id?`<button type="button" onclick="pv23EditCommunity('${esc(x.id)}')">✏️ ویرایش</button><button type="button" onclick="pv23DeleteCommunity('${esc(x.id)}')">🗑️ حذف</button>`:''}</div></details></div></div></article>`}).join('')||'<p class="muted">پیامی نیست.</p>';if(!msg.textContent.startsWith('پیام‌ها دریافت شدند؛'))msg.textContent='پیام‌ها دریافت شدند.'}catch(e){msg.textContent='اتصال ناموفق: '+(e.message||'خطا')}}
 async function pv22LoadDm(){let box=document.getElementById('pv22DmMessages'),msg=document.getElementById('pv22DmMsg'),target=document.getElementById('pv22DmTarget').value.trim();try{let u=await pv22Auth();if(!u){msg.textContent='ابتدا وارد شو.';return}if(!target){msg.textContent='ابتدا یک بازیکن از نتایج جست‌وجو انتخاب کن.';return}let {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,created_at').or(`and(sender_id.eq.${u.id},receiver_id.eq.${target}),and(sender_id.eq.${target},receiver_id.eq.${u.id})`).order('created_at').limit(100);if(error)throw error;const ids=[...new Set([u.id,target])];const pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);if(pr.error)throw pr.error;const people=new Map((pr.data||[]).map(p=>[p.user_id,p]));const other=people.get(target)||{};const myName=people.get(u.id)?.display_name||'من';const otherName=other.display_name||document.getElementById('pv23ChatTitle')?.textContent||'بازیکن';box.innerHTML=(data||[]).map(x=>{const mine=x.sender_id===u.id;const sender=mine?'من':otherName;return `<div class="pv23-message ${mine?'mine':'theirs'}"><b>${pv22Esc(sender)}</b><div>${pv22Esc(x.body||x.content||'')}</div><small>${new Date(x.created_at).toLocaleString('fa-IR')}</small><button class="mini" type="button" onclick="pv22Report('dm',${esc(JSON.stringify(x.id))})">گزارش</button></div>`}).join('')||'<p class="muted">هنوز پیامی در این گفتگو نیست.</p>';msg.textContent='گفتگو بارگذاری شد.';box.scrollTop=0;window.pvRefreshThreeStepScroll?.(box);}catch(e){msg.textContent='گفتگو بارگذاری نشد: '+(e.message||'خطا')}}
 async function pv22SendDm(){let msg=document.getElementById('pv22DmMsg'),body=document.getElementById('pv22DmText').value.trim(),target=document.getElementById('pv22DmTarget').value.trim();try{let u=await pv22Auth();if(!u){msg.textContent='ابتدا وارد شو.';return}if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===u.id||!body||body.length>2000){msg.textContent='یک کاربر معتبر انتخاب کن و پیام ۱ تا ۲۰۰۰ نویسه‌ای بنویس.';return}const {data,error}=await pvSupabase.rpc('pv2647_send_dm',{p_receiver_id:target,p_message:body});if(error)throw error;if(data!==true)throw Error('ارسال پیام تأیید نشد.');document.getElementById('pv22DmText').value='';await pv22LoadDm();await pv23LoadInbox()}catch(e){msg.textContent='خطا: '+(e.message||'خطای نامشخص')}}
-// V27.4: detect newly received private messages and surface them in the notification center.
-let pv274DmPollTimer=null,pv274DmPollBusy=false;
-async function pv274PollDmNotifications(){if(document.hidden||pv274DmPollBusy)return;pv274DmPollBusy=true;try{const u=await pv22Auth();if(!u)return;const key='pv274_dm_seen_'+u.id;const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,created_at').eq('receiver_id',u.id).order('created_at',{ascending:false}).limit(50);if(error)throw error;const rows=data||[];let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(seen))seen=[];}catch(_){seen=[];}const ids=rows.map(x=>String(x.id));if(!localStorage.getItem(key)){localStorage.setItem(key,JSON.stringify(ids));return;}const fresh=rows.filter(x=>!seen.includes(String(x.id))).reverse();if(fresh.length){const senderIds=[...new Set(fresh.map(x=>x.sender_id).filter(Boolean))];let names=new Map();if(senderIds.length){const pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name').in('user_id',senderIds);if(!pr.error)names=new Map((pr.data||[]).map(x=>[x.user_id,x.display_name||'بازیکن']));}let notifs=pv20Notifs();for(const m of fresh){if(notifs.some(n=>n.messageId===String(m.id)))continue;notifs.unshift({id:'dm-'+String(m.id),messageId:String(m.id),senderId:m.sender_id,title:'پیام خصوصی جدید',body:(names.get(m.sender_id)||'بازیکن')+': '+String(m.body||'').slice(0,100),type:'dm',read:false,time:Date.parse(m.created_at)||Date.now()});}save(pv20NotifsKey,notifs.slice(0,100));pv20RenderNotifications();pv21RenderBell();}const merged=[...new Set([...ids,...seen])].slice(0,100);localStorage.setItem(key,JSON.stringify(merged));}catch(e){console.debug('V27.4 DM notification polling:',e?.message||e);}finally{pv274DmPollBusy=false;}}
-function pv274StartDmNotifications(){if(pv274DmPollTimer)return;pv274PollDmNotifications();pv274DmPollTimer=setInterval(pv274PollDmNotifications,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pv274PollDmNotifications();});}
-setTimeout(pv274StartDmNotifications,1200);
+// Private-message notifications are delivered through pv21_notifications by a database trigger.
 // V27.4.2: target_id is TEXT so both BIGINT community IDs and UUID DM IDs are valid.
 async function pv22Report(kind,id){let reason=prompt('دلیل گزارش را کوتاه بنویس:');if(!reason)return;let u=await pv22Auth();if(!u){alert('ابتدا وارد شو');return}let {error}=await pvSupabase.from('pv22_reports').insert({reporter_id:u.id,target_type:kind,target_id:String(id),reason:reason.slice(0,500)});alert(error?'گزارش ارسال نشد: '+error.message:'گزارش ارسال شد.');}
 async function pv22AdminAnalytics(){let out=document.getElementById('pv22Analytics');if(!pvSupabase)pvInit();if(!pvSupabase){out.textContent='اتصال در دسترس نیست';return}let {data,error}=await pvSupabase.rpc('pv22_admin_analytics');if(error){out.textContent=(error.code==='PGRST202'||String(error.message||'').includes('schema cache')?'تابع آمار نصب نشده است؛ فایل SQL راه‌اندازی را در Supabase اجرا کن. ':'دسترسی مدیر تأیید نشد یا اجرای تابع ناموفق بود: ')+error.message;return}let d=data||{};let pop=d.popular||[];let total=pop.reduce((a,x)=>a+Number(x.visits||0),0);let colors=['#000000','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff'];let stops=[],offset=0;pop.forEach((x,i)=>{let v=total?Number(x.visits||0)/total*100:0;stops.push(`${colors[i%colors.length]} ${offset}% ${offset+v}%`);offset+=v});out.innerHTML=`<p>کل: ${d.total||0} | امروز: ${d.today||0} | ۷ روز: ${d.last7||0} | ۳۰ روز: ${d.last30||0}</p><div style='width:180px;height:180px;border-radius:50%;margin:15px auto;background:conic-gradient(${stops.join(',')||'#000000 0 100%'});border:3px solid var(--line)'></div><table style='width:100%;text-align:right'><tr><th>صفحه</th><th>بازدید</th><th>سهم</th></tr>${pop.map(x=>`<tr><td>${pv22Esc(x.page)}</td><td>${x.visits}</td><td>${total?(Number(x.visits)/total*100).toFixed(1):0}%</td></tr>`).join('')}</table>`}
@@ -1813,33 +1809,54 @@ async function pv34MfaConfirmEnrollment(){
   pv23AdminCheckAt=0;await pv23RefreshAdmin();
  }catch(e){const st=document.getElementById('pv34MfaStatus');if(st)st.textContent='تأیید انجام نشد: '+(e.message||'خطا');}
 }
+async function pvAskSensitivePassword(){
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');
+  dialog.style.cssText='border:1px solid var(--line);border-radius:16px;padding:22px;max-width:min(420px,92vw);background:var(--panel);color:var(--text);box-shadow:0 20px 70px #0009';
+  dialog.innerHTML='<form method="dialog" style="min-width:min(320px,80vw)"><h3 style="margin-top:0">تأیید امنیتی</h3><p>برای ابزارهای حساس، رمز عبور همین حساب را دوباره وارد کن. این تأیید فقط برای ۱۰ دقیقه و همین نشست معتبر است.</p><label style="display:block;margin:12px 0">رمز عبور<input id="pvSensitivePassword" type="password" autocomplete="current-password" required style="display:block;width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"></label><div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" class="mini" type="button" id="pvSensitiveCancel">انصراف</button><button value="ok" class="btn primary" type="submit">تأیید و ادامه</button></div></form>';
+  const form=dialog.querySelector('form'),input=dialog.querySelector('#pvSensitivePassword');
+  dialog.querySelector('#pvSensitiveCancel').addEventListener('click',()=>{dialog.close();});
+  form.addEventListener('submit',e=>{e.preventDefault();const value=input.value;dialog.dataset.resolved='1';dialog.close();resolve(value);});
+  dialog.addEventListener('close',()=>{if(!dialog.dataset.resolved)resolve('');dialog.remove();});
+  document.body.appendChild(dialog);dialog.showModal();input.focus();
+ });
+}
+async function pvEnsureSensitiveStepup(){
+ if(!pvSupabase)return false;
+ try{
+  let check=await pvSupabase.rpc('pv_sensitive_stepup_valid');
+  if(check.error)throw check.error;
+  if(check.data===true)return true;
+  let password=await pvAskSensitivePassword();
+  if(!password)return false;
+  const result=await pvSupabase.functions.invoke('playvault-owner-stepup',{body:{password}});
+  password='';
+  if(result.error||!result.data?.ok)throw new Error(result.data?.error||result.error?.message||'تأیید امنیتی انجام نشد.');
+  check=await pvSupabase.rpc('pv_sensitive_stepup_valid');
+  if(check.error||check.data!==true)throw new Error('تأیید نشست از سمت سرور ثبت نشد.');
+  return true;
+ }catch(e){
+  console.warn('Sensitive step-up rejected:',e?.message||'unknown');
+  const msg=document.getElementById('pv34AdminMfaMsg');
+  if(msg)msg.textContent='تأیید امنیتی انجام نشد؛ دسترسی حساس بسته ماند.';
+  return false;
+ }
+}
 async function pv34AdminMfaGateAfterRole(roleOk){
  const tools=document.getElementById('pv34AdminTools'),gate=document.getElementById('pv34AdminMfaGate'),ownerBox=document.getElementById('pvOwnerControls');
  if(!roleOk){if(tools){tools.hidden=true;tools.style.display='none';}if(gate){gate.hidden=true;gate.style.display='none';}if(ownerBox)ownerBox.hidden=true;return false;}
- let ok=false;
- try{const {data,error}=await pvSupabase.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;ok=data?.currentLevel==='aal2';}catch(_){}
- if(tools){tools.hidden=!ok;tools.style.display=ok?'':'none';}if(gate){gate.hidden=ok;gate.style.display=ok?'none':'';}
+ const ok=await pvEnsureSensitiveStepup();
+ if(tools){tools.hidden=!ok;tools.style.display=ok?'':'none';}
+ if(gate){gate.hidden=ok;gate.style.display=ok?'none':'';}
  if(ownerBox)ownerBox.hidden=!(ok&&pvServerRole==='owner');
- if(!ok){
-  const text=document.getElementById('pv34AdminMfaText'),msg=document.getElementById('pv34AdminMfaMsg');
-  const {data}=await pvSupabase.auth.mfa.listFactors().catch(()=>({data:null}));
-  const factor=(data?.totp||[]).find(x=>x.status==='verified');
-  if(text)text.textContent=factor?'برای این نشست، کد برنامهٔ احراز هویت را تأیید کن.':'برای استفاده از پنل مدیریت، ابتدا از بخش حساب و تنظیمات، تأیید دومرحله‌ای را فعال کن.';
-  const challengeBox=document.getElementById('pv34AdminMfaChallengeBox');
-  if(challengeBox)challengeBox.hidden=!factor;
-  if(factor&&!pv34MfaChallengeId){const {data:ch,error}=await pvSupabase.auth.mfa.challenge({factorId:factor.id});if(!error){pv34MfaFactorId=factor.id;pv34MfaChallengeId=ch.id;}else if(msg)msg.textContent='ساخت درخواست تأیید ناموفق بود: '+error.message;}
- }
+ const text=document.getElementById('pv34AdminMfaText');
+ if(text)text.textContent=ok?'نشست برای ابزارهای حساس تأیید شده است.':'برای بازکردن ابزارهای حساس، تأیید رمز عبور لازم است.';
+ const challengeBox=document.getElementById('pv34AdminMfaChallengeBox');if(challengeBox)challengeBox.hidden=true;
  return ok;
 }
 async function pv34AdminMfaVerify(){
- try{
-  const code=(document.getElementById('pv34AdminMfaCode')?.value||'').trim();
-  if(!/^\d{6}$/.test(code)||!pv34MfaFactorId||!pv34MfaChallengeId)throw Error('کد شش‌رقمی معتبر وارد کن.');
-  const {error}=await pvSupabase.auth.mfa.verify({factorId:pv34MfaFactorId,challengeId:pv34MfaChallengeId,code});if(error)throw error;
-  pv34MfaChallengeId=null;pv34MfaFactorId=null;pv23AdminCheckAt=0;
-  const msg=document.getElementById('pv34AdminMfaMsg');if(msg)msg.textContent='تأیید شد؛ پنل در حال بازشدن است.';
-  await pv23RefreshAdmin();
- }catch(e){const msg=document.getElementById('pv34AdminMfaMsg');if(msg)msg.textContent='تأیید ناموفق بود: '+(e.message||'خطا');}
+ const ok=await pvEnsureSensitiveStepup();
+ if(ok){pv23AdminCheckAt=0;const msg=document.getElementById('pv34AdminMfaMsg');if(msg)msg.textContent='تأیید شد؛ پنل در حال بازشدن است.';await pv23RefreshAdmin();}
 }
 async function pv23RefreshAdmin(){
  const status=document.getElementById('pv23AdminStatus'),tab=document.getElementById('adminTab'),sideAdmin=document.getElementById('pvSidebarAdmin');
@@ -3619,12 +3636,6 @@ async function pvOwnerSearchUsers(){
  await pvOwnerQueryUsers(q,0,false);
 }
 async function pvOwnerLoadUsers(){const field=document.getElementById('pvOwnerSearch');if(field)field.value='';await pvOwnerQueryUsers('',0,false);}
-async function pvOwnerSetAdmin(enabled){
- const out=document.getElementById('pvOwnerActionMsg'),uid=(document.getElementById('pvOwnerTargetId')?.value||'').trim();
- if(pvServerRole!=='owner'){if(out)out.textContent='فقط مالک اجازه دارد.';return;}if(!/^[0-9a-f-]{36}$/i.test(uid)){if(out)out.textContent='ابتدا یک حساب معتبر انتخاب کن.';return;}
- try{const {error}=await pvSupabase.rpc('pv22_owner_set_admin',{p_user_id:uid,p_enabled:!!enabled});if(error)throw error;if(out)out.textContent=enabled?'دسترسی مدیر فعال شد.':'دسترسی مدیر لغو شد.';await pvOwnerQueryUsers(pvOwnerUsersSearch,0,false);}
- catch(e){if(out)out.textContent='عملیات ناموفق بود: '+(e.message||'خطا');}
-}
 async function pvOwnerAdminApi(action,payload){
  const {data:sessionData,error:sessionError}=await pvSupabase.auth.getSession();
  if(sessionError)throw sessionError;
@@ -3877,20 +3888,7 @@ async function privateConsole(hostId,owner){
     '<h4>رخدادهای اضطراری</h4><div id="pvEmergencyPrivateIncidents"></div>'+
     '<h4>پایش یکپارچه سامانه‌های دفاعی</h4><div id="pvEmergencyPrivateSignals"></div>';
   $('pvEmergencyPrivateRefresh').onclick=()=>privateConsole(hostId,owner);
-  const requireOwnerMfa=async()=>{
-    try{
-      const {data,error}=await pvSupabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if(error)throw error;
-      if(data?.currentLevel!=='aal2'){
-        alert('برای این عملیات حساس، ابتدا تأیید دومرحله‌ای حساب مالک را در بخش حساب و تنظیمات فعال و کامل کن.');
-        return false;
-      }
-      return true;
-    }catch(_){
-      alert('بررسی تأیید دومرحله‌ای انجام نشد. دوباره وارد حساب شو و وضعیت امنیت حساب را بررسی کن.');
-      return false;
-    }
-  };
+  const requireOwnerMfa=async()=>await pvEnsureSensitiveStepup();
   if(owner){
     const manualOn=$('pvEmergencyManualOn'),manualOff=$('pvEmergencyManualOff');
     if(manualOn)manualOn.onclick=async()=>{
