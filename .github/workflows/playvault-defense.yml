@@ -1,0 +1,77 @@
+name: PlayVault Multi-Layer Defense
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: playvault-defense-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-scans:
+    name: Malware, secrets, and filesystem vulnerability scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout trusted repository revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install and update ClamAV signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo freshclam
+
+      - name: Scan tracked repository files for malware
+        shell: bash
+        run: |
+          set -euo pipefail
+          clamscan --recursive --infected --no-summary \
+            --exclude-dir='^./.git$' \
+            --exclude-dir='^./node_modules$' \
+            --max-filesize=25M --max-scansize=100M .
+      
+      - name: Scan repository history for accidentally committed secrets
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan filesystem for vulnerable dependencies and risky configuration
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          format: table
+          timeout: 10m
+
+      - name: Record scan summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## PlayVault defense scan"
+            echo "- Revision: \`${GITHUB_SHA}\`"
+            echo "- ClamAV: scanned tracked working-tree files (excluding Git metadata and node_modules)."
+            echo "- Gitleaks: repository/history secret scan."
+            echo "- Trivy: critical/high filesystem, dependency, secret and configuration scan."
+            echo "- A passing workflow is not a guarantee that the deployed site or user-uploaded objects are malware-free."
+          } >> "$GITHUB_STEP_SUMMARY"
