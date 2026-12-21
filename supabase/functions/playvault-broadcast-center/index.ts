@@ -1,8 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const URL = Deno.env.get("URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const ANON = Deno.env.get("SUPABASE_ANON") ?? "";
 const SECRET = Deno.env.get("PLAYVAULT_RELEASE_SECRET") ?? "";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const CHANNEL = Deno.env.get("TELEGRAM_CHANNEL_ID") || "@PlayVaultOfficial";
@@ -109,7 +109,7 @@ async function requireAdmin(req: Request) {
   const { data, error } = await authDb.auth.getUser(token);
   if (error || !data.user) throw new Error("unauthorized");
   // Verify a fresh password step-up recorded for this exact authenticated session.
-  const userDb = createClient(SUPABASE_URL, ANON_KEY, {
+  const userDb = createClient(URL, ANON, {
     global: { headers: { Authorization: "Bearer " + token } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
