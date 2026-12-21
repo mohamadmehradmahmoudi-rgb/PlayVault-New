@@ -1,0 +1,124 @@
+name: PlayVault Storage Upload Scanner
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: playvault-storage-scan
+  cancel-in-progress: false
+
+jobs:
+  storage-upload-scans:
+    name: Scan private uploads and enforce quarantine
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Verify scanner credential
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+        run: |
+          if [[ -z "$PLAYVAULT_RELEASE_SECRET" ]]; then echo "::error::PLAYVAULT_RELEASE_SECRET is missing; private uploads must remain quarantined."; exit 1; fi
+
+      - name: Install ClamAV and refresh signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam jq curl
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+
+      - name: Scan pending private Storage objects
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+        run: |
+          set -euo pipefail
+          endpoint="https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-storage-scan-queue"
+          request_file="$(mktemp)"
+          response_file="$(mktemp)"
+          items_file="$(mktemp)"
+          trap 'rm -f "$request_file" "$response_file" "$items_file"' EXIT
+          jq -n '{action:"list_pending"}' > "$request_file"
+          if ! curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --output "$response_file" --request POST "$endpoint" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @"$request_file"; then echo "Storage scan queue could not be reached."; exit 1; fi
+          if ! jq -e '.ok == true and (.files | type == "array")' "$response_file" >/dev/null; then echo "Storage scan queue returned an invalid response."; exit 1; fi
+          total="$(jq '.files | length' "$response_file")"
+          echo "Pending Storage objects: $total"
+          jq -r '.files[] | @base64' "$response_file" > "$items_file"
+          infected=0
+          while IFS= read -r encoded; do
+            [[ -z "$encoded" ]] && continue
+            item="$(printf '%s' "$encoded" | base64 -d)"
+            id="$(jq -r '.id' <<< "$item")"
+            attempts="$(jq -r '.attempts' <<< "$item")"
+            attempts=$((attempts+1))
+            signed_url="$(jq -r '.signed_url' <<< "$item")"
+            file="$(mktemp)"
+            result="error"
+            detail="Download failed or could not be scanned."
+            sha=""
+            if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 120 --output "$file" "$signed_url" >/dev/null 2>&1; then
+              set +e
+              scan_output="$(clamscan --infected --no-summary "$file" 2>&1)"
+              scan_code=$?
+              set -e
+              sha="$(sha256sum "$file" | awk '{print $1}')"
+              if [[ "$scan_code" -eq 0 ]]; then result="clean"; detail="ClamAV reported no detection.";
+              elif [[ "$scan_code" -eq 1 ]]; then result="quarantined"; detail="ClamAV detection: $(printf '%s' "$scan_output" | tail -n 1 | cut -c1-350)"; infected=$((infected+1));
+              else result="error"; detail="ClamAV scan engine error."; fi
+            fi
+            jq -n --arg id "$id" --arg status "$result" --arg sha256 "$sha" --arg detail "$detail" --argjson attempts "$attempts" '{action:"record_result",id:$id,status:$status,sha256:$sha256,detail:$detail,attempts:$attempts}' > "$request_file"
+            if ! curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --output "$response_file" --request POST "$endpoint" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @"$request_file"; then rm -f "$file"; echo "Could not save Storage scan result."; exit 1; fi
+            if ! jq -e '.ok == true' "$response_file" >/dev/null; then rm -f "$file"; echo "Storage scan result was rejected."; exit 1; fi
+            echo "Recorded scan result: $result"
+            rm -f "$file"
+            if [[ "$result" == "error" ]]; then exit 1; fi
+          done < "$items_file"
+          if [[ "$infected" -gt 0 ]]; then echo "::error::$infected file(s) quarantined after ClamAV detection."; exit 1; fi
+
+  notify-owner:
+    name: Record and notify on upload scan failure
+    needs: storage-upload-scans
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send incident to PlayVault security intake
+        id: intake
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PLAYVAULT_RELEASE_SECRET" ]]; then echo "secret_missing=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          jq -n --arg event_type "storage_upload_scan_failed" --arg severity "high" --arg summary "PlayVault private Storage upload scan failed or quarantined a file. Commit: $COMMIT_SHA. Workflow: $RUN_URL" --arg commit "$COMMIT_SHA" --arg workflow_url "$RUN_URL" '{event_type:$event_type,severity:$severity,summary:$summary,evidence:{source:"github_actions_storage_scan",commit:$commit,workflow_url:$workflow_url}}' > incident.json
+          code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" --connect-timeout 10 --max-time 25 --request POST --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-incident-intake" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @incident.json || true)"
+          if [[ "$code" =~ ^2[0-9][0-9]$ ]] && jq -e '.ok == true' response.json >/dev/null 2>&1; then echo "Incident recorded in Supabase."; exit 0; fi
+          echo "incident_delivery_failed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub fallback issue
+        if: steps.intake.outputs.secret_missing == 'true' || steps.intake.outputs.incident_delivery_failed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="PlayVault Storage scan failure needs review"
+          issues="$(curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GH_REPOSITORY/issues?state=open&per_page=100")"
+          if jq -e --arg title "$title" 'any(.[]; .title == $title)' <<< "$issues" >/dev/null; then echo "An open Storage scan issue already exists."; exit 0; fi
+          body="Automated private Storage upload scan failed or quarantined a file. Review the workflow logs and private scan queue. Workflow: $RUN_URL. Do not release a file unless its scan status is clean."
+          jq -n --arg title "$title" --arg body "$body" '{title:$title,body:$body}' > issue.json
+          curl --fail-with-body --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --request POST --data-binary @issue.json "https://api.github.com/repos/$GH_REPOSITORY/issues"
