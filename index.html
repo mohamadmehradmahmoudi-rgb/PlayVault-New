@@ -1945,7 +1945,7 @@ async function pv232LoadUsers(){const out=document.getElementById('pv232UsersLis
  const activate=async(user)=>{if(!user?.id)return;const changed=activeUserId!==user.id;activeUserId=user.id;document.body.classList.add('pv-authenticated');pv20OnlineUser=user;pvBridgeUser({user});const active=document.querySelector('.view-pane.active');if(!authReady||!active||active.id==='login')showView('catalog');authReady=true;if(changed){if(typeof pv22Track==='function')pv22Track();setTimeout(()=>{pv23RefreshAdmin();pv23LoadInbox()},250)}};
  const deactivate=()=>{activeUserId=null;authReady=true;document.body.classList.remove('pv-authenticated');pv20OnlineUser=null;pv23ServerAdmin=false;const tab=document.getElementById('adminTab');if(tab)tab.classList.add('hidden');current=null;save('pv_current',null);render();showView('login')};
  try{pvInit();if(!pvSupabase){deactivate();return}
-  pvAuthOnChange((event,session)=>{if(session?.user){void activate(session.user);return}if(event==='SIGNED_OUT'||event==='INITIAL_SESSION')deactivate()});
+  pvAuthOnChange((event,session)=>{if(session?.user){void activate(session.user);return}if(event==='SIGNED_OUT')deactivate()});
   const {data,error}=await pvSupabase.auth.getSession();
   if(error){console.warn('PlayVault session restore:',error.message||error);const msg=document.getElementById('pvOnlineMsg');if(msg)msg.textContent='بازیابی نشست کامل نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';if(!authReady)deactivate();return}
   if(data?.session?.user)await activate(data.session.user);else if(!authReady)deactivate();
