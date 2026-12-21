@@ -1843,7 +1843,7 @@ async function pv34MfaStartEnrollment(){
 async function pv34MfaConfirmEnrollment(){
  try{
   const code=(document.getElementById('pv34MfaEnrollCode')?.value||'').trim();
-  if(!/^\\d{6}$/.test(code)||!pv34EnrollFactorId||!pv34EnrollChallengeId)throw Error('کد شش‌رقمی معتبر وارد کن.');
+  if(!/^\d{6}$/.test(code)||!pv34EnrollFactorId||!pv34EnrollChallengeId)throw Error('کد شش‌رقمی معتبر وارد کن.');
   const {error}=await pvSupabase.auth.mfa.verify({factorId:pv34EnrollFactorId,challengeId:pv34EnrollChallengeId,code});if(error)throw error;
   pv34EnrollFactorId=null;pv34EnrollChallengeId=null;
   document.getElementById('pv34MfaEnrollBox').hidden=true;
