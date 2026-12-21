@@ -14,3 +14,5 @@ BEGIN
       USING (private.pv_emergency_access_allowed());
   END IF;
 END $$;
+
+GRANT SELECT ON TABLE public.pv32_releases TO anon, authenticated;
