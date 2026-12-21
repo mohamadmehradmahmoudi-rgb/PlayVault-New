@@ -593,8 +593,8 @@ begin
       and p.prosrc not ilike '%pv_emergency_is_owner%'
   loop
     v_def:=pg_get_functiondef(r.oid);
-    v_new:=regexp_replace(v_def,E'(\\nBEGIN\\n)',
-      E'\\nBEGIN\\n  IF NOT private.pv_emergency_access_allowed() THEN RAISE EXCEPTION ''safe_mode_active'' USING ERRCODE = ''42501''; END IF;\\n','i');
+    v_new:=regexp_replace(v_def, E'(\nBEGIN\n)',
+      E'\nBEGIN\n  IF NOT private.pv_emergency_access_allowed() THEN RAISE EXCEPTION ''safe_mode_active'' USING ERRCODE = ''42501''; END IF;\n','i');
     if v_new=v_def then raise exception 'Could not add Safe Mode guard to %',r.proname; end if;
     execute v_new;
     v_count:=v_count+1;
