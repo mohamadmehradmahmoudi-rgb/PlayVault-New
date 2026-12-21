@@ -27,3 +27,14 @@ Audit snapshot: 2026-12-18 (extended web-threat and frontend review).
 6. Leaked Password Protection remains disabled per the owner's earlier instruction.
 
 The 19 no-policy findings are informational because client grants are absent; do not add broad policies just to silence the linter. Re-run security checks after changes. Never expose service-role keys, webhook secrets, or bot tokens.
+
+
+## Multi-layer defense rollout (2026-12-21)
+- Added `.github/workflows/playvault-defense.yml`: runs on pushes to main, pull requests, manual dispatch, and daily schedule.
+- ClamAV refreshes signatures and scans repository working-tree files; Gitleaks scans repository history for exposed secrets; Trivy checks filesystem dependencies, secrets, and risky configuration for CRITICAL/HIGH findings.
+- Security scan failures on trusted non-PR events are sent to the existing `playvault-incident-intake` Edge Function using `PLAYVAULT_RELEASE_SECRET`. If delivery cannot be confirmed or the secret is absent, the workflow creates/reuses a GitHub issue. No automatic deletion or account-wide blocking is performed from scanner output alone.
+- The new workflow is separate from the Pages deployment workflow; a security finding does not automatically publish or rewrite site files.
+- Current Storage inventory: `pv-game-files` and `pv24-payment-proofs` are both private and currently contain zero objects. No user-upload scanning/quarantine pipeline is wired yet. Do not describe ClamAV CI scans as scanning Storage uploads. Before enabling uploads, add a server-side quarantine/release workflow backed by a dedicated scanner; never make unscanned uploads public.
+- GitHub Pages currently serves `*.github.io`. Cloudflare zone WAF rules require traffic to pass through a Cloudflare-managed custom domain/proxied DNS record. The current `github.io` hostname cannot simply be placed behind the user's Cloudflare zone. Cloudflare Pages can host a static site from Git, but changing the production origin requires a planned migration of Supabase Auth redirect allowlists, service-worker scope, canonical links, and any origin-bound integrations. No hosting/DNS migration was performed.
+- Restore runbook: disable the affected upload/feature or revert the offending commit from a known-good Git revision; review the incident evidence and logs first, then rerun the defense workflow and Pages deployment checks. Do not automatically roll back the entire site based on one heuristic detection.
+- Required for automatic Supabase incident recording: configure the existing `PLAYVAULT_RELEASE_SECRET` GitHub Actions secret. Never put it in repository files or frontend code.
