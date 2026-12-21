@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const RELEASE_SECRET = Deno.env.get("PLAYVAULT_RELEASE_SECRET") ?? "";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const ADMIN_CHAT = Deno.env.get("TELEGRAM_ADMIN_CHAT_ID") ?? "";
@@ -19,11 +20,33 @@ function equalSecret(a: string, b: string): boolean {
   return diff === 0;
 }
 
-async function authorized(supplied: string): Promise<boolean> {
+async function authorized(supplied: string, authorization: string): Promise<boolean> {
   if (RELEASE_SECRET && equalSecret(supplied, RELEASE_SECRET)) return true;
-  if (!db || !supplied) return false;
-  const { data, error } = await db.rpc("pv_verify_security_alert_secret", { p_supplied: supplied });
-  return !error && data === true;
+  if (db && supplied) {
+    const { data, error } = await db.rpc("pv_verify_security_alert_secret", { p_supplied: supplied });
+    if (!error && data === true) return true;
+  }
+  // Manual Safe Mode alerts may be submitted by the authenticated owner after MFA step-up.
+  const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
+  const parts = bearer.split(".");
+  if (!URL || !ANON || !db || parts.length !== 3) return false;
+  try {
+    const encodedPayload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const paddedPayload = encodedPayload.padEnd(Math.ceil(encodedPayload.length / 4) * 4, "=");
+    const payload = JSON.parse(atob(paddedPayload));
+    if (payload.aal !== "aal2") return false;
+    const userClient = createClient(URL, ANON, {
+      global: { headers: { Authorization: "Bearer " + bearer } },
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    const { data: auth, error: authError } = await userClient.auth.getUser();
+    if (authError || !auth.user) return false;
+    const { data: owner, error: ownerError } = await db.from("pv22_owners")
+      .select("user_id").eq("user_id", auth.user.id).maybeSingle();
+    return !ownerError && !!owner;
+  } catch {
+    return false;
+  }
 }
 
 async function telegramAdminSend(message: string): Promise<boolean> {
@@ -46,7 +69,7 @@ Deno.serve(async (req: Request) => {
   if (!db) return reply({ ok: false, error: "service_unavailable" }, 503);
 
   const supplied = req.headers.get("x-playvault-release-secret") ?? "";
-  if (!(await authorized(supplied))) return reply({ ok: false, error: "unauthorized" }, 401);
+  if (!(await authorized(supplied, req.headers.get("authorization") ?? ""))) return reply({ ok: false, error: "unauthorized" }, 401);
 
   let payload: any;
   try { payload = await req.json(); } catch { return reply({ ok: false, error: "invalid_json" }, 400); }
@@ -95,13 +118,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const telegramConfigured = Boolean(BOT_TOKEN && ADMIN_CHAT);
-  const telegramMessage = "🛡️ هشدار امنیتی PlayVault\n\n" + String(data.title ?? title) +
-    "\n\n" + String(data.summary ?? summary) +
-    (data.target_role ? "\n\nحساب هدف: " + String(data.target_role) : "") +
-    (data.risk_score !== null && data.risk_score !== undefined ? "\nامتیاز خطر تخمینی: " + String(data.risk_score) + "%" : "") +
-    (data.confidence_score !== null && data.confidence_score !== undefined ? "\nاطمینان ارزیابی: " + String(data.confidence_score) + "%" : "") +
-    (data.evidence ? "\nشواهد: " + JSON.stringify(data.evidence).slice(0,700) : "") +
-    "\n\nاین گزارش خصوصی برای مالک و مدیران است.";
+  const telegramMessage = "🛡️ هشدار امنیتی PlayVault\\n\\n" + String(data.title ?? title) +
+    "\\n\\n" + String(data.summary ?? summary) +
+    (data.target_role ? "\\n\\nحساب هدف: " + String(data.target_role) : "") +
+    (data.risk_score !== null && data.risk_score !== undefined ? "\\nامتیاز خطر تخمینی: " + String(data.risk_score) + "%" : "") +
+    (data.confidence_score !== null && data.confidence_score !== undefined ? "\\nاطمینان ارزیابی: " + String(data.confidence_score) + "%" : "") +
+    (data.evidence ? "\\nشواهد: " + JSON.stringify(data.evidence).slice(0,700) : "") +
+    "\\n\\nاین گزارش خصوصی برای مالک و مدیران است.";
   const telegramSent = telegramConfigured ? await telegramAdminSend(telegramMessage) : false;
   const deliveryFailed = !telegramConfigured || !telegramSent;
 
