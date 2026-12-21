@@ -3463,7 +3463,7 @@ window.pv29Load=async()=>{try{const u=await who();document.body.classList.toggle
 const pref=JSON.parse(localStorage.getItem('pv29_a11y')||'{}');$('pv29Contrast').checked=!!pref.c;$('pv29Large').checked=!!pref.l;$('pv29Motion').checked=!!pref.m;window.pv29A11y();window.pv29Theme();
 addEventListener('online',()=>{$('pv29Network').textContent='آنلاین'});addEventListener('offline',()=>{$('pv29Network').textContent='آفلاین'});
 if(typeof pvAuthOnChange==='function')pvAuthOnChange(()=>{if($('pv29Features')?.classList.contains('active'))window.pv29Load()});
-const original=window.showView;if(typeof original==='function'&&!window.__pv29Wrapped){window.__pv29Wrapped=true;window.showView=function(name){original(name);if(name==='pv29Features')window.pv29Load()}}
+const original=window.showView;if(typeof original==='function'&&!window.__pv29Wrapped){window.__pv29Wrapped=true;window.showView=function(name){original(name)}}
 recommendations();window.pv29Checks();
 })();
 </script><div id="pvServerGameDetail" class="hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-label="صفحه کامل اطلاعات بازی"></div>
