@@ -3625,11 +3625,38 @@ async function pvOwnerSetAdmin(enabled){
  try{const {error}=await pvSupabase.rpc('pv22_owner_set_admin',{p_user_id:uid,p_enabled:!!enabled});if(error)throw error;if(out)out.textContent=enabled?'دسترسی مدیر فعال شد.':'دسترسی مدیر لغو شد.';await pvOwnerQueryUsers(pvOwnerUsersSearch,0,false);}
  catch(e){if(out)out.textContent='عملیات ناموفق بود: '+(e.message||'خطا');}
 }
+async function pvOwnerAdminApi(action,payload){
+ const {data:sessionData,error:sessionError}=await pvSupabase.auth.getSession();
+ if(sessionError)throw sessionError;
+ const token=sessionData?.session?.access_token;
+ if(!token)throw Error('نشست ورود معتبر نیست؛ دوباره وارد شو.');
+ const {data,error}=await pvSupabase.functions.invoke('playvault-admin-management',{
+  body:{action,...payload},headers:{Authorization:'Bearer '+token}
+ });
+ if(error){
+  let detail=error.message||'خطای نامشخص سرور';
+  try{const response=error.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();detail=body.error||body.message||detail;}}catch(_){}
+  throw Error(detail);
+ }
+ if(data?.error)throw Error(data.error);
+ return data||{};
+}
 async function pvOwnerSanction(action){
  const out=document.getElementById('pvOwnerActionMsg'),uid=(document.getElementById('pvOwnerTargetId')?.value||'').trim(),reason=(document.getElementById('pvOwnerReason')?.value||'').trim(),raw=(document.getElementById('pvOwnerDuration')?.value||'').trim(),duration=raw?Number(raw):null;
- if(pvServerRole!=='owner'){if(out)out.textContent='فقط مالک اجازه دارد.';return;}if(!/^[0-9a-f-]{36}$/i.test(uid)){if(out)out.textContent='ابتدا یک حساب معتبر انتخاب کن.';return;}if(raw&&(!Number.isInteger(duration)||duration<1||duration>8760)){if(out)out.textContent='مدت باید بین ۱ تا ۸۷۶۰ ساعت باشد.';return;}
- try{const {error}=await pvSupabase.rpc('pv22_owner_apply_sanction',{p_user_id:uid,p_action:action,p_reason:reason||null,p_duration_hours:duration});if(error)throw error;if(out)out.textContent='اقدام مالک ثبت شد و در گزارش مدیریتی ذخیره شد.';await pvOwnerQueryUsers(pvOwnerUsersSearch,0,false);}
- catch(e){if(out)out.textContent='عملیات ناموفق بود: '+(e.message||'خطا');}
+ if(pvServerRole!=='owner'){if(out)out.textContent='فقط مالک اجازه دارد.';return;}
+ if(!/^[0-9a-f-]{36}$/i.test(uid)){if(out)out.textContent='ابتدا یک حساب معتبر انتخاب کن.';return;}
+ if(action!=='unban'&&reason.length<5){if(out)out.textContent='برای ثبت اخطار یا محرومیت، دلیل حداقل ۵ نویسه‌ای وارد کن.';return;}
+ if(action==='ban'&&raw&&(!Number.isInteger(duration)||duration<1||duration>8760)){if(out)out.textContent='مدت باید بین ۱ تا ۸۷۶۰ ساعت باشد.';return;}
+ const actionMap={warning:'warn_user',ban:'ban_user',unban:'unban_user'};
+ if(!actionMap[action]){if(out)out.textContent='نوع اقدام نامعتبر است.';return;}
+ try{
+  const payload={user_id:uid,reason:reason||null};
+  if(action==='ban')payload.duration_hours=duration;
+  await pvOwnerAdminApi(actionMap[action],payload);
+  if(out)out.textContent=action==='ban'?'محرومیت حساب در سرور و ورود حساب ثبت شد.':action==='unban'?'محدودیت حساب برداشته شد.':'اخطار و اعلان برای کاربر ثبت شد.';
+  await pvOwnerQueryUsers(pvOwnerUsersSearch,0,false);
+  if(typeof pv24AdminLoadAudit==='function')await pv24AdminLoadAudit();
+ }catch(e){if(out)out.textContent='عملیات ناموفق بود: '+(e.message||'خطا');}
 }
 function pvOwnerBan(){return pvOwnerSanction('ban')}
 function pvOwnerUnban(){return pvOwnerSanction('unban')}
