@@ -11,8 +11,8 @@ Deno.serve(async(req:Request):Promise<Response>=>{
  if(!openAiKey)return json({error:"برای فعال‌کردن RAG معنایی، مدیر باید OPENAI_API_KEY را در Edge Function Secrets ثبت کند."},503);
  const supabase=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
  const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData.user)return json({error:"نشست معتبر نیست."},401);
- const {data:stepupValid,error:stepupError}=await supabase.rpc("pv_sensitive_stepup_valid");
- if(stepupError||stepupValid!==true)return json({error:"برای ایندکس دانش، ابتدا تأیید امنیتی با رمز عبور را کامل کن."},403);
+ const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(assuranceError||assurance?.currentLevel!=="aal2")return json({error:"برای ایندکس دانش، ابتدا تأیید دومرحله‌ای حساب مدیر یا مالک را کامل کن."},403);
  const {data:emergencyMode,error:emergencyModeError}=await supabase.rpc("pv_emergency_public_status");
  if(emergencyModeError)return json({error:"وضعیت اضطراری سایت قابل بررسی نیست."},503);
  const {data:isOwner,error:ownerError}=await supabase.rpc("pv_emergency_is_owner_self");

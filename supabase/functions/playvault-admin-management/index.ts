@@ -53,14 +53,15 @@ async function requireAdmin(req: Request) {
   const { data, error } = await authDb.auth.getUser(token);
   if (error || !data.user) throw new Error("unauthorized");
 
-  // The access token is verified by getUser; privileged access additionally
-  // requires a short-lived, server-recorded password step-up for this exact session.
-  const userDb = createClient(SUPABASE_URL, ANON_KEY, {
-    global: { headers: { Authorization: "Bearer " + token } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: stepupValid, error: stepupError } = await userDb.rpc("pv_sensitive_stepup_valid");
-  if (stepupError || stepupValid !== true) throw new Error("mfa_required");
+  // The access token is validated by getUser before its MFA assurance claim is trusted.
+  let claims: Record<string, unknown>;
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    claims = JSON.parse(atob(payload));
+  } catch {
+    throw new Error("unauthorized");
+  }
+  if (claims.aal !== "aal2") throw new Error("mfa_required");
 
   // pv22_admins is the canonical source of administrator membership.
   const { data: membership, error: membershipError } = await adminDb
