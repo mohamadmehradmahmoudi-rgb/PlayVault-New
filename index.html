@@ -1500,13 +1500,14 @@ const pv21BellObserver=new MutationObserver(()=>pv21RenderBell());document.addEv
 
 </script><script>
 const PV_REMEMBER_TTL_MS=4*24*60*60*1000;
-function pvRememberEnabled(){try{return localStorage.getItem('pv_remember_enabled')==='1'}catch(_){return false}}
+function pvRememberMode(){try{return localStorage.getItem('pv_remember_mode')||(localStorage.getItem('pv_remember_enabled')==='1'?'4day':'session')}catch(_){return 'session'}}
+function pvRememberEnabled(){return pvRememberMode()!=='session'}
 const pvAuthStorage={
- async getItem(key){try{const remember=pvRememberEnabled(),primary=remember?localStorage:sessionStorage,secondary=remember?sessionStorage:localStorage,expKey=key+'::pv_expires';if(remember){const exp=Number(localStorage.getItem(expKey)||0);if(exp&&Date.now()>=exp){localStorage.removeItem(key);localStorage.removeItem(expKey);sessionStorage.removeItem(key);return null;}}let value=primary.getItem(key);if(value===null){value=secondary.getItem(key);if(value!==null){primary.setItem(key,value);secondary.removeItem(key);}}if(remember&&value!==null&&!localStorage.getItem(expKey))localStorage.setItem(expKey,String(Date.now()+PV_REMEMBER_TTL_MS));if(!remember&&value!==null)localStorage.removeItem(expKey);return value}catch(_){return null}},
- async setItem(key,value){try{if(pvRememberEnabled()){const expKey=key+'::pv_expires';if(!localStorage.getItem(expKey))localStorage.setItem(expKey,String(Date.now()+PV_REMEMBER_TTL_MS));localStorage.setItem(key,value);sessionStorage.removeItem(key)}else{sessionStorage.setItem(key,value);localStorage.removeItem(key);localStorage.removeItem(key+'::pv_expires')}}catch(e){console.warn('PlayVault session storage:',e?.message||e)}},
+ async getItem(key){try{const mode=pvRememberMode(),expKey=key+'::pv_expires';if(mode==='trusted'){localStorage.removeItem(expKey);let v=localStorage.getItem(key);if(v===null){v=sessionStorage.getItem(key);if(v!==null){localStorage.setItem(key,v);sessionStorage.removeItem(key)}}return v}if(mode==='4day'){const exp=Number(localStorage.getItem(expKey)||0);if(exp&&Date.now()>=exp){localStorage.removeItem(key);localStorage.removeItem(expKey);sessionStorage.removeItem(key);return null}let v=localStorage.getItem(key);if(v===null){v=sessionStorage.getItem(key);if(v!==null){localStorage.setItem(key,v);sessionStorage.removeItem(key)}}if(v!==null&&!localStorage.getItem(expKey))localStorage.setItem(expKey,String(Date.now()+PV_REMEMBER_TTL_MS));return v}let v=sessionStorage.getItem(key);if(v===null){v=localStorage.getItem(key);if(v!==null)sessionStorage.setItem(key,v)}localStorage.removeItem(key);localStorage.removeItem(expKey);return v}catch(e){console.warn('PlayVault auth storage read:',e?.message||e);return null}},
+ async setItem(key,value){try{const mode=pvRememberMode(),ek=key+'::pv_expires';if(mode==='trusted'){localStorage.removeItem(ek);localStorage.setItem(key,value);sessionStorage.removeItem(key)}else if(mode==='4day'){if(!localStorage.getItem(ek))localStorage.setItem(ek,String(Date.now()+PV_REMEMBER_TTL_MS));localStorage.setItem(key,value);sessionStorage.removeItem(key)}else{sessionStorage.setItem(key,value);localStorage.removeItem(key);localStorage.removeItem(ek)}}catch(e){console.warn('PlayVault auth storage write:',e?.message||e)}},
  async removeItem(key){try{localStorage.removeItem(key);localStorage.removeItem(key+'::pv_expires');sessionStorage.removeItem(key)}catch(_){}}
 };
-async function pvSetRememberChoice(checked,refresh=true){try{localStorage.setItem('pv_remember_enabled',checked?'1':'0')}catch(_){}['pvRememberLogin','pvRememberProfile'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=!!checked});if(refresh&&pvSupabase){try{await pvSupabase.auth.getSession()}catch(_){}}return !!checked}
+async function pvSetRememberChoice(checked,refresh=true){const trusted=!!(document.getElementById('pvRememberTrustedLogin')?.checked||document.getElementById('pvRememberTrustedProfile')?.checked),mode=trusted&&pvRememberMode()==='trusted'?'trusted':checked?'4day':'session';try{localStorage.setItem('pv_remember_mode',mode);localStorage.setItem('pv_remember_enabled',mode==='session'?'0':'1')}catch(_){}['pvRememberLogin','pvRememberProfile'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=mode==='4day'});['pvRememberTrustedLogin','pvRememberTrustedProfile'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=mode==='trusted'});if(refresh&&pvSupabase){try{await pvSupabase.auth.getSession()}catch(_){}}return mode!=='session'}
 const PV_DEFAULT_URL='https://cjtfzplxfbyqhqtwwjlv.supabase.co';const PV_DEFAULT_KEY='sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_';if(!localStorage.getItem('pv_sup_url'))localStorage.setItem('pv_sup_url',PV_DEFAULT_URL);if(!localStorage.getItem('pv_sup_key'))localStorage.setItem('pv_sup_key',PV_DEFAULT_KEY);let pvSupabase=null;function pvInit(){let u=localStorage.getItem('pv_sup_url'),k=localStorage.getItem('pv_sup_key');if(!pvSupabase&&u&&k&&window.supabase){try{pvSupabase=window.supabase.createClient(u,k,{auth:{storage:pvAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){pvSupabase=null}}}window.__pv273AuthHandlers=window.__pv273AuthHandlers||[];window.__pv273AuthSubscription=window.__pv273AuthSubscription||null;function pvAuthOnChange(handler){if(typeof handler!=='function')return;pvInit();if(!window.__pv273AuthHandlers.includes(handler))window.__pv273AuthHandlers.push(handler);if(!window.__pv273AuthSubscription&&pvSupabase?.auth?.onAuthStateChange){const result=pvSupabase.auth.onAuthStateChange((event,session)=>{for(const fn of window.__pv273AuthHandlers.slice()){try{fn(event,session)}catch(e){console.warn('PlayVault auth listener:',e?.message||e)}}if(event==='PASSWORD_RECOVERY')pvShowPasswordRecovery();});window.__pv273AuthSubscription=result?.data?.subscription||result?.subscription||true;}if(window.location.hash.includes('type=recovery'))pvShowPasswordRecovery();}function pvMsg(t){let el=document.getElementById('pvOnlineMsg');if(el)el.textContent=t}function pvBridgeUser(data){try{const user=data?.user||data?.session?.user;if(!user?.id)return null;const meta=user.user_metadata||{},email=user.email||'',requested=String(meta.display_name||meta.username||email.split('@')[0]||'Player').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().slice(0,32)||'Player';let us=users(),u=us.find(x=>x.auth_uid===user.id);if(!u){const base=requested;let unique=base,n=1;while(us.some(x=>String(x.name||'').toLowerCase()===unique.toLowerCase())){unique=(base.slice(0,Math.max(1,27))+ '-' + String(n++));}u={name:unique,auth_uid:user.id,avatar:'🎮',settings:{ageFilter:false,ageBand:'under12'}};us.push(u);}else{u.auth_uid=user.id;}delete u.pw;delete u.role;delete u.banned;delete u.online;save('pv_users',us);current=u.name;save('pv_current',current);render();return current}catch(e){console.warn('Account profile bridge failed:',e);return null}}
 async function pvRequestPasswordReset(){try{pvInit();if(!pvBotHumanCheck()){pvMsg('درخواست خودکار یا خیلی سریع شناسایی شد؛ چند لحظه صبر کن و دوباره تلاش کن.');return;}const out=document.getElementById('pvOnlineMsg');const email=(document.getElementById('pvEmail')?.value||'').trim();if(!pvSupabase){if(out)out.textContent='اتصال Supabase در دسترس نیست.';return;}if(!email||!/^\S+@\S+\.\S+$/.test(email)){if(out)out.textContent='ابتدا ایمیل حساب را وارد کن.';return;}const redirectTo='https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/';const captchaToken=pvTurnstileTokenForAuth();const {error}=await pvSupabase.auth.resetPasswordForEmail(email,{redirectTo,...(captchaToken?{captchaToken}:{})});pvTurnstileReset();if(error)throw error;if(out)out.textContent='اگر این ایمیل حساب معتبری داشته باشد، لینک بازیابی برای آن ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.';}catch(e){const out=document.getElementById('pvOnlineMsg');if(out)out.textContent='ارسال لینک بازیابی ناموفق بود: '+(e.message||'خطا');}}
 async function pvCompletePasswordRecovery(){try{const input=document.getElementById('pvRecoveryPassword'),out=document.getElementById('pvRecoveryMsg');const password=input?.value||'';if(password.length<10){if(out)out.textContent='رمز جدید باید حداقل ۱۰ کاراکتر باشد.';return;}if(!pvSupabase){if(out)out.textContent='اتصال Supabase در دسترس نیست.';return;}const {error}=await pvSupabase.auth.updateUser({password});if(error)throw error;if(input)input.value='';const panel=document.getElementById('pvPasswordRecoveryPanel');if(panel)panel.hidden=true;const msg=document.getElementById('pvOnlineMsg');if(msg)msg.textContent='رمز عبور با موفقیت تغییر کرد. اکنون می‌توانی با رمز جدید وارد شوی.';}catch(e){const out=document.getElementById('pvRecoveryMsg');if(out)out.textContent='تغییر رمز انجام نشد: '+(e.message||'خطا');}}
@@ -1938,42 +1939,18 @@ async function pv232LoadUsers(){const out=document.getElementById('pv232UsersLis
 
 </script>
 <script>
-// : lock every site section until Supabase confirms an authenticated session.
+// Restore Supabase auth before routing and subscribe first so email-link callbacks are not missed.
 (async function pv23BootLogin(){
-  document.body.classList.remove('pv-authenticated');
-  try {
-    pvInit();
-    if (!pvSupabase) { showView('login'); return; }
-    const { data, error } = await pvSupabase.auth.getSession();
-    if (!error && data?.session) {
-      document.body.classList.add('pv-authenticated');
-      pv20OnlineUser=data.session.user;
-      pvBridgeUser({user:data.session.user});
-      showView('catalog');
-      if (typeof pv22Track==='function') pv22Track();
-      await pv23RefreshAdmin();
-      await pv23LoadInbox();
-    } else { pv23ServerAdmin=false; current=null; save('pv_current',null); render(); showView('login'); }
-    pvAuthOnChange((_event, session) => {
-      if (session) {
-        document.body.classList.add('pv-authenticated');
-        pv20OnlineUser=session.user;
-        pvBridgeUser({user:session.user});
-        if (!document.querySelector('.view-pane.active') || document.querySelector('.view-pane.active').id==='login') showView('catalog');
-        setTimeout(()=>{pv23RefreshAdmin();pv23LoadInbox();},250);
-      } else {
-        document.body.classList.remove('pv-authenticated');
-        pv20OnlineUser=null;
-        pv23ServerAdmin=false;
-        const adminTab=document.getElementById('adminTab');if(adminTab)adminTab.classList.add('hidden');
-        current=null; save('pv_current',null); render(); showView('login');
-      }
-    });
-  } catch (_) { document.body.classList.remove('pv-authenticated'); showView('login'); }
+ let authReady=false,activeUserId=null;
+ const activate=async(user)=>{if(!user?.id)return;const changed=activeUserId!==user.id;activeUserId=user.id;document.body.classList.add('pv-authenticated');pv20OnlineUser=user;pvBridgeUser({user});const active=document.querySelector('.view-pane.active');if(!authReady||!active||active.id==='login')showView('catalog');authReady=true;if(changed){if(typeof pv22Track==='function')pv22Track();setTimeout(()=>{pv23RefreshAdmin();pv23LoadInbox()},250)}};
+ const deactivate=()=>{activeUserId=null;authReady=true;document.body.classList.remove('pv-authenticated');pv20OnlineUser=null;pv23ServerAdmin=false;const tab=document.getElementById('adminTab');if(tab)tab.classList.add('hidden');current=null;save('pv_current',null);render();showView('login')};
+ try{pvInit();if(!pvSupabase){deactivate();return}
+  pvAuthOnChange((event,session)=>{if(session?.user){void activate(session.user);return}if(event==='SIGNED_OUT'||event==='INITIAL_SESSION')deactivate()});
+  const {data,error}=await pvSupabase.auth.getSession();
+  if(error){console.warn('PlayVault session restore:',error.message||error);const msg=document.getElementById('pvOnlineMsg');if(msg)msg.textContent='بازیابی نشست کامل نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';if(!authReady)deactivate();return}
+  if(data?.session?.user)await activate(data.session.user);else if(!authReady)deactivate();
+ }catch(e){console.warn('PlayVault auth bootstrap:',e?.message||e);if(!authReady)deactivate()}
 })();
-
-
-
 </script>
 
 <style id="pv233-theme-sidebar">
