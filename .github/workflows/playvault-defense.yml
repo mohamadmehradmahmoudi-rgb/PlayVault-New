@@ -78,6 +78,20 @@ jobs:
             echo "- A passing workflow is not a guarantee that the deployed site or user-uploaded objects are malware-free."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Package verified source snapshot
+        if: success() && github.event_name != 'pull_request'
+        shell: bash
+        run: git archive --format=tar.gz --output="playvault-source-${GITHUB_SHA}.tar.gz" "${GITHUB_SHA}"
+
+      - name: Retain verified source snapshot
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playvault-known-good-${{ github.sha }}
+          path: playvault-source-${{ github.sha }}.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
   notify-owner:
     name: Record and notify on a failed security scan
     needs: repository-scans
