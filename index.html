@@ -1781,7 +1781,7 @@ function pv23ApplyAdminState(value){
  const status=document.getElementById('pv23AdminStatus'),tab=document.getElementById('adminTab'),sideAdmin=document.getElementById('pvSidebarAdmin');
  if(tab)tab.classList.toggle('hidden',!pv23ServerAdmin);
  if(sideAdmin)sideAdmin.classList.toggle('hidden',!pv23ServerAdmin);
- const ownerBox=document.getElementById('pvOwnerControls');if(ownerBox)ownerBox.hidden=pvServerRole!=='owner';
+ const ownerBox=document.getElementById('pvOwnerControls');if(ownerBox)ownerBox.hidden=true;
  const roleBadge=document.querySelector('.pv242-role');if(roleBadge)roleBadge.textContent=pvServerRole==='owner'?'مالک':pvServerRole==='admin'?'مدیر':'بازیکن';
  if(status)status.textContent=pvServerRole==='owner'?'نقش مالک توسط دیتابیس تأیید شد.':pvServerRole==='admin'?'نقش مدیر توسط دیتابیس تأیید شد.':'حساب فعلی دسترسی مدیریت ندارد.';
  return pv23ServerAdmin;
