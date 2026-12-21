@@ -1118,7 +1118,7 @@ body .pv294-compact-card .pv254-card-actions button{min-width:0;padding:9px 7px;
 <section id="dm" class="view-pane"><div class="section-head"><div><p class="eyebrow">PRIVATE MESSAGES</p><h2>✉️ پیام‌های خصوصی</h2></div></div><div class="pv23-dm-layout"><aside class="panel"><h3>گفتگوها</h3><button class="mini" onclick="pv23LoadInbox()">↻ تازه‌سازی صندوق ورودی</button><div id="pv23Inbox" class="pv23-inbox"><p class="muted">برای دریافت گفتگوها وارد حساب آنلاین شو.</p></div><hr><h3>یافتن بازیکن</h3><input id="pv23UserSearch" placeholder="نام یا شناسه نمایشی بازیکن…" autocomplete="off" oninput="pv2645QueueUserSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();pv23SearchUsers()}"><button class="mini" type="button" onclick="pv23SearchUsers()">جست‌وجو</button><div id="pv23UserResults" aria-live="polite"></div></aside><div class="panel"><div class="pv23-chat-head"><b id="pv23ChatTitle">یک گفتگو انتخاب کن</b><button class="mini" onclick="pv23ToggleBlock()" id="pv23BlockButton" disabled>مسدودسازی</button></div><input id="pv22DmTarget" type="hidden"><div id="pv22DmMessages" class="pv23-chat-messages" style="max-height:380px;overflow:auto;margin:12px 0"></div><textarea id="pv22DmText" rows="3" style="width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام خصوصی..." maxlength="2000"></textarea><button class="btn primary" onclick="pv22SendDm()">ارسال پیام</button><p id="pv22DmMsg" class="muted"></p></div></div><p class="warning">پیام‌ها فقط از طریق Supabase و سیاست‌های RLS خوانده و ارسال می‌شوند. اجرای مهاجرت SQL نسخه 23.1 الزامی است.</p></section>
 <section id="pv23Admin" class="view-pane"><div style="max-width:1500px;margin:0 auto 14px;display:flex;justify-content:flex-start"><button class="mini" type="button" onclick="showView('catalog')" style="padding:10px 14px">← بازگشت به PlayVault</button></div><div class="section-head"><div><p class="eyebrow">مدیریت امن</p><h2>🛡️ پنل مدیریت PlayVault</h2><p class="muted">دسترسی این صفحه فقط پس از تأیید نقش مدیر در Supabase فعال می‌شود.</p></div></div><div class="panel" id="pv34AdminMfaGate" hidden style="margin:0 0 16px"><h3>🔐 تأیید دومرحله‌ای مدیر</h3><p id="pv34AdminMfaText" class="muted">برای دسترسی به ابزارهای مدیریت، تأیید دومرحله‌ای لازم است.</p><button class="mini" type="button" onclick="showView('profile')">راه‌اندازی تأیید دومرحله‌ای</button><div id="pv34AdminMfaChallengeBox" hidden style="margin-top:12px"><label for="pv34AdminMfaCode">کد شش‌رقمی برنامهٔ احراز هویت</label><input id="pv34AdminMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="btn primary" type="button" onclick="pv34AdminMfaVerify()">تأیید و بازکردن پنل مدیریت</button></div><p id="pv34AdminMfaMsg" class="muted" role="status"></p></div><article class="panel" id="pvOwnerControls" hidden style="grid-column:1/-1">
 <h3>👑 مدیریت مالک</h3><p class="muted">این بخش فقط برای مالکِ تأییدشده در سرور نمایش داده می‌شود. مدیران اجازه تعیین یا عزل مدیر دیگر را ندارند.</p>
-<label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام نمایشی کاربر"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><div id="pvOwnerSearchResults"></div>
+<label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
 <label for="pvOwnerTargetId">شناسه حساب انتخاب‌شده</label><input id="pvOwnerTargetId" type="text" readonly placeholder="از نتایج جستجو انتخاب کن">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSetAdmin(true)">تعیین مدیر</button><button class="mini" type="button" onclick="pvOwnerSetAdmin(false)">عزل مدیر</button></div>
 <label for="pvOwnerReason">توضیح (اختیاری)</label><input id="pvOwnerReason" type="text" maxlength="500" placeholder="اختیاری">
@@ -1814,11 +1814,12 @@ async function pv34MfaConfirmEnrollment(){
  }catch(e){const st=document.getElementById('pv34MfaStatus');if(st)st.textContent='تأیید انجام نشد: '+(e.message||'خطا');}
 }
 async function pv34AdminMfaGateAfterRole(roleOk){
- const tools=document.getElementById('pv34AdminTools'),gate=document.getElementById('pv34AdminMfaGate');
- if(!roleOk){if(tools){tools.hidden=true;tools.style.display='none';}if(gate){gate.hidden=true;gate.style.display='none';}return false;}
+ const tools=document.getElementById('pv34AdminTools'),gate=document.getElementById('pv34AdminMfaGate'),ownerBox=document.getElementById('pvOwnerControls');
+ if(!roleOk){if(tools){tools.hidden=true;tools.style.display='none';}if(gate){gate.hidden=true;gate.style.display='none';}if(ownerBox)ownerBox.hidden=true;return false;}
  let ok=false;
  try{const {data,error}=await pvSupabase.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;ok=data?.currentLevel==='aal2';}catch(_){}
  if(tools){tools.hidden=!ok;tools.style.display=ok?'':'none';}if(gate){gate.hidden=ok;gate.style.display=ok?'none':'';}
+ if(ownerBox)ownerBox.hidden=!(ok&&pvServerRole==='owner');
  if(!ok){
   const text=document.getElementById('pv34AdminMfaText'),msg=document.getElementById('pv34AdminMfaMsg');
   const {data}=await pvSupabase.auth.mfa.listFactors().catch(()=>({data:null}));
@@ -3579,25 +3580,55 @@ html.pv-page-suspended *,body.pv-page-suspended *{animation-play-state:paused!im
 </script>
 <script id="pv4-owner-tools">
 function pvOwnerSelectUser(uid){const field=document.getElementById('pvOwnerTargetId');if(field)field.value=uid;const out=document.getElementById('pvOwnerActionMsg');if(out)out.textContent='حساب انتخاب شد.';}
-async function pvOwnerSearchUsers(){
- const out=document.getElementById('pvOwnerSearchResults'),q=(document.getElementById('pvOwnerSearch')?.value||'').trim();
- if(!out)return;if(pvServerRole!=='owner'){out.textContent='فقط مالک اجازه دارد.';return;}if(q.length<2){out.textContent='حداقل دو نویسه وارد کن.';return;}
- out.textContent='در حال جستجو…';
- try{const {data,error}=await pvSupabase.rpc('pv2645_search_players',{search_term:q});if(error)throw error;
- const rows=(data||[]).slice(0,10);out.innerHTML=rows.map(x=>{const uid=String(x.user_id||'');if(!/^[0-9a-f-]{36}$/i.test(uid))return '';return '<div class="panel" style="margin:6px 0;padding:10px"><b>'+pv22Esc(x.display_name||'بازیکن')+'</b><br><small>'+pv22Esc(uid)+'</small><br><button class="mini pv-owner-user" type="button" data-uid="'+uid+'">انتخاب</button></div>'}).join('')||'کاربری پیدا نشد.';
- out.querySelectorAll('.pv-owner-user').forEach(b=>b.addEventListener('click',()=>pvOwnerSelectUser(b.dataset.uid)));
- }catch(e){out.textContent='جستجو ناموفق بود: '+(e.message||'خطا');}
+let pvOwnerUsersSearch='',pvOwnerUsersPageSize=100;
+async function pvOwnerQueryUsers(searchTerm='',offset=0,append=false){
+ const out=document.getElementById('pvOwnerSearchResults');
+ if(!out)return;
+ if(pvServerRole!=='owner'){out.textContent='فقط مالک اجازه دارد.';return;}
+ if(!append){pvOwnerUsersSearch=searchTerm||'';out.textContent='در حال دریافت فهرست امن از سرور…';}
+ try{
+  const {data,error}=await pvSupabase.rpc('pv22_owner_list_users',{p_search:searchTerm||null,p_limit:pvOwnerUsersPageSize,p_offset:offset});
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  const html=rows.map(x=>{
+   const uid=String(x.user_id||'');
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uid))return '';
+   const role=x.role==='owner'?'مالک':x.role==='admin'?'مدیر':'کاربر';
+   const created=x.created_at?new Date(x.created_at).toLocaleDateString('fa-IR'):'—';
+   const last=x.last_sign_in_at?new Date(x.last_sign_in_at).toLocaleString('fa-IR'):'هنوز وارد نشده';
+   const ban=x.is_banned?(x.ban_expires_at?'محروم تا '+new Date(x.ban_expires_at).toLocaleString('fa-IR'):'محرومیت دائمی'):'بدون محرومیت فعال';
+   const pick=x.role==='owner'?'':('<button class="mini pv-owner-user" type="button" data-uid="'+uid+'">انتخاب حساب</button>');
+   return '<div class="panel pv232-user" style="margin:8px 0;padding:12px"><div><b>'+pv22Esc(x.display_name||'کاربر')+'</b><small>نقش: '+role+' · عضویت: '+created+'</small><small>نام کاربری: '+pv22Esc(x.username||'—')+' · ایمیل: '+pv22Esc(x.email||'—')+'</small><small>آخرین ورود: '+last+'</small><small>وضعیت: '+ban+' · تعداد اخطارها: '+Number(x.warning_count||0)+'</small><small>شناسه: '+pv22Esc(uid.slice(0,8))+'…</small></div><div class="pvbot-review-actions">'+pick+'</div></div>';
+  }).join('');
+  if(!append)out.innerHTML=html||'حسابی پیدا نشد.';
+  else if(html)out.insertAdjacentHTML('beforeend',html);
+  out.querySelectorAll('.pv-owner-user').forEach(b=>{if(!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>pvOwnerSelectUser(b.dataset.uid));}});
+  const oldMore=out.querySelector('[data-pv-owner-more]');
+  if(oldMore)oldMore.remove();
+  if(rows.length===pvOwnerUsersPageSize){
+   const more=document.createElement('button');more.type='button';more.className='mini';more.dataset.pvOwnerMore='1';more.textContent='بارگذاری ۱۰۰ حساب بعدی';
+   more.addEventListener('click',()=>{more.disabled=true;more.textContent='در حال بارگذاری…';pvOwnerQueryUsers(pvOwnerUsersSearch,offset+pvOwnerUsersPageSize,true);});
+   out.appendChild(more);
+  }
+  if(!append&&rows.length===0)out.textContent='حسابی پیدا نشد.';
+ }catch(e){if(!append)out.textContent='بارگذاری فهرست ناموفق بود: '+(e.message||'خطا');else{const msg=document.createElement('p');msg.textContent='بارگذاری ادامه فهرست ناموفق بود: '+(e.message||'خطا');out.appendChild(msg);}}
 }
+async function pvOwnerSearchUsers(){
+ const q=(document.getElementById('pvOwnerSearch')?.value||'').trim();
+ if(q.length<2){const out=document.getElementById('pvOwnerSearchResults');if(out)out.textContent='برای جست‌وجو حداقل دو نویسه وارد کن.';return;}
+ await pvOwnerQueryUsers(q,0,false);
+}
+async function pvOwnerLoadUsers(){const field=document.getElementById('pvOwnerSearch');if(field)field.value='';await pvOwnerQueryUsers('',0,false);}
 async function pvOwnerSetAdmin(enabled){
  const out=document.getElementById('pvOwnerActionMsg'),uid=(document.getElementById('pvOwnerTargetId')?.value||'').trim();
  if(pvServerRole!=='owner'){if(out)out.textContent='فقط مالک اجازه دارد.';return;}if(!/^[0-9a-f-]{36}$/i.test(uid)){if(out)out.textContent='ابتدا یک حساب معتبر انتخاب کن.';return;}
- try{const {error}=await pvSupabase.rpc('pv22_owner_set_admin',{p_user_id:uid,p_enabled:!!enabled});if(error)throw error;if(out)out.textContent=enabled?'دسترسی مدیر فعال شد.':'دسترسی مدیر لغو شد.';}
+ try{const {error}=await pvSupabase.rpc('pv22_owner_set_admin',{p_user_id:uid,p_enabled:!!enabled});if(error)throw error;if(out)out.textContent=enabled?'دسترسی مدیر فعال شد.':'دسترسی مدیر لغو شد.';await pvOwnerQueryUsers(pvOwnerUsersSearch,0,false);}
  catch(e){if(out)out.textContent='عملیات ناموفق بود: '+(e.message||'خطا');}
 }
 async function pvOwnerSanction(action){
  const out=document.getElementById('pvOwnerActionMsg'),uid=(document.getElementById('pvOwnerTargetId')?.value||'').trim(),reason=(document.getElementById('pvOwnerReason')?.value||'').trim(),raw=(document.getElementById('pvOwnerDuration')?.value||'').trim(),duration=raw?Number(raw):null;
  if(pvServerRole!=='owner'){if(out)out.textContent='فقط مالک اجازه دارد.';return;}if(!/^[0-9a-f-]{36}$/i.test(uid)){if(out)out.textContent='ابتدا یک حساب معتبر انتخاب کن.';return;}if(raw&&(!Number.isInteger(duration)||duration<1||duration>8760)){if(out)out.textContent='مدت باید بین ۱ تا ۸۷۶۰ ساعت باشد.';return;}
- try{const {error}=await pvSupabase.rpc('pv22_owner_apply_sanction',{p_user_id:uid,p_action:action,p_reason:reason||null,p_duration_hours:duration});if(error)throw error;if(out)out.textContent='اقدام مالک ثبت شد و در گزارش مدیریتی ذخیره شد.';}
+ try{const {error}=await pvSupabase.rpc('pv22_owner_apply_sanction',{p_user_id:uid,p_action:action,p_reason:reason||null,p_duration_hours:duration});if(error)throw error;if(out)out.textContent='اقدام مالک ثبت شد و در گزارش مدیریتی ذخیره شد.';await pvOwnerQueryUsers(pvOwnerUsersSearch,0,false);}
  catch(e){if(out)out.textContent='عملیات ناموفق بود: '+(e.message||'خطا');}
 }
 function pvOwnerBan(){return pvOwnerSanction('ban')}
