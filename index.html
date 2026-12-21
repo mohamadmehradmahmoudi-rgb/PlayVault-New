@@ -3619,11 +3619,11 @@ window.pvBroadcastSend=async function(){
 
 
 <!-- V28.6: background and off-screen workload governor; keeps visible design unchanged. -->
-<style id="pv2860-runtime-governor">
+<style id="pv2860-runtime-governor-style">
 html.pv-page-suspended *,body.pv-page-suspended *{animation-play-state:paused!important}
 .pv-runtime-offscreen{animation-play-state:paused!important}
 </style>
-<script id="pv2860-runtime-governor">
+<script id="pv2860-runtime-governor-script">
 (()=>{'use strict';
  if(window.__pv2860Governor)return;window.__pv2860Governor=true;
  const doc=document,html=doc.documentElement,body=doc.body;
