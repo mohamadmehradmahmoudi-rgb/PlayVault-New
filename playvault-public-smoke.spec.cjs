@@ -84,31 +84,32 @@ test('standalone AI assistant: desktop and mobile layout', async ({ browser }) =
   }
 });
 
-test('authenticated desktop content is centered in the area left of the sidebar', async ({ browser }) => {
+test('authenticated desktop content and quick dock are centered across the viewport', async ({ browser }) => {
   for (const width of [1024, 1365, 1920]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const geometry = await page.evaluate(() => {
       document.body.classList.add('pv-authenticated');
       const main = document.querySelector('body > main');
-      const sidebar = document.querySelector('body > header.top');
+      const dock = document.querySelector('.pv30-bottom-nav');
       const mainRect = main.getBoundingClientRect();
-      const sidebarRect = sidebar.getBoundingClientRect();
-      const center = (mainRect.left + mainRect.right) / 2;
-      const availableCenter = (window.innerWidth - 288) / 2;
+      const dockRect = dock.getBoundingClientRect();
+      const mainCenter = (mainRect.left + mainRect.right) / 2;
+      const dockCenter = (dockRect.left + dockRect.right) / 2;
       return {
-        mainCenter: center,
-        availableCenter,
-        centerError: Math.abs(center - availableCenter),
-        sidebarGap: sidebarRect.left - mainRect.right,
+        mainCenterError: Math.abs(mainCenter - window.innerWidth / 2),
+        dockCenterError: Math.abs(dockCenter - window.innerWidth / 2),
         mainWidth: mainRect.width,
-        sidebarWidth: sidebarRect.width,
-        viewport: window.innerWidth
+        dockWidth: dockRect.width,
+        viewport: window.innerWidth,
+        legacySidebarPresent: !!document.querySelector('body > header.top')
       };
     });
-    expect(geometry.centerError).toBeLessThanOrEqual(2);
-    expect(geometry.sidebarGap).toBeGreaterThanOrEqual(18);
+    expect(geometry.mainCenterError).toBeLessThanOrEqual(2);
+    expect(geometry.dockCenterError).toBeLessThanOrEqual(2);
     expect(geometry.mainWidth).toBeGreaterThan(0);
+    expect(geometry.dockWidth).toBeGreaterThan(0);
+    expect(geometry.legacySidebarPresent).toBe(false);
     await page.close();
   }
 });
