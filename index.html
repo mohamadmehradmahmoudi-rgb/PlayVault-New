@@ -2525,23 +2525,23 @@ async function pv20ClearNotifications(){
   const session=sessionData?.session;
   if(!session?.user?.id)throw Error('برای پاک‌کردن اعلان‌های همگام‌شده ابتدا وارد حساب شو.');
   const userId=session.user.id;
-  const {data:before,error:readError}=await pvSupabase.from('pv21_notifications')
-   .select('id').eq('user_id',userId).is('hidden_at',null).limit(1000);
+  const {count:beforeCount,error:readError}=await pvSupabase.from('pv21_notifications')
+   .select('id',{count:'exact',head:true}).eq('user_id',userId).is('hidden_at',null);
   if(readError)throw readError;
-  const ids=(before||[]).map(x=>x.id);
-  if(ids.length){
-   const {data:updated,error:updateError}=await pvSupabase.from('pv21_notifications')
+  const expected=Number(beforeCount||0);
+  if(expected){
+   const {count:updatedCount,error:updateError}=await pvSupabase.from('pv21_notifications')
     .update({hidden_at:new Date().toISOString()})
-    .eq('user_id',userId).is('hidden_at',null).select('id');
+    .eq('user_id',userId).is('hidden_at',null).select('id',{count:'exact'});
    if(updateError)throw updateError;
-   if((updated||[]).length!==ids.length)throw Error('همه اعلان‌ها به‌روزرسانی نشدند؛ دوباره تلاش کن.');
+   if(Number(updatedCount||0)!==expected)throw Error('همه اعلان‌ها به‌روزرسانی نشدند؛ دوباره تلاش کن.');
   }
   const local=load(pv20NotifsKey,[]);
   local.forEach(x=>{x.hidden=true});
   save(pv20NotifsKey,local);
   pv20RenderNotifications();pv21RenderBell();
-  if(status)status.textContent=ids.length
-   ? 'تمام '+ids.length+' اعلان حساب از فهرست پنهان شدند؛ سوابق در سرور حفظ شده‌اند.'
+  if(status)status.textContent=expected
+   ? 'تمام '+expected+' اعلان حساب از فهرست پنهان شدند؛ سوابق در سرور حفظ شده‌اند.'
    : 'اعلان همگام‌شده‌ای برای پاک‌سازی وجود نداشت؛ اعلان‌های محلی نیز پاک شدند.';
  }catch(e){
   console.error('Notification clear failed:',e);
