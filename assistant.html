@@ -88,6 +88,72 @@ main{grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;max-width:none}as
 /* Final neutralize remaining accent colors */
 #providerNotice{border-color:#666}#providerNotice strong{color:#eee}.typing-indicator{border-color:#444;background:#1a1a1a}.typing-dots i{background:#ddd}.speech-word.active{background:#555;color:#fff;box-shadow:0 0 0 3px #ffffff22}.welcome-orb{background:#242424;color:#fff}.logo{background:#eee;color:#111}.send{background:#eee;color:#111}.send:hover{background:#ccc}
 .pv-lang-control{background:#171717;color:#f5f5f5;border:1px solid #3a3a3a;border-radius:10px;padding:8px;font-size:12px;max-width:118px}
+
+/* PlayVault AI — branded ChatGPT-style workspace refresh */
+:root{
+ --bg:#111218;--panel:#1b1a22;--panel2:#252330;--line:#3a3548;
+ --text:#f5f3ff;--muted:#aaa6ba;--purple:#8b5cf6;--cyan:#23d5ab;--danger:#fb7185;
+}
+html,body{background:radial-gradient(ellipse at 52% -18%,#38265f55 0,transparent 48%),#111218!important;color:#f5f3ff}
+header{background:rgba(17,18,24,.94)!important;border-bottom:1px solid #8b5cf633!important;box-shadow:0 8px 35px #0005}
+.brand .logo{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important;color:#10121a!important;box-shadow:0 8px 28px #8b5cf644!important;border:1px solid #ffffff22}
+.brand b{color:#fff;letter-spacing:.1px}.brand small{color:#aaa6ba}
+.status-pill{background:#1d2930!important;border-color:#23d5ab66!important;color:#a7f3d0!important}
+.back{border-color:#51436d!important;background:#201d2b!important;color:#e9ddff!important}
+main{background:transparent!important}
+aside{background:linear-gradient(180deg,#1b1a22 0%,#171620 100%)!important;border-left:1px solid #8b5cf633!important;box-shadow:12px 0 38px #0003!important}
+.side-mark,.account-avatar{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important;color:#10121a!important;border:1px solid #ffffff2a!important;box-shadow:0 5px 18px #8b5cf633}
+.side-brand small,.sidebar-bottom small{color:#aaa6ba!important}
+.history-search{background:#252330!important;border-color:#494258!important;color:#ddd!important}
+.history-search input{color:#f5f3ff!important}
+.primary{background:linear-gradient(120deg,#8b5cf6,#6d4ae6)!important;color:#fff!important;border:1px solid #bba4ff55!important;box-shadow:0 7px 22px #8b5cf633}
+.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.secondary,.tool-grid button{background:#252330!important;border:1px solid #40394f!important;color:#e9e5f5!important}
+.secondary:hover,.tool-grid button:hover{background:#302b3e!important;border-color:#8b5cf688!important}
+.web-toggle{background:#252330!important;border-color:#494258!important;color:#eee!important}
+.web-toggle[aria-pressed=true]{background:#31264a!important;border-color:#8b5cf6!important;color:#e9ddff!important}
+.field-label{color:#c9c3d8!important}
+select,input,textarea{accent-color:#8b5cf6}
+#modelSelect,#pvLang{background:#252330!important;color:#f5f3ff!important;border-color:#494258!important}
+.chat{background:transparent!important}
+.chat-top{background:rgba(17,18,24,.86)!important;border-bottom:1px solid #ffffff12!important}
+.chat-top b{color:#f5f3ff}
+.messages{scrollbar-color:#51436d transparent}
+.welcome-orb{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important;color:#10121a!important;border:1px solid #ffffff33!important;box-shadow:0 0 42px #8b5cf633!important}
+.welcome h1,.welcome h2{color:#fff}
+.welcome p,.footnote{color:#aaa6ba!important}
+.bubble{background:#1b1a22!important;border:1px solid #3c354b!important;color:#f5f3ff!important}
+.message.user .bubble{background:linear-gradient(135deg,#302344,#252330)!important;border-color:#8b5cf666!important}
+.message.assistant .bubble{background:#1b1a22!important;border-color:#393346!important}
+.msg-actions button{color:#aaa6ba!important}
+.msg-actions button:hover{background:#302b3e!important;color:#fff!important;border-color:#8b5cf655!important}
+.sources a{color:#23d5ab!important}
+.composer-wrap{background:linear-gradient(180deg,transparent,#111218 28%)!important}
+.composer{background:#1b1a22!important;border:1px solid #51436d!important;box-shadow:0 14px 44px #0008,0 0 0 1px #8b5cf611!important}
+.composer:focus-within{border-color:#8b5cf6!important;box-shadow:0 0 0 3px #8b5cf622,0 14px 44px #0008!important}
+.composer textarea{color:#f5f3ff!important}
+.composer textarea::placeholder{color:#8e899d!important}
+.send{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important;color:#10121a!important;box-shadow:0 5px 18px #8b5cf633}
+.send:hover{filter:brightness(1.08)}
+.stop{background:#3b3548!important;color:#fff!important}
+.typing-indicator{background:#211d2c!important;border-color:#5b477a!important;color:#e5dcf7!important}
+.typing-dots i{background:#23d5ab!important}
+.speech-word.active{background:#5b3e91!important;box-shadow:0 0 0 3px #8b5cf633!important}
+.sidebar-bottom{border-top:1px solid #ffffff18!important}
+.account-avatar{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important}
+#providerNotice{background:#1b1a22f5!important;border-color:#8b5cf6!important}
+#providerNotice strong{color:#23d5ab!important}
+#providerNotice small{color:#c9c3d8!important}
+.save-card{background:#1b1a22!important;border-color:#51436d!important}
+.save-symbol{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important;color:#10121a!important}
+.pv-lang-control{background:#252330!important;border-color:#494258!important;color:#f5f3ff!important}
+::selection{background:#8b5cf666;color:#fff}
+*{scrollbar-color:#51436d #111218}
+@media(max-width:850px){
+ aside{background:#1b1a22!important;border-left:1px solid #8b5cf655!important;box-shadow:-20px 0 60px #0009!important}
+ #sidebarScrim.show{background:#09080fbb!important}
+}
+
 </style>
 </head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
