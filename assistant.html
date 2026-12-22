@@ -155,7 +155,18 @@ select,input,textarea{accent-color:#8b5cf6}
 }
 
 </style>
-</head>
+<style id="pvai-final-monochrome-guard">
+/* Strict grayscale appearance, including styles added by later UI layers. */
+html{filter:grayscale(1)!important;background:#000!important}
+:root{color-scheme:dark;--bg:#000;--panel:#111;--panel2:#1b1b1b;--line:#555;--text:#fff;--muted:#ccc;--purple:#fff;--cyan:#fff;--danger:#aaa}
+html,body{background:#000!important;color:#fff!important}
+header,aside,.chat,.chat-top,.composer-wrap,.composer,.panel,.welcome-orb,.bubble,.message.user .bubble,.primary,.secondary,.tool-grid button,.web-toggle,.history-search,select,input,textarea,.typing-indicator,#providerNotice,.save-card{background-color:#080808!important;color:#fff!important;border-color:#777!important;box-shadow:none!important}
+.brand .logo,.side-mark,.account-avatar,.welcome-orb{background:#111!important;color:#fff!important;box-shadow:none!important}
+.status-pill,.side-title,.sources a,.attachment,.typing-dots i,.speech-word.active{color:#fff!important;background-color:#222!important;border-color:#777!important}
+.primary,.send{background:#fff!important;color:#000!important;border-color:#fff!important}
+.stop{background:#444!important;color:#fff!important}
+#providerNotice strong{color:#fff!important}
+</style></head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
 <div id="sidebarScrim" aria-hidden="true"></div>
 <header>
