@@ -69,7 +69,8 @@ async function sendToTargets(title: string, body: string, key: string, targets: 
   if (error) throw new Error("broadcast_prepare_failed");
 
   const chats: (string|number)[] = Array.isArray(prepared?.telegram_chat_ids)?prepared.telegram_chat_ids:[];
-  const telegramText = title + "\n\n" + body + "\n\n🌐 " + SITE_URL;
+  const telegramSignature = "✦ ━━━━━━━━━━━━━ ✦\\n       PLAYVAULT GROUP\\n✦ ━━━━━━━━━━━━━ ✦";
+  const telegramText = title + "\\n\\n" + body + "\\n\\n" + telegramSignature + "\\n\\n🌐 " + SITE_URL;
   let privateSent=0,privateFailed=0,channelSent:boolean|null=null;
   const warnings:string[]=[];
 
@@ -186,7 +187,7 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))
       return reply({ok:false,error:"invalid_request_id"},400);
     const eventKey = "manual:" + requestId;
-    const result = await sendToTargets(title,body + "\n\n— تیم PlayVault",eventKey,targets);
+    const result = await sendToTargets(title,body,eventKey,targets);
     const errors: string[] = [];
     if (targets.bot && Number(result.telegram_private_messages_failed ?? 0) > 0) errors.push("some_private_telegram_messages_failed");
     if (targets.channel && result.channel_message_sent !== true) errors.push("telegram_channel_send_failed");
