@@ -1,8 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
-const URL = Deno.env.get("URL") ?? "";
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ANON = Deno.env.get("SUPABASE_ANON") ?? "";
+const URL = Deno.env.get("SUPABASE_URL") || Deno.env.get("URL") || "";
+const defaultSecretKey = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}")?.default ?? ""; } catch { return ""; } })();
+const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || defaultSecretKey || "";
+const defaultPublishableKey = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}")?.default ?? ""; } catch { return ""; } })();
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_ANON") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || defaultPublishableKey || "";
 const SECRET = Deno.env.get("PLAYVAULT_RELEASE_SECRET") ?? "";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const CHANNEL = Deno.env.get("TELEGRAM_CHANNEL_ID") || "@PlayVaultOfficial";
