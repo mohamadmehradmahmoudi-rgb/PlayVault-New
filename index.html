@@ -2188,6 +2188,8 @@ body *{color:#fff!important;border-color:rgba(255,255,255,.24)!important}
 body *{background-image:none!important}
 body .pv30-home-card,body .pv30-home-foot,body .pv30-home-hero,body .card,body .panel,body .about,body .download-list,body .pv24-plan,body .pv24-feature-panel,body .pv24-payment-panel,body .pvbot-hero,body .pv242-account-hero,body .pv254-preview-box,body .modal-box,body .pv-login-screen,body .pv-login-form,body .pv30-bottom-nav,body .pv-language,body .pv-bell-panel{background-color:#080808!important;box-shadow:none!important}
 body .pv30-home-card{border:1px solid #fff!important}
+body .pv30-card-icon,body .pv30-home-emblem,body .pv30-orbit-chip,body .pv30-card-arrow,body .pv254-emoji,body .cover-emoji,body .pv30-home-foot>span{filter:grayscale(1)!important}
+
 body .pv30-home-card:before,body .pv30-home-hero:after{display:none!important}
 body .btn.primary,body button.primary,body .view-tab.active,body .pv30-home-card:focus-visible{background:#fff!important;color:#000!important;border:1px solid #fff!important}
 body .btn.primary *,body button.primary *,body .view-tab.active *{color:#000!important}
@@ -2227,7 +2229,7 @@ body .pv254-cover img,body .cover img,body .pv-server-cover img{filter:grayscale
   <button class="pv30-home-card pv30-card-achievements" onclick="showView('pv29Features')"><span class="pv30-card-icon">🏆</span><span class="pv30-card-text"><b>دستاوردها و امکانات</b><small>پیشرفت و قابلیت‌های تازه</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card pv30-card-profile" onclick="showView('profile')"><span class="pv30-card-icon">👤</span><span class="pv30-card-text"><b>پروفایل من</b><small>حساب و فعالیت‌های شخصی</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card pv30-card-downloads" onclick="showView('downloads')"><span class="pv30-card-icon">⬇️</span><span class="pv30-card-text"><b>دانلودها</b><small>دسترسی به موارد ذخیره‌شده</small></span><span class="pv30-card-arrow">↗</span></button>
-  <div class="pv30-home-card pv30-card-notifications" role="group" aria-label="اعلان‌ها"><span class="pv30-card-icon">🔔</span><span class="pv30-card-text"><b>اعلان‌ها</b><small>پیش‌نمایش و همه اعلان‌ها</small><span class="pv30-home-utility-actions"><span class="pv-bell-wrap"><button id="pvBell" class="pv-bell" type="button" aria-label="پیش‌نمایش اعلان‌ها" onclick="pv21ToggleBell()">🔔<span id="pvBellCount" class="pv-bell-count"></span></button><span id="pvBellPanel" class="pv-bell-panel hidden"><span class="pv-bell-head"><b>اعلان‌ها</b><button class="mini" onclick="showView('notifications');pv21ToggleBell(false)">مشاهده همه</button></span><span id="pvBellPreview"></span></span></span><button class="mini" type="button" onclick="showView('notifications')">مشاهده همه</button></span></span></div>
+  <div class="pv30-home-card pv30-card-notifications" role="group" aria-label="اعلان‌ها"><span class="pv30-card-icon">🔔</span><span class="pv30-card-text"><b>اعلان‌ها</b><small>پیش‌نمایش و همه اعلان‌ها</small><span class="pv30-home-utility-actions"><span class="pv-bell-wrap"><button id="pvBell" class="pv-bell" type="button" aria-label="پیش‌نمایش اعلان‌ها" onclick="pv21ToggleBell()">🔔<span id="pvBellCount" class="pv-bell-count"></span></button><div id="pvBellPanel" class="pv-bell-panel hidden"><div class="pv-bell-head"><b>اعلان‌ها</b><button class="mini" onclick="showView('notifications');pv21ToggleBell(false)">مشاهده همه</button></div><div id="pvBellPreview"></div></div></span><button class="mini" type="button" onclick="showView('notifications')">مشاهده همه</button></span></span></div>
   <button class="pv30-home-card" onclick="showView('login')"><span class="pv30-card-icon">🔐</span><span class="pv30-card-text"><b>ورود / ثبت‌نام</b><small>ورود به حساب PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card" onclick="showView('feedback')"><span class="pv30-card-icon">💡</span><span class="pv30-card-text"><b>بازخورد و پیشنهادات</b><small>ارسال نظر و پیشنهاد برای PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card" onclick="showView('moderationBot')"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات تحلیل متن</b><small>ابزار تحلیل محتوای متنی</small></span><span class="pv30-card-arrow">↗</span></button>
@@ -4262,7 +4264,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
    const {data,error}=await client.from('games').select('slug,title,description,category,platform,platforms,image_url,price_status,official_url,store_url,distribution_status,pro_required,popularity_score,storage_path').eq('published',true).order('popularity_score',{ascending:false}).order('title',{ascending:true}).limit(500);
    if(error)throw error;
    grid.replaceChildren();
-   const normalizeTitle=value=>String(value||'').toLocaleLowerCase('fa').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+   const normalizeTitle=value=>String(value||'').toLocaleLowerCase('fa').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
    const merged=allGames();
    const byTitle=new Map(merged.map(game=>[normalizeTitle(game.n),game]));
    let added=0,matched=0;
@@ -4271,7 +4273,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
     const key=normalizeTitle(title);if(!key)continue;
     const remotePlatforms=Array.isArray(remote.platforms)?remote.platforms:(remote.platform?[remote.platform]:[]);
     const platforms=[...new Set(remotePlatforms.map(x=>String(x||'').trim()).filter(Boolean))];
-    const image=typeof remote.image_url==='string'&&/^https:\\/\\//i.test(remote.image_url)?remote.image_url:'';
+    const image=safeLink(remote.image_url);
     const official=safeLink(remote.official_url),store=safeLink(remote.store_url);
     let local=byTitle.get(key);
     if(local){
