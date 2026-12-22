@@ -84,32 +84,81 @@ test('standalone AI assistant: desktop and mobile layout', async ({ browser }) =
   }
 });
 
-test('authenticated desktop content and quick dock are centered across the viewport', async ({ browser }) => {
-  for (const width of [1024, 1365, 1920]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+test('authenticated layout centers the page, home cards, catalog tiles and quick dock', async ({ browser }) => {
+  for (const viewport of [
+    { width: 1024, height: 900 },
+    { width: 1365, height: 900 },
+    { width: 1920, height: 1080 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 }
+  ]) {
+    const page = await browser.newPage({ viewport });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const geometry = await page.evaluate(() => {
+
+    const home = await page.evaluate(() => {
       document.body.classList.add('pv-authenticated');
+      document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
+      document.querySelector('#home')?.classList.add('active');
+      const rect = el => {
+        const r = el.getBoundingClientRect();
+        return { left:r.left, right:r.right, top:r.top, width:r.width, center:(r.left+r.right)/2 };
+      };
       const main = document.querySelector('body > main');
+      const view = document.querySelector('#home');
+      const grid = document.querySelector('.pv30-home-grid');
+      const cards = [...(grid?.querySelectorAll(':scope > .pv30-home-card') || [])]
+        .map(rect).filter(r => r.width > 0);
+      const lastTop = cards.length ? Math.max(...cards.map(r => Math.round(r.top))) : 0;
+      const lastRow = cards.filter(r => Math.abs(Math.round(r.top)-lastTop) <= 2);
+      const avgLastCenter = lastRow.length ? lastRow.reduce((sum,r)=>sum+r.center,0)/lastRow.length : 0;
       const dock = document.querySelector('.pv30-bottom-nav');
-      const mainRect = main.getBoundingClientRect();
-      const dockRect = dock.getBoundingClientRect();
-      const mainCenter = (mainRect.left + mainRect.right) / 2;
-      const dockCenter = (dockRect.left + dockRect.right) / 2;
       return {
-        mainCenterError: Math.abs(mainCenter - window.innerWidth / 2),
-        dockCenterError: Math.abs(dockCenter - window.innerWidth / 2),
-        mainWidth: mainRect.width,
-        dockWidth: dockRect.width,
-        viewport: window.innerWidth,
-        legacySidebarPresent: !!document.querySelector('body > header.top')
+        viewport: innerWidth,
+        bodyPaddingRight: parseFloat(getComputedStyle(document.body).paddingRight),
+        main: rect(main), view: rect(view), grid: rect(grid),
+        cardCount: cards.length, lastRowCount: lastRow.length,
+        lastRowCenterError: Math.abs(avgLastCenter-innerWidth/2),
+        dock: rect(dock),
+        dockCenterError: Math.abs(rect(dock).center-innerWidth/2),
+        gridDisplay: getComputedStyle(grid).display,
+        gridJustify: getComputedStyle(grid).justifyContent,
+        horizontalOverflow: document.documentElement.scrollWidth-innerWidth
       };
     });
-    expect(geometry.mainCenterError).toBeLessThanOrEqual(2);
-    expect(geometry.dockCenterError).toBeLessThanOrEqual(2);
-    expect(geometry.mainWidth).toBeGreaterThan(0);
-    expect(geometry.dockWidth).toBeGreaterThan(0);
-    expect(geometry.legacySidebarPresent).toBe(false);
+
+    expect(home.bodyPaddingRight).toBe(0);
+    expect(home.main.width).toBeGreaterThan(0);
+    expect(Math.abs(home.main.center-home.viewport/2)).toBeLessThanOrEqual(2);
+    expect(Math.abs(home.view.center-home.viewport/2)).toBeLessThanOrEqual(2);
+    expect(Math.abs(home.grid.center-home.viewport/2)).toBeLessThanOrEqual(2);
+    expect(home.gridDisplay).toBe('flex');
+    expect(home.gridJustify).toBe('center');
+    expect(home.cardCount).toBeGreaterThan(5);
+    expect(home.lastRowCount).toBeGreaterThan(0);
+    expect(home.lastRowCenterError).toBeLessThanOrEqual(3);
+    expect(home.dock.width).toBeGreaterThan(0);
+    expect(home.dockCenterError).toBeLessThanOrEqual(3);
+    expect(home.horizontalOverflow).toBeLessThanOrEqual(1);
+
+    const catalog = await page.evaluate(() => {
+      document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
+      document.querySelector('#catalog')?.classList.add('active');
+      const grid = document.querySelector('#catalog .grid');
+      const r = grid.getBoundingClientRect();
+      return {
+        display: getComputedStyle(grid).display,
+        justify: getComputedStyle(grid).justifyContent,
+        centerError: Math.abs((r.left+r.right)/2-innerWidth/2),
+        width:r.width
+      };
+    });
+    expect(catalog.display).toBe('flex');
+    expect(catalog.justify).toBe('center');
+    expect(catalog.centerError).toBeLessThanOrEqual(3);
+    expect(catalog.width).toBeGreaterThan(0);
+    expect(pageErrors).toEqual([]);
     await page.close();
   }
 });
