@@ -71,8 +71,8 @@ async function sendToTargets(title: string, body: string, key: string, targets: 
   if (error) throw new Error("broadcast_prepare_failed");
 
   const chats: (string|number)[] = Array.isArray(prepared?.telegram_chat_ids)?prepared.telegram_chat_ids:[];
-  const telegramSignature = "✦ ━━━━━━━━━━━━━ ✦\\n       PLAYVAULT GROUP\\n✦ ━━━━━━━━━━━━━ ✦";
-  const telegramText = title + "\\n\\n" + body + "\\n\\n" + telegramSignature + "\\n\\n🌐 " + SITE_URL;
+  const telegramSignature = "✦ ━━━━━━━━━━━━━ ✦\n       PLAYVAULT GROUP\n✦ ━━━━━━━━━━━━━ ✦";
+  const telegramText = title + "\n\n" + body + "\n\n" + telegramSignature + "\n\n🌐 " + SITE_URL;
   let privateSent=0,privateFailed=0,channelSent:boolean|null=null;
   const warnings:string[]=[];
 
