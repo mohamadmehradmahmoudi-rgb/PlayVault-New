@@ -2718,7 +2718,7 @@ async function pv21LoadCloudNotifications(){
   const {data:s,error:sessionError}=await pvSupabase.auth.getSession();if(sessionError)throw sessionError;
   if(!s?.session)return false;
   pv23SetupRealtime?.();
-  const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at,idempotency_key,hidden_at').eq('user_id',s.session.user.id).is('hidden_at',null).order('created_at',{ascending:false}).limit(50);
+  const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at,idempotency_key,hidden_at').eq('user_id',s.session.user.id).is('hidden_at',null).order('created_at',{ascending:false}).limit(1000);
   if(error)throw error;
   const serverNotificationIds=new Set((data||[]).map(x=>String(x.id)));
   let local=pv20Notifs().filter(item=>!item.cloudId||serverNotificationIds.has(String(item.cloudId)));
