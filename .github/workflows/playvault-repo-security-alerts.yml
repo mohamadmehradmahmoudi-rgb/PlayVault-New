@@ -131,7 +131,10 @@ jobs:
               --arg summary "$SUMMARY" \
               --argjson evidence "$FILES_JSON" \
               --arg reason "$REASON" \
-              '{event_key:$event_key,source:$source,title:$title,summary:$summary,evidence:{changed_files:$evidence,classification_reason:$reason}}' > security-alert.json
+              --arg actor "$ACTOR" \
+              --arg commit_url "$COMMIT_URL" \
+              --arg ref_name "$REF_NAME" \
+              '{event_key:$event_key,source:$source,title:$title,summary:$summary,evidence:{changed_files:$evidence,classification_reason:$reason,actor:$actor,commit_url:$commit_url,ref:$ref_name}}' > security-alert.json
 
             for attempt in 1 2 3; do
               code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" \
