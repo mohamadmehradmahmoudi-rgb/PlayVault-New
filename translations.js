@@ -155,10 +155,10 @@ function scan(root){
  if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(translateAttributes);
 }
 function setLanguage(code){
- if(!dictionaries[code])code='fa';current=code;
+ if(!dictionaries[code])code='fa';const previous=current;current=code;
  try{localStorage.setItem('pv_lang',code);}catch(_){}
  document.documentElement.lang=code;document.documentElement.dir=code==='fa'?'rtl':'ltr';
- scan(document.body);translateAttributes(document.documentElement);
+ if(code!=='fa'||previous!=='fa'){scan(document.body);translateAttributes(document.documentElement);}
  const selector=document.getElementById('pvLang');if(selector&&selector.value!==code)selector.value=code;
  document.dispatchEvent(new CustomEvent('pv:languagechange',{detail:{language:code}}));
 }
