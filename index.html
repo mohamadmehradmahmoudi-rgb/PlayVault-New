@@ -2565,6 +2565,7 @@ async function pv34AdminMfaVerify(){
 }
 async function pv23RefreshAdmin(){
  const status=document.getElementById('pv23AdminStatus'),tab=document.getElementById('adminTab'),sideAdmin=document.getElementById('pvSidebarAdmin');
+ if(status)status.textContent='';
  try{
   if(!pvSupabase)pvInit();
   if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');
