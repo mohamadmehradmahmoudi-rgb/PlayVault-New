@@ -30,7 +30,7 @@ jobs:
         run: |
           URL="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
           for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -q 'name="pv-build" content="pv-v30-centerfix-20261222-02"' /tmp/playvault.html; then
+            if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -q 'name="pv-build" content="pv-v30-centering-final-20261222-03"' /tmp/playvault.html; then
               echo "Published performance build marker is reachable."
               exit 0
             fi
