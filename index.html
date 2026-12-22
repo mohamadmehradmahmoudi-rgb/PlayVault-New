@@ -1653,6 +1653,269 @@ html.pv-page-suspended *,body.pv-page-suspended *{animation-play-state:paused!im
 .pv-emergency-owner-row{padding:12px;margin:10px 0;border:1px solid #7f1d1d;border-radius:12px;background:#210b0b}
 @media(max-width:600px){.pv-emergency-alert{padding:10px}.pv-emergency-main{margin:18px auto 0;padding:16px}.pv-emergency-float{max-width:130px;font-size:10px}}@media(prefers-reduced-motion:reduce){.pv-emergency-float{animation:none}}
 #pvEmergencyLock{background:#f3f3f3!important;color:#111!important;filter:grayscale(1)}#pvEmergencyLock .pv-lock-logo{filter:grayscale(1)}#pvTransitionOverlay{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(10,10,12,.92);color:#fff;backdrop-filter:blur(8px)}#pvTransitionOverlay[hidden]{display:none!important}.pv-transition-card{text-align:center;padding:24px}.pv-transition-dots{display:flex;justify-content:center;gap:10px;margin-bottom:16px}.pv-transition-dots i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pvDots 1s ease-in-out infinite}.pv-transition-dots i:nth-child(2){animation-delay:.16s}.pv-transition-dots i:nth-child(3){animation-delay:.32s}@keyframes pvDots{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-8px)}}</style>
+
+<style id="pv-v30-phase3-visual-refresh">
+:root{
+ --bg:#0b0b12;--panel:#14141e;--panel2:#1b1b28;--line:rgba(180,170,220,.16);
+ --text:#f4f2fb;--muted:#aaa6ba;--purple:#8b5cf6;--cyan:#23d5ab;--pink:#c084fc;
+ --pv30-border:rgba(180,170,220,.16);--pv25-accent:#8b5cf6;--pv25-glow:rgba(139,92,246,.22);
+ color-scheme:dark;
+}
+body:not(.light){
+ background:
+  radial-gradient(ellipse at 12% -8%,rgba(139,92,246,.17),transparent 34%),
+  radial-gradient(ellipse at 92% 18%,rgba(35,213,171,.08),transparent 30%),
+  #0b0b12!important;color:#f4f2fb!important;
+}
+body:not(.light) .top{
+ background:rgba(13,13,20,.88)!important;border-bottom:1px solid rgba(180,170,220,.16)!important;
+ box-shadow:0 10px 35px rgba(0,0,0,.2);backdrop-filter:blur(18px);
+}
+body:not(.light) .logo{background:linear-gradient(135deg,#8b5cf6,#23d5ab)!important;box-shadow:0 8px 24px rgba(139,92,246,.28)}
+body:not(.light) .brand small,body:not(.light) .muted{color:#aaa6ba!important}
+body:not(.light) nav a{color:#d5d0e2;transition:color .18s ease,background .18s ease}
+body:not(.light) nav a:hover,body:not(.light) nav a:focus-visible{color:#fff;background:rgba(139,92,246,.13);border-radius:10px}
+body:not(.light) .hero{
+ position:relative;isolation:isolate;border:1px solid rgba(180,170,220,.12);
+ border-radius:28px;margin:24px 5% 34px;padding:clamp(30px,5vw,68px);
+ background:linear-gradient(115deg,rgba(25,23,39,.96),rgba(16,24,31,.9));
+ box-shadow:0 22px 70px rgba(0,0,0,.24);
+}
+body:not(.light) .hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 82% 45%,rgba(139,92,246,.2),transparent 34%)}
+body:not(.light) .hero h1 span{background:linear-gradient(90deg,#c4b5fd,#5eead4);background-clip:text}
+body:not(.light) .eyebrow{color:#a78bfa}
+body:not(.light) .hero-art .orbit{border-color:rgba(196,181,253,.3)}
+body:not(.light) .floating{filter:drop-shadow(0 0 26px rgba(139,92,246,.35))}
+body:not(.light) .btn.primary{background:linear-gradient(110deg,#7c3aed,#6d5ce7 55%,#0f9f83)!important;box-shadow:0 9px 24px rgba(124,58,237,.22)}
+body:not(.light) .btn.ghost,body:not(.light) .mini,body:not(.light) .view-tab{
+ background:#1b1b28!important;color:#e9e5f4!important;border:1px solid rgba(180,170,220,.18)!important
+}
+body:not(.light) .btn.ghost:hover,body:not(.light) .mini:hover,body:not(.light) .view-tab:hover{border-color:rgba(167,139,250,.55)!important;background:#242236!important}
+body:not(.light) .stats,body:not(.light) .about,body:not(.light) .admin,
+body:not(.light) .panel,body:not(.light) .download-list{
+ background:linear-gradient(145deg,rgba(27,26,39,.97),rgba(18,19,29,.97))!important;
+ border:1px solid rgba(180,170,220,.15)!important;box-shadow:0 14px 38px rgba(0,0,0,.18)
+}
+body:not(.light) .stats strong{color:#c4b5fd}
+body:not(.light) .card,body:not(.light) .pv254-card{
+ background:linear-gradient(155deg,#1d1b2a,#13151f)!important;
+ border:1px solid rgba(180,170,220,.16)!important;border-radius:20px!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.2);overflow:hidden;
+}
+body:not(.light) .card:hover,body:not(.light) .pv254-card:hover{
+ border-color:rgba(167,139,250,.55)!important;box-shadow:0 18px 38px rgba(0,0,0,.3),0 0 0 1px rgba(139,92,246,.12);transform:translateY(-3px)
+}
+body:not(.light) .cover{background:linear-gradient(135deg,#29233e,#15302f)!important}
+body:not(.light) .card-body h3,body:not(.light) .section-head h2{color:#f4f2fb}
+body:not(.light) .tag,body:not(.light) .device-chip{
+ border-color:rgba(167,139,250,.25)!important;background:rgba(139,92,246,.1);color:#d8ccff!important
+}
+body:not(.light) .filters input,body:not(.light) .filters select,
+body:not(.light) input:not([type="checkbox"]):not([type="radio"]),
+body:not(.light) textarea,body:not(.light) select{
+ background:#10111a!important;color:#f4f2fb!important;border:1px solid rgba(180,170,220,.2)!important;border-radius:12px
+}
+body:not(.light) input:focus-visible,body:not(.light) textarea:focus-visible,body:not(.light) select:focus-visible,
+body:not(.light) button:focus-visible,body:not(.light) a:focus-visible{
+ outline:2px solid #a78bfa!important;outline-offset:2px
+}
+body:not(.light) #pv22CommunityMessages,body:not(.light) #pv22DmMessages{
+ background:rgba(10,11,18,.72)!important;border:1px solid rgba(180,170,220,.14)!important;border-radius:18px
+}
+body:not(.light) #community .panel,body:not(.light) #dm .panel{
+ background:linear-gradient(145deg,#191827,#121720)!important;border-color:rgba(180,170,220,.16)!important
+}
+body:not(.light) .pv23-chat-head{border-bottom:1px solid rgba(180,170,220,.14)}
+body:not(.light) .pv23-inbox button,body:not(.light) .pv23-user-result{
+ background:#211f30!important;border-color:rgba(180,170,220,.16)!important;color:#eee9fb!important
+}
+body:not(.light) #profileContent .panel,body:not(.light) .profile-layout>.panel{
+ background:linear-gradient(145deg,#1c1a2a,#131720)!important;border-color:rgba(180,170,220,.16)!important
+}
+body:not(.light) .pv242-account-hero{background:linear-gradient(120deg,rgba(139,92,246,.16),rgba(35,213,171,.08))!important;border:1px solid rgba(180,170,220,.16)!important;border-radius:22px}
+body:not(.light) .pv242-account-stats>div,body:not(.light) .pv2552-metric{
+ background:rgba(255,255,255,.035)!important;border:1px solid rgba(180,170,220,.13)!important;border-radius:14px
+}
+body:not(.light) footer{color:#9d98ad;border-color:rgba(180,170,220,.14)}
+body.light{
+ --bg:#f5f4fa;--panel:#fff;--panel2:#f0eef7;--line:#e4e0ed;
+ --text:#201b2c;--muted:#655f72;--purple:#6d28d9;--cyan:#0f9f83;--pink:#9333ea;color-scheme:light
+}
+body.light .top{background:rgba(255,255,255,.9)!important;border-bottom:1px solid #e5e0ee!important}
+body.light .hero{background:linear-gradient(120deg,#fff,#f0edfa)!important;border:1px solid #e5e0ee;border-radius:26px;box-shadow:0 14px 40px rgba(45,30,75,.08)}
+body.light .panel,body.light .stats,body.light .about,body.light .download-list,body.light .card{
+ background:#fff!important;border-color:#e5e0ee!important;box-shadow:0 8px 24px rgba(45,30,75,.06)
+}
+body.light .btn.primary{background:linear-gradient(110deg,#6d28d9,#0f9f83)!important;color:#fff!important}
+body.light .btn.ghost,body.light .mini,body.light .view-tab{background:#f5f2fa!important;color:#352b48!important;border:1px solid #e1d9ee!important}
+body.light .filters input,body.light .filters select,body.light input:not([type="checkbox"]):not([type="radio"]),body.light textarea,body.light select{
+ background:#fff!important;color:#201b2c!important;border-color:#ded8e9!important
+}
+#catalog .section-head,#community .section-head,#dm .section-head,#profile .section-head{margin-bottom:18px}
+#catalog .filters{gap:12px}
+#games .card,#games .pv254-card{content-visibility:auto}
+@media(min-width:801px){
+ body:not(.light) .hero{min-height:350px}
+ #dm .pv23-dm-layout{gap:18px}
+ #dm .pv23-chat-messages{min-height:320px}
+}
+@media(max-width:800px){
+ body:not(.light) .hero{margin:14px 4% 24px;padding:28px 22px;border-radius:22px}
+ #catalog .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+ #community .panel,#dm .panel,#profile .panel{border-radius:16px!important}
+}
+@media(max-width:600px){
+ body:not(.light) .hero{padding:24px 18px;gap:12px}
+ body:not(.light) .hero h1{font-size:clamp(32px,9vw,42px)}
+ body:not(.light) .hero-art{max-height:180px}
+ #catalog .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #catalog .card .cover,#catalog .pv254-card .cover{height:125px!important}
+ #catalog .card-body{padding:11px!important;gap:5px}
+ #catalog .card-body h3{font-size:14px;line-height:1.5}
+ #catalog .card-actions{gap:6px;flex-wrap:wrap}
+ #catalog .card-actions button{min-height:40px;padding:8px 6px;font-size:11px}
+ #community .panel,#dm .panel{padding:12px!important}
+ #dm .pv23-dm-layout{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ #dm .pv23-inbox{max-height:220px;overflow:auto}
+ #dm .pv23-chat-messages{max-height:48vh!important;min-height:180px}
+ #profileContent .profile-layout{grid-template-columns:minmax(0,1fr)!important}
+ #profileContent .pv242-account-hero{padding:16px!important}
+ #profileContent .pv242-account-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body:not(.light) .stats{margin:0 4% 22px;padding:14px}
+}
+@media(max-width:360px){
+ #catalog .grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<!-- PlayVault V30 · Phase 3 visual refresh: home, catalog cards, profile, chat and mobile -->
+<style id="pv-v30-phase3-visual">
+:root{
+ --bg:#0b0d14;--panel:#141824;--panel2:#1b2130;--line:rgba(170,183,210,.16);
+ --text:#f4f6fb;--muted:#a6afc2;--purple:#8b5cf6;--cyan:#23d5ab;--pink:#ec4899;
+ --pv-glow:0 16px 42px rgba(0,0,0,.28);
+}
+body:not(.light){background:radial-gradient(ellipse at 78% -8%,rgba(139,92,246,.14),transparent 36%),radial-gradient(ellipse at 4% 28%,rgba(35,213,171,.06),transparent 30%),var(--bg);color:var(--text)}
+body:not(.light) .top{background:rgba(12,15,24,.88);border-color:var(--line);backdrop-filter:blur(18px)}
+body:not(.light) .logo{background:linear-gradient(135deg,var(--purple),var(--cyan));color:#fff;box-shadow:0 8px 24px rgba(139,92,246,.25)}
+body:not(.light) nav{color:#d9deeb}
+body:not(.light) nav a:hover{color:var(--cyan)}
+body:not(.light) .hero{position:relative;isolation:isolate;margin:22px 5% 28px;padding:clamp(30px,5vw,64px);min-height:340px;border:1px solid var(--line);border-radius:30px;background:radial-gradient(ellipse at 80% 20%,rgba(139,92,246,.20),transparent 38%),linear-gradient(125deg,#171b2a,#101722 68%,#10221f);box-shadow:var(--pv-glow)}
+body:not(.light) .hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.025),transparent 70%)}
+body:not(.light) .hero h1 span{background:linear-gradient(90deg,#c4b5fd,var(--cyan));background-clip:text}
+body:not(.light) .hero p{color:#c1c9d8}
+body:not(.light) .eyebrow{color:var(--cyan)}
+body:not(.light) .orbit{border-color:rgba(167,139,250,.35)}
+body:not(.light) .o2{border-color:rgba(35,213,171,.24)}
+body:not(.light) .floating{filter:drop-shadow(0 10px 24px rgba(139,92,246,.35))}
+body:not(.light) .art-label{color:#c4b5fd}
+body:not(.light) .stats{margin-left:5%;margin-right:5%;background:linear-gradient(120deg,rgba(139,92,246,.10),rgba(35,213,171,.06));border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+body:not(.light) .stats strong{color:#fff}
+body:not(.light) .stats span,body:not(.light) .muted{color:var(--muted)}
+body:not(.light) .panel,body:not(.light) .download-list,body:not(.light) .about,body:not(.light) .admin{
+ background:linear-gradient(145deg,rgba(25,31,46,.96),rgba(17,22,33,.98));border-color:var(--line);box-shadow:0 10px 28px rgba(0,0,0,.12)
+}
+body:not(.light) .filters input,body:not(.light) .filters select,body:not(.light) input:not([type=checkbox]):not([type=radio]),body:not(.light) textarea,body:not(.light) select{
+ background:#101522;color:var(--text);border-color:var(--line)
+}
+body:not(.light) input::placeholder,body:not(.light) textarea::placeholder{color:#788399}
+body:not(.light) .btn.primary{background:linear-gradient(110deg,#7651df,#5b45b8);box-shadow:0 8px 22px rgba(117,81,223,.22)}
+body:not(.light) .btn.ghost,body:not(.light) .mini,body:not(.light) .view-tab{background:#1a2030;color:#e8ecf5;border-color:var(--line)}
+body:not(.light) .view-tab.active{background:linear-gradient(110deg,#6548bd,#237f78);color:#fff}
+body:not(.light) .pv254-card,body:not(.light) .card{
+ background:linear-gradient(155deg,#1b2130,#121722 78%)!important;border-color:var(--line)!important;box-shadow:0 8px 26px rgba(0,0,0,.20)
+}
+body:not(.light) .pv254-card:hover,body:not(.light) .card:hover{border-color:rgba(139,92,246,.48)!important;box-shadow:0 18px 40px rgba(0,0,0,.30),0 0 0 1px rgba(139,92,246,.12);transform:translateY(-4px)}
+body:not(.light) .pv254-cover,body:not(.light) .card .cover{background:linear-gradient(135deg,#242a3b,#151b28)}
+body:not(.light) .pv254-card .tag,body:not(.light) .card .tag{border-color:rgba(139,92,246,.25);background:rgba(139,92,246,.10);color:#d9d0ff}
+body:not(.light) .rating{color:#fbbf24}
+body:not(.light) #catalog .section-head,body:not(.light) #profile .section-head,body:not(.light) #community .section-head,body:not(.light) #dm .section-head{margin-bottom:18px}
+body:not(.light) #catalog .filters{padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(20,26,39,.7)}
+body:not(.light) #profileContent{border-radius:20px}
+body:not(.light) .pv242-account-hero{background:radial-gradient(ellipse at 10% 20%,rgba(139,92,246,.22),transparent 42%),linear-gradient(125deg,#1b2030,#111b24)!important;border-color:var(--line)!important}
+body:not(.light) .pv242-account-stats>div,body:not(.light) .pv2552-metric{background:rgba(255,255,255,.035)!important;border-color:var(--line)!important}
+body:not(.light) .pv23-dm-layout>.panel{border-radius:20px}
+body:not(.light) .pv23-chat-head{padding-bottom:12px;border-bottom:1px solid var(--line)}
+body:not(.light) .pv23-inbox button,body:not(.light) .pv23-user-result{background:#1b2231!important;border-color:var(--line)!important;color:var(--text)!important}
+body:not(.light) .pv23-inbox button.active{border-color:var(--purple)!important;background:rgba(139,92,246,.14)!important}
+body:not(.light) .pv23-chat-messages{padding:12px;border-radius:16px;background:rgba(8,12,20,.45)}
+body:not(.light) .pv23-message{border-color:var(--line);background:#20283a;color:#f3f5fa}
+body:not(.light) .pv23-message.mine{background:linear-gradient(135deg,#6045b5,#3c568d);border-color:rgba(196,181,253,.28)}
+body:not(.light) #pv22CommunityMessages{padding:12px;border-radius:14px;background:rgba(8,12,20,.35)}
+body:not(.light) footer{border-color:var(--line);color:#8f9ab0}
+body.light{
+ --bg:#f3f5fa;--panel:#fff;--panel2:#f7f8fc;--line:rgba(33,43,67,.14);
+ --text:#182033;--muted:#626d82;--purple:#7048cf;--cyan:#087e70;--pink:#c33e85;
+ background:radial-gradient(ellipse at 80% -8%,rgba(112,72,207,.09),transparent 36%),var(--bg);color:var(--text)
+}
+body.light .top{background:rgba(255,255,255,.9);border-color:var(--line)}
+body.light .hero{margin:22px 5% 28px;padding:clamp(30px,5vw,64px);border:1px solid var(--line);border-radius:30px;background:radial-gradient(ellipse at 80% 20%,rgba(112,72,207,.13),transparent 38%),linear-gradient(125deg,#fff,#f0f3fb 68%,#eaf6f3);box-shadow:0 14px 36px rgba(30,40,70,.08)}
+body.light .hero p{color:#536078}
+body.light .hero h1 span{background:linear-gradient(90deg,#7048cf,#087e70);background-clip:text}
+body.light .stats{background:linear-gradient(120deg,#fff,#eef5f5);border-color:var(--line)}
+body.light .panel,body.light .download-list,body.light .about,body.light .admin{background:#fff;border-color:var(--line);box-shadow:0 8px 24px rgba(30,40,70,.05)}
+body.light .filters input,body.light .filters select,body.light input:not([type=checkbox]):not([type=radio]),body.light textarea,body.light select{background:#fff;color:var(--text);border-color:var(--line)}
+body.light .card,body.light .pv254-card{background:linear-gradient(155deg,#fff,#f7f8fc)!important;border-color:var(--line)!important}
+body.light .btn.ghost,body.light .mini,body.light .view-tab{background:#f2f3f9;color:#273047;border-color:var(--line)}
+body.light .pv23-message{background:#f1f3f9;color:#202b42;border-color:var(--line)}
+body.light .pv23-message.mine{background:linear-gradient(135deg,#e7defb,#dcefeb);border-color:rgba(112,72,207,.22)}
+body.light .pv23-inbox button,body.light .pv23-user-result{background:#f7f8fc;color:#202b42;border-color:var(--line)}
+#catalog .pv-server-catalog{border-radius:20px}
+#catalog .grid{align-items:stretch}
+#catalog .card,#catalog .pv254-card{min-width:0}
+#profile .panel,#community .panel,#dm .panel{min-width:0}
+#profileContent img{max-width:100%;height:auto}
+#dm .pv23-chat-messages{min-height:280px;max-height:min(56vh,520px)!important;overflow:auto;overscroll-behavior:contain}
+#community #pv22CommunityMessages{max-height:min(56vh,520px)!important;overflow:auto;overscroll-behavior:contain}
+@media(max-width:800px){
+ body:not(.pv-authenticated) main{padding-left:3%;padding-right:3%}
+ body .top{gap:10px;padding:11px 4%}
+ body .top nav{gap:12px}
+ body .hero{margin:14px 3% 20px;min-height:0}
+ body .stats{margin:0 3% 22px;padding:16px}
+ body main{padding-left:3%;padding-right:3%}
+ .pv23-dm-layout{grid-template-columns:1fr}
+ .pv23-inbox{max-height:210px}
+ #dm .pv23-chat-messages{max-height:48vh!important;min-height:220px}
+ #community #pv22CommunityMessages{max-height:48vh!important}
+}
+@media(max-width:600px){
+ body .hero{padding:22px 17px;border-radius:20px;gap:10px}
+ body .hero h1{font-size:clamp(32px,9vw,42px)}
+ body .hero-art{height:150px;max-height:150px}
+ body .floating{font-size:76px}
+ body .o1{width:230px;height:95px}
+ body .o2{width:175px;height:145px}
+ body .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ body .stats strong{font-size:16px}
+ body .stats span{font-size:10px}
+ #catalog .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #catalog .filters input{grid-column:1/-1}
+ #catalog .filters>*{min-width:0;width:100%}
+ #catalog .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #catalog .card .cover,#catalog .pv254-card .pv254-cover{height:118px!important}
+ #catalog .card-body{padding:10px!important;gap:5px}
+ #catalog .card-body h3{font-size:13px;line-height:1.5;min-height:0}
+ #catalog .card-actions{gap:5px;flex-wrap:wrap}
+ #catalog .card-actions button{min-height:40px;padding:7px 5px;font-size:10px}
+ #catalog .tag{font-size:10px;padding:3px 7px}
+ #profile .card-actions{flex-wrap:wrap}
+ #profile .card-actions button{min-width:0;min-height:42px}
+ #dm .pv23-chat-head{align-items:flex-start;flex-direction:column}
+ #dm .pv23-chat-head>div{display:flex;gap:6px;flex-wrap:wrap}
+ #dm .pv23-message{max-width:94%;font-size:13px}
+ #dm textarea,#community textarea{font-size:16px}
+ #profile .panel,#community .panel,#dm .panel{padding:13px}
+ body .section-head{align-items:flex-start;gap:10px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+ body .card,body .pv254-card,body .btn,body .mini,body .view-tab{transition:none!important}
+ body .card:hover,body .pv254-card:hover{transform:none!important}
+}
+</style>
 </head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 <header class="top"><div class="brand"><img class="logo" src="data:image/webp;base64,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" alt="نشان PlayVault" width="48" height="48" decoding="async"><div><b>PlayVault</b><small>دنیای کشف بازی</small></div></div><button id="pvSidebarToggle" class="mini pv-sidebar-toggle" type="button" aria-label="جمع یا باز کردن منو" aria-expanded="true" onclick="pvToggleSidebar()">☰</button><nav class="pv-nav" id="pvSidebarNav"><a aria-label="لاگین" href="#login" onclick="showView('login')"><span>🔐</span><b>لاگین</b></a><a aria-label="کتابخانه" href="#catalog" onclick="showView('catalog')"><span>🎮</span><b>کتابخانه</b></a><a aria-label="حساب من" href="#profile" onclick="showView('profile')"><span>👤</span><b>حساب من</b></a><a aria-label="PlayVault Plus" href="#plus" onclick="showView('plus')"><span>✦</span><b>PlayVault Plus</b></a><a aria-label="اعلان‌ها" href="#notifications" onclick="showView('notifications')"><span>🔔</span><b>اعلان‌ها</b></a><a aria-label="انجمن" href="#community" onclick="showView('community')"><span>🌐</span><b>انجمن</b></a><a aria-label="بازخورد و پیشنهادات" href="#feedback" onclick="showView('feedback')"><span>💡</span><b>بازخورد و پیشنهادات</b></a><a aria-label="بات تحلیل متن" href="#moderationBot" onclick="showView('moderationBot')"><span>🤖</span><b>بات تحلیل متن</b></a><a aria-label="پیام خصوصی" href="#dm" onclick="showView('dm')"><span>✉️</span><b>پیام خصوصی</b></a><a href="#pv23Admin" id="pvSidebarAdmin" class="hidden" onclick="showView('pv23Admin')"><span>🛡️</span><b>مدیریت</b></a><a aria-label="درباره" href="#about" onclick="showView('about')"><span>ℹ️</span><b>درباره</b></a><a aria-label="مرکز امکانات" href="#pv29Features" onclick="showView('pv29Features')"><span>✨</span><b>امکانات جدید</b></a></nav><div class="pv-language"><label for="pvLang">🌐 زبان</label><select id="pvLang" aria-label="Select language"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option></select></div><div class="pv-bell-wrap"><button id="pvBell" class="pv-bell" type="button" aria-label="اعلان‌ها" onclick="pv21ToggleBell()">🔔<span id="pvBellCount" class="pv-bell-count"></span></button><div id="pvBellPanel" class="pv-bell-panel hidden"><div class="pv-bell-head"><b>اعلان‌ها</b><button class="mini" onclick="showView('notifications');pv21ToggleBell(false)">مشاهده همه</button></div><div id="pvBellPreview"></div></div></div><div id="userbar"></div></header>
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
