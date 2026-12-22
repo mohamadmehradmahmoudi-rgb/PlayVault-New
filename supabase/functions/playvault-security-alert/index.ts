@@ -76,8 +76,8 @@ Deno.serve(async (req: Request) => {
 
   const eventKey = typeof payload?.event_key === "string" ? payload.event_key.trim() : "";
   const source = typeof payload?.source === "string" ? payload.source.trim().slice(0, 80) : "database-security-event";
-  const title = typeof payload?.title === "string" ? payload.title.trim().slice(0, 140) : "";
-  const summary = typeof payload?.summary === "string" ? payload.summary.trim().slice(0, 1200) : "";
+  let title = typeof payload?.title === "string" ? payload.title.trim().slice(0, 140) : "";
+  let summary = typeof payload?.summary === "string" ? payload.summary.trim().slice(0, 1200) : "";
   const targetUserId = typeof payload?.target_user_id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.target_user_id)
     ? payload.target_user_id : null;
   const targetRole = ["owner", "admin"].includes(String(payload?.target_role ?? "").toLowerCase())
@@ -85,8 +85,51 @@ Deno.serve(async (req: Request) => {
   const riskScore = Number.isInteger(payload?.risk_score) && payload.risk_score >= 0 && payload.risk_score <= 100 ? payload.risk_score : null;
   const confidenceScore = Number.isInteger(payload?.confidence_score) && payload.confidence_score >= 0 && payload.confidence_score <= 100 ? payload.confidence_score : null;
   const evidence = payload?.evidence && typeof payload.evidence === "object" && !Array.isArray(payload.evidence)
-    ? Object.fromEntries(Object.entries(payload.evidence).slice(0, 20).map(([k,v]) => [String(k).slice(0,80), String(v).slice(0,500)]))
+    ? Object.fromEntries(Object.entries(payload.evidence).slice(0, 20).map(([k,v]) => [
+        String(k).slice(0,80),
+        Array.isArray(v) ? v.slice(0,12).map(x => String(x).slice(0,180)).join(", ") : String(v).slice(0,500)
+      ]))
     : {};
+
+  // Turn automation jargon into a short explanation that an owner or admin can act on.
+  if (source === "github-sensitive-repository-change") {
+    const reason = String(evidence.classification_reason ?? "");
+    const files = String(evidence.changed_files ?? "");
+    const actor = String(evidence.actor ?? "");
+    const commitUrl = String(evidence.commit_url ?? "");
+    let reasonFa = "یکی از بخش‌های مهم و حساس پروژه تغییر کرده است.";
+    if (/authentication|authorization|session|input-security/i.test(reason)) {
+      reasonFa = "کد مربوط به ورود، تأیید هویت یا کنترل دسترسی تغییر کرده است.";
+    } else if (/Database migration|SQL access-control/i.test(reason)) {
+      reasonFa = "قوانین ذخیره‌سازی اطلاعات یا سطح دسترسی به داده‌ها تغییر کرده است.";
+    } else if (/GitHub Actions|security configuration/i.test(reason)) {
+      reasonFa = "تنظیمات اجرای خودکار و محافظت از مخزن تغییر کرده است.";
+    } else if (/Dependency manifest/i.test(reason)) {
+      reasonFa = "فهرست کتابخانه‌ها و وابستگی‌های پروژه تغییر کرده است.";
+    } else if (/Security policy/i.test(reason)) {
+      reasonFa = "قوانین و دستورالعمل‌های امنیتی پروژه تغییر کرده است.";
+    }
+    title = "🔐 تغییر مهمی در بخش حساس PlayVault ثبت شد";
+    summary = [
+      "چه اتفاقی افتاده؟ در مخزن اصلی PlayVault یک تغییر مهم ثبت شده است.",
+      "دلیل اعلام: " + reasonFa,
+      "این پیام به معنی حمله یا نفوذ نیست؛ فقط می‌گوید تغییری انجام شده که باید قابل‌پیگیری باشد.",
+      "چه کاری لازم است؟ اگر این تغییر را خودتان انجام داده‌اید، نتیجهٔ آزمون‌های خودکار را بررسی کنید. اگر آن را نمی‌شناسید، جزئیات تغییر را بازبینی کنید.",
+      files ? "فایل‌های مرتبط: " + files : "",
+      actor ? "ثبت‌کنندهٔ تغییر: " + actor : "",
+      commitUrl ? "مشاهدهٔ جزئیات تغییر: " + commitUrl : ""
+    ].filter(Boolean).join("\n\n").slice(0,1200);
+  } else if (source === "github-actions-failure") {
+    const workflowName = String(evidence.workflow_name ?? "یکی از بررسی‌های خودکار PlayVault");
+    const runUrl = String(evidence.run_url ?? "");
+    title = "⚠️ یکی از بررسی‌های خودکار PlayVault کامل نشد";
+    summary = [
+      "چه اتفاقی افتاده؟ بررسی خودکار «" + workflowName + "» با موفقیت تمام نشده است.",
+      "این یعنی چه؟ فقط یعنی آن بررسی نتوانسته کارش را کامل کند؛ به‌تنهایی نشانهٔ حمله یا خراب‌شدن سایت نیست.",
+      "چه کاری لازم است؟ گزارش اجرا را باز کنید و اولین مرحلهٔ ناموفق را بررسی کنید. تا روشن‌شدن علت، انتشار یا ارسال مشابه را دوباره اجرا نکنید.",
+      runUrl ? "گزارش کامل: " + runUrl : ""
+    ].filter(Boolean).join("\n\n").slice(0,1200);
+  }
 
   if (!/^[A-Za-z0-9._:-]{12,150}$/.test(eventKey) || !title || !summary) {
     return reply({ ok: false, error: "invalid_security_event" }, 400);
