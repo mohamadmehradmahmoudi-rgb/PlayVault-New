@@ -5653,7 +5653,7 @@ window.pv23OpenConversation=async function(uid){
  opening=targetId;
  try{
   if(!validUid(targetId))throw Error('شناسهٔ گفت‌وگو معتبر نیست.');
-  if(!window.pvSupabase)throw Error('اتصال پیام خصوصی آماده نیست؛ صفحه را تازه‌سازی کن.');
+  if(typeof pvSupabase==='undefined'||!pvSupabase)throw Error('اتصال پیام خصوصی آماده نیست؛ صفحه را تازه‌سازی کن.');
   const user=await pv22Auth();
   if(!user)throw Error('نشست ورود منقضی شده است؛ دوباره وارد شو.');
   if(user.id===targetId)throw Error('نمی‌توانی با حساب خودت گفت‌وگو باز کنی.');
