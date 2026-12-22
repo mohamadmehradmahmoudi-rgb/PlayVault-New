@@ -4927,4 +4927,23 @@ body.light .pv242-membership{background:#E5F7F1!important;color:#087E68!importan
   body:not(.light) .pv254-card,
   body:not(.light) .pv242-shortcut{transition:none!important}
 }
+
+/* V30 auth CLS guard: reserve every brand row before web fonts settle. */
+#login .pv-login-brand{
+ display:grid!important;
+ grid-template-rows:74px 26px 115px 140px auto!important;
+ row-gap:16px!important;
+ align-content:start!important;
+}
+#login .pv-login-brand>.mark{width:74px;height:74px;margin:0!important}
+#login .pv-login-brand>.pv-login-tag{height:26px;min-height:26px;margin:0!important;align-self:start}
+#login .pv-login-brand>h1{height:115px!important;min-height:115px!important;margin:0!important;overflow:hidden}
+#login .pv-login-brand>p:first-of-type{height:140px!important;min-height:140px!important;margin:0!important;overflow:visible!important;contain:none!important}
+#login .pv-login-brand>p:last-of-type{height:auto!important;min-height:0!important;margin:0!important}
+@media(max-width:760px){
+ #login .pv-login-brand{grid-template-rows:58px 26px 92px 140px auto!important;row-gap:12px!important;padding:8px!important}
+ #login .pv-login-brand>.mark{width:58px!important;height:58px!important;margin:0!important}
+ #login .pv-login-brand>h1{height:92px!important;min-height:92px!important}
+}
+
 </style></body></html>
