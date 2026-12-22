@@ -5690,8 +5690,10 @@ window.pv23OpenConversation=async function(uid){
    if(block){block.textContent='وضعیت مسدودسازی نامشخص';block.disabled=true;}
   }
   if(typeof pv23SetDmComposerLocked==='function')pv23SetDmComposerLocked(locked,lockReason);
+  const messageBox=byId('pv22DmMessages');if(messageBox)messageBox.replaceChildren();
   await pv22LoadDm(false);
   const loaded=byId('pv22DmMessages');
+  if(status?.textContent?.startsWith('گفتگو بارگذاری نشد:'))throw Error(status.textContent.replace('گفتگو بارگذاری نشد:','').trim());
   if(!loaded||!loaded.children.length)throw Error('گفت‌وگو باز شد اما پیام‌ها نمایش داده نشدند؛ وضعیت بارگذاری را بررسی کن.');
   if(typeof pv23SetupDmTyping==='function')await pv23SetupDmTyping(targetId);
  }catch(error){
