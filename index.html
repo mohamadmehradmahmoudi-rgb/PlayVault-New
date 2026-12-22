@@ -2315,6 +2315,65 @@ body{animation:none!important;background-position:center!important;background-si
 }
 .pv30-bottom-nav .pv61-dock-item[hidden]{display:none!important}
 .pv23-message.pv-dm-jump-focus{outline:2px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+</style><style id="pv30-center-all-containers">
+/* Center the desktop content canvas inside the space left by the fixed sidebar. */
+@media(min-width:851px){
+ body>main{
+  width:100%!important;max-width:1600px!important;
+  margin-inline:auto!important;margin-top:0!important;margin-bottom:0!important;
+  box-sizing:border-box!important;
+ }
+ body.pv233-sidebar-collapsed>main{width:100%!important;max-width:1700px!important;margin-inline:auto!important}
+ body>main>.view-pane.active{
+  width:100%!important;max-width:100%!important;
+  margin-inline:auto!important;box-sizing:border-box!important;
+ }
+}
+/* Keep every content group and visible card centered in its own parent. */
+body>main>.view-pane.active,
+body>main>.view-pane.active>section,
+body>main>.view-pane.active>.admin,
+body>main>.view-pane.active>.about{
+ margin-inline:auto!important;
+}
+body>main .grid,
+body>main .admin-grid,
+body>main .pv23-admin-grid,
+body>main .pv24-plans,
+body>main .pv24-columns,
+body>main .pv29-grid,
+body>main .pv29-split{
+ justify-items:stretch!important;
+ margin-inline:auto!important;
+ width:100%!important;
+}
+body>main .panel,
+body>main .card,
+body>main .about,
+body>main .download-list,
+body>main .pv24-plan,
+body>main .pv24-admin-order,
+body>main .pv29-tile,
+body>main .pv29-panel,
+body>main .pv242-account-hero,
+body>main .pv24-hero,
+body>main .pv24-payment-panel,
+body>main .pv24-feature-panel{
+ margin-inline:auto!important;
+ box-sizing:border-box!important;
+}
+body>main .pv24-heading,
+body>main .pv24-order-head,
+body>main .section-head{
+ width:100%!important;margin-inline:auto!important;
+}
+@media(max-width:850px){
+ body>main{width:100%!important;max-width:100%!important;margin-inline:auto!important}
+ body>main .grid,body>main .admin-grid,body>main .pv23-admin-grid,
+ body>main .pv24-plans,body>main .pv24-columns,body>main .pv29-grid,body>main .pv29-split{
+  width:100%!important;margin-inline:auto!important;
+ }
+}
 </style></head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
