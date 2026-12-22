@@ -166,7 +166,7 @@ header,aside,.chat,.chat-top,.composer-wrap,.composer,.panel,.welcome-orb,.bubbl
 .primary,.send{background:#fff!important;color:#000!important;border-color:#fff!important}
 .stop{background:#444!important;color:#fff!important}
 #providerNotice strong{color:#fff!important}
-</style></head>
+</style>\n<style id="pv-playvault-group-signature-style">.pv-group-signature{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:10px 0 0;padding:5px 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:linear-gradient(110deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:var(--muted,#a3a3a3);font-size:10px;font-weight:800;letter-spacing:1.15px;direction:ltr;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.pv-group-signature:before{content:"✦";font-size:10px;color:#fff;opacity:.85}</style>\n</head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
 <div id="sidebarScrim" aria-hidden="true"></div>
 <header>
@@ -255,6 +255,7 @@ async function ensureSession(){
 function renderMessage(item,index){
  const wrap=document.createElement("article");wrap.className="message "+(item.role==="user"?"user":"assistant");
  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=String(item.content||"");wrap.appendChild(bubble);
+ if(item.role==="assistant"){const signature=document.createElement("div");signature.className="pv-group-signature";signature.textContent="PlayVault Group";signature.setAttribute("aria-label","Published by PlayVault Group");wrap.appendChild(signature);}
  if(item.role==="assistant"&&index===history.length-1&&lastSources.length){
   const links=document.createElement("div");links.className="sources";
   lastSources.forEach(s=>{const href=safeUrl(s.url);if(!href)return;const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||"منبع وب";links.appendChild(a);});
