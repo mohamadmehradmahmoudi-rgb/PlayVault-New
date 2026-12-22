@@ -13,6 +13,7 @@ on:
       - "**/package-lock.json"
       - "index.html"
       - "SECURITY-OPERATIONS.md"
+      - "SECURITY.md"
   workflow_dispatch:
 
 permissions:
@@ -24,11 +25,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  alert-admins:
+  classify-and-alert:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Notify PlayVault security system with safe GitHub fallback
+      - name: Checkout commit history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Classify security-sensitive changes and notify admins
         shell: bash
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
@@ -39,22 +46,92 @@ jobs:
           ACTOR: ${{ github.actor }}
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref }}
+          EVENT_BEFORE: ${{ github.event.before }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          ISSUE_TITLE="Security alert delivery needs attention"
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            REASON="Manual security-alert workflow test"
+            FILES_JSON='[]'
+          else
+            BASE_SHA="$EVENT_BEFORE"
+            if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+              BASE_SHA="$(git rev-parse "$COMMIT_SHA^" 2>/dev/null || true)"
+            fi
+
+            if [[ -z "$BASE_SHA" ]]; then
+              mapfile -d '' -t CHANGED_FILES < <(git diff-tree --no-commit-id --name-only -r -z "$COMMIT_SHA")
+            else
+              mapfile -d '' -t CHANGED_FILES < <(git diff --name-only -z "$BASE_SHA" "$COMMIT_SHA")
+            fi
+
+            SECURITY_FILES=()
+            REASONS=()
+            for file in "${CHANGED_FILES[@]}"; do
+              case "$file" in
+                .github/*)
+                  SECURITY_FILES+=("$file")
+                  REASONS+=("GitHub Actions/security configuration changed")
+                  continue
+                  ;;
+                supabase/migrations/*.sql|supabase/functions/*)
+                  SECURITY_FILES+=("$file")
+                  REASONS+=("Database migration or Supabase Edge Function changed")
+                  continue
+                  ;;
+                SECURITY.md|SECURITY-OPERATIONS.md|**/*.sql)
+                  SECURITY_FILES+=("$file")
+                  REASONS+=("Security policy or SQL access-control code changed")
+                  continue
+                  ;;
+                package.json|package-lock.json|**/package.json|**/package-lock.json)
+                  SECURITY_FILES+=("$file")
+                  REASONS+=("Dependency manifest or lockfile changed")
+                  continue
+                  ;;
+              esac
+
+              case "$file" in
+                index.html|*.js|*.ts)
+                  if [[ -z "$BASE_SHA" ]]; then
+                    PATCH="$(git show --format= --unified=0 "$COMMIT_SHA" -- "$file" || true)"
+                  else
+                    PATCH="$(git diff --unified=0 "$BASE_SHA" "$COMMIT_SHA" -- "$file" || true)"
+                  fi
+                  CHANGED_LINES="$(printf '%s\n' "$PATCH" | grep -E '^[+-]' | grep -vE '^(---|\+\+\+)' || true)"
+                  if printf '%s\n' "$CHANGED_LINES" | grep -Eiq 'verifyOtp|signInWithOtp|signInWithPassword|signInWithOAuth|signInWithIdToken|setSession|refreshSession|auth\.(admin|sign|verify|update|set|refresh)|aal[0-9]|\bmfa\b|\bjwt\b|authorization|access[_ -]?token|refresh[_ -]?token|service[_ -]?role|secret[_ -]?key|SECURITY DEFINER|search_path|create policy|drop policy|alter policy|enable row level security|disable row level security|grant execute|revoke execute|is_admin|is_owner|role[[:space:]]*===?|permission|rate.?limit|sanitize|innerHTML|cors|csrf'; then
+                    SECURITY_FILES+=("$file")
+                    REASONS+=("Changed code contains authentication, authorization, session, or input-security logic")
+                  fi
+                  ;;
+              esac
+            done
+
+            if [[ ${#SECURITY_FILES[@]} -eq 0 ]]; then
+              echo "No security-sensitive code changes detected; routine UI/content changes do not generate private security alerts."
+              exit 0
+            fi
+
+            FILES_JSON="$(printf '%s\n' "${SECURITY_FILES[@]}" | jq -R . | jq -s .)"
+            REASON="$(printf '%s\n' "${REASONS[@]}" | sort -u | paste -sd '; ' -)"
+          fi
+
           COMMIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$COMMIT_SHA"
-          SUMMARY="A security-sensitive change was detected in $GITHUB_REPOSITORY. Event: $EVENT_NAME. Ref: $REF_NAME. Actor: $ACTOR. Commit: $COMMIT_URL"
+          FILES_TEXT="$(jq -r 'join(", ")' <<< "$FILES_JSON")"
+          SUMMARY="$(printf 'A security-sensitive repository change was detected.\nReason: %s\nFiles: %s\nEvent: %s\nRef: %s\nActor: %s\nCommit: %s' "$REASON" "${FILES_TEXT:-manual workflow test}" "$EVENT_NAME" "$REF_NAME" "$ACTOR" "$COMMIT_URL")"
 
           SENT=false
           if [[ -n "$PLAYVAULT_RELEASE_SECRET" ]]; then
             jq -n \
-              --arg event_key "github-$EVENT_NAME-$COMMIT_SHA-$GITHUB_RUN_ID" \
+              --arg event_key "github-$EVENT_NAME-$COMMIT_SHA" \
               --arg source "github-sensitive-repository-change" \
               --arg title "تغییر حساس در مخزن $GITHUB_REPOSITORY" \
               --arg summary "$SUMMARY" \
-              '{event_key:$event_key,source:$source,title:$title,summary:$summary}' > security-alert.json
+              --argjson evidence "$FILES_JSON" \
+              --arg reason "$REASON" \
+              '{event_key:$event_key,source:$source,title:$title,summary:$summary,evidence:{changed_files:$evidence,classification_reason:$reason}}' > security-alert.json
 
             for attempt in 1 2 3; do
               code="$(curl --silent --show-error --output response.json --write-out "%{http_code}" \
@@ -85,6 +162,7 @@ jobs:
             -H "Authorization: Bearer $GITHUB_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100")"
+          ISSUE_TITLE="Security alert delivery needs attention"
           if jq -e --arg title "$ISSUE_TITLE" 'any(.[]; .title == $title)' <<< "$existing" >/dev/null; then
             echo "An open fallback issue already exists."
             exit 0
@@ -103,4 +181,4 @@ jobs:
             --request POST \
             --data-binary @issue.json \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/issues"
-          echo "GitHub fallback issue created. The missing secret still needs to be configured.";
+          echo "GitHub fallback issue created. The missing secret still needs to be configured."
