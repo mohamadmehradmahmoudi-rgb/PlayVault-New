@@ -251,6 +251,19 @@ body.light #pv23UserResults .pv2645-search-result{background:#ffffff;color:#0000
 @keyframes pv2645TypingPulse{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.pv2645-bot-msg,.pv2645-typing-dots i{animation:none!important}#pv2645-bot-messages{scroll-behavior:auto}}
 @media(max-width:760px){#pv2645-floatbot-toggle{display:none!important}#pv2645-floatbot-panel{width:min(420px,calc(100vw - 20px));height:min(470px,calc(100dvh - 110px));bottom:calc(84px + env(safe-area-inset-bottom))!important}}
+
+/* pv-long-text-ui-v1: compact long copy and calm ticker strips */
+.pv-long-copy{position:relative;min-width:0;overflow-wrap:anywhere}
+.pv-long-copy:not(.is-expanded){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+.pv-long-copy-toggle{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.pv-long-copy-toggle:hover{border-color:var(--text)}
+.pv-text-marquee{display:block;max-width:100%;overflow:hidden;white-space:nowrap;direction:rtl;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.pv-text-marquee-track{display:inline-flex;align-items:center;gap:3rem;width:max-content;min-width:100%;animation:pvTextMarquee 16s linear infinite}
+.pv-text-marquee-track span{display:inline-block;white-space:nowrap}
+.pv-text-marquee:hover .pv-text-marquee-track,.pv-text-marquee:focus-within .pv-text-marquee-track{animation-play-state:paused}
+@keyframes pvTextMarquee{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media(prefers-reduced-motion:reduce){.pv-text-marquee-track{animation:none!important;transform:none!important}.pv-text-marquee-track span[aria-hidden=true]{display:none}}
+body.light .pv-long-copy-toggle{background:#fff;color:#000;border-color:#bbb}
 </style>
 <style>
 /*  visual polish */
@@ -5572,4 +5585,59 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>window.pv32LoadR
  const mo=new MutationObserver(sync);document.querySelectorAll('.view-pane').forEach(p=>mo.observe(p,{attributes:true,attributeFilter:['class']}));
  sync();
 })();
-</script></body></html>
+</script>
+<script id="pv-long-text-ui-v1">
+(function(){
+'use strict';
+const longSelector='p,li,blockquote,.pvbot-result,.pv23-message,.pv20-notice-row';
+const tickerSelector='h3,.section-head h2,.pv20-notice-row b,.device-chip,.pvbot-kicker';
+const skip='button,a,input,textarea,select,script,style,svg,.pv-long-copy-toggle,.pv-text-marquee';
+function addExpand(el){
+ if(!(el instanceof HTMLElement)||el.dataset.pvLongCopy==='1'||el.closest(skip))return;
+ const text=(el.innerText||el.textContent||'').trim();
+ if(text.length<210||el.closest('.pv-long-copy'))return;
+ el.dataset.pvLongCopy='1';el.classList.add('pv-long-copy');
+ const button=document.createElement('button');button.type='button';button.className='pv-long-copy-toggle';
+ button.textContent='نمایش بیشتر';button.setAttribute('aria-expanded','false');
+ button.addEventListener('click',()=>{
+  const expanded=el.classList.toggle('is-expanded');
+  button.textContent=expanded?'نمایش کمتر':'نمایش بیشتر';
+  button.setAttribute('aria-expanded',String(expanded));
+ });
+ el.insertAdjacentElement('afterend',button);
+}
+function addTicker(el){
+ if(!(el instanceof HTMLElement)||el.dataset.pvTicker==='1'||el.closest(skip)||el.children.length)return;
+ const text=(el.textContent||'').trim();
+ if(text.length<35||text.length>180)return;
+ const probe=document.createElement('span');
+ probe.textContent=text;probe.style.cssText='position:fixed;visibility:hidden;white-space:nowrap;width:max-content;font:'+getComputedStyle(el).font;
+ document.body.appendChild(probe);const width=probe.getBoundingClientRect().width;probe.remove();
+ if(width<=el.clientWidth+24)return;
+ el.dataset.pvTicker='1';
+ const track=document.createElement('span');track.className='pv-text-marquee-track';
+ const first=document.createElement('span');first.textContent=text;
+ const second=document.createElement('span');second.textContent=text;second.setAttribute('aria-hidden','true');
+ track.append(first,second);el.textContent='';el.classList.add('pv-text-marquee');el.appendChild(track);
+}
+function scan(root){
+ if(!(root instanceof Element||root instanceof Document||root instanceof DocumentFragment))return;
+ const all=[];
+ if(root instanceof Element)all.push(root);
+ root.querySelectorAll?.(longSelector+','+tickerSelector).forEach(el=>all.push(el));
+ all.forEach(el=>{if(el.matches(longSelector))addExpand(el);if(el.matches(tickerSelector))addTicker(el);});
+}
+function init(){
+ scan(document);
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='characterData'){scan(record.target.parentElement);continue;}
+   record.addedNodes.forEach(node=>{if(node instanceof Element)scan(node);});
+  }
+ });
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+</body></html>
