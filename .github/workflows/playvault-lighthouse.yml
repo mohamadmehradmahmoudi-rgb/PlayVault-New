@@ -25,13 +25,13 @@ jobs:
         run: |
           URL="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
           for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -q "V29.3.3" /tmp/playvault.html; then
-              echo "Published V29.3.3 is reachable."
+            if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -q "V29.3.4" /tmp/playvault.html; then
+              echo "Published V29.3.4 is reachable."
               exit 0
             fi
             sleep 10
           done
-          echo "V29.3.3 was not detected on GitHub Pages within five minutes."
+          echo "V29.3.4 was not detected on GitHub Pages within five minutes."
           exit 1
 
       - name: Run Lighthouse three times
