@@ -2245,6 +2245,26 @@ body .pv254-cover img,body .cover img,body .pv-server-cover img{filter:grayscale
  #detail #detailContent>.cover{height:clamp(230px,52vh,440px)!important;margin-bottom:18px!important}
  .pv254-preview-cover{height:clamp(190px,38vh,300px)!important}
 }
+</style><style id="pv30-solar-orbit-animation">
+.pv30-solar-system{isolation:isolate;min-height:340px!important;overflow:visible}
+.pv30-solar-system .pv30-home-emblem{position:relative;z-index:5;animation:pv30GamepadFloat 5.8s ease-in-out infinite,pv30GamepadTilt 10s ease-in-out infinite!important;transform-origin:50% 50%;will-change:transform}
+.pv30-solar-system .pv30-orbit-ring{z-index:1;transform-origin:center;will-change:transform;animation:pv30RingDrift 34s linear infinite}
+.pv30-solar-system .ring-b{animation-duration:46s;animation-direction:reverse}
+.pv30-planet-orbit{position:absolute;z-index:3;left:50%;top:50%;width:290px;height:178px;margin:-89px 0 0 -145px;border:1px solid rgba(255,255,255,.16);border-radius:50%;transform-origin:center;pointer-events:none;animation:pv30PlanetOrbit 22s linear infinite;will-change:transform}
+.pv30-planet-orbit.orbit-two{width:220px;height:270px;margin:-135px 0 0 -110px;animation-duration:29s;animation-direction:reverse}
+.pv30-planet-orbit.orbit-three{width:340px;height:230px;margin:-115px 0 0 -170px;animation-duration:38s}
+.pv30-planet-orbit.orbit-four{width:190px;height:205px;margin:-102px 0 0 -95px;animation-duration:17s;animation-direction:reverse}
+.pv30-planet{position:absolute;top:-9px;left:50%;display:block;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 27%,#fff 0,#c9c9c9 22%,#666 58%,#171717 100%)!important;box-shadow:0 0 12px rgba(255,255,255,.42),inset -3px -3px 6px rgba(0,0,0,.7);filter:grayscale(1)}
+.pv30-planet.planet-moon{width:11px;height:11px;margin-left:-5.5px;top:-5.5px;background:radial-gradient(circle at 32% 28%,#fff 0,#aaa 40%,#333 100%)!important}
+.pv30-planet.planet-saturn{width:23px;height:23px;margin-left:-11.5px;top:-11.5px;background:radial-gradient(circle at 30% 28%,#fff 0,#bbb 30%,#555 72%,#111 100%)!important}
+.pv30-planet.planet-saturn i{position:absolute;left:-7px;top:7px;width:36px;height:10px;border:2px solid rgba(255,255,255,.78);border-left-color:rgba(255,255,255,.32);border-right-color:rgba(255,255,255,.32);border-radius:50%;transform:rotate(-24deg)}
+.pv30-planet.planet-mars{width:14px;height:14px;margin-left:-7px;top:-7px;background:radial-gradient(circle at 30% 28%,#fff 0,#999 34%,#333 78%,#111 100%)!important}
+@keyframes pv30GamepadFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes pv30GamepadTilt{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+@keyframes pv30RingDrift{from{rotate:0deg}to{rotate:360deg}}
+@keyframes pv30PlanetOrbit{from{rotate:0deg}to{rotate:360deg}}
+@media(max-width:760px){.pv30-solar-system{min-height:300px!important;transform:scale(.9)}.pv30-planet-orbit.orbit-three{width:300px;height:205px;margin:-102px 0 0 -150px}}
+@media(prefers-reduced-motion:reduce){.pv30-solar-system .pv30-home-emblem,.pv30-solar-system .pv30-orbit-ring,.pv30-planet-orbit{animation:none!important}.pv30-solar-system .pv30-home-emblem{transform:rotate(-7deg)}}
 </style></head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
@@ -2252,7 +2272,14 @@ body .pv254-cover img,body .cover img,body .pv-server-cover img{filter:grayscale
 <main><section id="home" class="view-pane pv30-home active" aria-label="صفحه خانه">
  <div class="pv30-home-hero">
   <div class="pv30-home-copy"><span class="pv30-kicker">PLAYVAULT · GAME HUB</span><h1>دنیای بازی‌ها،<br><span>در یک جا.</span></h1><p>بازی بعدی‌ات را کشف کن، با جامعه بازیکن‌ها ارتباط بگیر و مسیر بازی‌ات را ادامه بده.</p><div class="pv30-home-actions"><button class="btn primary" onclick="showView('catalog')">کشف بازی‌ها <span>←</span></button><button class="btn ghost" onclick="showView('community')">ورود به انجمن</button></div></div>
-  <div class="pv30-home-orbit" aria-hidden="true"><div class="pv30-orbit-ring ring-a"></div><div class="pv30-orbit-ring ring-b"></div><div class="pv30-home-emblem">🎮</div><span class="pv30-orbit-chip chip-a">DISCOVER</span><span class="pv30-orbit-chip chip-b">CONNECT</span></div>
+  <div class="pv30-home-orbit pv30-solar-system" aria-hidden="true">
+   <div class="pv30-orbit-ring ring-a"></div><div class="pv30-orbit-ring ring-b"></div>
+   <div class="pv30-planet-orbit orbit-one"><span class="pv30-planet planet-earth"></span></div>
+   <div class="pv30-planet-orbit orbit-two"><span class="pv30-planet planet-moon"></span></div>
+   <div class="pv30-planet-orbit orbit-three"><span class="pv30-planet planet-saturn"><i></i></span></div>
+   <div class="pv30-planet-orbit orbit-four"><span class="pv30-planet planet-mars"></span></div>
+   <div class="pv30-home-emblem">🎮</div>
+  </div>
  </div>
  <div class="pv30-home-heading"><div><span class="pv30-kicker">EXPLORE PLAYVAULT</span><h2>از کجا شروع کنیم؟</h2><p class="muted">همه‌چیز با یک لمس در دسترس است.</p></div><span class="pv30-live-pill"><i></i> دنیای PlayVault</span></div>
  <div class="pv30-home-grid">
