@@ -118,13 +118,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const telegramConfigured = Boolean(BOT_TOKEN && ADMIN_CHAT);
-  const telegramMessage = "🛡️ هشدار امنیتی PlayVault\\n\\n" + String(data.title ?? title) +
-    "\\n\\n" + String(data.summary ?? summary) +
-    (data.target_role ? "\\n\\nحساب هدف: " + String(data.target_role) : "") +
-    (data.risk_score !== null && data.risk_score !== undefined ? "\\nامتیاز خطر تخمینی: " + String(data.risk_score) + "%" : "") +
-    (data.confidence_score !== null && data.confidence_score !== undefined ? "\\nاطمینان ارزیابی: " + String(data.confidence_score) + "%" : "") +
-    (data.evidence ? "\\nشواهد: " + JSON.stringify(data.evidence).slice(0,700) : "") +
-    "\\n\\nاین گزارش خصوصی برای مالک و مدیران است.";
+  const telegramMessage = "🛡️ هشدار امنیتی PlayVault\n\n" + String(data.title ?? title) +
+    "\n\n" + String(data.summary ?? summary) +
+    (data.target_role ? "\n\nحساب هدف: " + String(data.target_role) : "") +
+    (data.risk_score !== null && data.risk_score !== undefined ? "\nامتیاز خطر تخمینی: " + String(data.risk_score) + "%" : "") +
+    (data.confidence_score !== null && data.confidence_score !== undefined ? "\nاطمینان ارزیابی: " + String(data.confidence_score) + "%" : "") +
+    (data.evidence ? "\nشواهد: " + JSON.stringify(data.evidence).slice(0,700) : "") +
+    "\n\nاین گزارش خصوصی برای مالک و مدیران است.";
   const telegramSent = telegramConfigured ? await telegramAdminSend(telegramMessage) : false;
   const deliveryFailed = !telegramConfigured || !telegramSent;
 
