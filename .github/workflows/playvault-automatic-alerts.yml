@@ -3,8 +3,8 @@ name: PlayVault automatic technical and security alerts
 on:
   workflow_run:
     workflows:
-      - Publish PlayVault release announcements
-      - PlayVault sensitive repository change alerts
+      - PlayVault automatic release announcements
+      - PlayVault security change alerts
     types:
       - completed
 
