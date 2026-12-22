@@ -28,10 +28,12 @@ jobs:
           test -n "$PLAYVAULT_RELEASE_SECRET" || { echo "Missing PLAYVAULT_RELEASE_SECRET"; exit 1; }
           jq -n \
             --arg event_key "gh-release-failure:$RUN_ID:$RUN_ATTEMPT" \
-            --arg source "github-actions" \
-            --arg title "یکی از فرایندهای انتشار یا امنیت PlayVault ناموفق شد" \
-            --arg summary "گردش‌کار PlayVault ناموفق بود: $WORKFLOW_NAME. تیم مدیریت باید گزارش اجرا را بررسی کند. جزئیات: $RUN_URL" \
-            '{event_key:$event_key,source:$source,title:$title,summary:$summary}' > alert.json
+            --arg source "github-actions-failure" \
+            --arg title "⚠️ یکی از بررسی‌های خودکار PlayVault کامل نشد" \
+            --arg summary "چه اتفاقی افتاده؟ بررسی خودکار «$WORKFLOW_NAME» با نتیجه «ناموفق» تمام شده است.\\n\\nاین یعنی چه؟ فقط یعنی این بررسی نتوانسته کارش را با موفقیت تمام کند؛ به‌تنهایی نشانه نفوذ، حمله یا خراب‌شدن سایت نیست. ممکن است انتشار یا یکی از آزمون‌ها کامل نشده باشد.\\n\\nچه کاری لازم است؟ گزارش اجرا را باز کن و اولین مرحله‌ای را که Failed یا ناموفق شده بررسی کن. تا روشن‌شدن علت، همان انتشار یا ارسال را دوباره اجرا نکن.\\n\\nگزارش کامل: $RUN_URL" \
+            --arg workflow_name "$WORKFLOW_NAME" \
+            --arg run_url "$RUN_URL" \
+            '{event_key:$event_key,source:$source,title:$title,summary:$summary,evidence:{workflow_name:$workflow_name,run_url:$run_url}}' > alert.json
           curl --fail-with-body --silent --show-error \
             --request POST \
             --url "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-security-alert" \
