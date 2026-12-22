@@ -359,6 +359,18 @@ body:not(.pv-authenticated)>main>#login{
   padding:22px 4% 42px!important;
   background:var(--bg)!important;
 }
+/* V30 CLS stabilization: keep the initial auth and catalog surfaces stationary. */
+body{transition:none!important}
+body:not(.pv-authenticated) #login.view-pane.active,
+body:not(.pv-authenticated) #login .pv-login-screen,
+body:not(.pv-authenticated) #login .pv-login-brand,
+body:not(.pv-authenticated) #login .pv-login-brand p,
+#catalog.view-pane.active,
+#catalog #pv2643-online-scan{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
 html{scrollbar-gutter:stable;}
 </style>
 <style>
