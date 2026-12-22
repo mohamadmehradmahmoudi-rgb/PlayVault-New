@@ -7,6 +7,7 @@ on:
     paths:
       - "index.html"
       - ".github/workflows/playvault-lighthouse.yml"
+      - "playvault-public-smoke.spec.cjs"
 
 permissions:
   contents: read
@@ -33,6 +34,14 @@ jobs:
           done
           echo "The expected performance build marker was not detected on GitHub Pages within five minutes."
           exit 1
+
+      - name: Install Playwright smoke-test dependencies
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+
+      - name: Run public desktop and mobile acceptance tests
+        run: npx playwright test playvault-public-smoke.spec.cjs --reporter=line
 
       - name: Run Lighthouse three times
         uses: treosh/lighthouse-ci-action@v12
