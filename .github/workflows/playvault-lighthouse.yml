@@ -8,6 +8,7 @@ on:
       - "index.html"
       - ".github/workflows/playvault-lighthouse.yml"
       - "playvault-public-smoke.spec.cjs"
+      - "playwright.config.cjs"
 
 permissions:
   contents: read
@@ -41,7 +42,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run public desktop and mobile acceptance tests
-        run: npx playwright test playvault-public-smoke.spec.cjs --reporter=line
+        run: npx playwright test --config=playwright.config.cjs
 
       - name: Run Lighthouse three times
         uses: treosh/lighthouse-ci-action@v12
