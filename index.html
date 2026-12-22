@@ -2211,6 +2211,40 @@ body .pv30-bottom-nav .pv61-dock-item.is-active{background:#fff!important;color:
 body .pv30-bottom-nav .pv61-dock-item.is-active *{color:#000!important}
 body .pv254-cover img,body .cover img,body .pv-server-cover img{filter:grayscale(1)!important}
 @media(max-width:600px){body .pv30-home-grid{grid-template-columns:1fr}body .pv30-home-card{min-width:0}body .pv30-home-utility-actions{gap:6px}}
+</style><style id="pv30-detail-poster-fit">
+/* Keep original game poster proportions in expanded views; compact catalog tiles remain unchanged. */
+#detail #detailContent>.cover{
+ height:clamp(260px,58vh,620px)!important;
+ max-width:min(100%,560px)!important;
+ margin:0 auto 22px!important;
+ display:grid!important;
+ place-items:center!important;
+ overflow:hidden!important;
+ background:#080808!important;
+ border:1px solid rgba(255,255,255,.18)!important;
+ border-radius:18px!important;
+}
+#detail #detailContent>.cover img{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ background:#080808!important;
+}
+.pv254-preview-cover{
+ width:100%!important;
+ height:clamp(220px,45vh,460px)!important;
+ max-height:460px!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ background:#080808!important;
+}
+@media(max-width:600px){
+ #detail #detailContent>.cover{height:clamp(230px,52vh,440px)!important;margin-bottom:18px!important}
+ .pv254-preview-cover{height:clamp(190px,38vh,300px)!important}
+}
 </style></head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
@@ -2327,7 +2361,7 @@ body .pv254-cover img,body .cover img,body .pv-server-cover img{filter:grayscale
 <p id="pvBroadcastStatus" class="muted" role="status">هنوز اطلاعیه‌ای از این فرم ارسال نشده است.</p>
 <div class="warning" style="margin-top:12px;padding:12px;border-radius:12px">🛡️ پایش خودکار: تغییر فایل‌های حساس مخزن، تغییرات ساختاری دیتابیس، تغییر فهرست مدیران و رویدادهای حساس ورود را بررسی می‌کند. برای فعال‌شدن هشدارهای Auth باید ذخیره لاگ‌ها در دیتابیس Supabase روشن باشد. برای دریافت هشدار خصوصی تلگرام مدیر، مقدار TELEGRAM_ADMIN_CHAT_ID باید در Edge Function Secrets تنظیم شود. این پایش همه حملات، نفوذها یا اختلالات را تشخیص نمی‌دهد.</div>
 </article></section>
-<section id="notifications" class="view-pane"><div class="section-head"><div><p class="eyebrow">NOTIFICATIONS</p><h2>🔔 مرکز اعلان‌ها</h2><p class="muted">اعلان‌های محلی و پیام‌های سیستم در این نسخه</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" onclick="pv20MarkAllRead()">خواندن همه</button><button class="mini" id="pv20ClearNotifications" type="button" onclick="pv20ClearNotifications()">پاک‌کردن اعلان‌ها</button></div></div><article class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>🚀 به‌روزرسانی‌های PlayVault</h3><button class="mini" type="button" onclick="pv32LoadReleaseFeed()">تازه‌سازی</button></div><div id="pv32ReleaseFeed" class="pv29-list"><p class="muted">در حال دریافت نسخه‌های منتشرشده…</p></div></article><div id="pv20NotifStatus" class="muted" role="status" style="margin:8px 0"></div><div class="panel" id="pv20NotifList"></div></section><section id="downloads" class="view-pane"><div class="section-head"><div><p class="eyebrow">HISTORY</p><h2>دانلودهای من</h2><p class="muted">موارد ثبت‌شده در این نمونه پس از ۷ روز حذف می‌شوند.</p></div></div><div id="downloadList" class="download-list"></div></section>
+<section id="notifications" class="view-pane"><div class="section-head"><div><p class="eyebrow">NOTIFICATIONS</p><h2>🔔 مرکز اعلان‌ها</h2><p class="muted">اعلان‌های محلی و پیام‌های سیستم در این نسخه</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" onclick="pv20MarkAllRead()">خواندن همه</button><button class="mini" id="pv20ClearNotifications" type="button" onclick="pv20ClearNotifications()">پاک‌کردن اعلان‌ها</button></div></div><div id="pv20NotifStatus" class="muted" role="status" style="margin:8px 0"></div><div class="panel" id="pv20NotifList"></div></section><section id="downloads" class="view-pane"><div class="section-head"><div><p class="eyebrow">HISTORY</p><h2>دانلودهای من</h2><p class="muted">موارد ثبت‌شده در این نمونه پس از ۷ روز حذف می‌شوند.</p></div></div><div id="downloadList" class="download-list"></div></section>
 <section id="profile" class="view-pane"><div class="section-head"><div><p class="eyebrow">ACCOUNT</p><h2>حساب و تنظیمات</h2></div></div><div class="panel" style="margin-bottom:14px"><h3>دسترسی سریع</h3><div class="card-actions"><button class="btn ghost" onclick="showView('favorites')">❤️ علاقه‌مندی‌های من</button><button class="btn ghost" onclick="showView('downloads')">⬇️ دانلودهای من</button></div></div><div id="profileContent" class="panel"><p>برای دیدن تنظیمات وارد حساب شو.</p><button class="btn primary" onclick="openAuth()">ورود / ثبت‌نام</button></div><div class="panel" id="pv34MfaPanel" style="margin-top:14px"><h3>🔐 تأیید دومرحله‌ای حساب</h3><p class="muted">برای محافظت بیشتر از حساب مدیر، ورود دومرحله‌ای با برنامهٔ احراز هویت فعال کن. این کار فقط برای حساب خودت انجام می‌شود.</p><div id="pv34MfaStatus" class="muted" role="status">وضعیت تأیید دومرحله‌ای بررسی نشده است.</div><button class="btn primary" type="button" onclick="pv34MfaStartEnrollment()">راه‌اندازی تأیید دومرحله‌ای</button><button class="btn ghost" id="pv34MfaRemovePending" type="button" onclick="pv34MfaRemovePendingFactor()">بررسی و حذف عامل نیمه‌کاره از حساب و ساخت QR جدید</button><div id="pv34MfaEnrollBox" hidden style="margin-top:12px"><p>کد QR را با برنامهٔ احراز هویت اسکن کن.</p><img id="pv34MfaQr" loading="lazy" decoding="async" alt="QR تأیید دومرحله‌ای" style="display:block;max-width:220px;background:#fff;padding:10px;border-radius:12px"><label for="pv34MfaEnrollCode">کد شش‌رقمی برنامه</label><input id="pv34MfaEnrollCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="btn primary" type="button" onclick="pv34MfaConfirmEnrollment()">تأیید و فعال‌سازی</button></div></div></section><section id="about" class="about view-pane"><h2>درباره PlayVault</h2><div class="panel"><h3>🔐 امنیت حساب</h3><ul><li>ورود و ثبت‌نام فقط از طریق Supabase Auth انجام می‌شود.</li><li>رمز عبور در localStorage ذخیره نمی‌شود.</li><li>اطلاعات نمایشی و تنظیمات محلی از اعتبارنامه‌های ورود جدا هستند.</li><li>سطح دسترسی مدیر باید از دیتابیس تأیید شود.</li></ul><p class="warning">امنیت نهایی به اجرای فایل SQL همراه نسخه و فعال بودن سیاست‌های RLS در Supabase وابسته است. این فایل به‌تنهایی تنظیمات سرور را تغییر نمی‌دهد.</p></div><div class="panel" style="margin:16px 0"><h3>پشتیبان اطلاعات</h3><p class="muted">برای جلوگیری از گم‌شدن اطلاعات در مرورگرهای موبایل، هر از گاهی از حساب، علاقه‌مندی‌ها و نظرها فایل پشتیبان بگیر و آن را در جای امن نگه دار.</p><button class="btn primary" onclick="exportBackup()">دانلود پشتیبان</button> <label class="mini" style="display:inline-block;padding:10px">بازیابی پشتیبان<input type="file" accept="application/json" onchange="importBackup(this)" style="display:block;max-width:100%"></label></div><div class="panel" style="margin:16px 0"><h3>🎮 درباره PlayVault</h3><p>PlayVault یک کتابخانه و مرکز کشف بازی برای رایانه، اندروید، iPhone، iPad و کنسول‌هاست. هدف ما این است که کاربران بازی‌ها را جست‌وجو و مقایسه کنند، اطلاعات پلتفرم و قیمت را ببینند، به منابع رسمی سازندگان برسند و در صورت وجود مجوز توزیع، فایل بازی را مستقیم از سرور PlayVault دریافت کنند.</p><p>اطلاعات بازی‌ها باید همراه منبع معتبر و تاریخ بررسی قیمت نگهداری شوند. تا زمانی که مجوز میزبانی یک فایل به‌صورت روشن تأیید نشده باشد، PlayVault فقط لینک رسمی بازی را نمایش می‌دهد و فایل غیررسمی یا کرک‌شده منتشر نمی‌کند.</p><p>نسخه فعلی در حال انتقال تدریجی از کاتالوگ قدیمی مرورگر به دیتابیس Supabase است. اطلاعات حساب و امکانات مختلف هنوز به‌طور کامل از ذخیره‌سازی محلی مهاجرت نکرده‌اند؛ بنابراین این نسخه را نباید «کاملاً سروری» دانست.</p></div><div class="panel" style="margin:16px 0"><h3>☁️ سرور، حریم خصوصی و دانلود</h3><p>اطلاعات اصلی بازی‌ها در دیتابیس PlayVault نگهداری می‌شود. فایل‌های مجاز در فضای خصوصی سرور قرار می‌گیرند و دسترسی به آن‌ها با وضعیت حساب و اشتراک PRO کنترل می‌شود. فایل‌های تأییدنشده یا فاقد مجوز، قابل دانلود مستقیم نیستند.</p><p>در حالت آفلاین، نسخه ذخیره‌شده سایت و پوسته آن باز می‌شود؛ اما ورود، پرداخت، همگام‌سازی، دانلود و سایر عملیات اینترنتی تا زمان اتصال دوباره کار نمی‌کنند. اطلاعاتی که هنوز به سرور منتقل نشده‌اند ممکن است همچنان وابسته به همین مرورگر باشند.</p></div><div class="panel" style="margin:16px 0"><h3>📱 سازگاری</h3><p>رابط PlayVault برای نمایشگرهای دسکتاپ، گوشی‌های Android و iPhone، تبلت‌ها و iPad طراحی می‌شود. امکان نصب نسخه وب (PWA) به پشتیبانی مرورگر و سیستم‌عامل بستگی دارد.</p><span class="device-chip" id="deviceLabel">دستگاه شما</span></div><div class="panel" style="margin:16px 0"><h3>✉️ راه ارتباطی</h3><p>برای ارتباط عمومی و پشتیبانی PlayVault از راه‌های زیر استفاده کنید:</p><p><strong>ایمیل پشتیبانی:</strong> <a href="mailto:mohamadmehradmahmoudi@gmail.com">mohamadmehradmahmoudi@gmail.com</a></p><p><strong>کانال رسمی تلگرام:</strong> <a href="https://t.me/PlayVaultOfficial" target="_blank" rel="noopener noreferrer">t.me/PlayVaultOfficial ↗</a></p></div><div class="pro-banner"><h2>PlayVault PRO ✦</h2><p>اشتراک PRO امکانات و دسترسی‌های ویژه PlayVault را فعال می‌کند. دسترسی به فایل‌های میزبانی‌شده فقط برای فایل‌هایی برقرار است که انتشارشان مجاز باشد؛ PRO مجوز دریافت نسخه غیرقانونی بازی‌های پولی نیست.</p></div></section>
 
 <section class="about" id="pv231Release"><h2>🚀 PlayVault  — Security & Core Rebuild</h2><p class="muted">بازسازی مسیر ورود، حذف اعتبارنامه‌های محلی، تأیید نقش مدیر از دیتابیس، جست‌وجوی کاربران و صندوق ورودی پیام‌ها، و تکمیل کنترل‌های مالکیت پست‌های انجمن.</p><div class="grid"><article class="panel"><h3>🔐 ورود امن‌تر</h3><p class="muted">ورود و ثبت‌نام فقط با Supabase Auth؛ رمزهای قدیمی از داده‌های محلی پاک می‌شوند.</p></article><article class="panel"><h3>✉️ پیام خصوصی</h3><p class="muted">جست‌وجوی نام کاربری و صندوق ورودی، با اتکا به پروفایل عمومی و RLS.</p></article><article class="panel"><h3>🌐 انجمن</h3><p class="muted">ویرایش و حذف پیام توسط نویسنده؛ سرور همچنان مجوز نهایی را کنترل می‌کند.</p></article><article class="panel"><h3>🛡️ پنل مدیریت</h3><p class="muted">نمایش پنل پس از بررسی نقش مدیر با RPC؛ عملیات حساس کاربر به Edge Function مدیریتی نیاز دارد.</p></article></div><p class="warning">برای فعال‌شدن پروفایل عمومی، صندوق ورودی، سیاست‌های RLS و مهاجرت Analytics، فایل SQL همراه  باید در Supabase اجرا شود. کد HTML به‌تنهایی دیتابیس را تغییر نمی‌دهد.</p></section><section class="about" id="pv221Release"><h2>🚀 PlayVault  — اصلاحات Beta</h2><p class="muted">این نسخه مسیر اتصال Community، DM، گزارش‌ها و آمار را یکپارچه‌تر می‌کند. قابلیت‌های سرور فقط پس از اجرای مهاجرت SQL و آزمون سیاست‌های RLS فعال می‌شوند.</p><div class="grid"><article class="panel"><h3>🔐 حریم خصوصی پیام‌ها</h3><p class="muted">پیام خصوصی باید فقط برای دو طرف گفتگو قابل خواندن باشد. برای جلوگیری از سوءاستفاده، محتوای DM به‌صورت خودکار و پنهانی پایش نمی‌شود.</p></article><article class="panel"><h3>🛡️ مدیریت با تأیید مدیر</h3><p class="muted">عملیات حساس مانند محدودیت و بن نیازمند نقش مدیر تأییدشده سمت سرور است؛ کنترل مرورگر به‌تنهایی کافی نیست.</p></article><article class="panel"><h3>📊 آمار با کمینه‌سازی داده</h3><p class="muted">طرح آمار بر شمارش بازدید صفحه و شناسه بازدیدکننده غیرمستقیم متکی است و IP را ذخیره نمی‌کند.</p></article></div></section>
@@ -2675,7 +2709,7 @@ $('#loginOpen').onclick=()=>showView('login');$('#pv254Preview').addEventListene
 
 // PlayVault : top-bar notification center and Plus presentation.
 function pv21ToggleBell(force){const p=document.getElementById('pvBellPanel');if(!p)return;const open=force===undefined?p.classList.contains('hidden'):!force;p.classList.toggle('hidden',open);pv21RenderBell();}
-function pv21RenderBell(){const n=pv20Notifs(),unread=n.filter(x=>!x.read).length;const c=document.getElementById('pvBellCount');if(c){c.textContent=unread>99?'99+':(unread||'');c.style.display=unread?'grid':'none'}const b=document.getElementById('pvBellPreview');if(b)b.innerHTML=n.length?n.slice(0,5).map(x=>`<button class="pv-bell-item" onclick="pv20OpenNotification(${esc(JSON.stringify(x.id))});pv21ToggleBell(false)"><b>${esc(x.title||'اعلان')}</b><small>${esc(x.body||'')}</small><time>${new Date(x.time||Date.now()).toLocaleString('fa-IR')}</time></button>`).join(''):'<p class="muted" style="padding:12px">اعلان تازه‌ای نداری.</p>';const count=document.getElementById('pv20NotifCount');if(count)count.textContent=unread?`(${unread})`:''}
+function pv21RenderBell(){const n=pv20Notifs(),unread=n.filter(x=>!x.read).length;const c=document.getElementById('pvBellCount');if(c){c.textContent=unread>99?'99+':(unread||'');c.style.display=unread?'grid':'none'}const b=document.getElementById('pvBellPreview');if(b)b.innerHTML=n.length?n.slice(0,5).map(x=>`<button class="pv-bell-item" onclick="pv20OpenNotification(${esc(JSON.stringify(x.id))});pv21ToggleBell(false)"><b>${esc(x.title||'اعلان')}</b><small>${esc(x.body||'')}</small><time>${new Date(x.time||Date.now()).toLocaleString('fa-IR')}</time></button>`).join(''):'';const count=document.getElementById('pv20NotifCount');if(count)count.textContent=unread?`(${unread})`:''}
 function pv21PlusInfo(){alert('اشتراک PlayVault Plus هنوز برای خرید فعال نشده است. بعد از اتصال درگاه پرداخت معتبر، امکان خرید و فعال‌سازی اضافه می‌شود.')}
 async function pv21LoadCloudNotifications(){
  try{
@@ -2820,39 +2854,34 @@ async function pv20MarkAllRead(){
  }catch(e){console.warn('Cloud notifications could not be marked read:',e?.message||e);const status=document.getElementById('pv20NotifStatus');if(status)status.textContent='اعلان‌ها در دستگاه خوانده‌شده علامت خوردند، اما همگام‌سازی سرور ناموفق بود.';}
 }
 async function pv20ClearNotifications(){
- if(!confirm('همه اعلان‌های حساب تو از فهرست پنهان شوند؟ سوابق در سرور باقی می‌مانند.'))return;
+ if(!confirm('همه اعلان‌های این حساب، از جمله سوابق ذخیره‌شده روی سرور، برای همیشه حذف شوند؟ این کار قابل بازگشت نیست.'))return;
  const btn=document.getElementById('pv20ClearNotifications'),status=document.getElementById('pv20NotifStatus');
  if(btn)btn.disabled=true;
- if(status)status.textContent='در حال پاک‌سازی اعلان‌ها…';
+ if(status)status.textContent='در حال حذف دائمی همه اعلان‌ها از سرور…';
  try{
   if(!pvSupabase)pvInit();
   if(!pvSupabase)throw Error('اتصال به سرور در دسترس نیست.');
   const {data:sessionData,error:sessionError}=await pvSupabase.auth.getSession();
   if(sessionError)throw sessionError;
-  const session=sessionData?.session;
-  if(!session?.user?.id)throw Error('برای پاک‌کردن اعلان‌های همگام‌شده ابتدا وارد حساب شو.');
-  const userId=session.user.id;
-  const {count:beforeCount,error:readError}=await pvSupabase.from('pv21_notifications')
-   .select('id',{count:'exact',head:true}).eq('user_id',userId).is('hidden_at',null);
-  if(readError)throw readError;
-  const expected=Number(beforeCount||0);
-  if(expected){
-   const {count:updatedCount,error:updateError}=await pvSupabase.from('pv21_notifications')
-    .update({hidden_at:new Date().toISOString()})
-    .eq('user_id',userId).is('hidden_at',null).select('id',{count:'exact'});
-   if(updateError)throw updateError;
-   if(Number(updatedCount||0)!==expected)throw Error('همه اعلان‌ها به‌روزرسانی نشدند؛ دوباره تلاش کن.');
-  }
-  const local=load(pv20NotifsKey,[]);
-  local.forEach(x=>{x.hidden=true});
-  save(pv20NotifsKey,local);
-  pv20RenderNotifications();pv21RenderBell();
-  if(status)status.textContent=expected
-   ? 'تمام '+expected+' اعلان حساب از فهرست پنهان شدند؛ سوابق در سرور حفظ شده‌اند.'
-   : 'اعلان همگام‌شده‌ای برای پاک‌سازی وجود نداشت؛ اعلان‌های محلی نیز پاک شدند.';
+  const userId=sessionData?.session?.user?.id;
+  if(!userId)throw Error('برای حذف اعلان‌های ذخیره‌شده روی سرور ابتدا وارد حساب شو.');
+
+  const {data:deletedCount,error:deleteError}=await pvSupabase.rpc('pv21_delete_own_notifications');
+  if(deleteError)throw deleteError;
+
+  const {count:remaining,error:verifyError}=await pvSupabase.from('pv21_notifications')
+   .select('id',{count:'exact',head:true}).eq('user_id',userId);
+  if(verifyError)throw verifyError;
+  if(Number(remaining||0)!==0)throw Error('سرور هنوز '+Number(remaining||0)+' اعلان باقی‌مانده نشان می‌دهد؛ حذف کامل تأیید نشد.');
+
+  save(pv20NotifsKey,[]);
+  pv20RenderNotifications();
+  pv21RenderBell();
+  const panel=document.getElementById('pvBellPanel');if(panel)panel.classList.add('hidden');
+  if(status)status.textContent='تمام اعلان‌ها حذف شدند؛ '+Number(deletedCount||0).toLocaleString('fa-IR')+' رکورد از سرور و همه اعلان‌های محلی پاک شد.';
  }catch(e){
-  console.error('Notification clear failed:',e);
-  if(status)status.textContent='پاک‌سازی انجام نشد: '+(e?.message||'خطای نامشخص');
+  console.error('Permanent notification deletion failed:',e);
+  if(status)status.textContent='حذف کامل انجام نشد: '+(e?.message||'خطای نامشخص');
  }finally{if(btn)btn.disabled=false}
 }
 async function pv20RequestDeleteAccount(){let out=document.getElementById('pv20DeleteMsg');if(!pvSupabase){pvInit()}if(!pvSupabase){out.textContent='اتصال آنلاین در دسترس نیست.';return}let {data:s}=await pvSupabase.auth.getSession();if(!s?.session){out.textContent='ابتدا وارد حساب آنلاین شو.';return}const email=s.session.user.email||'';const typed=prompt('برای حذف دائمی، ایمیل حساب را دقیقاً وارد کن:\n'+email);if(typed!==email){out.textContent='تأیید ایمیل مطابقت نداشت؛ هیچ تغییری انجام نشد.';return}if(!confirm('حذف حساب و داده‌های وابسته برگشت‌پذیر نیست. مطمئنی؟'))return;out.textContent='در حال ارسال درخواست امن…';try{let {data,error}=await pvSupabase.functions.invoke('pv21-delete-account',{body:{confirm:true,confirmation:typed}});if(error){out.textContent='تابع امن حذف حساب هنوز در Supabase راه‌اندازی نشده است. حذف حساب انجام نشد.';return}out.textContent=data?.message||'درخواست به سرور ارسال شد؛ نتیجه را از پیام سرور پیگیری کن.'}catch(e){out.textContent='تابع امن حذف حساب هنوز راه‌اندازی نشده؛ هیچ حسابی حذف نشد.'}}
