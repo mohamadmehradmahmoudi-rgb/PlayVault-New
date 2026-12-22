@@ -2246,30 +2246,32 @@ body .pv254-cover img,body .cover img,body .pv-server-cover img{filter:grayscale
  .pv254-preview-cover{height:clamp(190px,38vh,300px)!important}
 }
 </style><style id="pv30-solar-orbit-animation">
-/* Exactly three visible animated planetary orbits around the gamepad. */
-.pv30-solar-system{position:relative;isolation:isolate;min-height:350px!important;overflow:visible}
-.pv30-solar-system .pv30-home-emblem{position:relative;z-index:5;animation:pv30GamepadFloat 5.8s ease-in-out infinite,pv30GamepadTilt 10s ease-in-out infinite!important;transform-origin:50% 50%;will-change:transform;background:#080808!important;border:1px solid #fff!important;box-shadow:0 0 30px #ffffff18,inset 0 1px #ffffff22!important}
-.pv30-planet-orbit{position:absolute;z-index:2;left:50%;top:50%;border:1px solid rgba(255,255,255,.42);border-radius:50%;transform-origin:center;pointer-events:none;animation:pv30PlanetOrbit 22s linear infinite;will-change:transform}
-.pv30-planet-orbit.orbit-one{width:170px;height:112px;margin:-56px 0 0 -85px;animation-duration:22s}
-.pv30-planet-orbit.orbit-two{width:245px;height:174px;margin:-87px 0 0 -122.5px;animation-duration:30s;animation-direction:reverse}
-.pv30-planet-orbit.orbit-three{width:340px;height:238px;margin:-119px 0 0 -170px;animation-duration:40s}
-.pv30-planet{position:absolute;display:block;width:19px;height:19px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 27%,#fff 0,#c9c9c9 24%,#666 62%,#111 100%)!important;box-shadow:0 0 10px #ffffff44,inset -3px -3px 6px #000!important;filter:grayscale(1)}
-.pv30-planet-label{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);display:block;white-space:nowrap;padding:2px 7px;border:1px solid #aaa;border-radius:99px;background:#080808!important;color:#fff!important;font:700 10px/1.6 Vazirmatn,Tahoma,sans-serif;letter-spacing:0;animation:pv30PlanetLabelCounter 22s linear infinite}
-.orbit-two .pv30-planet-label{animation-duration:30s}
-.orbit-three .pv30-planet-label{animation-duration:40s}
-.planet-earth{top:-10px;left:50%;margin-left:-9.5px;width:20px;height:20px}
-.planet-venus{left:18%;bottom:11px;width:16px;height:16px}
-.planet-mars{right:-8px;top:34%;width:15px;height:15px}
-.planet-jupiter{left:50%;top:-13px;margin-left:-13px;width:26px;height:26px}
-.planet-saturn{left:20%;bottom:16px;width:25px;height:25px}
-.planet-uranus{right:-10px;top:52%;width:20px;height:20px}
-.planet-saturn i{position:absolute;left:-8px;top:8px;width:41px;height:11px;border:2px solid #eee;border-left-color:#888;border-right-color:#888;border-radius:50%;transform:rotate(-24deg)}
-@keyframes pv30GamepadFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
-@keyframes pv30GamepadTilt{0%,100%{rotate:-7deg}50%{rotate:7deg}}
-@keyframes pv30PlanetOrbit{from{rotate:0deg}to{rotate:360deg}}
-@keyframes pv30PlanetLabelCounter{from{rotate:0deg}to{rotate:-360deg}}
-@media(max-width:760px){.pv30-solar-system{min-height:300px!important;transform:scale(.82)}.pv30-planet-orbit.orbit-three{width:310px;height:220px;margin:-110px 0 0 -155px}}
-@media(prefers-reduced-motion:reduce){.pv30-solar-system .pv30-home-emblem,.pv30-planet-orbit,.pv30-planet-label{animation:none!important}.pv30-solar-system .pv30-home-emblem{transform:rotate(-7deg)}}
+/* Floating monochrome fire-orbs; no orbit tracks or planet labels. */
+.pv30-solar-system{position:relative;isolation:isolate;min-height:350px!important;overflow:visible;display:grid;place-items:center}
+.pv30-solar-system .pv30-home-emblem{position:relative;z-index:4;width:138px;height:138px;animation:pv30GamepadFloat 5.8s ease-in-out infinite,pv30GamepadTilt 10s ease-in-out infinite!important;transform-origin:50% 50%;will-change:transform;background:radial-gradient(circle at 35% 25%,#292929,#080808 68%)!important;border:1px solid #fff!important;box-shadow:0 0 32px #ffffff22,inset 0 1px #ffffff22!important}
+.pv30-fire-orb{position:absolute;z-index:2;display:block;width:25px;height:25px;border-radius:50%;pointer-events:none;isolation:isolate;background:radial-gradient(circle at 36% 30%,#fff 0 8%,#f5f5f5 18%,#aaa 43%,#333 72%,#080808 100%);border:1px solid #fff;box-shadow:0 0 9px #fff,0 0 22px #ffffffaa,0 0 42px #ffffff44,inset -4px -5px 8px #000;filter:grayscale(1);animation:pv30FireFloat 5.2s ease-in-out infinite,pv30FirePulse 2.8s ease-in-out infinite}
+.pv30-fire-orb:before{content:"";position:absolute;z-index:-1;inset:-10px;border-radius:48% 52% 58% 42%;background:conic-gradient(from 0deg,transparent 0 12%,#fff9 18%,#aaa8 28%,transparent 39% 55%,#fff8 66%,#7778 78%,transparent 90%);filter:blur(5px);animation:pv30FireFlare 3.4s linear infinite}
+.pv30-fire-orb:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid #fff8;box-shadow:0 0 14px #fff8;animation:pv30FireHalo 2.2s ease-in-out infinite}
+.pv30-fire-orb.fire-a{width:27px;height:27px;left:calc(50% - 145px);top:calc(50% - 78px);animation-delay:-.5s,-.2s}
+.pv30-fire-orb.fire-b{width:20px;height:20px;left:calc(50% + 118px);top:calc(50% - 88px);animation-delay:-1.8s,-1.1s}
+.pv30-fire-orb.fire-c{width:32px;height:32px;left:calc(50% - 132px);top:calc(50% + 70px);animation-delay:-2.4s,-.7s}
+.pv30-fire-orb.fire-d{width:23px;height:23px;left:calc(50% + 112px);top:calc(50% + 82px);animation-delay:-3.1s,-1.6s}
+.pv30-fire-orb.fire-e{width:17px;height:17px;left:calc(50% + 8px);top:calc(50% - 145px);animation-delay:-1.2s,-2s}
+@keyframes pv30GamepadFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes pv30GamepadTilt{0%,100%{rotate:-5deg}50%{rotate:5deg}}
+@keyframes pv30FireFloat{0%,100%{translate:0 0}30%{translate:5px -11px}65%{translate:-4px 7px}}
+@keyframes pv30FirePulse{0%,100%{scale:.92;box-shadow:0 0 8px #fff,0 0 18px #ffffff88,0 0 34px #ffffff33,inset -4px -5px 8px #000}50%{scale:1.12;box-shadow:0 0 13px #fff,0 0 30px #ffffffcc,0 0 54px #ffffff66,inset -4px -5px 8px #000}}
+@keyframes pv30FireFlare{from{rotate:0deg}to{rotate:360deg}}
+@keyframes pv30FireHalo{0%,100%{scale:.86;opacity:.35}50%{scale:1.18;opacity:.85}}
+@media(max-width:760px){
+ .pv30-solar-system{min-height:300px!important;transform:scale(.86);transform-origin:center}
+ .pv30-fire-orb.fire-a{left:calc(50% - 125px);top:calc(50% - 70px)}
+ .pv30-fire-orb.fire-b{left:calc(50% + 100px);top:calc(50% - 75px)}
+ .pv30-fire-orb.fire-c{left:calc(50% - 115px);top:calc(50% + 65px)}
+ .pv30-fire-orb.fire-d{left:calc(50% + 98px);top:calc(50% + 72px)}
+ .pv30-fire-orb.fire-e{top:calc(50% - 128px)}
+}
+@media(prefers-reduced-motion:reduce){.pv30-solar-system .pv30-home-emblem,.pv30-fire-orb,.pv30-fire-orb:before,.pv30-fire-orb:after{animation:none!important}.pv30-solar-system .pv30-home-emblem{transform:rotate(-5deg)}}
 </style><style id="pv30-runtime-monochrome-guard">
 html{filter:grayscale(1)!important}
 :root{--bg:#000!important;--panel:#080808!important;--panel2:#111!important;--line:#555!important;--text:#fff!important;--muted:#ccc!important;--purple:#fff!important;--cyan:#fff!important;--pink:#fff!important}
@@ -2290,17 +2292,12 @@ body .pv2645-floatbot-panel,body .pv2645-bot-head,body #pv2645-floatbot-toggle{b
 <main><section id="home" class="view-pane pv30-home active" aria-label="صفحه خانه">
  <div class="pv30-home-hero">
   <div class="pv30-home-copy"><span class="pv30-kicker">PLAYVAULT · GAME HUB</span><h1>دنیای بازی‌ها،<br><span>در یک جا.</span></h1><p>بازی بعدی‌ات را کشف کن، با جامعه بازیکن‌ها ارتباط بگیر و مسیر بازی‌ات را ادامه بده.</p><div class="pv30-home-actions"><button class="btn primary" onclick="showView('catalog')">کشف بازی‌ها <span>←</span></button><button class="btn ghost" onclick="showView('community')">ورود به انجمن</button></div></div>
-  <div class="pv30-home-orbit pv30-solar-system" aria-label="سه مدار متحرک منظومه شمسی">
-   <div class="pv30-planet-orbit orbit-one"><span class="pv30-planet planet-earth"><span class="pv30-planet-label">زمین</span></span></div>
-   <div class="pv30-planet-orbit orbit-two">
-    <span class="pv30-planet planet-venus"><span class="pv30-planet-label">زهره</span></span>
-    <span class="pv30-planet planet-mars"><span class="pv30-planet-label">مریخ</span></span>
-   </div>
-   <div class="pv30-planet-orbit orbit-three">
-    <span class="pv30-planet planet-jupiter"><span class="pv30-planet-label">مشتری</span></span>
-    <span class="pv30-planet planet-saturn"><i></i><span class="pv30-planet-label">زحل</span></span>
-    <span class="pv30-planet planet-uranus"><span class="pv30-planet-label">اورانوس</span></span>
-   </div>
+  <div class="pv30-home-orbit pv30-solar-system" aria-label="گوی‌های نورانی شناور پیرامون دسته بازی">
+   <span class="pv30-fire-orb fire-a"></span>
+   <span class="pv30-fire-orb fire-b"></span>
+   <span class="pv30-fire-orb fire-c"></span>
+   <span class="pv30-fire-orb fire-d"></span>
+   <span class="pv30-fire-orb fire-e"></span>
    <div class="pv30-home-emblem">🎮</div>
   </div>
  </div>
