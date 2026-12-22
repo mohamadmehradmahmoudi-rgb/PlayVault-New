@@ -4818,4 +4818,74 @@ body.light .pv242-membership{background:#E5F7F1!important;color:#087E68!importan
   body:not(.light) .pv254-card,
   body:not(.light) .pv242-shortcut{transition:none!important}
 }
+
+/* V30 PHASE 3 — visual refinement only; no feature or behavior changes */
+:root{--pv30-ink:#111218;--pv30-panel:#1B1A22;--pv30-purple:#8B5CF6;--pv30-mint:#23D5AB;--pv30-border:rgba(255,255,255,.09);--pv30-shadow:0 18px 48px rgba(0,0,0,.22)}
+body:not(.light){background:radial-gradient(ellipse at 12% 0%,rgba(139,92,246,.075),transparent 34%),radial-gradient(ellipse at 94% 18%,rgba(35,213,171,.035),transparent 27%),var(--bg,#111218)!important}
+body:not(.light) .top{backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);border-bottom:1px solid rgba(255,255,255,.075);box-shadow:0 8px 28px rgba(0,0,0,.12)}
+body:not(.light) .hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(139,92,246,.2);background:radial-gradient(circle at 78% 48%,rgba(139,92,246,.2),transparent 32%),linear-gradient(118deg,#201B2D 0%,#191820 55%,#17211F 100%)!important;box-shadow:var(--pv30-shadow),inset 0 1px 0 rgba(255,255,255,.055)}
+body:not(.light) .hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.025) 48%,transparent 72%)}
+body:not(.light) .hero h1{letter-spacing:-.035em;line-height:1.28}
+body:not(.light) .hero h1 span{background:linear-gradient(100deg,#C4A8FF,#8B5CF6 55%,#63E5C4);-webkit-background-clip:text;background-clip:text;color:transparent}
+body:not(.light) .hero-art{filter:drop-shadow(0 16px 34px rgba(139,92,246,.18))}
+body:not(.light) .hero .btn.primary,body:not(.light) .btn.primary{background:linear-gradient(115deg,#8B5CF6,#6840C5)!important;border:1px solid rgba(210,190,255,.24)!important;box-shadow:0 8px 22px rgba(139,92,246,.2)}
+body:not(.light) .btn.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+body:not(.light) .stats{border:1px solid var(--pv30-border);border-radius:20px;background:linear-gradient(145deg,rgba(31,29,40,.96),rgba(23,22,30,.96));box-shadow:0 12px 32px rgba(0,0,0,.14)}
+body:not(.light) .stats>div{padding:8px 12px}
+body:not(.light) .stats strong{color:#D7C6FF}
+.view-pane>.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 20px;padding:0 2px 14px;border-bottom:1px solid var(--line,rgba(255,255,255,.1))}
+.view-pane>.section-head h2{letter-spacing:-.025em;line-height:1.4}
+.view-pane>.section-head .eyebrow{color:var(--purple,#8B5CF6);font-size:11px;font-weight:800;letter-spacing:.13em;margin-bottom:5px}
+body:not(.light) .panel{border:1px solid var(--pv30-border);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+body:not(.light) #catalog .filters{gap:10px;padding:13px;border-radius:17px;background:rgba(27,26,34,.82);border:1px solid var(--pv30-border)}
+body:not(.light) #catalog .filters input,body:not(.light) #catalog .filters select{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#14131A;color:var(--text)}
+body:not(.light) #catalog .pv-server-catalog{background:linear-gradient(145deg,#201E29,#18171F)!important}
+body:not(.light) #games .pv254-card,body:not(.light) #games .card{border:1px solid rgba(255,255,255,.085);border-radius:17px;background:linear-gradient(155deg,#22212B,#191820);box-shadow:0 8px 24px rgba(0,0,0,.15);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+body:not(.light) #games .pv254-card:hover,body:not(.light) #games .card:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.38);box-shadow:0 15px 32px rgba(0,0,0,.23),0 0 0 1px rgba(139,92,246,.08)}
+body:not(.light) #games .pv254-cover,body:not(.light) #games .card .cover{border-radius:12px;overflow:hidden}
+body:not(.light) #games .card-body h3{line-height:1.5}
+body:not(.light) #profile .panel,body:not(.light) #community>.panel,body:not(.light) #dm>.pv23-dm-layout>.panel,body:not(.light) #pv23Admin>.panel{background:linear-gradient(150deg,#201F29,#191820)}
+body:not(.light) #profile .section-head,body:not(.light) #community .section-head,body:not(.light) #dm .section-head,body:not(.light) #pv23Admin .section-head{margin-bottom:18px}
+body:not(.light) #profile .card-actions .btn,body:not(.light) #dm button,body:not(.light) #community button{border-radius:12px}
+body:not(.light) #pv22CommunityMessages,body:not(.light) #pv22DmMessages{border:1px solid rgba(255,255,255,.075);background:rgba(12,12,17,.38);border-radius:16px}
+body:not(.light) .pv23-dm-layout{gap:16px}
+body:not(.light) .pv23-chat-head{gap:12px;align-items:center;padding:4px 2px 14px}
+body:not(.light) .pv23-chat-head>b{font-size:16px;letter-spacing:-.01em}
+body:not(.light) .pv23-message{border-radius:17px!important;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+body:not(.light) .pv23-message.mine{border-bottom-right-radius:5px!important}
+body:not(.light) .pv23-message.theirs{border-bottom-left-radius:5px!important}
+body:not(.light) #pv23Inbox button,body:not(.light) .pv23-user-result{border-radius:13px!important;transition:border-color .16s ease,background .16s ease}
+body:not(.light) #pv23Inbox button:hover,body:not(.light) .pv23-user-result:hover{border-color:rgba(139,92,246,.36)!important}
+body:not(.light) input:not([type=checkbox]):not([type=radio]),body:not(.light) textarea,body:not(.light) select{border-radius:12px}
+body:not(.light) button,.btn{transition:filter .16s ease,transform .16s ease,border-color .16s ease}
+body.light{background:radial-gradient(ellipse at 8% 0%,rgba(112,65,199,.055),transparent 35%),#F5F4F8!important}
+body.light .top{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 24px rgba(40,30,60,.06)}
+body.light .hero{box-shadow:0 14px 36px rgba(70,48,110,.08),inset 0 1px 0 rgba(255,255,255,.8)}
+body.light .stats{border-radius:18px;box-shadow:0 8px 24px rgba(40,30,60,.055)}
+body.light .view-pane>.section-head{border-color:rgba(30,25,45,.1)}
+body.light .panel{border-radius:18px;box-shadow:0 8px 24px rgba(40,30,60,.045)}
+body.light #catalog .filters{border-radius:16px;padding:13px}
+body.light #games .pv254-card,body.light #games .card{border-radius:16px;box-shadow:0 7px 22px rgba(40,30,60,.055);transition:transform .18s ease,box-shadow .18s ease}
+body.light #games .pv254-card:hover,body.light #games .card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(70,48,110,.1)}
+body.light .pv23-message{border-radius:17px!important}
+@media(max-width:760px){
+.view-pane>.section-head{align-items:flex-start;margin-bottom:15px;padding-bottom:11px}
+body:not(.light) .hero{box-shadow:0 10px 28px rgba(0,0,0,.18)}
+body:not(.light) #catalog .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body:not(.light) #catalog .filters input{grid-column:1/-1}
+body:not(.light) #catalog .filters>*{min-width:0;width:100%}
+body:not(.light) #games .pv254-card,body:not(.light) #games .card{border-radius:14px}
+body:not(.light) #profile .panel,body:not(.light) #community>.panel,body:not(.light) #dm>.pv23-dm-layout>.panel{padding:14px}
+body:not(.light) .pv23-dm-layout{gap:12px}
+}
+@media(max-width:480px){
+.view-pane>.section-head h2{font-size:21px}
+.view-pane>.section-head .muted{font-size:12px;line-height:1.8}
+body:not(.light) #catalog .filters{gap:8px;padding:10px}
+body:not(.light) #games .pv254-card:hover,body:not(.light) #games .card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+body:not(.light) #games .pv254-card,body:not(.light) #games .card,body.light #games .pv254-card,body.light #games .card,body:not(.light) button,.btn{transition:none!important}
+}
+
 </style></body></html>
