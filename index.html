@@ -2720,7 +2720,8 @@ async function pv21LoadCloudNotifications(){
   pv23SetupRealtime?.();
   const {data,error}=await pvSupabase.from('pv21_notifications').select('id,title,body,created_at,read_at,idempotency_key,hidden_at').eq('user_id',s.session.user.id).is('hidden_at',null).order('created_at',{ascending:false}).limit(50);
   if(error)throw error;
-  let local=pv20Notifs();
+  const serverNotificationIds=new Set((data||[]).map(x=>String(x.id)));
+  let local=pv20Notifs().filter(item=>!item.cloudId||serverNotificationIds.has(String(item.cloudId)));
   for(const x of (data||[])){
    const dmMatch=String(x.idempotency_key||'').match(/^dm:([0-9a-f-]{36}):([0-9a-f-]{36})$/i);
    const item={id:'cloud-'+x.id,cloudId:x.id,title:x.title,body:x.body,read:!!x.read_at,time:Date.parse(x.created_at)||Date.now(),type:dmMatch?'dm':'cloud',senderId:dmMatch?dmMatch[1]:null,messageId:dmMatch?dmMatch[2]:null};
