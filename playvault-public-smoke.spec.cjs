@@ -38,7 +38,7 @@ for (const device of [
         const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
         return ids.length - new Set(ids).size;
       })(),
-      assistantCard: !!document.querySelector('.pv-card-assistant'),
+      assistantCard: !!document.querySelector('.pv30-card-assistant'),
       fireOrbs: document.querySelectorAll('.pv30-fire-orb').length,
       planetOrbits: document.querySelectorAll('.pv30-planet-orbit').length
     }));
