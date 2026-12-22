@@ -2045,7 +2045,7 @@ async function pv23LoadInbox(){
   const {data:profiles,error:pe}=await pvSupabase.from('pv21_profiles').select('user_id,display_name').in('user_id',ids);
   if(pe)throw pe;
   const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
-  box.innerHTML=ids.map(id=>{const p=byId.get(id)||{display_name:'بازیکن'},m=latest.get(id),count=unreadByUser.get(id)||0;return '<button onclick="pv23OpenConversation(\\''+id+'\\')"><b>'+pv22Esc(p.display_name||'بازیکن')+'</b>'+(count?'<span class="badge" style="margin-inline-start:8px">'+(count>99?'99+':count)+'</span>':'')+'<small class="muted">'+pv22Esc(String(m.body||m.content||'').slice(0,65))+'</small></button>';}).join('');
+  box.innerHTML=ids.map(id=>{const p=byId.get(id)||{display_name:'بازیکن'},m=latest.get(id),count=unreadByUser.get(id)||0;return '<button onclick="pv23OpenConversation(\''+id+'\')"><b>'+pv22Esc(p.display_name||'بازیکن')+'</b>'+(count?'<span class="badge" style="margin-inline-start:8px">'+(count>99?'99+':count)+'</span>':'')+'<small class="muted">'+pv22Esc(String(m.body||m.content||'').slice(0,65))+'</small></button>';}).join('');
   return true;
  }catch(e){box.textContent='صندوق ورودی بارگذاری نشد: '+(e.message||'خطا');return false;}
 }
