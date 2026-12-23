@@ -4012,12 +4012,35 @@ async function pv245QuickAdminEntry(){const msg=document.getElementById('pv245Qu
 <script id="pv246-login-analytics">
 // Login-only analytics. No page-view tracking. One event per browser tab session.
 const pv246Device=()=>{const ua=navigator.userAgent||'';if(/iPad|iPhone|iPod/i.test(ua))return'iOS';if(/Android/i.test(ua))return'Android';if(/Windows|Macintosh|Linux|CrOS/i.test(ua))return'Desktop';return'Other'};
-function pv246SessionId(userId){const key='pv246_login_session_'+userId,store=pvRememberEnabled()?localStorage:sessionStorage,expKey=key+'_expires';let id=store.getItem(key);if(pvRememberEnabled()&&Number(store.getItem(expKey)||0)<=Date.now())id=null;if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2));store.setItem(key,id);if(pvRememberEnabled())store.setItem(expKey,String(Date.now()+PV_REMEMBER_TTL_MS));}return id}
-async function pv246Heartbeat(){try{if(document.hidden)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data}=await pvSupabase.auth.getSession();const u=data?.session?.user;if(!u)return;const sid=pv246SessionId(u.id);await pvSupabase.rpc('pv246_touch_presence',{p_session_id:sid,p_device:pv246Device()})}catch(e){console.debug('V24.6 presence:',e.message||e)}}
-async function pv246RecordLogin(user){try{if(!user?.id)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const sid=pv246SessionId(user.id);const {error}=await pvSupabase.rpc('pv246_record_login',{p_session_id:sid,p_device:pv246Device()});if(error)console.warn('V24.6 login analytics:',error.message);await pv246Heartbeat()}catch(e){console.warn('V24.6 login analytics:',e.message||e)}}
+function pv246SessionId(userId,session){try{const token=String(session?.access_token||''),part=token.split('.')[1];if(part){const normalized=part.replace(/-/g,'+').replace(/_/g,'/');const raw=atob(normalized);const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));const payload=JSON.parse(new TextDecoder().decode(bytes));const sid=String(payload.session_id||'');if(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sid))return sid;}}catch(_){}const key='pv246_login_session_'+userId;let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);sessionStorage.setItem(key,id);}return id}
+async function pv246Heartbeat(){try{if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data,error:sessionError}=await pvSupabase.auth.getSession();if(sessionError)throw sessionError;const session=data?.session,u=session?.user;if(!u)return;const sid=pv246SessionId(u.id,session);const {error}=await pvSupabase.rpc('pv246_touch_presence',{p_session_id:sid,p_device:pv246Device()});if(error)throw error;}catch(e){console.debug('V24.6 presence:',e.message||e)}}
+async function pv246RecordLogin(user,session){try{if(!user?.id)return;if(!pvSupabase)pvInit();if(!pvSupabase)return;const sid=pv246SessionId(user.id,session);const {error}=await pvSupabase.rpc('pv246_record_login',{p_session_id:sid,p_device:pv246Device()});if(error)console.warn('V24.6 login analytics:',error.message);await pv246Heartbeat()}catch(e){console.warn('V24.6 login analytics:',e.message||e)}}
 function pv246RenderRecent(rows){const list=(rows||[]).slice();const groups=new Map();for(const x of list){const name=x.display_name||'کاربر',device=x.device||'Other',stamp=x.created_at?new Date(x.created_at):null,day=stamp&&!isNaN(stamp)?stamp.toLocaleDateString('fa-IR'):'نامشخص',key=name+'|'+device+'|'+day;let g=groups.get(key);if(!g){g={name,device,day,count:0,last:stamp};groups.set(key,g)}g.count++;if(stamp&&(!g.last||stamp>g.last))g.last=stamp;}const rowsHtml=[...groups.values()].sort((a,b)=>(b.last?.getTime()||0)-(a.last?.getTime()||0)).map(g=>`<div class="pv246-login-row" data-search="${pv22Esc((g.name+' '+g.device+' '+g.day).toLowerCase())}"><span><b>${pv22Esc(g.name)}</b><br><small>${pv22Esc(g.device)} · ${pv22Esc(g.day)}</small></span><span><b class="pv246-count">${g.count.toLocaleString('fa-IR')} ورود</b><small>${g.last?g.last.toLocaleTimeString('fa-IR'):'—'}</small></span></div>`).join('');return `<details class="pv246-history-shell"><summary class="pv246-history-toggle"><b>آخرین ورودها · ${groups.size.toLocaleString('fa-IR')} مورد</b><span>⌄</span></summary><div class="pv246-history-body"><input class="pv246-history-search" type="search" placeholder="جستجوی نام یا دستگاه…" oninput="pv246FilterHistory(this)"><div class="pv246-history-list">${rowsHtml||'<p class="muted">ورودی ثبت نشده است.</p>'}</div></div></details>`;}function pv246FilterHistory(input){const q=(input.value||'').trim().toLowerCase();input.parentElement.querySelectorAll('[data-search]').forEach(row=>row.style.display=row.dataset.search.includes(q)?'':'none');}
 async function pv246AdminLoginAnalytics(){const out=document.getElementById('pv246LoginAnalytics');if(!out)return;try{if(!pvSupabase)pvInit();if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر تأیید نشد.');const {data,error}=await pvSupabase.rpc('pv246_admin_login_analytics');if(error)throw error;const d=data||{},devices=d.devices||[],recent=d.recent||[];const total=Number(d.total_logins||0),max=Math.max(1,...devices.map(x=>Number(x.count||0)));out.innerHTML=`<div class="pv246-metrics"><div class="pv246-metric"><strong>${Number(d.online_count||0).toLocaleString('fa-IR')}</strong><small>آنلاین در ۲ دقیقه اخیر</small></div><div class="pv246-metric"><strong>${total.toLocaleString('fa-IR')}</strong><small>ورودهای یکتا (نیازمند فیلتر روزانه سرور)</small></div></div><h4>تفکیک دستگاه‌ها</h4>${devices.map(x=>`<div class="pv246-device-row"><span>${pv22Esc(x.device||'Other')}</span><b>${Number(x.count||0).toLocaleString('fa-IR')}</b></div><div class="pv246-device-bar"><span style="width:${Math.min(100,Number(x.count||0)/max*100)}%"></span></div>`).join('')||'<p class="muted">هنوز ورودی ثبت نشده است.</p>'}<h4>آخرین ورودها</h4>${pv246RenderRecent(recent)}<p class="muted">زمان آنلاین بودن بر اساس آخرین ضربان در ۲ دقیقه اخیر محاسبه می‌شود. شمارش ورودها و تفکیک دستگاه‌ها تا اعمال اصلاح SQL سمت سرور ممکن است شامل روزهای قبل باشد.</p>`;}catch(e){out.textContent='بارگذاری آمار ناموفق بود: '+(e.message||'خطا')+'. ابتدا SQL نسخه 24.6 را در Supabase اجرا کن.'}}
-(async function pv246InitLoginAnalytics(){try{if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data}=await pvSupabase.auth.getSession();let lastUserId=data?.session?.user?.id||null;if(data?.session?.user)await pv246RecordLogin(data.session.user);pvAuthOnChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){lastUserId=session.user.id;setTimeout(()=>pv246RecordLogin(session.user),0)}else if(event==='SIGNED_OUT'){if(lastUserId)sessionStorage.removeItem('pv246_login_session_'+lastUserId);lastUserId=null}else if(session?.user){lastUserId=session.user.id;setTimeout(pv246Heartbeat,0)}});if(!window.__pv246HeartbeatTimer)window.__pv246HeartbeatTimer=setInterval(pv246Heartbeat,45000);}catch(e){console.warn('V24.6 analytics init:',e.message||e)}})();
+async function pv246InitLoginAnalytics(){
+ if(window.__pv246AnalyticsBooted)return;
+ if(!pvSupabase)pvInit();
+ if(!pvSupabase){
+  if(!window.__pv246AnalyticsWaiting){window.__pv246AnalyticsWaiting=true;window.addEventListener('pv:supabase-ready',()=>{window.__pv246AnalyticsWaiting=false;pv246InitLoginAnalytics();},{once:true});}
+  return;
+ }
+ window.__pv246AnalyticsBooted=true;
+ try{
+  const {data,error}=await pvSupabase.auth.getSession();if(error)throw error;
+  let lastUserId=data?.session?.user?.id||null;
+  if(data?.session?.user)await pv246RecordLogin(data.session.user,data.session);
+  pvAuthOnChange((event,session)=>{
+   if(event==='SIGNED_IN'&&session?.user){lastUserId=session.user.id;void pv246RecordLogin(session.user,session);}
+   else if(event==='SIGNED_OUT'){if(lastUserId)sessionStorage.removeItem('pv246_login_session_'+lastUserId);lastUserId=null;}
+   else if(session?.user){lastUserId=session.user.id;void pv246Heartbeat();}
+  });
+  if(!window.__pv246HeartbeatTimer)window.__pv246HeartbeatTimer=setInterval(pv246Heartbeat,30000);
+  if(!window.__pv246VisibilityHeartbeat){window.__pv246VisibilityHeartbeat=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden)void pv246Heartbeat();});}
+  if(!window.__pv246OnlineHeartbeat){window.__pv246OnlineHeartbeat=true;window.addEventListener('online',()=>void pv246Heartbeat());}
+ }catch(e){window.__pv246AnalyticsBooted=false;console.warn('V24.6 analytics init:',e.message||e);}
+}
+window.addEventListener('pv:supabase-ready',pv246InitLoginAnalytics);
+pv246InitLoginAnalytics();
 </script>
 
 
@@ -5027,7 +5050,59 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
 </script>
 <!-- PlayVault V27.9 · depth, motion and visual polish -->
 <!-- PlayVault V28.0 · real-time WebGL spatial objects -->
-<script id="pv-offline-pwa-runtime">(()=>{const banner=document.getElementById('pvOfflineBanner');function status(){const off=!navigator.onLine;document.body.classList.toggle('pv-offline-mode',off);if(banner)banner.hidden=!off;}window.addEventListener('online',status);window.addEventListener('offline',status);status();if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('PlayVault offline cache unavailable:',err)));}})();</script><script id="pv-server-catalog-runtime">
+<script id="pv-offline-pwa-runtime">
+(()=>{'use strict';
+ const banner=document.getElementById('pvOfflineBanner');
+ const pingUrl='https://cjtfzplxfbyqhqtwwjlv.supabase.co/auth/v1/health';
+ const pingKey='sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_';
+ let timer=null,checking=false,lastController=null;
+ const update=(state,latency)=>{
+  window.pvNetworkState={status:state,checkedAt:Date.now(),latencyMs:latency};
+  const healthy=state==='online';
+  document.body.classList.toggle('pv-offline-mode',!healthy);
+  if(banner){
+   banner.hidden=healthy;
+   const title=banner.querySelector('b');
+   const detail=banner.querySelector('span:last-child');
+   if(title)title.textContent=state==='offline'?'اینترنت قطع است':state==='service-error'?'اختلال در سرویس PlayVault':'اتصال به سرور برقرار نیست';
+   if(detail)detail.textContent=state==='offline'
+    ?'اتصال اینترنت دستگاه برقرار نیست؛ سایت در حالت ذخیره‌شده باقی می‌ماند.'
+    :state==='service-error'
+     ?'سرور پاسخ داده اما سرویس سلامت خطا برگردانده است؛ امکانات آنلاین ممکن است موقتاً کار نکنند.'
+     :'در حال حاضر سرور PlayVault پاسخ نمی‌دهد؛ این لزوماً به معنی قطع اینترنت دستگاه نیست.';
+  }
+  const networkLabel=document.getElementById('pv29Network');
+  if(networkLabel)networkLabel.textContent=healthy?'آنلاین':state==='offline'?'اینترنت قطع':'اختلال سرور';
+ };
+ async function check(){
+  if(checking)return;
+  checking=true;
+  const started=Date.now();
+  let state='server-unavailable';
+  try{
+   if(lastController)lastController.abort();
+   lastController=new AbortController();
+   const timeout=setTimeout(()=>lastController?.abort(),3800);
+   try{
+    const response=await fetch(pingUrl,{method:'GET',headers:{apikey:pingKey},cache:'no-store',mode:'cors',credentials:'omit',signal:lastController.signal});
+    clearTimeout(timeout);
+    state=response.ok?'online':response.status>=500?'server-unavailable':'service-error';
+   }finally{clearTimeout(timeout);}
+  }catch(_){state=navigator.onLine?'server-unavailable':'offline';}
+  update(state,Date.now()-started);
+  checking=false;
+  timer=setTimeout(check,5000);
+ }
+ function checkSoon(){if(timer)clearTimeout(timer);check();}
+ window.addEventListener('online',checkSoon);
+ window.addEventListener('offline',checkSoon);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSoon();});
+ check();
+ if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('PlayVault offline cache unavailable:',err)));
+ }
+})();
+</script><script id="pv-server-catalog-runtime">
 (()=> {
  const URL='https://cjtfzplxfbyqhqtwwjlv.supabase.co';
  const KEY='sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_';
