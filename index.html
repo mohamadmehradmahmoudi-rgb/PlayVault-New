@@ -3296,14 +3296,11 @@ async function pvSignUp(){try{pvInit();await pvSetRememberChoice(!!document.getE
 let pv20OnlineUser=null;const pv20NotifsKey='pv20_notifications',pv20NotifsArchiveKey='pv20_notifications_archive';
 function pv20ApplyDailyNotificationRollover(){
  try{
-  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'});
-  const previous=localStorage.getItem('pv20_notifications_active_day');
-  if(previous&&previous!==today){
-   const active=load(pv20NotifsKey,[]);
-   const localOnly=active.filter(x=>!x.cloudId);
-   if(localOnly.length){const archived=load(pv20NotifsArchiveKey,[]);save(pv20NotifsArchiveKey,archived.concat(localOnly).slice(-5000));}
-   save(pv20NotifsKey,active.filter(x=>!!x.cloudId));
-  }
+  const dayOf=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Number(value)||0));
+  const today=dayOf(Date.now()),active=load(pv20NotifsKey,[]);
+  const staleLocal=active.filter(x=>!x.cloudId&&dayOf(x.time)!==today);
+  if(staleLocal.length){const archived=load(pv20NotifsArchiveKey,[]);save(pv20NotifsArchiveKey,archived.concat(staleLocal).slice(-5000));}
+  save(pv20NotifsKey,active.filter(x=>!!x.cloudId||dayOf(x.time)===today));
   localStorage.setItem('pv20_notifications_active_day',today);
  }catch(e){console.warn('Daily local notification archive failed:',e?.message||e);}
 }
