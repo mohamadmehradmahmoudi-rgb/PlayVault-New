@@ -3901,7 +3901,8 @@ async function pv24AdminLoadOrders(){
  const box=document.getElementById('pv24AdminOrders');if(!box)return;
  try{
   if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر تأیید نشد.');
-  const {data,error}=await pvSupabase.from('pv24_orders').select('id,user_id,plan_key,amount_toman,status,tracking_code,proof_path,created_at').order('created_at',{ascending:false}).limit(100);
+  const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+  const {data,error}=await pvSupabase.from('pv24_orders').select('id,user_id,plan_key,amount_toman,status,tracking_code,proof_path,created_at').or('status.eq.under_review,and(status.eq.pending_payment,created_at.gte.'+cutoff+')').order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   const userIds=[...new Set((data||[]).map(o=>o.user_id).filter(Boolean))];
   const profileResult=userIds.length?await pvSupabase.from('pv21_profiles').select('user_id,display_name').in('user_id',userIds):{data:[],error:null};
@@ -3909,8 +3910,8 @@ async function pv24AdminLoadOrders(){
   const names=new Map((profileResult.data||[]).map(p=>[p.user_id,p.display_name||'بازیکن']));
   const counts=(data||[]).reduce((a,o)=>{const stale=o.status==='pending_payment'&&Date.now()-new Date(o.created_at).getTime()>=24*60*60*1000,status=stale?'expired':o.status;a[status]=(a[status]||0)+1;return a;},{});
   const summary=document.createElement('div');summary.className='pv20-notice-row';
-  summary.innerHTML='<b>صف خرید Plus · آخرین ۱۰۰ سفارش</b><span>منتظر پرداخت: '+(counts.pending_payment||0)+' · منتظر بررسی رسید: '+(counts.under_review||0)+' · تأییدشده: '+(counts.approved||0)+' · ردشده: '+(counts.rejected||0)+' · منقضی: '+(counts.expired||0)+'</span><small>فقط سفارش دارای رسید و وضعیت «در انتظار بررسی» دکمه تأیید دارد؛ فعال‌سازی پس از بررسی واقعی تراکنش انجام می‌شود.</small>';
-  box.replaceChildren(summary);if(!data?.length){box.insertAdjacentHTML('beforeend','سفارشی وجود ندارد.');return;}
+  summary.innerHTML='<b>صف خرید Plus · سفارش‌های فعال</b><span>منتظر پرداخت: '+(counts.pending_payment||0)+' · منتظر بررسی رسید: '+(counts.under_review||0)+'</span><small>سفارش‌های تأییدشده، ردشده و منقضی در آرشیو نگهداری می‌شوند؛ سفارش‌های منتظر پرداخت نیز پس از ۲۴ ساعت از صف فعال خارج می‌شوند. سوابق خرید حذف نمی‌شوند.</small>';
+  box.replaceChildren(summary);if(!data?.length){box.insertAdjacentHTML('beforeend','سفارش فعالی برای بررسی وجود ندارد.');return;}
   for(const o of data){
    let url='';if(o.proof_path){const {data:signed,error:se}=await pvSupabase.storage.from('pv24-payment-proofs').createSignedUrl(o.proof_path,300);if(!se)url=signed.signedUrl;}
    const stale=o.status==='pending_payment'&&Date.now()-new Date(o.created_at).getTime()>=24*60*60*1000,shownStatus=stale?'expired':o.status;
