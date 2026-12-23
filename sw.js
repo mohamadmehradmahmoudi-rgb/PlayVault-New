@@ -1,6 +1,6 @@
 /* PlayVault offline app-shell cache. API calls and downloads are never cached. */
-const CACHE_NAME = "playvault-shell-v32.2";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "playvault-shell-v32.3";
+const APP_SHELL = ["./", "./index.html", "./king.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -29,12 +29,12 @@ self.addEventListener("fetch", event => {
         const response = await fetch(request);
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put("./index.html", response.clone());
-          await cache.put("./", response.clone());
+          await cache.put(request, response.clone());
+          if (url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) await cache.put("./index.html", response.clone());
         }
         return response;
       } catch (_) {
-        return (await caches.match("./index.html")) || (await caches.match("./")) || Response.error();
+        return (await caches.match(request)) || (await caches.match("./index.html")) || (await caches.match("./")) || Response.error();
       }
     })());
     return;
