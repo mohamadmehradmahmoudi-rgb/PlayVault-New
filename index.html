@@ -5091,7 +5091,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   }catch(_){state=navigator.onLine?'server-unavailable':'offline';}
   update(state,Date.now()-started);
   checking=false;
-  timer=setTimeout(check,5000);
+  timer=setTimeout(check,Math.max(250,5000-(Date.now()-started)));
  }
  function checkSoon(){if(timer)clearTimeout(timer);check();}
  window.addEventListener('online',checkSoon);
