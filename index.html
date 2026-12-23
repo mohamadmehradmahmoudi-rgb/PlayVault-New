@@ -2947,7 +2947,7 @@ function renderProfile(){let el=$('#profileContent');if(!el)return;if(!current){
   <div class="pv242-account-copy"><span class="pv242-eyebrow">PLAYER PROFILE · PLAYVAULT</span><h2>${esc(current)}</h2><p>${esc(email)}</p><div class="pv242-badges"><span class="pv242-role">${roleLabel}</span><span class="pv242-membership">${membership}</span></div></div>
   <div class="pv242-account-stats"><div><b>${userFav().length}</b><span>علاقه‌مندی</span></div><div><b>${reviewCount}</b><span>نقد ثبت‌شده</span></div></div>
 </div>
-<div class="pv-identity-card" id="pvIdentityLinks"><div class="pv-identity-heading"><span class="pv-identity-icon">🔗</span><div><b>روش‌های ورود و اتصال حساب</b><p class="muted">هر دو روش به همین حساب، پروفایل و اشتراک متصل می‌شوند.</p></div></div><div class="pv-identity-status-grid"><div class="pv-identity-status" id="pvGoogleIdentityStatus"><span>G · Google / Gmail</span><b>در حال بررسی…</b></div><div class="pv-identity-status" id="pvTelegramIdentityStatus"><span>✈️ تلگرام</span><b>در حال بررسی…</b></div></div><div class="pv-identity-actions"><button class="btn ghost" id="pvLinkGoogleBtn" type="button" onclick="pvLinkGoogleIdentity()">اتصال Google / Gmail</button><button class="btn primary" id="pvTelegramBeginBtnLink" type="button" onclick="pvBeginTelegramLogin('Link')">اتصال تلگرام</button></div><div class="pv-link-telegram-flow"><a id="pvTelegramBotLinkLink" class="btn ghost wide" href="#" target="_blank" rel="noopener noreferrer" hidden>بازکردن بات PlayVault در تلگرام ↗</a><div id="pvTelegramCodePanelLink" hidden><label for="pvLinkTelegramOtpCode">کد شش‌رقمی تلگرام</label><input id="pvTelegramOtpCodeLink" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary wide" type="button" onclick="pvVerifyTelegramLogin('Link')">تأیید و اتصال تلگرام</button></div><p id="pvTelegramStatusLink" class="muted" role="status" aria-live="polite"></p></div><p id="pvIdentityStatus" class="muted" role="status"></p></div><div class="pv-step-track" aria-label="مراحل تنظیم پروفایل"><span class="active">۱ · حساب</span><i></i><span>۲ · شخصی‌سازی</span><i></i><span>۳ · امنیت</span></div>
+<div class="pv-identity-card" id="pvIdentityLinks"><div class="pv-identity-heading"><span class="pv-identity-icon">🔗</span><div><b>روش‌های ورود و اتصال حساب</b><p class="muted">هر دو روش به همین حساب، پروفایل و اشتراک متصل می‌شوند.</p></div></div><div class="pv-identity-status-grid"><div class="pv-identity-status" id="pvGoogleIdentityStatus"><span>G · Google / Gmail</span><b>در حال بررسی…</b></div><div class="pv-identity-status" id="pvTelegramIdentityStatus"><span>✈️ تلگرام</span><b>در حال بررسی…</b></div></div><div class="pv-identity-actions"><button class="btn ghost" id="pvLinkGoogleBtn" type="button" onclick="pvLinkGoogleIdentity()">اتصال Google / Gmail</button><button class="btn primary" id="pvTelegramBeginBtnLink" type="button" onclick="pvBeginTelegramLogin('Link')">اتصال تلگرام</button></div><div class="pv-link-telegram-flow"><a id="pvTelegramBotLinkLink" class="btn ghost wide" href="#" target="_blank" rel="noopener noreferrer" hidden>بازکردن بات PlayVault در تلگرام ↗</a><div id="pvTelegramCodePanelLink" hidden><label for="pvTelegramOtpCodeLink">کد شش‌رقمی تلگرام</label><input id="pvTelegramOtpCodeLink" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary wide" type="button" onclick="pvVerifyTelegramLogin('Link')">تأیید و اتصال تلگرام</button></div><p id="pvTelegramStatusLink" class="muted" role="status" aria-live="polite"></p></div><p id="pvIdentityStatus" class="muted" role="status"></p></div><div class="pv-step-track" aria-label="مراحل تنظیم پروفایل"><span class="active">۱ · حساب</span><i></i><span>۲ · شخصی‌سازی</span><i></i><span>۳ · امنیت</span></div>
 <div class="pv242-block-head"><div><span class="pv242-eyebrow">YOUR SPACE</span><h3>دسترسی سریع</h3><p class="muted">بخش‌های پرکاربرد حسابت همیشه در دسترس‌اند.</p></div></div>
 <div class="pv242-shortcuts">
   <button class="pv242-shortcut" onclick="showView('catalog')"><span>🎮</span><b>کتابخانه بازی</b><small>کشف بازی‌های تازه</small></button>
@@ -5868,4 +5868,26 @@ document.addEventListener('click',event=>{
 .pv-accordion{margin:16px 0;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}.pv-accordion>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 19px;cursor:pointer;font-weight:800;background:linear-gradient(110deg,#8b5cf622,transparent)}.pv-accordion>summary::-webkit-details-marker{display:none}.pv-accordion>summary:after{content:'⌄';font-size:20px;transition:transform .2s}.pv-accordion[open]>summary:after{transform:rotate(180deg)}.pv-accordion>summary small{font-weight:400;color:var(--muted)}.pv-accordion>.pv242-settings-grid{padding:14px}
 @media(max-width:780px){.pv-login-screen{grid-template-columns:1fr;padding:14px}.pv-login-brand{text-align:center}.pv-login-form{max-width:none}.pv-identity-status-grid{grid-template-columns:1fr}.pv-step-track{font-size:10px;gap:5px}.pv-step-track span{padding:7px 8px}.pv-accordion>summary{align-items:flex-start;flex-wrap:wrap}.pv-accordion>.pv242-settings-grid{padding:10px}}
 @media(prefers-reduced-motion:reduce){.pv-auth-mode-tab,.pv-accordion>summary:after{transition:none}}
-</style></body></html>
+</style><script id="pv31-page-accordions">
+function pvInstallAboutAccordions(){
+ const about=document.getElementById('about');
+ if(!about||about.dataset.pvAccordionsInstalled==='1')return;
+ const panels=Array.from(about.children).filter(el=>el.classList&&el.classList.contains('panel'));
+ panels.forEach((panel,index)=>{
+  const details=document.createElement('details');
+  details.className='pv-accordion pv-page-accordion';
+  if(index===0)details.open=true;
+  const summary=document.createElement('summary');
+  const heading=panel.querySelector('h2,h3');
+  const title=heading?heading.textContent.trim():'بخش اطلاعات';
+  const label=document.createElement('span');label.textContent=title;
+  const hint=document.createElement('small');hint.textContent='بخش '+(index+1)+' از '+panels.length;
+  summary.append(label,hint);
+  about.insertBefore(details,panel);
+  details.append(summary,panel);
+ });
+ about.dataset.pvAccordionsInstalled='1';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pvInstallAboutAccordions,{once:true});
+else pvInstallAboutAccordions();
+</script></body></html>
