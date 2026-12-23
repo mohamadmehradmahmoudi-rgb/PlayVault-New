@@ -3242,15 +3242,11 @@ async function pvBeginTelegramLogin(prefix=''){
   }
   if(!pvBotHumanCheck())throw new Error('ابتدا تأیید امنیتی را کامل کن.');
   if(btn){btn.disabled=true;btn.textContent='در حال ساخت درخواست اتصال...';}
-  ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>sessionStorage.removeItem(k));
+  pvClearTelegramPending();
   const secretBytes=crypto.getRandomValues(new Uint8Array(32));
   const clientSecret=Array.from(secretBytes).map(b=>b.toString(16).padStart(2,'0')).join('');
   const result=await pvTelegramAuthRequest('begin',{client_secret:clientSecret});
-  sessionStorage.setItem('pv_telegram_auth_request',result.request_id);
-  sessionStorage.setItem('pv_telegram_auth_secret',clientSecret);
-  sessionStorage.setItem('pv_telegram_auth_scope',suffix);
-  sessionStorage.setItem('pv_telegram_auth_bot_url',result.bot_url||'');
-  sessionStorage.setItem('pv_telegram_auth_started_at',String(Date.now()));
+  pvStoreTelegramPending({request_id:result.request_id,client_secret:clientSecret,scope:suffix,bot_url:result.bot_url||'',started_at:Date.now()});
   const link=document.getElementById('pvTelegramBotLink'+suffix);
   const wrap=document.getElementById('pvTelegramBotLinkWrap'+suffix);
   if(link){link.href=result.bot_url;link.hidden=false;}
@@ -3275,8 +3271,9 @@ async function pvVerifyTelegramLogin(prefix=''){
    const {data:{user},error}=await pvSupabase.auth.getUser();
    if(error||!user)throw new Error('نشست حساب فعلی بازیابی نشده؛ دوباره وارد حساب شو و سپس اتصال تلگرام را ادامه بده.');
   }
-  const requestId=sessionStorage.getItem('pv_telegram_auth_request')||'';
-  const clientSecret=sessionStorage.getItem('pv_telegram_auth_secret')||'';
+  const pending=pvReadTelegramPending();
+  const requestId=pending?.request_id||'';
+  const clientSecret=pending?.client_secret||'';
   const code=(document.getElementById('pvTelegramOtpCode'+suffix)?.value||'').trim();
   if(!requestId||!clientSecret)throw new Error('درخواست ورود پیدا نشد؛ دوباره شروع کن.');
   if(!/^[0-9]{6}$/.test(code))throw new Error('کد شش‌رقمی را درست وارد کن.');
@@ -3285,7 +3282,7 @@ async function pvVerifyTelegramLogin(prefix=''){
   const result=await pvTelegramAuthRequest('verify',{request_id:requestId,client_secret:clientSecret,code});
   const {data,error}=await pvSupabase.auth.verifyOtp({token_hash:result.token_hash,type:'magiclink'});
   if(error)throw error;
-  ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>sessionStorage.removeItem(k));
+  pvClearTelegramPending();
   pv20PostAuth(data,'telegram_otp');
   if(status)status.textContent=suffix?'اتصال تلگرام به همین حساب انجام شد.':'ورود مستقل با تلگرام با موفقیت انجام شد.';
   if(suffix){const codeInput=document.getElementById('pvTelegramOtpCode'+suffix);if(codeInput)codeInput.value='';}
@@ -3298,14 +3295,48 @@ async function pvVerifyTelegramLogin(prefix=''){
  }
 }
 
+function pvReadTelegramPending(){
+ let state=null;
+ try{const raw=localStorage.getItem('pv_telegram_auth_pending');if(raw)state=JSON.parse(raw);}catch(_){}
+ const sessionState={
+  request_id:sessionStorage.getItem('pv_telegram_auth_request')||'',
+  client_secret:sessionStorage.getItem('pv_telegram_auth_secret')||'',
+  scope:sessionStorage.getItem('pv_telegram_auth_scope')||'',
+  bot_url:sessionStorage.getItem('pv_telegram_auth_bot_url')||'',
+  started_at:Number(sessionStorage.getItem('pv_telegram_auth_started_at')||0)
+ };
+ if(!state?.request_id||!state?.client_secret)return sessionState.request_id&&sessionState.client_secret?sessionState:null;
+ return state;
+}
+function pvStoreTelegramPending(state){
+ try{localStorage.setItem('pv_telegram_auth_pending',JSON.stringify(state));}catch(_){}
+ try{
+  sessionStorage.setItem('pv_telegram_auth_request',state.request_id);
+  sessionStorage.setItem('pv_telegram_auth_secret',state.client_secret);
+  sessionStorage.setItem('pv_telegram_auth_scope',state.scope||'');
+  sessionStorage.setItem('pv_telegram_auth_bot_url',state.bot_url||'');
+  sessionStorage.setItem('pv_telegram_auth_started_at',String(state.started_at||Date.now()));
+ }catch(_){}
+}
+function pvClearTelegramPending(){
+ try{localStorage.removeItem('pv_telegram_auth_pending');}catch(_){}
+ ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>{try{sessionStorage.removeItem(k);}catch(_){}});
+}
+if(!window.__pvTelegramRestoreHooks){
+ window.__pvTelegramRestoreHooks=true;
+ window.addEventListener('pageshow',()=>setTimeout(pvRestoreTelegramPending,0));
+ window.addEventListener('focus',()=>setTimeout(pvRestoreTelegramPending,80));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pvRestoreTelegramPending,80);});
+}
 function pvRestoreTelegramPending(){
- const requestId=sessionStorage.getItem('pv_telegram_auth_request')||'';
- const clientSecret=sessionStorage.getItem('pv_telegram_auth_secret')||'';
- const scope=sessionStorage.getItem('pv_telegram_auth_scope')||'';
- const startedAt=Number(sessionStorage.getItem('pv_telegram_auth_started_at')||0);
+ const pending=pvReadTelegramPending();
+ const requestId=pending?.request_id||'';
+ const clientSecret=pending?.client_secret||'';
+ const scope=pending?.scope||'';
+ const startedAt=Number(pending?.started_at||0);
  if(!requestId||!clientSecret)return false;
  if(startedAt&&Date.now()-startedAt>10*60*1000){
-  ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>sessionStorage.removeItem(k));
+  pvClearTelegramPending();
   const expired=document.getElementById(scope==='Link'?'pvTelegramStatusLink':'pvTelegramStatus');
   if(expired)expired.textContent='درخواست قبلی منقضی شده است؛ یک درخواست تازه بساز.';
   return false;
@@ -3327,7 +3358,8 @@ function pvRestoreTelegramPending(){
 }
 async function pvRenderIdentityLinks(){
  const gmail=document.getElementById('pvGmailIdentityStatus'),telegram=document.getElementById('pvTelegramIdentityStatus');
- if(!gmail||!telegram){pvRestoreTelegramPending();return;}
+ pvRestoreTelegramPending();
+ if(!gmail||!telegram)return;
  try{
   pvInit();
   const {data:{user},error}=await pvSupabase.auth.getUser();
