@@ -4371,9 +4371,64 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
    $('pv3-memory-status').textContent=enabled?'حافظه ذخیره و فعال شد.':'حافظه غیرفعال شد و متن آن پاک شد.';
   }catch(e){$('pv3-memory-status').textContent=e?.message||'ذخیره حافظه انجام نشد.';}
  }
- function speak(text){
-  if(!('speechSynthesis' in window)){status.textContent='بلندخوانی در این مرورگر پشتیبانی نمی‌شود.';return;}
-  speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang=/[\u0600-\u06FF]/.test(text)?'fa-IR':'en-US';utterance.rate=1; speechSynthesis.speak(utterance);
+ let pvSpeechRun=0;
+ function cleanSpeechText(value){
+  return String(value||'')
+   .replace(/```[\s\S]*?```/g,' ')
+   .replace(/`([^`]+)`/g,'$1')
+   .replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1')
+   .replace(/https?:\/\/\S+/gi,' ')
+   .replace(/<[^>]*>/g,' ')
+   .replace(/^\s{0,3}#{1,6}\s*/gm,'')
+   .replace(/^\s*[-*+]\s+/gm,'')
+   .replace(/^\s*\d+[.)]\s+/gm,'')
+   .replace(/[>*_~|]/g,' ')
+   .replace(/&nbsp;/gi,' ')
+   .replace(/&amp;/gi,'&')
+   .replace(/\s+/g,' ')
+   .trim();
+ }
+ function splitSpeechText(value,maxLength=190){
+  const words=value.split(/\s+/);const chunks=[];let part='';
+  for(const word of words){
+   if(!word)continue;
+   if((part+' '+word).trim().length>maxLength&&part){chunks.push(part.trim());part=word;}
+   else part=(part+' '+word).trim();
+  }
+  if(part)chunks.push(part.trim());
+  return chunks;
+ }
+ function speak(value){
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
+   status.textContent='بلندخوانی در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر دیگری که صدای فارسی دارد استفاده کن.';return;
+  }
+  const clean=cleanSpeechText(value);
+  if(!clean){status.textContent='متن قابل‌خواندنی در این پیام پیدا نشد.';return;}
+  const run=++pvSpeechRun;const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=synth.getVoices();
+  const faVoice=voices.find(v=>/^fa(-|_)/i.test(v.lang))||voices.find(v=>/persian|فارسی/i.test(v.name));
+  const chunks=splitSpeechText(clean);
+  let index=0;
+  status.textContent=faVoice?'در حال خواندن پاسخ با صدای فارسی…':'صدای فارسی روی دستگاه پیدا نشد؛ تلاش می‌کنم با تنظیم زبان فارسی بخوانم…';
+  const next=()=>{
+   if(run!==pvSpeechRun||index>=chunks.length){
+    if(run===pvSpeechRun)status.textContent='خواندن پیام تمام شد.';
+    return;
+   }
+   const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+   utterance.lang=/[\u0600-\u06FF]/.test(chunks[index-1])?'fa-IR':'en-US';
+   if(faVoice&&utterance.lang==='fa-IR')utterance.voice=faVoice;
+   utterance.rate=0.92;utterance.pitch=1;
+   utterance.onend=()=>{if(run===pvSpeechRun)next();};
+   utterance.onerror=e=>{
+    if(run!==pvSpeechRun)return;
+    if(e.error==='canceled'||e.error==='interrupted')return;
+    status.textContent='خواندن صدا متوقف شد ('+(e.error||'خطای موتور گفتار')+'). تنظیمات Text-to-Speech گوشی و صدای فارسی را بررسی کن.';
+   };
+   try{synth.speak(utterance);}catch(_){status.textContent='موتور گفتار دستگاه نتوانست خواندن را شروع کند.';}
+  };
+  next();
  }
  function updateAttachments(){
   const parts=[];if(pendingImage)parts.push('تصویر آماده ارسال');if(pendingFileText)parts.push('فایل: '+pendingFileName);
@@ -4456,13 +4511,39 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
  $('pv3-speech').addEventListener('click',()=>{speakReplies=!speakReplies;$('pv3-speech').textContent=speakReplies?'🔊 خواندن: روشن':'🔊 خواندن: خاموش';if(!speakReplies&&'speechSynthesis'in window)speechSynthesis.cancel();});
  $('pv3-mic').addEventListener('click',()=>{
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Speech){status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از ورودی صوتی صفحه‌کلید استفاده کن.';return;}
-  if(recognition){recognition.stop();recognition=null;$('pv3-mic').classList.remove('active');return;}
-  recognition=new Speech();recognition.lang='fa-IR';recognition.interimResults=true;recognition.continuous=false;
-  recognition.onresult=e=>{let text='';for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;input.value=text;};
-  recognition.onerror=()=>{status.textContent='تشخیص گفتار ناموفق بود یا مجوز میکروفون داده نشد.';};
-  recognition.onend=()=>{recognition=null;$('pv3-mic').classList.remove('active');};
-  $('pv3-mic').classList.add('active');status.textContent='در حال شنیدن…';try{recognition.start();}catch(e){status.textContent='شروع میکروفون ممکن نشد.';}
+  if(!Speech){status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از میکروفون صفحه‌کلید گوشی استفاده کن یا مرورگر سازگار را امتحان کن.';return;}
+  if(recognition){const active=recognition;recognition=null;try{active.stop();}catch(_){}$('pv3-mic').classList.remove('active');status.textContent='ضبط گفتار متوقف شد.';return;}
+  const rec=new Speech();recognition=rec;rec.lang='fa-IR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  const base=input.value.trim();let finalText='';
+  rec.onresult=e=>{
+   let interim='';
+   for(let i=0;i<e.results.length;i++){
+    const result=e.results[i];const transcript=(result[0]?.transcript||'').trim();
+    if(!transcript)continue;
+    if(result.isFinal){finalText=(finalText+' '+transcript).trim();}
+    else interim=(interim+' '+transcript).trim();
+   }
+   input.value=[base,finalText,interim].filter(Boolean).join(' ');
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  rec.onerror=e=>{
+   const messages={ 'not-allowed':'مجوز میکروفون داده نشده است. دسترسی Microphone مرورگر را فعال کن.',
+    'service-not-allowed':'سرویس تشخیص گفتار برای این مرورگر یا منطقه در دسترس نیست.',
+    'no-speech':'صدایی تشخیص داده نشد؛ دوباره واضح صحبت کن.',
+    'audio-capture':'میکروفون پیدا نشد یا در دسترس نیست.',
+    'network':'ارتباط اینترنت برای تشخیص گفتار برقرار نشد.',
+    'language-not-supported':'تشخیص گفتار فارسی در این سرویس پشتیبانی نمی‌شود.' };
+   status.textContent=messages[e.error]||('تشخیص گفتار ناموفق بود: '+(e.error||'خطای نامشخص'));
+  };
+  rec.onnomatch=()=>{status.textContent='گفتار واضحی تشخیص داده نشد؛ دوباره امتحان کن.';};
+  rec.onend=()=>{
+   if(recognition===rec)recognition=null;
+   $('pv3-mic').classList.remove('active');
+   if(finalText)status.textContent='گفتار به متن تبدیل شد؛ متن را بررسی کن و سپس ارسال کن.';
+   else if(!/ناموفق|مجوز|پشتیبانی|در دسترس|ارتباط|پیدا نشد/.test(status.textContent))status.textContent='شنیدن تمام شد؛ گفتار قابل‌تشخیصی دریافت نشد.';
+  };
+  $('pv3-mic').classList.add('active');status.textContent='در حال شنیدن فارسی…';
+  try{rec.start();}catch(e){recognition=null;$('pv3-mic').classList.remove('active');status.textContent='شروع میکروفون ممکن نشد؛ ممکن است مجوز یا سرویس گفتار در دسترس نباشد.';}
  });
  async function showAdminIndex(){
   try{const session=await ensureSession();const {data}=await pvSupabase.from('profiles').select('role').eq('id',session.user.id).maybeSingle();$('pv3-index').hidden=data?.role!=='admin';}
