@@ -2646,6 +2646,58 @@ body.light .pvb-projects,body.light .pvb-chat-column,body.light .pvb-preview-col
 @media(max-width:1050px){.pvb-workspace{grid-template-columns:155px minmax(280px,1fr)}.pvb-preview-column{grid-column:1/-1;min-height:520px}.pvb-preview-stage,.pvb-preview-stage iframe,.pvb-preview-stage textarea,.pvb-empty-preview{min-height:430px}}
 @media(max-width:680px){.pvb-topline{align-items:flex-start;flex-direction:column}.pvb-top-actions{width:100%}.pvb-top-actions button{flex:1;font-size:11px;padding:8px}.pvb-workspace{grid-template-columns:minmax(0,1fr);min-height:0}.pvb-projects{order:3}.pvb-chat-column{min-height:560px;order:1}.pvb-preview-column{order:2;min-height:500px;grid-column:auto}.pvb-messages{min-height:300px;max-height:430px}.pvb-preview-stage,.pvb-preview-stage iframe,.pvb-preview-stage textarea,.pvb-empty-preview{min-height:410px}.pvb-project-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pvb-side-note{margin-top:12px}.pvb-online{display:none}}
 @media(prefers-reduced-motion:reduce){.pvb-messages{scroll-behavior:auto}}
+
+/* PlayVault Studio mobile repair: hidden states, balanced panels and bottom-nav clearance */
+#builder.pv-builder-view{padding-bottom:max(132px,calc(env(safe-area-inset-bottom) + 116px))!important}
+#builder .pvb-workspace{align-items:stretch}
+#builder .pvb-projects,#builder .pvb-chat-column,#builder .pvb-preview-column{min-width:0}
+#builder .pvb-preview-stage iframe[hidden],#builder .pvb-preview-stage textarea[hidden],#builder .pvb-empty-preview[hidden]{display:none!important}
+#builder .pvb-preview-stage{background:#11121a}
+#builder .pvb-empty-preview{min-height:360px;background:radial-gradient(ellipse at 50% 20%,rgba(139,92,246,.16),transparent 55%),linear-gradient(145deg,#171522,#111a1b)}
+#builder .pvb-preview-stage iframe{height:clamp(360px,62vh,760px);min-height:360px;background:#fff}
+#builder .pvb-preview-stage textarea{height:clamp(360px,62vh,760px);min-height:360px}
+#builder .pvb-chat-column{min-height:600px}
+#builder .pvb-message{font-size:13px;line-height:1.9}
+#builder .pvb-composer textarea{font-size:14px;min-height:82px}
+#builder .pvb-topline p{line-height:1.9}
+@media(max-width:680px){
+ #builder.pv-builder-view{padding:12px 0 max(145px,calc(env(safe-area-inset-bottom) + 125px))!important}
+ #builder .pvb-topline{gap:12px;margin-bottom:14px}
+ #builder .pvb-topline h2{font-size:23px}
+ #builder .pvb-topline p{font-size:12px}
+ #builder .pvb-top-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #builder .pvb-top-actions button{min-width:0;min-height:42px;font-size:12px}
+ #builder .pvb-workspace{display:flex;flex-direction:column;gap:12px}
+ #builder .pvb-chat-column{order:1;min-height:0}
+ #builder .pvb-preview-column{order:2;min-height:0}
+ #builder .pvb-projects{order:3;padding:13px}
+ #builder .pvb-chat-head{padding:12px}
+ #builder .pvb-agent b{font-size:14px}
+ #builder .pvb-agent small{font-size:11px;line-height:1.6}
+ #builder .pvb-messages{min-height:230px;max-height:360px;padding:13px;gap:10px}
+ #builder .pvb-welcome{padding:16px 8px}
+ #builder .pvb-welcome h3{font-size:17px}
+ #builder .pvb-welcome p{font-size:13px}
+ #builder .pvb-suggestions{gap:7px}
+ #builder .pvb-suggestions button{font-size:11px;padding:9px 11px}
+ #builder .pvb-composer{padding:12px}
+ #builder .pvb-composer-bottom{align-items:stretch;flex-direction:column}
+ #builder .pvb-composer-bottom span{font-size:10px;order:2}
+ #builder .pvb-composer-bottom button{width:100%;min-height:46px;font-size:13px;order:1}
+ #builder .pvb-preview-head{padding:12px;flex-wrap:wrap}
+ #builder .pvb-preview-head b{font-size:14px}
+ #builder .pvb-preview-head small{font-size:11px}
+ #builder .pvb-preview-stage{min-height:340px}
+ #builder .pvb-preview-stage iframe,#builder .pvb-preview-stage textarea{height:480px;min-height:340px}
+ #builder .pvb-empty-preview{min-height:340px}
+ #builder .pvb-preview-foot{font-size:11px}
+ #builder .pvb-project-list{grid-template-columns:minmax(0,1fr)}
+ #builder .pvb-side-note{font-size:12px;line-height:1.9}
+}
+@media(min-width:681px) and (max-width:1050px){
+ #builder .pvb-workspace{grid-template-columns:170px minmax(0,1fr)}
+ #builder .pvb-preview-column{grid-column:1/-1}
+}
 </style>
 </head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
@@ -6326,8 +6378,7 @@ const root=$("builder");
 if(!root||root.dataset.pvbReady==="1")return;
 root.dataset.pvbReady="1";
 const STORE="pv_builder_projects_v1";
-const API="https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-app-builder";
-const KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
+// Use the authenticated Supabase client so its project URL, publishable key and session stay in sync.
 let messages=[],currentHtml="",projectTitle="پروژه جدید",projectId="",busy=false,projects=[];
 const status=$("pvbStatus"),prompt=$("pvbPrompt"),send=$("pvbSend"),messagesEl=$("pvbMessages"),frame=$("pvbFrame"),code=$("pvbCode"),previewStage=$("pvbPreviewStage");
 function setStatus(t){status.textContent=t;}
@@ -6345,7 +6396,7 @@ function newProject(){if(busy)return;messages=[];currentHtml="";projectTitle="پ
 function downloadHtml(){if(!currentHtml)return;const blob=new Blob([currentHtml],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(projectTitle||"playvault-project").replace(/[^a-zA-Z0-9\u0600-\u06FF_-]+/g,"-")+".html";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
 async function sendPrompt(text){if(busy)return;const q=String(text||"").trim();if(!q)return;if(!window.pvSupabase&&typeof pvInit==="function")pvInit();if(typeof pvSupabase==="undefined"||!pvSupabase){setStatus("اتصال حساب PlayVault آماده نیست؛ صفحه را یک‌بار تازه‌سازی کن.");return;}let session;try{const s=await pvSupabase.auth.getSession();session=s.data&&s.data.session;if(!session)throw new Error("ابتدا وارد حساب PlayVault شو.");}catch(e){setStatus(e.message||"نشست ورود پیدا نشد.");return;}
 busy=true;send.disabled=true;prompt.disabled=true;addMessage("user",q);messages.push({role:"user",content:q});prompt.value="";const loading=document.createElement("div");loading.className="pvb-loading";loading.textContent="در حال طراحی و ساخت نسخه جدید…";messagesEl.appendChild(loading);messagesEl.scrollTop=messagesEl.scrollHeight;setStatus("در حال اتصال امن به موتور سازنده…");
-try{const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":KEY},body:JSON.stringify({messages:messages.slice(-8),current_html:currentHtml||""})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"ساخت پروژه ناموفق بود.");if(typeof data.html!=="string"||!data.html.trim())throw new Error("پاسخ سازنده فاقد کد HTML معتبر بود؛ دوباره تلاش کن.");currentHtml=data.html;projectTitle=String(data.title||projectTitle||"پروژه جدید").slice(0,80);const summary=String(data.summary||"نسخه جدید پروژه ساخته شد.");messages.push({role:"assistant",content:summary});addMessage("assistant",summary);showPreview();setStatus("نسخه جدید آماده شد · "+(data.model||"PlayVault AI Builder"));$("pvbBuildInfo").textContent="پیش‌نمایش ایزوله · برای ذخیره، «ذخیره پروژه» را بزن.";renderProjects();}
+try{const {data,error}=await pvSupabase.functions.invoke("playvault-app-builder",{body:{messages:messages.slice(-8),current_html:currentHtml||""}});if(error){let detail=error.message||"ارتباط با موتور سازنده برقرار نشد.";if(error.name==="FunctionsFetchError"||/failed to fetch|networkerror|load failed/i.test(detail)){throw new Error("ارتباط مرورگر با سرور سازنده قطع شد. اتصال اینترنت یا دسترسی شبکه به Supabase را بررسی کن و دوباره تلاش کن.");}if(error.context&&typeof error.context.json==="function"){try{const payload=await error.context.json();if(payload&&payload.error)detail=payload.error;}catch(_){}}throw new Error(detail);}if(typeof data.html!=="string"||!data.html.trim())throw new Error("پاسخ سازنده فاقد کد HTML معتبر بود؛ دوباره تلاش کن.");currentHtml=data.html;projectTitle=String(data.title||projectTitle||"پروژه جدید").slice(0,80);const summary=String(data.summary||"نسخه جدید پروژه ساخته شد.");messages.push({role:"assistant",content:summary});addMessage("assistant",summary);showPreview();setStatus("نسخه جدید آماده شد · "+(data.model||"PlayVault AI Builder"));$("pvbBuildInfo").textContent="پیش‌نمایش ایزوله · برای ذخیره، «ذخیره پروژه» را بزن.";renderProjects();}
 catch(e){addMessage("assistant","ساخت انجام نشد: "+(e.message||"خطای نامشخص"));setStatus("ساخت ناموفق بود؛ متن خطا در گفتگو آمده است.");}
 finally{loading.remove();busy=false;send.disabled=false;prompt.disabled=false;prompt.focus();}}
 $("pvbForm").addEventListener("submit",e=>{e.preventDefault();sendPrompt(prompt.value);});
