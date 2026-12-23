@@ -190,7 +190,7 @@ header,aside,.chat,.chat-top,.composer-wrap,.composer,.panel,.welcome-orb,.bubbl
   <button class="secondary" id="indexBtn" hidden>🧩 ایندکس دانش</button>
  </div>
  <div class="settings">
-  <div><label class="field-label" for="modelSelect">حالت پاسخ</label><select id="modelSelect"><option value="auto">خودکار</option><option value="fast">سریع</option><option value="strong">قدرتمند</option></select></div>
+  <div><label class="field-label" for="modelSelect">حالت پاسخ</label><select id="modelSelect"><option value="auto">خودکار</option><option value="fast">سریع</option><option value="strong">قدرتمند</option><option value="deep">تحلیل عمیق چندمرحله‌ای</option></select></div>
  </div>
  <button class="web-toggle" id="webBtn" aria-pressed="false">🌐 جست‌وجوی اینترنت: خاموش</button>
  <div class="panel" id="historyPanel"><div class="side-title">گفت‌وگوهای قبلی</div><div class="history-list" id="historyList">در حال بارگذاری…</div></div>
@@ -358,11 +358,12 @@ async function requestAnswer(){
   if(!response.ok)throw new Error(data.error||"درخواست ناموفق بود.");
   conversationId=data.conversation_id||conversationId;history.push({role:"assistant",content:data.answer||"پاسخی دریافت نشد."});lastSources=Array.isArray(data.sources)?data.sources:[];renderAll();
   const provider=data.provider_used==="openai"?"OpenAI (اصلی)":data.provider_used==="groq"?"Groq (پشتیبان دوم)":"پشتیبان داخلی دانش PlayVault";
-  const tier=data.model_tier==="vision"?"بینایی":data.model_tier==="complex"?"قدرتمند":"سریع";
+  const tier=data.model_tier==="vision"?"بینایی":data.model_tier==="deep"?"تحلیل عمیق":data.model_tier==="complex"?"قدرتمند":"سریع";
   let note="پاسخ آماده شد · "+provider+(data.model_tier==="vision"?"":" · مدل "+tier);
   if(data.fallback_stage==="groq"){note+=" · OpenAI پاسخ نداد؛ Groq فعال شد.";showProviderNotice("تغییر سرویس: OpenAI ← Groq","OpenAI پاسخ معتبر نداد. برای همین درخواست، Groq به‌عنوان پشتیبان دوم فعال شد.");}
   else if(data.fallback_stage==="local_knowledge"){note+=" · هر دو سرویس هوش مصنوعی ناموفق بودند؛ حالت مستقل دانش فعال شد.";showProviderNotice("تغییر سرویس: پشتیبان داخلی PlayVault","OpenAI و Groq پاسخ ندادند. اکنون فقط راهنمای داخلی PlayVault استفاده شده؛ جست‌وجوی وب و تحلیل تصویر در این حالت فعال نیست.");}
   else {note+=" · سرویس اصلی OpenAI";}
+  if(data.deep_review_used)note+=" · بازبینی دومرحله‌ای انجام شد";
   if(data.knowledge_mode==="vector")note+=" · جست‌وجوی معنایی";
   if(data.web_search_used)note+=" · جست‌وجوی وب";
   if(webEnabled&&!data.web_search_configured)note+=" · Tavily تنظیم نشده";
