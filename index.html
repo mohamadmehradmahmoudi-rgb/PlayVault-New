@@ -5902,3 +5902,43 @@ function pvInstallAboutAccordions(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pvInstallAboutAccordions,{once:true});
 else pvInstallAboutAccordions();
 </script></body></html>
+
+<style id="pv-login-mobile-horizontal-overflow-fix">
+/* Keep the unauthenticated login viewport locked to the device width. */
+html,body{width:100%;max-width:100%;overflow-x:clip!important}
+body:not(.pv-authenticated)>main{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;overflow-x:clip!important;
+}
+body:not(.pv-authenticated)>main>#login{
+  left:0!important;right:0!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;overflow-x:clip!important;
+  overscroll-behavior-x:none!important;touch-action:pan-y!important;
+}
+body:not(.pv-authenticated) #login .pv-login-screen{
+  width:100%!important;max-width:980px!important;min-width:0!important;
+  margin-inline:auto!important;box-sizing:border-box!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)!important;
+}
+body:not(.pv-authenticated) #login .pv-login-screen *,
+body:not(.pv-authenticated) #login .pv-login-form,
+body:not(.pv-authenticated) #login .pv-login-brand,
+body:not(.pv-authenticated) #login .pv-login-actions,
+body:not(.pv-authenticated) #login .pv-auth-mode-switch,
+body:not(.pv-authenticated) #login .pv-identity-status-grid{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body:not(.pv-authenticated) #login .pv-login-actions button{min-width:0!important}
+body:not(.pv-authenticated) #login .pv-login-form input:not([type=checkbox]){
+  width:100%!important;min-width:0!important;max-width:100%!important;
+}
+@media(max-width:780px){
+  body:not(.pv-authenticated) #login{padding:14px 12px calc(24px + env(safe-area-inset-bottom))!important}
+  body:not(.pv-authenticated) #login .pv-login-screen{
+    grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+    padding:14px!important;margin:0 auto!important;
+  }
+  body:not(.pv-authenticated) #login .pv-login-brand,
+  body:not(.pv-authenticated) #login .pv-login-form{width:100%!important}
+}
+</style>
