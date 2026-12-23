@@ -3299,7 +3299,7 @@ function pv20ApplyDailyNotificationRollover(){
   const dayOf=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Number(value)||0));
   const today=dayOf(Date.now()),active=load(pv20NotifsKey,[]);
   const staleLocal=active.filter(x=>!x.cloudId&&dayOf(x.time)!==today);
-  if(staleLocal.length){const archived=load(pv20NotifsArchiveKey,[]);save(pv20NotifsArchiveKey,archived.concat(staleLocal).slice(-5000));}
+  if(staleLocal.length){const archived=load(pv20NotifsArchiveKey,[]);save(pv20NotifsArchiveKey,archived.concat(staleLocal));}
   save(pv20NotifsKey,active.filter(x=>!!x.cloudId||dayOf(x.time)===today));
   localStorage.setItem('pv20_notifications_active_day',today);
  }catch(e){console.warn('Daily local notification archive failed:',e?.message||e);}
