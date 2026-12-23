@@ -6438,28 +6438,7 @@ function addMessage(role,text){const el=document.createElement("div");el.classNa
 function clearMessages(){messagesEl.innerHTML="";}
 function renderProjects(){const list=$("pvbProjectList");list.innerHTML="";if(!projects.length){const p=document.createElement("p");p.className="pvb-muted";p.textContent="هنوز پروژه‌ای ذخیره نشده.";list.appendChild(p);return;}projects.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pvb-project-item"+(p.id===projectId?" active":"");const n=document.createElement("span");n.textContent=p.title||"پروژه بدون نام";const m=document.createElement("small");m.textContent=(p.type==="mobile"?"Expo · ":"HTML · ")+(p.updated?new Date(p.updated).toLocaleDateString("fa-IR"):"ذخیره‌شده");b.append(n,m);b.addEventListener("click",()=>loadProject(p.id));list.appendChild(b);});}
 function previewDocument(source){let doc=String(source||"");const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);else doc="<!doctype html><html><head><meta charset=\"utf-8\">"+policy+"</head><body>"+doc+"
-<script id="pv-king-owner-card-access">
-(()=>{"use strict";
-const card=()=>document.getElementById("pvKingOwnerCard");
-function hide(){const el=card();if(el){el.hidden=true;el.classList.add("hidden")}}
-async function sync(){
- hide();
- try{
-  if(typeof pvInit==="function")pvInit();
-  if(!pvSupabase)return;
-  const {data:sessionData}=await pvSupabase.auth.getSession();
-  if(!sessionData?.session)return;
-  const {data,error}=await pvSupabase.rpc("pv_emergency_is_owner_self");
-  if(error||data!==true)return;
-  const el=card();if(el){el.hidden=false;el.classList.remove("hidden")}
- }catch(_){hide()}
-}
-if(typeof pvAuthOnChange==="function")pvAuthOnChange(()=>{sync()});
-window.addEventListener("pageshow",sync);
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
-setTimeout(sync,1200);
-})();
-</script>
+
 </body></html>";return doc;}
 function setApproval(ok){approved=!!ok;$("pvbApprove").disabled=!ok;$("pvbApprovalState").textContent=ok?"نسخه بررسی شده و آماده تأیید مالک است.":"نسخه تغییر کرده؛ برای تأیید دوباره بررسی کن.";}
 function showPreview(){if(isMobile()){frame.hidden=true;filesPanel.hidden=true;const e=$("pvbPreviewStage").querySelector(".pvb-empty-preview");if(e){e.hidden=false;e.querySelector("b").textContent="پروژه Expo ساخته شد";e.querySelector("small").textContent="اجرای زنده اپ پس از اتصال Expo/EAS ممکن می‌شود؛ فعلاً فایل‌ها را بررسی و ویرایش کن.";}$("pvbArtifactHeading").textContent="پروژه موبایل · Expo";$("pvbShowPreview").classList.add("active");$("pvbShowCode").classList.remove("active");$("pvbRefresh").disabled=true;return;}if(!currentHtml)return;frame.srcdoc=previewDocument(currentHtml);frame.hidden=false;filesPanel.hidden=true;const e=$("pvbPreviewStage").querySelector(".pvb-empty-preview");if(e)e.hidden=true;$("pvbArtifactHeading").textContent="پیش‌نمایش وب";$("pvbShowPreview").classList.add("active");$("pvbShowCode").classList.remove("active");$("pvbRefresh").disabled=false;$("pvbDownload").disabled=false;}
@@ -6487,6 +6466,29 @@ root.querySelectorAll("[data-pvb-suggest]").forEach(b=>b.addEventListener("click
 projects=readProjects();chatHistory=readChats();renderProjects();renderChats();setStatus("در انتظار بررسی دسترسی حساب…");
 root.addEventListener("pvb:open",async()=>{try{if(typeof pvInit==="function")pvInit();const x=await pvSupabase.auth.getSession();if(!x.data.session){setStatus("برای استفاده باید وارد حساب شوی.");return;}setStatus("حساب متصل است؛ دسترسی در سرور بررسی می‌شود.");}catch(_){setStatus("بررسی نشست انجام نشد؛ صفحه را تازه‌سازی کن.");}});
 new MutationObserver(()=>{if(root.classList.contains("active"))root.dispatchEvent(new Event("pvb:open"));}).observe(root,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
+<script id="pv-king-owner-card-access">
+(()=>{"use strict";
+const card=()=>document.getElementById("pvKingOwnerCard");
+function hide(){const el=card();if(el){el.hidden=true;el.classList.add("hidden")}}
+async function sync(){
+ hide();
+ try{
+  if(typeof pvInit==="function")pvInit();
+  if(!pvSupabase)return;
+  const {data:sessionData}=await pvSupabase.auth.getSession();
+  if(!sessionData?.session)return;
+  const {data,error}=await pvSupabase.rpc("pv_emergency_is_owner_self");
+  if(error||data!==true)return;
+  const el=card();if(el){el.hidden=false;el.classList.remove("hidden")}
+ }catch(_){hide()}
+}
+if(typeof pvAuthOnChange==="function")pvAuthOnChange(()=>{sync()});
+window.addEventListener("pageshow",sync);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
+setTimeout(sync,1200);
 })();
 </script>
 </body></html>
