@@ -2722,6 +2722,12 @@ body.light .pvb-projects,body.light .pvb-chat-column,body.light .pvb-preview-col
 h1,h2,h3,h4,p,li,blockquote,.section-head,.device-chip,.pvbot-kicker{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
 @media(max-width:760px){#pvEmergencyLock .pv-emergency-lock-card{padding:18px 14px}#pvEmergencyLock .pv-lock-logo{width:112px!important;height:112px!important;margin-bottom:12px!important}#pvEmergencyLock h1{font-size:clamp(20px,6vw,28px);line-height:1.6}}
 </style>
+
+<style id="pv-king-owner-card-style">
+.pv30-card-king{--card-glow:rgba(255,255,255,.16);border-color:#777!important;background:linear-gradient(130deg,#171717,#080808)!important}
+.pv30-card-king .pv30-card-icon{background:linear-gradient(145deg,#292929,#080808)!important;border-color:#777!important;color:#fff}
+.pv30-card-king .pv30-card-arrow{color:#fff!important}
+</style>
 </head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
@@ -2752,6 +2758,7 @@ h1,h2,h3,h4,p,li,blockquote,.section-head,.device-chip,.pvbot-kicker{min-width:0
   <button class="pv30-home-card" onclick="showView('feedback')"><span class="pv30-card-icon">💡</span><span class="pv30-card-text"><b>بازخورد و پیشنهادات</b><small>ارسال نظر و پیشنهاد برای PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card" onclick="showView('moderationBot')"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات تحلیل متن</b><small>ابزار تحلیل محتوای متنی</small></span><span class="pv30-card-arrow">↗</span></button>
   <a class="pv30-home-card pv30-card-assistant" href="assistant.html" aria-label="باز کردن بات همیار PlayVault"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات همیار</b><small>گفت‌وگو و راهنمایی هوشمند PlayVault</small></span><span class="pv30-card-arrow">↗</span></a>
+  <a id="pvKingOwnerCard" class="pv30-home-card pv30-card-king hidden" href="king.html" hidden aria-label="باز کردن King PlayVault، فقط مالک"><span class="pv30-card-icon">♛</span><span class="pv30-card-text"><b>King PlayVault</b><small>دستیار ارشد و مرکز گزارش‌های خصوصی مالک</small></span><span class="pv30-card-arrow">↗</span></a>
   <button hidden class="pv30-home-card pv30-card-builder hidden" type="button" onclick="document.body.classList.contains('pv-authenticated')?showView('builder'):showView('login')" aria-label="باز کردن سازنده هوشمند PlayVault"><span class="pv30-card-icon">🛠️</span><span class="pv30-card-text"><b>سازنده هوشمند</b><small>ساخت سایت و اپ با گفت‌وگوی فارسی و پیش‌نمایش زنده</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card" onclick="showView('about')"><span class="pv30-card-icon">ℹ️</span><span class="pv30-card-text"><b>درباره PlayVault</b><small>اطلاعات و معرفی پروژه</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card hidden" id="pvSidebarAdmin" onclick="showView('pv23Admin')"><span class="pv30-card-icon">🛡️</span><span class="pv30-card-text"><b>مدیریت</b><small>پنل مدیریت PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
@@ -6430,7 +6437,30 @@ function loadChat(id){const item=chatHistory.find(x=>x.id===id);if(!item)return;
 function addMessage(role,text){const el=document.createElement("div");el.className="pvb-message "+role;el.textContent=String(text||"");messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight;}
 function clearMessages(){messagesEl.innerHTML="";}
 function renderProjects(){const list=$("pvbProjectList");list.innerHTML="";if(!projects.length){const p=document.createElement("p");p.className="pvb-muted";p.textContent="هنوز پروژه‌ای ذخیره نشده.";list.appendChild(p);return;}projects.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pvb-project-item"+(p.id===projectId?" active":"");const n=document.createElement("span");n.textContent=p.title||"پروژه بدون نام";const m=document.createElement("small");m.textContent=(p.type==="mobile"?"Expo · ":"HTML · ")+(p.updated?new Date(p.updated).toLocaleDateString("fa-IR"):"ذخیره‌شده");b.append(n,m);b.addEventListener("click",()=>loadProject(p.id));list.appendChild(b);});}
-function previewDocument(source){let doc=String(source||"");const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);else doc="<!doctype html><html><head><meta charset=\"utf-8\">"+policy+"</head><body>"+doc+"</body></html>";return doc;}
+function previewDocument(source){let doc=String(source||"");const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);else doc="<!doctype html><html><head><meta charset=\"utf-8\">"+policy+"</head><body>"+doc+"
+<script id="pv-king-owner-card-access">
+(()=>{"use strict";
+const card=()=>document.getElementById("pvKingOwnerCard");
+function hide(){const el=card();if(el){el.hidden=true;el.classList.add("hidden")}}
+async function sync(){
+ hide();
+ try{
+  if(typeof pvInit==="function")pvInit();
+  if(!pvSupabase)return;
+  const {data:sessionData}=await pvSupabase.auth.getSession();
+  if(!sessionData?.session)return;
+  const {data,error}=await pvSupabase.rpc("pv_emergency_is_owner_self");
+  if(error||data!==true)return;
+  const el=card();if(el){el.hidden=false;el.classList.remove("hidden")}
+ }catch(_){hide()}
+}
+if(typeof pvAuthOnChange==="function")pvAuthOnChange(()=>{sync()});
+window.addEventListener("pageshow",sync);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
+setTimeout(sync,1200);
+})();
+</script>
+</body></html>";return doc;}
 function setApproval(ok){approved=!!ok;$("pvbApprove").disabled=!ok;$("pvbApprovalState").textContent=ok?"نسخه بررسی شده و آماده تأیید مالک است.":"نسخه تغییر کرده؛ برای تأیید دوباره بررسی کن.";}
 function showPreview(){if(isMobile()){frame.hidden=true;filesPanel.hidden=true;const e=$("pvbPreviewStage").querySelector(".pvb-empty-preview");if(e){e.hidden=false;e.querySelector("b").textContent="پروژه Expo ساخته شد";e.querySelector("small").textContent="اجرای زنده اپ پس از اتصال Expo/EAS ممکن می‌شود؛ فعلاً فایل‌ها را بررسی و ویرایش کن.";}$("pvbArtifactHeading").textContent="پروژه موبایل · Expo";$("pvbShowPreview").classList.add("active");$("pvbShowCode").classList.remove("active");$("pvbRefresh").disabled=true;return;}if(!currentHtml)return;frame.srcdoc=previewDocument(currentHtml);frame.hidden=false;filesPanel.hidden=true;const e=$("pvbPreviewStage").querySelector(".pvb-empty-preview");if(e)e.hidden=true;$("pvbArtifactHeading").textContent="پیش‌نمایش وب";$("pvbShowPreview").classList.add("active");$("pvbShowCode").classList.remove("active");$("pvbRefresh").disabled=false;$("pvbDownload").disabled=false;}
 function showCode(){if(isMobile()){ $("pvbFileList").hidden=false;renderFiles();filesPanel.hidden=false;frame.hidden=true;const e=$("pvbPreviewStage").querySelector(".pvb-empty-preview");if(e)e.hidden=true;$("pvbArtifactHeading").textContent="فایل‌های پروژه Expo";$("pvbShowCode").classList.add("active");$("pvbShowPreview").classList.remove("active");return;}if(!currentHtml)return;$("pvbFileList").hidden=true;code.value=currentHtml;code.hidden=false;frame.hidden=true;filesPanel.hidden=false;const e=$("pvbPreviewStage").querySelector(".pvb-empty-preview");if(e)e.hidden=true;$("pvbShowCode").classList.add("active");$("pvbShowPreview").classList.remove("active");}
