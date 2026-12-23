@@ -354,7 +354,7 @@ async function loadHistory(){
  }catch(e){list.textContent=e&&e.message?e.message:"بارگذاری تاریخچه انجام نشد.";}
 }
 async function loadConversation(id){
- try{await ensureSession();const r=await client.rpc("pv_ai_get_conversation",{p_id:id});if(r.error)throw r.error;conversationId=r.data.id;history=Array.isArray(r.data.messages)?r.data.messages:[];lastSources=[];$('chatTitle').textContent=String(r.data.title||'گفتگوی ذخیره‌شده');renderAll();$("historyPanel").hidden=true;setStatus("گفت‌وگو بارگذاری شد.");}
+ try{await ensureSession();const r=await client.rpc("pv_ai_get_conversation",{p_id:id});if(r.error)throw r.error;conversationId=r.data.id;history=Array.isArray(r.data.messages)?r.data.messages:[];lastSources=[];lastGeneratedFiles=[];lastGeneratedHtml="";lastBuilderProjectType="";$('chatTitle').textContent=String(r.data.title||'گفتگوی ذخیره‌شده');renderAll();$("historyPanel").hidden=true;setStatus("گفت‌وگو بارگذاری شد.");}
  catch(e){setStatus(e&&e.message?e.message:"گفت‌وگو بارگذاری نشد.");}
 }
 async function loadMemory(){
