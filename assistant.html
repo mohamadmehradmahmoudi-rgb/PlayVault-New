@@ -166,7 +166,9 @@ header,aside,.chat,.chat-top,.composer-wrap,.composer,.panel,.welcome-orb,.bubbl
 .primary,.send{background:#fff!important;color:#000!important;border-color:#fff!important}
 .stop{background:#444!important;color:#fff!important}
 #providerNotice strong{color:#fff!important}
-</style>\n<style id="pv-playvault-group-signature-style">.pv-group-signature{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:10px 0 0;padding:5px 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:linear-gradient(110deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:var(--muted,#a3a3a3);font-size:10px;font-weight:800;letter-spacing:1.15px;direction:ltr;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.pv-group-signature:before{content:"✦";font-size:10px;color:#fff;opacity:.85}</style>\n</head>
+</style>\n<style id="pv-playvault-group-signature-style">.pv-group-signature{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:10px 0 0;padding:5px 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:linear-gradient(110deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:var(--muted,#a3a3a3);font-size:10px;font-weight:800;letter-spacing:1.15px;direction:ltr;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.pv-group-signature:before{content:"✦";font-size:10px;color:#fff;opacity:.85}
+.pv-generated-files{margin-top:12px;padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff08;display:grid;gap:8px}.pv-generated-file{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12}.pv-generated-file span{font-size:12px;overflow-wrap:anywhere;direction:ltr;text-align:left}.pv-generated-files small{color:#aaa;font-size:11px;line-height:1.7}.pv-generated-files button{padding:6px 10px;font-size:11px;flex-shrink:0}#builderBtn[aria-pressed=true]{border-color:#aaa;background:#ffffff1a;color:#fff}
+</style>\n</head>
 <body><div id="providerNotice" role="status" aria-live="polite"><strong id="providerNoticeTitle">تغییر سرویس پاسخ‌گویی</strong><span id="providerNoticeText"></span></div>
 <div id="sidebarScrim" aria-hidden="true"></div>
 <header>
@@ -188,6 +190,7 @@ header,aside,.chat,.chat-top,.composer-wrap,.composer,.panel,.welcome-orb,.bubbl
   <button class="secondary" id="micBtn">🎙️ گفتار</button>
   <button class="secondary" id="speechBtn">🔊 بلندخوانی: خاموش</button>
   <button class="secondary" id="indexBtn" hidden>🧩 ایندکس دانش</button>
+  <button class="secondary" id="builderBtn" type="button" aria-pressed="false">🛠️ ساخت سایت/اپ: خاموش</button>
  </div>
  <div class="settings">
   <div><label class="field-label" for="modelSelect">حالت پاسخ</label><select id="modelSelect"><option value="auto">خودکار</option><option value="fast">سریع</option><option value="strong">قدرتمند</option><option value="deep">تحلیل عمیق چندمرحله‌ای</option></select></div>
@@ -222,7 +225,7 @@ const SUPABASE_KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/playvault-ai";
 const $=id=>document.getElementById(id);
 let providerNoticeTimer=null;function showProviderNotice(title,detail){const box=document.getElementById("providerNotice");if(!box)return;document.getElementById("providerNoticeTitle").textContent=title;document.getElementById("providerNoticeText").textContent=detail;box.classList.add("show");clearTimeout(providerNoticeTimer);providerNoticeTimer=setTimeout(()=>box.classList.remove("show"),6500);}
-let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[],allowUnload=false;
+let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[],allowUnload=false,builderMode=false,lastGeneratedFiles=[],lastGeneratedHtml="",lastBuilderProjectType="";
 const messages=$("messages"),prompt=$("prompt"),status=$("status");
  const sidebar=$("sidebarToggle"),sidePanel=document.querySelector("aside"),scrim=$("sidebarScrim");
  function toggleSidebar(open){if(!sidePanel||!scrim||!sidebar)return;sidePanel.classList.toggle("open",open);scrim.classList.toggle("show",open);sidebar.setAttribute("aria-expanded",String(open));}
@@ -235,7 +238,7 @@ function closeSaveDialog(){$("saveModal").hidden=true;}
 async function finishSaveChoice(keep){const next=exitContinuation;exitContinuation=null;try{if(keep){if(conversationId){setStatus("گفتگو در تاریخچهٔ حساب نگه داشته شد.");}else if(history.length){localStorage.setItem("pv_ai_saved_draft",JSON.stringify({messages:history,created_at:new Date().toISOString()}));setStatus("پیش‌نویس گفتگو در همین مرورگر ذخیره شد.");}}else{if(conversationId){await ensureSession();const r=await client.rpc("pv_ai_delete_conversation",{p_id:conversationId});if(r.error)throw r.error;}localStorage.removeItem("pv_ai_saved_draft");setStatus("گفتگو ذخیره نشد.");}}catch(e){setStatus(e&&e.message?e.message:"ذخیره‌سازی انجام نشد.");return;}closeSaveDialog();if(next){allowUnload=true;next();}}
 $("keepChat").addEventListener("click",()=>finishSaveChoice(true));$("discardChat").addEventListener("click",()=>finishSaveChoice(false));
 $("saveModal").addEventListener("click",e=>{if(e.target.id==="saveModal")closeSaveDialog();});
-function startFreshChat(){allowUnload=false;conversationId=null;history=[];lastSources=[];pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();$("chatTitle").textContent="گفت‌وگوی جدید";renderAll();setStatus("گفت‌وگوی تازه آماده است.");}
+function startFreshChat(){allowUnload=false;conversationId=null;history=[];lastSources=[];lastGeneratedFiles=[];lastGeneratedHtml="";lastBuilderProjectType="";pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();$("chatTitle").textContent="گفت‌وگوی جدید";renderAll();setStatus("گفت‌وگوی تازه آماده است.");}
 function renderHistoryList(){const list=$("historyList");list.replaceChildren();const q=($("historySearch")?.value||"").trim().toLocaleLowerCase();const rows=historyCache.filter(x=>!q||String(x.title||"").toLocaleLowerCase().includes(q));if(!rows.length){list.textContent=historyCache.length?"گفتگویی با این عبارت پیدا نشد.":"هنوز گفتگویی ذخیره نشده است.";return;}rows.forEach(item=>{const row=document.createElement("div");row.className="history-item";const open=document.createElement("button");open.type="button";open.textContent=(item.title||"گفت‌وگو")+" · "+(item.message_count||0);open.addEventListener("click",()=>loadConversation(item.id));const more=document.createElement("button");more.type="button";more.className="secondary";more.textContent="⋯";more.title="تغییر نام یا حذف";more.addEventListener("click",async()=>{const action=window.prompt("برای این گفتگو بنویس: rename یا delete","rename");if(action==="rename"){const title=window.prompt("نام جدید گفتگو:",item.title||"");if(!title)return;const x=await client.rpc("pv_ai_rename_conversation",{p_id:item.id,p_title:title});if(x.error){setStatus("تغییر نام انجام نشد.");return;}loadHistory();}else if(action==="delete"){if(!window.confirm("این گفتگو حذف شود؟"))return;const x=await client.rpc("pv_ai_delete_conversation",{p_id:item.id});if(x.error){setStatus("حذف گفتگو انجام نشد.");return;}if(conversationId===item.id)startFreshChat();loadHistory();}});row.append(open,more);list.appendChild(row);});}
 function scroll(){messages.scrollTop=messages.scrollHeight;}
 function safeUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:"";}catch(_){return "";}}
@@ -252,10 +255,34 @@ async function ensureSession(){
  if(!result.data||!result.data.session)throw new Error("وارد حساب PlayVault نیستی. ابتدا از صفحه اصلی وارد شو.");
  return result.data.session;
 }
+function downloadGeneratedFile(path,content){
+ const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=String(path||"generated.txt").replace(/\\/g,"__").replace(/\//g,"__");document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function renderGeneratedFiles(wrap){
+ if(!lastGeneratedFiles.length&&!lastGeneratedHtml)return;
+ const panel=document.createElement("div");panel.className="pv-generated-files";
+ const heading=document.createElement("b");heading.textContent="فایل‌های تولیدشده";panel.appendChild(heading);
+ const items=lastGeneratedFiles.length?lastGeneratedFiles:[{path:"index.html",content:lastGeneratedHtml}];
+ items.forEach(file=>{
+  const row=document.createElement("div");row.className="pv-generated-file";
+  const name=document.createElement("span");name.textContent=String(file.path||"فایل");
+  const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="دانلود";
+  button.addEventListener("click",()=>downloadGeneratedFile(file.path,file.content));
+  row.append(name,button);panel.appendChild(row);
+ });
+ if(lastBuilderProjectType==="mobile"){
+  const note=document.createElement("small");note.textContent="این‌ها فایل‌های کد منبع Expo هستند؛ هنوز APK یا AAB ساخته نشده است.";panel.appendChild(note);
+ }
+ wrap.appendChild(panel);
+}
 function renderMessage(item,index){
  const wrap=document.createElement("article");wrap.className="message "+(item.role==="user"?"user":"assistant");
  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=String(item.content||"");wrap.appendChild(bubble);
  if(item.role==="assistant"){const signature=document.createElement("div");signature.className="pv-group-signature";signature.textContent="PlayVault Group";signature.setAttribute("aria-label","Published by PlayVault Group");wrap.appendChild(signature);}
+ if(item.role==="assistant"&&index===history.length-1)renderGeneratedFiles(wrap);
  if(item.role==="assistant"&&index===history.length-1&&lastSources.length){
   const links=document.createElement("div");links.className="sources";
   lastSources.forEach(s=>{const href=safeUrl(s.url);if(!href)return;const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||"منبع وب";links.appendChild(a);});
@@ -346,7 +373,8 @@ async function requestAnswer(){
  if(!history.length||history[history.length-1].role!=="user")return;
  let session;try{session=await ensureSession();}catch(e){setStatus(e.message);return;}
  const latestUserMessage=history[history.length-1];$("chatTitle").textContent=String(latestUserMessage.content||"گفت‌وگوی جدید").slice(0,42);
- const body={messages:[{role:"user",content:String(latestUserMessage.content||"").slice(0,3000)}],conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value};
+ const buildRequested=builderMode;
+ const body={messages:[{role:"user",content:String(latestUserMessage.content||"").slice(0,3000)}],conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value,build_project:buildRequested};
  controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال اتصال به سرویس اصلی OpenAI…");
  const typing=document.createElement("div");typing.className="typing-indicator";typing.id="pvTyping";typing.innerHTML='<span>در حال بررسی سرویس‌ها و آماده‌سازی پاسخ</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(typing);scroll();
  const phases=webEnabled?["در حال جست‌وجوی وب و بررسی منابع…","در حال ارزیابی اطلاعات و آماده‌سازی پاسخ…","در حال تولید پاسخ…"]:["در حال پردازش پیام…","در حال بررسی دانش داخلی…","در حال آماده‌سازی پاسخ…"];
@@ -356,7 +384,16 @@ async function requestAnswer(){
   const response=await fetch(FUNCTION_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify(body)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"درخواست ناموفق بود.");
-  conversationId=data.conversation_id||conversationId;history.push({role:"assistant",content:data.answer||"پاسخی دریافت نشد."});lastSources=Array.isArray(data.sources)?data.sources:[];renderAll();
+  conversationId=data.conversation_id||conversationId;
+  lastGeneratedFiles=Array.isArray(data.builder_result?.files)?data.builder_result.files.filter(f=>f&&typeof f.path==="string"&&typeof f.content==="string"):[];
+  lastGeneratedHtml=typeof data.builder_result?.html==="string"?data.builder_result.html:"";
+  lastBuilderProjectType=String(data.builder_result?.project_type||"");
+  history.push({role:"assistant",content:data.answer||"پاسخی دریافت نشد."});lastSources=Array.isArray(data.sources)?data.sources:[];renderAll();
+  if(buildRequested){
+   builderMode=false;$("builderBtn").setAttribute("aria-pressed","false");$("builderBtn").textContent="🛠️ ساخت سایت/اپ: خاموش";
+   if(data.builder_result)setStatus("سازنده تخصصی پروژه را برگرداند؛ فایل‌ها در پایین پاسخ آماده دانلودند.");
+   else if(data.builder_error)setStatus("سازنده نتوانست پروژه را تکمیل کند: "+data.builder_error);
+  }
   const provider=data.provider_used==="openai"?"OpenAI (اصلی)":data.provider_used==="groq"?"Groq (پشتیبان دوم)":"پشتیبان داخلی دانش PlayVault";
   const tier=data.model_tier==="vision"?"بینایی":data.model_tier==="deep"?"تحلیل عمیق":data.model_tier==="complex"?"قدرتمند":"سریع";
   let note="پاسخ آماده شد · "+provider+(data.model_tier==="vision"?"":" · مدل "+tier);
@@ -371,7 +408,7 @@ async function requestAnswer(){
   setStatus(note);if(speakReplies){const bubbles=messages.querySelectorAll(".message.assistant .bubble");speak(data.answer||"",bubbles[bubbles.length-1]||null);}
   pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();
  }catch(e){setStatus(e&&e.name==="AbortError"?"درخواست متوقف شد.":(e&&e.message?e.message:"خطای نامشخص"));}
- finally{clearInterval(phaseTimer);const typing=document.getElementById("pvTyping");if(typing)typing.remove();controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
+ finally{clearInterval(phaseTimer);const typing=document.getElementById("pvTyping");if(typing)typing.remove();if(builderMode){builderMode=false;$("builderBtn").setAttribute("aria-pressed","false");$("builderBtn").textContent="🛠️ ساخت سایت/اپ: خاموش";}controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
 }
 async function regenerate(){if(controller)return;if(history.length&&history[history.length-1].role==="assistant")history.pop();if(!history.length||history[history.length-1].role!=="user"){setStatus("پیامی برای تولید مجدد پیدا نشد.");return;}renderAll();await requestAnswer();}
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=prompt.value.trim();if(!q||controller)return;prompt.value="";history.push({role:"user",content:q});renderAll();await requestAnswer();});
@@ -385,6 +422,12 @@ $("backLink").addEventListener("click",e=>{if(!history.length)return;e.preventDe
 $("memoryBtn").addEventListener("click",()=>{const p=$("memoryPanel");p.hidden=!p.hidden;if(!p.hidden)loadMemory();});
 $("saveMemory").addEventListener("click",saveMemory);
 $("fileBtn").addEventListener("click",()=>$("fileInput").click());
+$("builderBtn").addEventListener("click",()=>{
+ builderMode=!builderMode;
+ $("builderBtn").setAttribute("aria-pressed",String(builderMode));
+ $("builderBtn").textContent=builderMode?"🛠️ ساخت سایت/اپ: روشن":"🛠️ ساخت سایت/اپ: خاموش";
+ setStatus(builderMode?"درخواست بعدی به سازنده تخصصی سایت و اپ سپرده می‌شود. برای اپ موبایل، اندروید یا iOS را در توضیحت مشخص کن.":"حالت ساخت پروژه خاموش شد.");
+});
 $("imageBtn").addEventListener("click",()=>$("imageInput").click());
 $("fileInput").addEventListener("change",async e=>{try{const f=e.target.files&&e.target.files[0];if(!f)return;setStatus("در حال استخراج متن فایل…");pendingFileText=await extractFile(f);pendingFileName=f.name;updateAttachments();setStatus("فایل آماده تحلیل است؛ پرسشت را بنویس.");}catch(err){setStatus(err&&err.message?err.message:"خواندن فایل انجام نشد.");}finally{e.target.value="";}});
 $("imageInput").addEventListener("change",async e=>{try{const f=e.target.files&&e.target.files[0];if(!f)return;setStatus("در حال آماده‌سازی تصویر…");await attachImage(f);setStatus("تصویر آماده تحلیل است؛ پرسشت را بنویس.");}catch(err){setStatus(err&&err.message?err.message:"خواندن تصویر انجام نشد.");}finally{e.target.value="";}});
