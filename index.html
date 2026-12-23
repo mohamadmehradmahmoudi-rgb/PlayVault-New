@@ -3195,8 +3195,11 @@ async function pvBeginTelegramLogin(){
   if(!pvSupabase)throw new Error('اتصال PlayVault در دسترس نیست.');
   if(!pvBotHumanCheck())throw new Error('ابتدا تأیید امنیتی را کامل کن.');
   if(btn){btn.disabled=true;btn.textContent='در حال ساخت درخواست ورود...';}
-  const result=await pvTelegramAuthRequest('begin',{});
+  const secretBytes=crypto.getRandomValues(new Uint8Array(32));
+  const clientSecret=Array.from(secretBytes).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const result=await pvTelegramAuthRequest('begin',{client_secret:clientSecret});
   sessionStorage.setItem('pv_telegram_auth_request',result.request_id);
+  sessionStorage.setItem('pv_telegram_auth_secret',clientSecret);
   const link=document.getElementById('pvTelegramBotLink');
   const wrap=document.getElementById('pvTelegramBotLinkWrap');
   if(link)link.href=result.bot_url;
@@ -3218,15 +3221,17 @@ async function pvVerifyTelegramLogin(){
   pvInit();
   if(!pvSupabase)throw new Error('اتصال PlayVault در دسترس نیست.');
   const requestId=sessionStorage.getItem('pv_telegram_auth_request')||'';
+  const clientSecret=sessionStorage.getItem('pv_telegram_auth_secret')||'';
   const code=(document.getElementById('pvTelegramOtpCode')?.value||'').trim();
-  if(!requestId)throw new Error('درخواست ورود پیدا نشد؛ دوباره شروع کن.');
+  if(!requestId||!clientSecret)throw new Error('درخواست ورود پیدا نشد؛ دوباره شروع کن.');
   if(!/^[0-9]{6}$/.test(code))throw new Error('کد شش‌رقمی را درست وارد کن.');
   if(!pvBotHumanCheck())throw new Error('ابتدا تأیید امنیتی را کامل کن.');
   if(status)status.textContent='در حال بررسی کد...';
-  const result=await pvTelegramAuthRequest('verify',{request_id:requestId,code});
+  const result=await pvTelegramAuthRequest('verify',{request_id:requestId,client_secret:clientSecret,code});
   const {data,error}=await pvSupabase.auth.verifyOtp({token_hash:result.token_hash,type:'magiclink'});
   if(error)throw error;
   sessionStorage.removeItem('pv_telegram_auth_request');
+  sessionStorage.removeItem('pv_telegram_auth_secret');
   pv20PostAuth(data,'telegram_otp');
   if(status)status.textContent='ورود مستقل با تلگرام با موفقیت انجام شد.';
   pvMsg('ورود با تلگرام انجام شد.');
