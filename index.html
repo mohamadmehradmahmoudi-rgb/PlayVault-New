@@ -3293,8 +3293,21 @@ async function pvSignUp(){try{pvInit();await pvSetRememberChoice(!!document.getE
 <script>
 
 // : online-session dashboard, local notification center, and safer account deletion request.
-let pv20OnlineUser=null;const pv20NotifsKey='pv20_notifications';
-function pv20Notifs(){return load(pv20NotifsKey,[]).filter(x=>!x.hidden).slice().sort((a,b)=>Number(b.time||0)-Number(a.time||0))}
+let pv20OnlineUser=null;const pv20NotifsKey='pv20_notifications',pv20NotifsArchiveKey='pv20_notifications_archive';
+function pv20ApplyDailyNotificationRollover(){
+ try{
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'});
+  const previous=localStorage.getItem('pv20_notifications_active_day');
+  if(previous&&previous!==today){
+   const active=load(pv20NotifsKey,[]);
+   const localOnly=active.filter(x=>!x.cloudId);
+   if(localOnly.length){const archived=load(pv20NotifsArchiveKey,[]);save(pv20NotifsArchiveKey,archived.concat(localOnly).slice(-5000));}
+   save(pv20NotifsKey,active.filter(x=>!!x.cloudId));
+  }
+  localStorage.setItem('pv20_notifications_active_day',today);
+ }catch(e){console.warn('Daily local notification archive failed:',e?.message||e);}
+}
+function pv20Notifs(){pv20ApplyDailyNotificationRollover();return load(pv20NotifsKey,[]).filter(x=>!x.hidden).slice().sort((a,b)=>Number(b.time||0)-Number(a.time||0))}
 function pv20AddNotif(title,body,type='system'){let n=pv20Notifs();n.unshift({id:Date.now()+Math.random(),title,body,type,read:false,time:Date.now()});save(pv20NotifsKey,n.slice(0,100));pv20RenderNotifications()}
 function pv20RenderNotifications(){let el=document.getElementById('pv20NotifList');if(el){let n=pv20Notifs();el.innerHTML=n.length?n.map(x=>`<div class="pv20-notice-row"><div><b>${esc(x.title||'اعلان')}</b><p class="muted">${esc(x.body||'')}</p><small>${new Date(x.time||Date.now()).toLocaleString('fa-IR')}</small><div class="pv-group-signature" aria-label="Published by PlayVault Group">✦ &nbsp; PLAYVAULT GROUP</div></div><button class="mini" onclick="pv20OpenNotification(${esc(JSON.stringify(x.id))})">${x.read?'خوانده شد':'باز کردن'}</button></div>`).join():'<p class="muted">اعلانی وجود ندارد.</p>'}let count=pv20Notifs().filter(x=>!x.read).length;let b=document.getElementById('pv20NotifCount');if(b)b.textContent=count?`(${count})`:''}
 async function pv20MarkRead(id){let n=pv20Notifs();let item=n.find(x=>x.id===id);if(item){item.read=true;save(pv20NotifsKey,n);pv20RenderNotifications();pv21RenderBell();if(item.cloudId){try{if(!pvSupabase)pvInit();const {data:s,error:se}=await pvSupabase.auth.getSession();if(se)throw se;const uid=s?.session?.user?.id;if(!uid)throw Error('ورود حساب لازم است');const {error}=await pvSupabase.from('pv21_notifications').update({read_at:new Date().toISOString()}).eq('id',item.cloudId).eq('user_id',uid);if(error)throw error}catch(e){console.warn('Cloud read state was not saved:',e?.message||e);const status=document.getElementById('pv20NotifStatus');if(status)status.textContent='وضعیت خوانده‌شدن در دستگاه ثبت شد، اما همگام‌سازی سرور ناموفق بود.'}}}}
