@@ -4279,7 +4279,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
  '.pv3-sources{display:flex;flex-wrap:wrap;gap:6px}.pv3-sources a{font-size:10px;color:#a78bfa;text-decoration:underline;overflow-wrap:anywhere}',
  '.pv3-tools{display:flex;gap:6px;flex-wrap:wrap;padding:9px 10px 4px;border-top:1px solid var(--line,#444)}.pv3-modebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:8px 10px;background:#171421;border-top:1px solid #6d28d955}.pv3-modebar label{grid-column:1/-1;color:var(--text,#fff);font-size:12px;font-weight:700}.pv3-modebar select,.pv3-web-toggle{min-width:0;width:100%;min-height:40px;border:1px solid #8b5cf6;border-radius:10px;padding:8px;background:#242033;color:#fff;font-size:13px}.pv3-web-toggle{grid-column:1/-1;font-weight:700;cursor:pointer}.pv3-web-toggle[aria-pressed=true]{background:#6d28d9;border-color:#a78bfa}.pv3-tool.active{background:#6d28d9;color:#fff;border-color:#8b5cf6}',
  '.pv3-tool:disabled{opacity:.5;cursor:not-allowed}.pv3-panels{padding:0 10px}.pv3-panel{border:1px solid var(--line,#444);border-radius:12px;padding:10px;margin:6px 0;background:var(--panel2,#20212a);max-height:180px;overflow:auto}.pv3-panel[hidden]{display:none!important}',
- '.pv3-history-item{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line,#444)}.pv3-history-item:last-child{border:0}.pv3-history-item>button:first-child{flex:1;text-align:right;background:none;border:0;color:var(--text,#fff);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}',
+ '.pv3-history-item{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line,#444)}.pv3-history-item:last-child{border:0}.pv3-history-item.active{background:#8b5cf622;border-radius:9px;padding-inline:7px}.pv3-history-item>button[aria-pressed="true"]{color:#c4b5fd;font-weight:800}.pv3-history-item>button:first-child{flex:1;text-align:right;background:none;border:0;color:var(--text,#fff);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}',
  '.pv3-memory textarea{width:100%;min-height:72px;background:var(--bg,#111);color:var(--text,#fff);border:1px solid var(--line,#444);border-radius:9px;padding:8px;resize:vertical}',
  '.pv3-memory label{display:flex;gap:7px;align-items:center;font-size:12px;margin-bottom:8px}',
  '.pv3-composer{display:flex;gap:7px;align-items:end;padding:10px;border-top:1px solid var(--line,#444)}#pv2645-bot-input{flex:1;min-width:0;max-height:110px;resize:vertical;border:1px solid var(--line,#444);border-radius:12px;padding:10px;background:var(--panel2,#20212a);color:var(--text,#fff);font:inherit;font-size:13px}',
@@ -4347,18 +4347,44 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   try{await ensureSession();const {data,error}=await pvSupabase.rpc('pv_ai_list_conversations',{p_limit:30});if(error)throw error;
    list.replaceChildren();if(!Array.isArray(data)||!data.length){list.textContent='هنوز گفت‌وگویی ذخیره نشده است.';return;}
    data.forEach(item=>{
-    const row=document.createElement('div');row.className='pv3-history-item';
-    const openBtn=document.createElement('button');openBtn.type='button';openBtn.textContent=(item.title||'گفت‌وگو')+' · '+(item.message_count||0)+' پیام';openBtn.addEventListener('click',()=>loadConversation(item.id));
+    const row=document.createElement('div');row.className='pv3-history-item';row.dataset.conversationId=String(item.id||'');
+    const openBtn=document.createElement('button');openBtn.type='button';openBtn.setAttribute('aria-pressed',String(String(item.id)===String(conversationId)));openBtn.textContent=(item.title||'گفت‌وگو')+' · '+(item.message_count||0)+' پیام';openBtn.addEventListener('click',()=>loadConversation(item.id));
+    if(String(item.id)===String(conversationId))row.classList.add('active');
     const rename=document.createElement('button');rename.type='button';rename.className='pv3-action';rename.textContent='نام';rename.addEventListener('click',async()=>{const title=prompt('نام جدید گفت‌وگو:',item.title||'');if(!title)return;const {error}=await pvSupabase.rpc('pv_ai_rename_conversation',{p_id:item.id,p_title:title});if(error){status.textContent='تغییر نام انجام نشد.';return;}loadHistory();});
     const del=document.createElement('button');del.type='button';del.className='pv3-action';del.textContent='حذف';del.addEventListener('click',async()=>{if(!confirm('این گفت‌وگو و پیام‌هایش حذف شود؟'))return;const {error}=await pvSupabase.rpc('pv_ai_delete_conversation',{p_id:item.id});if(error){status.textContent='حذف گفت‌وگو انجام نشد.';return;}if(conversationId===item.id){conversationId=null;history=[];renderAll();}loadHistory();});
     row.append(openBtn,rename,del);list.appendChild(row);
    });
   }catch(e){list.textContent=e?.message||'بارگذاری تاریخچه انجام نشد.';}
  }
+ let pvConversationLoadToken=0;
  async function loadConversation(id){
-  try{await ensureSession();const {data,error}=await pvSupabase.rpc('pv_ai_get_conversation',{p_id:id});if(error)throw error;
-   conversationId=data.id;history=Array.isArray(data.messages)?data.messages:[];lastSources=[];renderAll();$('pv3-history-panel').hidden=true;status.textContent='گفت‌وگو بارگذاری شد.';
-  }catch(e){status.textContent=e?.message||'گفت‌وگو بارگذاری نشد.';}
+  const token=++pvConversationLoadToken;
+  try{
+   await ensureSession();
+   const targetId=String(id||'').trim();
+   if(!targetId)throw Error('شناسهٔ گفت‌وگو معتبر نیست.');
+   status.textContent='در حال بازکردن گفت‌وگوی انتخاب‌شده…';
+   const {data,error}=await pvSupabase.rpc('pv_ai_get_conversation',{p_id:targetId});
+   if(error)throw error;
+   if(token!==pvConversationLoadToken)return;
+   const conversation=Array.isArray(data)?data[0]:data;
+   if(!conversation||String(conversation.id)!==targetId)throw Error('گفت‌وگوی انتخاب‌شده از سرور دریافت نشد.');
+   if(!Array.isArray(conversation.messages))throw Error('پیام‌های این گفت‌وگو در پاسخ سرور وجود ندارند.');
+   conversationId=conversation.id;
+   history=conversation.messages.filter(message=>message&&['user','assistant','system'].includes(message.role)&&typeof message.content==='string');
+   lastSources=[];
+   renderAll();
+   const panel=$('pv3-history-panel');panel.hidden=false;
+   root.querySelectorAll('.pv3-history-item').forEach(row=>{
+    const active=row.dataset.conversationId===targetId;
+    row.classList.toggle('active',active);
+    const button=row.querySelector('button:first-child');
+    if(button)button.setAttribute('aria-pressed',String(active));
+   });
+   status.textContent='گفت‌وگو بارگذاری شد؛ برای جابه‌جایی، گفت‌وگوی دیگری را از همین فهرست انتخاب کن.';
+  }catch(e){
+   if(token===pvConversationLoadToken)status.textContent=e?.message||'گفت‌وگو بارگذاری نشد.';
+  }
  }
  async function loadMemory(){
   try{await ensureSession();const {data,error}=await pvSupabase.rpc('pv_ai_get_context',{p_conversation_id:conversationId});if(error)throw error;
@@ -4398,37 +4424,49 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   if(part)chunks.push(part.trim());
   return chunks;
  }
- function speak(value){
+ async function speak(value){
   if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
-   status.textContent='بلندخوانی در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر دیگری که صدای فارسی دارد استفاده کن.';return;
+   status.textContent='بلندخوانی در این مرورگر پشتیبانی نمی‌شود.';return;
   }
   const clean=cleanSpeechText(value);
   if(!clean){status.textContent='متن قابل‌خواندنی در این پیام پیدا نشد.';return;}
-  const run=++pvSpeechRun;const synth=window.speechSynthesis;
-  synth.cancel();
-  const voices=synth.getVoices();
-  const faVoice=voices.find(v=>/^fa(-|_)/i.test(v.lang))||voices.find(v=>/persian|فارسی/i.test(v.name));
-  const chunks=splitSpeechText(clean);
-  let index=0;
-  status.textContent=faVoice?'در حال خواندن پاسخ با صدای فارسی…':'صدای فارسی روی دستگاه پیدا نشد؛ تلاش می‌کنم با تنظیم زبان فارسی بخوانم…';
-  const next=()=>{
-   if(run!==pvSpeechRun||index>=chunks.length){
-    if(run===pvSpeechRun)status.textContent='خواندن پیام تمام شد.';
-    return;
+  const run=++pvSpeechRun,synth=window.speechSynthesis;
+  status.textContent='در حال آماده‌سازی صدای خواندن…';
+  try{
+   synth.cancel();synth.resume();
+   let voices=synth.getVoices();
+   if(!voices.length){
+    await new Promise(resolve=>{
+     let finished=false;let timer;
+     const done=()=>{if(finished)return;finished=true;clearTimeout(timer);synth.removeEventListener?.('voiceschanged',done);resolve();};
+     timer=setTimeout(done,900);synth.addEventListener?.('voiceschanged',done,{once:true});
+    });
+    voices=synth.getVoices();
    }
-   const utterance=new SpeechSynthesisUtterance(chunks[index++]);
-   utterance.lang=/[\u0600-\u06FF]/.test(chunks[index-1])?'fa-IR':'en-US';
-   if(faVoice&&utterance.lang==='fa-IR')utterance.voice=faVoice;
-   utterance.rate=0.92;utterance.pitch=1;
-   utterance.onend=()=>{if(run===pvSpeechRun)next();};
-   utterance.onerror=e=>{
+   if(run!==pvSpeechRun)return;
+   const faVoice=voices.find(v=>/^fa(-|_)/i.test(v.lang))||voices.find(v=>/persian|فارسی/i.test(v.name));
+   const chunks=splitSpeechText(clean);let index=0;
+   status.textContent=faVoice?'در حال خواندن با صدای فارسی…':'صدای فارسی پیدا نشد؛ تلاش با زبان فارسی دستگاه…';
+   const next=()=>{
     if(run!==pvSpeechRun)return;
-    if(e.error==='canceled'||e.error==='interrupted')return;
-    status.textContent='خواندن صدا متوقف شد ('+(e.error||'خطای موتور گفتار')+'). تنظیمات Text-to-Speech گوشی و صدای فارسی را بررسی کن.';
+    if(index>=chunks.length){status.textContent='خواندن پیام تمام شد.';return;}
+    const chunk=chunks[index++],utterance=new SpeechSynthesisUtterance(chunk);
+    utterance.lang=/[\\u0600-\\u06FF]/.test(chunk)?'fa-IR':'en-US';
+    if(faVoice&&utterance.lang==='fa-IR')utterance.voice=faVoice;
+    utterance.rate=0.92;utterance.pitch=1;
+    utterance.onstart=()=>{if(run===pvSpeechRun)status.textContent='در حال خواندن پیام…';};
+    utterance.onend=()=>{if(run===pvSpeechRun)next();};
+    utterance.onerror=e=>{
+     if(run!==pvSpeechRun||e.error==='canceled'||e.error==='interrupted')return;
+     status.textContent='خواندن صدا متوقف شد ('+(e.error||'خطای موتور گفتار')+'). تنظیمات Text-to-Speech و صدای فارسی گوشی را بررسی کن.';
+    };
+    try{synth.resume();synth.speak(utterance);}
+    catch(_){status.textContent='موتور گفتار دستگاه نتوانست خواندن را شروع کند.';}
    };
-   try{synth.speak(utterance);}catch(_){status.textContent='موتور گفتار دستگاه نتوانست خواندن را شروع کند.';}
-  };
-  next();
+   setTimeout(next,100);
+  }catch(error){
+   if(run===pvSpeechRun)status.textContent='شروع بلندخوانی ناموفق بود: '+(error?.message||'خطای موتور گفتار');
+  }
  }
  function updateAttachments(){
   const parts=[];if(pendingImage)parts.push('تصویر آماده ارسال');if(pendingFileText)parts.push('فایل: '+pendingFileName);
