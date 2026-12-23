@@ -3228,7 +3228,15 @@ async function pvTelegramAuthRequest(action,payload){
   body:JSON.stringify(payload||{})
  });
  const result=await response.json().catch(()=>({}));
- if(!response.ok||!result.ok)throw new Error(result.error||'درخواست ورود تلگرام ناموفق بود.');
+ if(!response.ok||!result.ok){
+  const messages={
+   account_merge_failed:'ادغام حساب‌ها کامل نشد و هیچ حسابی حذف نشد. کمی بعد دوباره تلاش کن.',
+   merge_target_not_owner:'برای این ادغام باید داخل حساب مالک PlayVault باشی.',
+   phone_already_linked:'این شماره قبلاً به یک حساب تلگرام دیگر متصل شده است.',
+   telegram_already_linked_to_another_account:'حساب تلگرام قبلاً به حساب دیگری متصل است؛ از بخش اتصال تلگرام در حساب مالک اقدام کن.'
+  };
+  throw new Error(messages[result.error]||result.error||'درخواست ورود تلگرام ناموفق بود.');
+ }
  return result;
 }
 async function pvBeginTelegramLogin(prefix=''){
