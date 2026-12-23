@@ -3284,9 +3284,9 @@ async function pvVerifyTelegramLogin(prefix=''){
   if(error)throw error;
   pvClearTelegramPending();
   pv20PostAuth(data,'telegram_otp');
-  if(status)status.textContent=suffix?'اتصال تلگرام به همین حساب انجام شد.':'ورود مستقل با تلگرام با موفقیت انجام شد.';
+  if(status)status.textContent=suffix?(result.merged?'حساب قبلی تلگرام با موفقیت با حساب فعلی ادغام شد.':'اتصال تلگرام به همین حساب انجام شد.'):'ورود مستقل با تلگرام با موفقیت انجام شد.';
   if(suffix){const codeInput=document.getElementById('pvTelegramOtpCode'+suffix);if(codeInput)codeInput.value='';}
-  pvMsg(suffix?'تلگرام به حساب فعلی متصل شد.':'ورود با تلگرام انجام شد.');
+  pvMsg(suffix?(result.merged?'حساب قدیمی و اطلاعات قابل‌انتقال آن با حساب فعلی ادغام شد؛ مالکیت و Plus حساب فعلی حفظ شد.':'تلگرام به حساب فعلی متصل شد.'):'ورود با تلگرام انجام شد.');
   if(suffix)pvRenderIdentityLinks();
   setTimeout(()=>pvCloudSync(),500);
  }catch(e){
