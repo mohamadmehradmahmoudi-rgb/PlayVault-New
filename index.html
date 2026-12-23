@@ -2558,7 +2558,7 @@ n
 .pv-group-signature{display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:12px 0 2px;padding:6px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:linear-gradient(110deg,rgba(255,255,255,.12),rgba(255,255,255,.035));color:#f2f2f5;font-size:10px;font-weight:900;letter-spacing:1.35px;direction:ltr;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 16px rgba(0,0,0,.12)}
 .pv-group-signature:before{content:"✦";font-size:11px;color:#fff;opacity:.95}
 </style>
-</head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
+<style id="pv-provider-coming-soon-v1">.pv-login-method.pv-provider-soon{display:flex;align-items:center;gap:9px;opacity:.72;cursor:not-allowed!important;filter:none!important}.pv-login-method.pv-provider-soon:disabled{pointer-events:none;opacity:.72}.pv-soon-tag{margin-inline-start:auto;display:inline-flex;align-items:center;padding:3px 9px;border:1px solid currentColor;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;opacity:.9}.pv-login-method.pv-provider-soon .pv-provider-icon{flex:0 0 auto}</style></head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
 <div class="stats"><div><strong id="gameCount">—</strong><span>بازی در نمونه</span></div><div><strong>انجمن</strong><span>نظر و امتیاز</span></div><div><strong>چندسکویی</strong><span>رایانه • کنسول • موبایل</span></div></div>
@@ -2598,8 +2598,8 @@ n
 <details class="pv-login-advanced" id="pvLoginMore"><summary><span>روش‌های ورود بیشتر</span><span class="pv-login-more-arrow" aria-hidden="true">⌄</span></summary>
 <div class="pv-login-methods">
 <button class="pv-login-method" type="button" onclick="pvSendEmailOtp()">✉️ ورود با لینک ایمیل</button>
-<button class="pv-login-method" type="button" onclick="pvOAuthSignIn('google')"><span class="pv-provider-icon">G</span> ورود با Google</button>
-<button class="pv-login-method" type="button" onclick="pvOAuthSignIn('apple')"> ورود با Apple ID</button>
+<button class="pv-login-method pv-provider-soon" type="button" disabled aria-disabled="true"><span class="pv-provider-icon">G</span><span>ورود با Google</span><span class="pv-soon-tag">به‌زودی</span></button>
+<button class="pv-login-method pv-provider-soon" type="button" disabled aria-disabled="true"><span aria-hidden="true"></span><span>ورود با Apple ID</span><span class="pv-soon-tag">به‌زودی</span></button>
 <button class="pv-login-method" type="button" onclick="pvShowPhoneLogin()">📱 شماره تلفن</button>
 </div>
 <div id="pvEmailOtpPanel" class="pv-alt-auth-panel" hidden><p>لینک ورود را از ایمیلت باز کن یا اگر ایمیل برایت کد ۶ رقمی فرستاد، آن را اینجا وارد کن.</p><label for="pvEmailOtpCode">کد ورود ایمیل</label><input id="pvEmailOtpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary" type="button" onclick="pvVerifyEmailOtp()">تأیید کد و ورود</button></div>
