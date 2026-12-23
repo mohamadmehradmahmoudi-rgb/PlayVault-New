@@ -51,10 +51,12 @@ textarea{width:100%;min-height:58px;max-height:180px;resize:vertical;background:
 const URL="https://cjtfzplxfbyqhqtwwjlv.supabase.co",KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
 const $=id=>document.getElementById(id);
 let sb=null,factorId=null,challengeId=null,busy=false;
+const TTL=4*24*60*60*1000;
+function rememberMode(){try{return localStorage.getItem("pv_remember_mode")||(localStorage.getItem("pv_remember_enabled")==="1"?"4day":"session")}catch(_){return "session"}}
 const storage={
- async getItem(k){let v=sessionStorage.getItem(k);if(v===null)v=localStorage.getItem(k);return v},
- async setItem(k,v){if(localStorage.getItem("pv_remember_mode")==="session"){sessionStorage.setItem(k,v);localStorage.removeItem(k)}else{localStorage.setItem(k,v);sessionStorage.removeItem(k)}},
- async removeItem(k){localStorage.removeItem(k);sessionStorage.removeItem(k);localStorage.removeItem(k+"::pv_expires")}
+ async getItem(key){try{const mode=rememberMode(),expKey=key+"::pv_expires";if(mode==="trusted"){localStorage.removeItem(expKey);let v=localStorage.getItem(key);if(v===null){v=sessionStorage.getItem(key);if(v!==null){localStorage.setItem(key,v);sessionStorage.removeItem(key)}}return v}if(mode==="4day"){const exp=Number(localStorage.getItem(expKey)||0);if(exp&&Date.now()>=exp){localStorage.removeItem(key);localStorage.removeItem(expKey);sessionStorage.removeItem(key);return null}let v=localStorage.getItem(key);if(v===null){v=sessionStorage.getItem(key);if(v!==null){localStorage.setItem(key,v);sessionStorage.removeItem(key)}}if(v!==null&&!localStorage.getItem(expKey))localStorage.setItem(expKey,String(Date.now()+TTL));return v}let v=sessionStorage.getItem(key);if(v===null){v=localStorage.getItem(key);if(v!==null)sessionStorage.setItem(key,v)}localStorage.removeItem(key);localStorage.removeItem(expKey);return v}catch(_){return null}},
+ async setItem(key,value){try{const mode=rememberMode(),ek=key+"::pv_expires";if(mode==="trusted"){localStorage.removeItem(ek);localStorage.setItem(key,value);sessionStorage.removeItem(key)}else if(mode==="4day"){if(!localStorage.getItem(ek))localStorage.setItem(ek,String(Date.now()+TTL));localStorage.setItem(key,value);sessionStorage.removeItem(key)}else{sessionStorage.setItem(key,value);localStorage.removeItem(key);localStorage.removeItem(ek)}}catch(_){}},
+ async removeItem(key){try{localStorage.removeItem(key);localStorage.removeItem(key+"::pv_expires");sessionStorage.removeItem(key)}catch(_){}}
 };
 function init(){if(sb)return sb;const u=localStorage.getItem("pv_sup_url")||URL,k=localStorage.getItem("pv_sup_key")||KEY;sb=window.supabase.createClient(u,k,{auth:{storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return sb}
 function status(t){$("accessStatus").textContent=t}
