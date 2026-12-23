@@ -2608,9 +2608,9 @@ n
   <div class="pv30-home-card pv30-home-language" role="group" aria-label="زبان سایت"><span class="pv30-card-icon">🌐</span><span class="pv30-card-text"><b>زبان سایت</b><small>انتخاب زبان نمایش PlayVault</small><span class="pv-language"><label for="pvLang">زبان</label><select id="pvLang" aria-label="زبان سایت"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option></select></span></span></div>
  </div>
  <div class="pv30-home-foot"><span>✦</span><div><b>آماده‌ای وارد بازی شوی؟</b><small>کتابخانه PlayVault منتظر کشف بعدی توست.</small></div><button class="btn primary" onclick="showView('catalog')">شروع کن</button></div>
-</section><section id="login" class="view-pane"><div class="pv-login-screen"><div class="pv-login-brand"><div class="mark">🎮</div><span class="pv-login-tag">حساب PlayVault</span><h1>به دنیای بازی‌ها<br><span>خوش آمدی.</span></h1><p>برای ورود به کتابخانه شخصی، ذخیره علاقه‌مندی‌ها، ثبت نقد و استفاده از امکانات انجمن، وارد حساب شو یا حساب جدید بساز.</p><p class="muted">با ایمیل و رمز عبور یا روش‌های ورود بیشتر، امن وارد حساب PlayVault شو.</p></div><div class="pv-login-form"><h2>ورود یا ساخت حساب</h2><p class="muted">اگر تازه واردی، نام نمایشی را هم وارد کن و ثبت‌نام را بزن.</p><div aria-hidden="true" style="position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important"><label for="pvBotWebsite">وب‌سایت</label><input id="pvBotWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div><div class="pv-auth-mode-switch" role="tablist" aria-label="روش ورود">
+</section><section id="login" class="view-pane"><div class="pv-login-screen"><div class="pv-login-brand"><div class="mark">🎮</div><span class="pv-login-tag">حساب PlayVault</span><h1>به دنیای بازی‌ها<br><span>خوش آمدی.</span></h1><p>برای ورود به کتابخانه شخصی، ذخیره علاقه‌مندی‌ها، ثبت نقد و استفاده از امکانات انجمن، وارد حساب شو یا حساب جدید بساز.</p><p class="muted">با ایمیل یا تلگرام وارد PlayVault شو؛ هر روش مسیر ورود مستقل خودش را دارد.</p></div><div class="pv-login-form"><h2>ورود یا ساخت حساب</h2><p class="muted">اگر تازه واردی، نام نمایشی را هم وارد کن و ثبت‌نام را بزن.</p><div aria-hidden="true" style="position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important"><label for="pvBotWebsite">وب‌سایت</label><input id="pvBotWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div><div class="pv-auth-mode-switch" role="tablist" aria-label="روش ورود">
 <button id="pvAuthEmailTab" class="pv-auth-mode-tab active" type="button" role="tab" aria-selected="true" aria-controls="pvEmailLoginPanel" onclick="pvSetLoginMode('email')">✉️ ورود با ایمیل</button>
-<button id="pvAuthPhoneTab" class="pv-auth-mode-tab" type="button" role="tab" aria-selected="false" aria-controls="pvPhoneLoginPanel" onclick="pvSetLoginMode('phone')">📱 ورود با تلفن</button>
+<button id="pvAuthPhoneTab" class="pv-auth-mode-tab" type="button" role="tab" aria-selected="false" aria-controls="pvPhoneLoginPanel" onclick="pvSetLoginMode('phone')">✈️ ورود با تلگرام</button>
 </div>
 <div id="pvEmailLoginPanel" class="pv-auth-mode-panel">
 <label for="pvEmail">ایمیل</label><input id="pvEmail" type="email" autocomplete="email" placeholder="name@example.com">
@@ -2627,11 +2627,19 @@ n
 </details>
 </div>
 <div id="pvPhoneLoginPanel" class="pv-auth-mode-panel" hidden>
-<div id="pvPhonePanel" class="pv-alt-auth-panel">
-<p class="pv-auth-hint">ورود با پیامک برای کشورهایی در دسترس است که ارائه‌دهنده پیامک از آن‌ها پشتیبانی می‌کند.</p>
-<label for="pvPhone">شماره تلفن با کد کشور</label><input id="pvPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+ کد کشور و شماره">
-<button class="btn primary" type="button" onclick="pvSendPhoneOtp()">ارسال کد پیامکی</button>
-<div id="pvPhoneCodePanel" hidden><label for="pvPhoneOtpCode">کد پیامک</label><input id="pvPhoneOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="کد ۶ رقمی پیامک‌شده"><button class="btn primary" type="button" onclick="pvVerifyPhoneOtp()">تأیید و ورود</button></div>
+<div id="pvTelegramLoginPanel" class="pv-alt-auth-panel">
+<p class="pv-auth-hint">ورود تلگرام یک مسیر مستقل از جیمیل است. برای ادامه، بات PlayVault را باز کن و شماره خودت را با دکمه رسمی تلگرام به اشتراک بگذار.</p>
+<button id="pvTelegramBeginBtn" class="btn primary wide" type="button" onclick="pvBeginTelegramLogin()">شروع ورود با تلگرام</button>
+<div id="pvTelegramBotLinkWrap" hidden style="margin-top:12px">
+<a id="pvTelegramBotLink" class="btn ghost wide" href="#" target="_blank" rel="noopener noreferrer">بازکردن بات PlayVault در تلگرام ↗</a>
+<p class="muted">در بات روی Start بزن و سپس «اشتراک‌گذاری شماره تلفن» را انتخاب کن. فقط شماره متعلق به همان حساب تلگرام پذیرفته می‌شود.</p>
+</div>
+<div id="pvTelegramCodePanel" hidden style="margin-top:14px">
+<label for="pvTelegramOtpCode">کد شش‌رقمی ارسال‌شده در تلگرام</label>
+<input id="pvTelegramOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="کد ۶ رقمی">
+<button class="btn primary wide" type="button" onclick="pvVerifyTelegramLogin()">تأیید کد و ورود</button>
+</div>
+<p id="pvTelegramStatus" class="muted" role="status" aria-live="polite"></p>
 </div>
 </div>
 <label class="pv-remember-row"><input id="pvRememberLogin" type="checkbox" onchange="pvSetRememberChoice(this.checked,false)"> <span>مرا به خاطر بسپار <small>(تا ۴ روز روی این دستگاه)</small></span></label><label class="pv-remember-row"><input id="pvRememberTrustedLogin" type="checkbox" onchange="pvRequestTrustedLogin(this.checked,'login')"> <span>ورود دائمی در این دستگاه <small>(پس از ورود اول، تا زمان خروج یا لغو نشست)</small></span></label>
@@ -3167,6 +3175,68 @@ function pvTurnstileReset(){
 }
 function pvToggleAltPanel(id){const el=document.getElementById(id);if(el)el.hidden=!el.hidden;}
 function pvSetLoginMode(mode){const phone=mode==='phone',emailPanel=document.getElementById('pvEmailLoginPanel'),phonePanel=document.getElementById('pvPhoneLoginPanel'),emailTab=document.getElementById('pvAuthEmailTab'),phoneTab=document.getElementById('pvAuthPhoneTab');if(emailPanel)emailPanel.hidden=phone;if(phonePanel)phonePanel.hidden=!phone;if(emailTab){emailTab.classList.toggle('active',!phone);emailTab.setAttribute('aria-selected',String(!phone));}if(phoneTab){phoneTab.classList.toggle('active',phone);phoneTab.setAttribute('aria-selected',String(phone));}if(phone){const more=document.getElementById('pvLoginMore');if(more)more.open=false;}}
+
+const PV_TELEGRAM_AUTH_ENDPOINT = 'https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-telegram-bot';
+async function pvTelegramAuthRequest(action,payload){
+ const key=localStorage.getItem('pv_sup_key')||PV_DEFAULT_KEY;
+ const response=await fetch(PV_TELEGRAM_AUTH_ENDPOINT+'?action='+encodeURIComponent(action),{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':key},
+  body:JSON.stringify(payload||{})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.ok)throw new Error(result.error||'درخواست ورود تلگرام ناموفق بود.');
+ return result;
+}
+async function pvBeginTelegramLogin(){
+ const btn=document.getElementById('pvTelegramBeginBtn'),status=document.getElementById('pvTelegramStatus');
+ try{
+  pvInit();
+  if(!pvSupabase)throw new Error('اتصال PlayVault در دسترس نیست.');
+  if(!pvBotHumanCheck())throw new Error('ابتدا تأیید امنیتی را کامل کن.');
+  if(btn){btn.disabled=true;btn.textContent='در حال ساخت درخواست ورود...';}
+  const result=await pvTelegramAuthRequest('begin',{});
+  sessionStorage.setItem('pv_telegram_auth_request',result.request_id);
+  const link=document.getElementById('pvTelegramBotLink');
+  const wrap=document.getElementById('pvTelegramBotLinkWrap');
+  if(link)link.href=result.bot_url;
+  if(wrap)wrap.hidden=false;
+  const codePanel=document.getElementById('pvTelegramCodePanel');
+  if(codePanel)codePanel.hidden=false;
+  if(status)status.textContent='درخواست ساخته شد. بات را باز کن، شماره‌ات را به اشتراک بگذار و سپس کد را همین‌جا وارد کن.';
+  pvMsg('درخواست ورود تلگرام آماده است؛ مراحل را در پنل تلگرام کامل کن.');
+ }catch(e){
+  if(status)status.textContent=e.message||'ساخت درخواست ورود انجام نشد.';
+  pvMsg(e.message||'ورود تلگرام در دسترس نیست.');
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='ساخت درخواست جدید';}
+ }
+}
+async function pvVerifyTelegramLogin(){
+ const status=document.getElementById('pvTelegramStatus');
+ try{
+  pvInit();
+  if(!pvSupabase)throw new Error('اتصال PlayVault در دسترس نیست.');
+  const requestId=sessionStorage.getItem('pv_telegram_auth_request')||'';
+  const code=(document.getElementById('pvTelegramOtpCode')?.value||'').trim();
+  if(!requestId)throw new Error('درخواست ورود پیدا نشد؛ دوباره شروع کن.');
+  if(!/^[0-9]{6}$/.test(code))throw new Error('کد شش‌رقمی را درست وارد کن.');
+  if(!pvBotHumanCheck())throw new Error('ابتدا تأیید امنیتی را کامل کن.');
+  if(status)status.textContent='در حال بررسی کد...';
+  const result=await pvTelegramAuthRequest('verify',{request_id:requestId,code});
+  const {data,error}=await pvSupabase.auth.verifyOtp({token_hash:result.token_hash,type:'magiclink'});
+  if(error)throw error;
+  sessionStorage.removeItem('pv_telegram_auth_request');
+  pv20PostAuth(data,'telegram_otp');
+  if(status)status.textContent='ورود مستقل با تلگرام با موفقیت انجام شد.';
+  pvMsg('ورود با تلگرام انجام شد.');
+  setTimeout(()=>pvCloudSync(),500);
+ }catch(e){
+  if(status)status.textContent=e.message||'تأیید کد ناموفق بود.';
+  pvMsg('ورود تلگرام ناموفق بود: '+(e.message||'خطا'));
+ }
+}
+
 async function pvOAuthSignIn(provider){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}if(!['google','apple'].includes(provider))return;const {error}=await pvSupabase.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(e){pvMsg((provider==='google'?'ورود Google':'ورود Apple')+' آماده نیست: '+(e.message||'تنظیمات ارائه‌دهنده در Supabase را بررسی کن.'));}}
 async function pvSendEmailOtp(){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);const email=(document.getElementById('pvEmail')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)){pvMsg('ابتدا ایمیل را در کادر اصلی وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}const captchaToken=pvTurnstileTokenForAuth();const redirectTo=window.location.origin+window.location.pathname;const {error}=await pvSupabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo,...(captchaToken?{captchaToken}:{})}});pvTurnstileReset();if(error)throw error;pvToggleAltPanel('pvEmailOtpPanel');pvMsg('لینک ورود به ایمیلت ارسال شد. لینک را باز کن تا مستقیم وارد PlayVault شوی؛ لازم نیست دوباره دکمه ورود را بزنی.');}catch(e){pvMsg('ارسال لینک ورود ناموفق بود: '+(e.message||'خطا'));}}
 async function pvVerifyEmailOtp(){try{pvInit();if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');const email=(document.getElementById('pvEmail')?.value||'').trim(),token=(document.getElementById('pvEmailOtpCode')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)||!/^[0-9]{6}$/.test(token)){pvMsg('ایمیل و کد ۶ رقمی معتبر را وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}const {data,error}=await pvSupabase.auth.verifyOtp({email,token,type:'email'});if(error)throw error;pv20PostAuth(data,'email_otp');pvMsg('ورود با ایمیل انجام شد.');setTimeout(()=>pvCloudSync(),500);}catch(e){pvMsg('تأیید کد ایمیل ناموفق بود: '+(e.message||'خطا'));}}
