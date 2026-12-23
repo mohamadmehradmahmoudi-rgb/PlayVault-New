@@ -191,6 +191,7 @@ header,aside,.chat,.chat-top,.composer-wrap,.composer,.panel,.welcome-orb,.bubbl
   <button class="secondary" id="speechBtn">🔊 بلندخوانی: خاموش</button>
   <button class="secondary" id="indexBtn" hidden>🧩 ایندکس دانش</button>
   <button class="secondary" id="builderBtn" type="button" aria-pressed="false">🛠️ ساخت سایت/اپ: خاموش</button>
+  <button class="secondary" id="analysisBtn" type="button" aria-pressed="false">🛡️ بررسی قوانین محتوا: خاموش</button>
  </div>
  <div class="settings">
   <div><label class="field-label" for="modelSelect">حالت پاسخ</label><select id="modelSelect"><option value="auto">خودکار</option><option value="fast">سریع</option><option value="strong">قدرتمند</option><option value="deep">تحلیل عمیق چندمرحله‌ای</option></select></div>
@@ -225,7 +226,7 @@ const SUPABASE_KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/playvault-ai";
 const $=id=>document.getElementById(id);
 let providerNoticeTimer=null;function showProviderNotice(title,detail){const box=document.getElementById("providerNotice");if(!box)return;document.getElementById("providerNoticeTitle").textContent=title;document.getElementById("providerNoticeText").textContent=detail;box.classList.add("show");clearTimeout(providerNoticeTimer);providerNoticeTimer=setTimeout(()=>box.classList.remove("show"),6500);}
-let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[],allowUnload=false,builderMode=false,lastGeneratedFiles=[],lastGeneratedHtml="",lastBuilderProjectType="";
+let client=null,history=[],conversationId=null,pendingImage="",pendingFileText="",pendingFileName="",webEnabled=false,controller=null,recognition=null,speakReplies=false,lastSources=[],editing=false,exitContinuation=null,historyCache=[],allowUnload=false,builderMode=false,lastGeneratedFiles=[],lastGeneratedHtml="",lastBuilderProjectType="",publicTextAnalysisMode=false;
 const messages=$("messages"),prompt=$("prompt"),status=$("status");
  const sidebar=$("sidebarToggle"),sidePanel=document.querySelector("aside"),scrim=$("sidebarScrim");
  function toggleSidebar(open){if(!sidePanel||!scrim||!sidebar)return;sidePanel.classList.toggle("open",open);scrim.classList.toggle("show",open);sidebar.setAttribute("aria-expanded",String(open));}
@@ -374,7 +375,7 @@ async function requestAnswer(){
  let session;try{session=await ensureSession();}catch(e){setStatus(e.message);return;}
  const latestUserMessage=history[history.length-1];$("chatTitle").textContent=String(latestUserMessage.content||"گفت‌وگوی جدید").slice(0,42);
  const buildRequested=builderMode;
- const body={messages:[{role:"user",content:String(latestUserMessage.content||"").slice(0,3000)}],conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value,build_project:buildRequested};
+ const body={messages:[{role:"user",content:String(latestUserMessage.content||"").slice(0,3000)}],conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value,build_project:buildRequested,analyze_public_text:publicTextAnalysisMode};
  controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال اتصال به سرویس اصلی OpenAI…");
  const typing=document.createElement("div");typing.className="typing-indicator";typing.id="pvTyping";typing.innerHTML='<span>در حال بررسی سرویس‌ها و آماده‌سازی پاسخ</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(typing);scroll();
  const phases=webEnabled?["در حال جست‌وجوی وب و بررسی منابع…","در حال ارزیابی اطلاعات و آماده‌سازی پاسخ…","در حال تولید پاسخ…"]:["در حال پردازش پیام…","در حال بررسی دانش داخلی…","در حال آماده‌سازی پاسخ…"];
@@ -394,6 +395,7 @@ async function requestAnswer(){
    if(data.builder_result)setStatus("سازنده تخصصی پروژه را برگرداند؛ فایل‌ها در پایین پاسخ آماده دانلودند.");
    else if(data.builder_error)setStatus("سازنده نتوانست پروژه را تکمیل کند: "+data.builder_error);
   }
+  if(publicTextAnalysisMode){publicTextAnalysisMode=false;$("analysisBtn").setAttribute("aria-pressed","false");$("analysisBtn").textContent="🛡️ بررسی قوانین محتوا: خاموش";if(data.text_analysis)setStatus("ربات تحلیل محتوا نتیجه را برگرداند؛ نتیجه در پاسخ دستیار توضیح داده می‌شود.");else if(data.text_analysis_error)setStatus("تحلیل محتوا انجام نشد: "+data.text_analysis_error);}
   const provider=data.provider_used==="openai"?"OpenAI (اصلی)":data.provider_used==="groq"?"Groq (پشتیبان دوم)":"پشتیبان داخلی دانش PlayVault";
   const tier=data.model_tier==="vision"?"بینایی":data.model_tier==="deep"?"تحلیل عمیق":data.model_tier==="complex"?"قدرتمند":"سریع";
   let note="پاسخ آماده شد · "+provider+(data.model_tier==="vision"?"":" · مدل "+tier);
@@ -408,7 +410,7 @@ async function requestAnswer(){
   setStatus(note);if(speakReplies){const bubbles=messages.querySelectorAll(".message.assistant .bubble");speak(data.answer||"",bubbles[bubbles.length-1]||null);}
   pendingImage="";pendingFileText="";pendingFileName="";updateAttachments();
  }catch(e){setStatus(e&&e.name==="AbortError"?"درخواست متوقف شد.":(e&&e.message?e.message:"خطای نامشخص"));}
- finally{clearInterval(phaseTimer);const typing=document.getElementById("pvTyping");if(typing)typing.remove();if(builderMode){builderMode=false;$("builderBtn").setAttribute("aria-pressed","false");$("builderBtn").textContent="🛠️ ساخت سایت/اپ: خاموش";}controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
+ finally{clearInterval(phaseTimer);const typing=document.getElementById("pvTyping");if(typing)typing.remove();if(builderMode){builderMode=false;$("builderBtn").setAttribute("aria-pressed","false");$("builderBtn").textContent="🛠️ ساخت سایت/اپ: خاموش";}if(publicTextAnalysisMode){publicTextAnalysisMode=false;$("analysisBtn").setAttribute("aria-pressed","false");$("analysisBtn").textContent="🛡️ بررسی قوانین محتوا: خاموش";}controller=null;$("stopBtn").hidden=true;$("sendBtn").disabled=false;scroll();}
 }
 async function regenerate(){if(controller)return;if(history.length&&history[history.length-1].role==="assistant")history.pop();if(!history.length||history[history.length-1].role!=="user"){setStatus("پیامی برای تولید مجدد پیدا نشد.");return;}renderAll();await requestAnswer();}
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=prompt.value.trim();if(!q||controller)return;prompt.value="";history.push({role:"user",content:q});renderAll();await requestAnswer();});
@@ -422,6 +424,12 @@ $("backLink").addEventListener("click",e=>{if(!history.length)return;e.preventDe
 $("memoryBtn").addEventListener("click",()=>{const p=$("memoryPanel");p.hidden=!p.hidden;if(!p.hidden)loadMemory();});
 $("saveMemory").addEventListener("click",saveMemory);
 $("fileBtn").addEventListener("click",()=>$("fileInput").click());
+$("analysisBtn").addEventListener("click",()=>{
+ publicTextAnalysisMode=!publicTextAnalysisMode;
+ $("analysisBtn").setAttribute("aria-pressed",String(publicTextAnalysisMode));
+ $("analysisBtn").textContent=publicTextAnalysisMode?"🛡️ بررسی قوانین محتوا: روشن":"🛡️ بررسی قوانین محتوا: خاموش";
+ setStatus(publicTextAnalysisMode?"پیام بعدی به ربات تخصصی بررسی متن عمومی هم سپرده می‌شود.":"حالت بررسی قوانین محتوا خاموش شد.");
+});
 $("builderBtn").addEventListener("click",()=>{
  builderMode=!builderMode;
  $("builderBtn").setAttribute("aria-pressed",String(builderMode));
