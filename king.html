@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>King PlayVault — مرکز فرماندهی مالک</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--panel2:#171717;--line:#303030;--text:#f7f7f7;--muted:#a5a5a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202020 0,transparent 45%),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}.shell{width:min(100%,1040px);margin:auto;padding:18px 16px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.crown{width:48px;height:48px;display:grid;place-items:center;border:1px solid #555;border-radius:16px;background:linear-gradient(145deg,#222,#090909);font-size:25px}
+.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.btn{border:1px solid #444;background:#191919;color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font:inherit}.btn:disabled{opacity:.5;cursor:wait}
+.hero{margin:20px 0;padding:22px;border:1px solid #383838;border-radius:22px;background:linear-gradient(135deg,#181818,#080808);display:flex;align-items:center;gap:18px}
+.hero .orb{width:70px;height:70px;flex:0 0 70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#555,#111 65%);border:1px solid #555;font-size:30px}
+.hero h2{margin:0 0 7px;font-size:22px}.hero p{margin:0;color:#bbb;font-size:13px;line-height:1.9}
+.grid{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.chat{display:flex;flex-direction:column;min-height:60vh}.messages{flex:1;display:flex;flex-direction:column;gap:11px;overflow:auto;max-height:58vh;padding:4px 2px 14px}
+.msg{max-width:92%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;font-size:14px}
+.msg.user{align-self:flex-start;background:#252525;border:1px solid #444}.msg.ai{align-self:flex-end;background:#101010;border:1px solid #333}
+.composer{display:flex;gap:9px;align-items:flex-end;border-top:1px solid var(--line);padding-top:13px}
+textarea{width:100%;min-height:58px;max-height:180px;resize:vertical;background:#080808;border:1px solid #444;color:white;border-radius:13px;padding:12px;font:inherit;line-height:1.8}
+.side h3{margin:0 0 10px;font-size:15px}.side p,.side li{color:#bbb;font-size:12px;line-height:2}.side ul{padding-right:18px;margin:8px 0}.status{font-size:12px;color:#aaa;min-height:24px;margin-top:8px}
+.mfa{margin:18px 0;padding:18px;border:1px solid #555;border-radius:16px;background:#111}.mfa[hidden]{display:none}.mfa input{width:100%;padding:12px;background:#080808;border:1px solid #555;border-radius:10px;color:#fff;font-size:18px;letter-spacing:5px;text-align:center;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.chips button{font-size:12px}
+.foot{color:#777;font-size:11px;line-height:1.8;margin-top:18px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.side{order:2}.chat{min-height:55vh}.messages{max-height:52vh}.hero{padding:16px}.hero .orb{width:54px;height:54px;flex-basis:54px}.brand h1{font-size:17px}header{align-items:flex-start}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><div class="crown">♛</div><div><h1>King PlayVault</h1><p>مرکز فرماندهی و دستیار ارشد مالک</p></div></div><a class="btn" href="index.html">بازگشت به خانه</a></header>
+<section class="hero"><div class="orb">K</div><div><h2>گزارش‌ها و حافظهٔ مرکزی PlayVault</h2><p>گزارش‌های عملیاتی، انتشارها، خطاها، هشدارهای امنیتی، آمار ورود و وضعیت سرویس‌ها را از یک گفت‌وگو بررسی کن.</p></div></section>
+<div id="accessStatus" class="panel">در حال بررسی نشست و مالکیت حساب…</div>
+<section id="mfaBox" class="mfa" hidden><h3>تأیید دومرحله‌ای مالک</h3><p class="side">برای دیدن گزارش‌های خصوصی، تأیید TOTP لازم است. کد برنامهٔ Authenticator را وارد کن.</p><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد یک‌بارمصرف"><button class="btn" id="mfaVerify">تأیید و ورود</button><div id="mfaStatus" class="status"></div></section>
+<div id="workspace" class="grid" hidden>
+<section class="panel chat">
+<div class="messages" id="messages"><div class="msg ai">سلام. من King PlayVault هستم. گزارش‌های عملیاتی ثبت‌شده را بررسی می‌کنم و فقط بر پایهٔ داده‌های موجود پاسخ می‌دهم. برای شروع، یک سؤال بپرس یا گزارش جامع بخواه.</div></div>
+<div class="chips"><button class="btn" data-prompt="یک گزارش جامع از وضعیت فعلی PlayVault، خطاها و هشدارهای اخیر بده.">گزارش جامع</button><button class="btn" data-prompt="امروز چه عملیات مدیریتی و انتشارهایی ثبت شده؟">عملیات امروز</button><button class="btn" data-prompt="وضعیت امنیتی و رویدادهای مشکوک اخیر چیست؟">امنیت</button><button class="btn" data-prompt="آمار آنلاین‌ها، ورودها و فعالیت عمومی ۲۴ ساعت اخیر را بگو.">آمار کاربران</button></div>
+<div class="composer"><textarea id="prompt" placeholder="از King PlayVault دربارهٔ گزارش‌ها و وضعیت سایت بپرس…"></textarea><button class="btn" id="send">ارسال</button></div><div id="chatStatus" class="status"></div>
+</section>
+<aside class="panel side"><h3>حوزه‌های گزارش‌گیری</h3><ul><li>عملیات مدیران و گزارش‌های ثبت‌شده</li><li>انتشار نسخه و وضعیت تحویل اعلان‌ها</li><li>خطاهای ثبت‌شده و هشدارهای امنیتی</li><li>آمار آنلاین و ورودهای موفق</li><li>وضعیت سفارش‌ها فقط به‌صورت آماری</li><li>صف بررسی محتوا و بازخوردها</li><li>رویدادهای بات تلگرام، حالت امن و شاخص دانش</li></ul><h3>حالت پردازش</h3><select id="model" class="btn" style="width:100%"><option value="strong">قوی</option><option value="deep">تحلیل عمیق + بازبینی</option><option value="fast">سریع</option></select><p>حافظهٔ گفت‌وگو در سرور ذخیره می‌شود و برای پاسخ‌های بعدی استفاده خواهد شد.</p><p>این نسخه فقط گزارش‌خوان است؛ عملیات حساس را اجرا نمی‌کند.</p></aside>
+</div>
+<div class="foot">دسترسی فقط برای مالک • گزارش‌ها با حداقل‌سازی اطلاعات خصوصی • رمزها، اطلاعات بانکی، متن پیام‌های خصوصی و شناسه‌های کاربران وارد گزارش نمی‌شوند.</div>
+</div>
+<script>
+(()=>{"use strict";
+const URL="https://cjtfzplxfbyqhqtwwjlv.supabase.co",KEY="sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_";
+const $=id=>document.getElementById(id);
+let sb=null,factorId=null,challengeId=null,busy=false;
+const storage={
+ async getItem(k){let v=sessionStorage.getItem(k);if(v===null)v=localStorage.getItem(k);return v},
+ async setItem(k,v){if(localStorage.getItem("pv_remember_mode")==="session"){sessionStorage.setItem(k,v);localStorage.removeItem(k)}else{localStorage.setItem(k,v);sessionStorage.removeItem(k)}},
+ async removeItem(k){localStorage.removeItem(k);sessionStorage.removeItem(k);localStorage.removeItem(k+"::pv_expires")}
+};
+function init(){if(sb)return sb;const u=localStorage.getItem("pv_sup_url")||URL,k=localStorage.getItem("pv_sup_key")||KEY;sb=window.supabase.createClient(u,k,{auth:{storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return sb}
+function status(t){$("accessStatus").textContent=t}
+function bubble(text,kind){const el=document.createElement("div");el.className="msg "+kind;el.textContent=text;$("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;return el}
+async function ownerCheck(){const c=init(),s=await c.auth.getSession();if(!s.data.session){status("برای ورود به King، ابتدا در صفحهٔ اصلی PlayVault وارد حساب مالک شو.");return false}const r=await c.rpc("pv_emergency_is_owner_self");if(r.error||r.data!==true){status("این بخش فقط برای مالک اصلی فعال است.");return false}const aal=await c.auth.mfa.getAuthenticatorAssuranceLevel();if(aal.error)throw aal.error;if(aal.data?.currentLevel==="aal2"){const gate=await c.rpc("pv_sensitive_stepup_valid");if(gate.error)throw gate.error;if(gate.data===true){unlock();return true}}
+const list=await c.auth.mfa.listFactors();if(list.error)throw list.error;const factor=(list.data?.totp||[]).find(x=>x.status==="verified");if(!factor){status("مالک تأیید شد، اما عامل Authenticator تأییدشده‌ای برای تأیید دومرحله‌ای پیدا نشد. ابتدا آن را در تنظیمات امنیت حساب فعال کن.");return false}
+factorId=factor.id;const ch=await c.auth.mfa.challenge({factorId});if(ch.error)throw ch.error;challengeId=ch.data.id;$("mfaBox").hidden=false;status("مالک تأیید شد؛ کد Authenticator را برای ورود وارد کن.");return false}
+function unlock(){$("accessStatus").hidden=true;$("mfaBox").hidden=true;$("workspace").hidden=false;status("دسترسی مالک تأیید شد.")}
+async function verifyMfa(){const code=$("mfaCode").value.trim();if(!/^\d{6,8}$/.test(code)||!factorId||!challengeId){$("mfaStatus").textContent="کد معتبر وارد کن.";return}const r=await init().auth.mfa.verify({factorId,challengeId,code});if(r.error){$("mfaStatus").textContent="کد تأیید نشد؛ دوباره امتحان کن.";return}const gate=await init().rpc("pv_sensitive_stepup_valid");if(gate.error||gate.data!==true){$("mfaStatus").textContent="تأیید امنیتی کامل نشد. دوباره وارد شو.";return}unlock()}
+async function send(text){if(busy)return;const value=String(text||$("prompt").value).trim();if(!value)return;busy=true;$("send").disabled=true;$("prompt").value="";bubble(value,"user");$("chatStatus").textContent="King در حال بررسی گزارش‌های عملیاتی و آماده‌سازی پاسخ است…";
+try{const {data,error}=await init().functions.invoke("playvault-king",{body:{message:value,model_preference:$("model").value}});if(error)throw error;if(data?.error){if(data.error==="mfa_required"){status("نشست امنیتی منقضی شده است؛ صفحه را تازه‌سازی و دوباره تأیید دومرحله‌ای کن.");$("workspace").hidden=true;$("accessStatus").hidden=false;return}throw new Error(data.message||data.error)}bubble(data.answer||"پاسخی دریافت نشد.","ai");$("chatStatus").textContent="گزارش: "+(data.event_count??0)+" رویداد مرکزی • "+(data.provider||"مدل")+" • "+(data.deep_review_used?"بازبینی نهایی انجام شد":"");}
+catch(e){$("chatStatus").textContent="خطا در دریافت پاسخ: "+(e?.message||"اتصال ناموفق");}finally{busy=false;$("send").disabled=false;$("prompt").focus()}}
+$("send").addEventListener("click",()=>send());$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});$("mfaVerify").addEventListener("click",verifyMfa);
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.prompt)));
+ownerCheck().catch(e=>status("بررسی دسترسی انجام نشد: "+(e?.message||"خطای اتصال")));
+})();
+</script>
+</body></html>
