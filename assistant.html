@@ -375,7 +375,9 @@ async function requestAnswer(){
  let session;try{session=await ensureSession();}catch(e){setStatus(e.message);return;}
  const latestUserMessage=history[history.length-1];$("chatTitle").textContent=String(latestUserMessage.content||"گفت‌وگوی جدید").slice(0,42);
  const buildRequested=builderMode;
- const body={messages:[{role:"user",content:String(latestUserMessage.content||"").slice(0,3000)}],conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value,build_project:buildRequested,analyze_public_text:publicTextAnalysisMode};
+ const requestMessages=history.slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-3000)}));
+ while(requestMessages.length>1&&requestMessages.reduce((n,m)=>n+m.content.length,0)>12000)requestMessages.shift();
+ const body={messages:requestMessages,conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value,build_project:buildRequested,analyze_public_text:publicTextAnalysisMode};
  controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال اتصال به سرویس اصلی OpenAI…");
  const typing=document.createElement("div");typing.className="typing-indicator";typing.id="pvTyping";typing.innerHTML='<span>در حال بررسی سرویس‌ها و آماده‌سازی پاسخ</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(typing);scroll();
  const phases=webEnabled?["در حال جست‌وجوی وب و بررسی منابع…","در حال ارزیابی اطلاعات و آماده‌سازی پاسخ…","در حال تولید پاسخ…"]:["در حال پردازش پیام…","در حال بررسی دانش داخلی…","در حال آماده‌سازی پاسخ…"];
