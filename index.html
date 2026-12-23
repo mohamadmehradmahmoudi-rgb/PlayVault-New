@@ -4516,7 +4516,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   const rec=new Speech();recognition=rec;rec.lang='fa-IR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   const base=input.value.trim();let finalText='';
   rec.onresult=e=>{
-   let interim='';
+   let interim='';finalText='';
    for(let i=0;i<e.results.length;i++){
     const result=e.results[i];const transcript=(result[0]?.transcript||'').trim();
     if(!transcript)continue;
