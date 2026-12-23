@@ -2752,7 +2752,7 @@ h1,h2,h3,h4,p,li,blockquote,.section-head,.device-chip,.pvbot-kicker{min-width:0
   <button class="pv30-home-card" onclick="showView('feedback')"><span class="pv30-card-icon">💡</span><span class="pv30-card-text"><b>بازخورد و پیشنهادات</b><small>ارسال نظر و پیشنهاد برای PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card" onclick="showView('moderationBot')"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات تحلیل متن</b><small>ابزار تحلیل محتوای متنی</small></span><span class="pv30-card-arrow">↗</span></button>
   <a class="pv30-home-card pv30-card-assistant" href="assistant.html" aria-label="باز کردن بات همیار PlayVault"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات همیار</b><small>گفت‌وگو و راهنمایی هوشمند PlayVault</small></span><span class="pv30-card-arrow">↗</span></a>
-  <button hidden class="pv30-home-card pv30-card-builder" type="button" onclick="document.body.classList.contains('pv-authenticated')?showView('builder'):showView('login')" aria-label="باز کردن سازنده هوشمند PlayVault"><span class="pv30-card-icon">🛠️</span><span class="pv30-card-text"><b>سازنده هوشمند</b><small>ساخت سایت و اپ با گفت‌وگوی فارسی و پیش‌نمایش زنده</small></span><span class="pv30-card-arrow">↗</span></button>
+  <button hidden class="pv30-home-card pv30-card-builder hidden" type="button" onclick="document.body.classList.contains('pv-authenticated')?showView('builder'):showView('login')" aria-label="باز کردن سازنده هوشمند PlayVault"><span class="pv30-card-icon">🛠️</span><span class="pv30-card-text"><b>سازنده هوشمند</b><small>ساخت سایت و اپ با گفت‌وگوی فارسی و پیش‌نمایش زنده</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card" onclick="showView('about')"><span class="pv30-card-icon">ℹ️</span><span class="pv30-card-text"><b>درباره PlayVault</b><small>اطلاعات و معرفی پروژه</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card hidden" id="pvSidebarAdmin" onclick="showView('pv23Admin')"><span class="pv30-card-icon">🛡️</span><span class="pv30-card-text"><b>مدیریت</b><small>پنل مدیریت PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
   <div class="pv30-home-card pv30-home-account" role="group" aria-label="حساب و ورود"><span class="pv30-card-icon">👤</span><span class="pv30-card-text"><b>وضعیت حساب</b><small>ورود یا خروج از حساب کاربری</small><span id="userbar" class="pv30-home-utility-actions"></span></span></div>
@@ -4152,7 +4152,7 @@ async function pv24LoadMyOrders(){
  }catch(e){box.textContent=e.message||'بارگذاری سفارش‌ها ناموفق بود.'}
 }async function pvBuilderSyncAccess(){
  const card=document.querySelector('.pv30-card-builder');if(!card)return;
- card.hidden=true;
+ card.hidden=true;card.classList.add('hidden');
  try{
   if(!pvSupabase)pvInit();if(!pvSupabase)return;
   const {data:sessionData}=await pvSupabase.auth.getSession();const session=sessionData?.session;if(!session)return;
@@ -4165,8 +4165,8 @@ async function pv24LoadMyOrders(){
   const isOwner=ownerResult.data===true||role==='owner';
   const isAdmin=role==='admin';
   const isPro=Array.isArray(planResult.data)&&planResult.data.some(p=>p?.active===true&&p?.plan_key&&p.plan_key!=='free');
-  card.hidden=!(isOwner||isAdmin||isPro);
- }catch(e){card.hidden=true;console.warn('Builder access display check failed:',e?.message||e);}
+  card.hidden=!(isOwner||isAdmin||isPro);card.classList.toggle('hidden',card.hidden);
+ }catch(e){card.hidden=true;card.classList.add('hidden');console.warn('Builder access display check failed:',e?.message||e);}
 }
 async function pv24LoadPlan(){try{const session=await pv24Session();const {data,error}=await pvSupabase.rpc('pv24_my_plan');if(error)throw error;const row=Array.isArray(data)?data[0]:data;pv24HasActiveSubscription=!!row?.active;const el=document.getElementById('pvPlusStatus');if(el)el.textContent=row?.active?`وضعیت حساب: PlayVault Plus فعال تا ${new Date(row.ends_at).toLocaleDateString('fa-IR')}`:'وضعیت حساب: رایگان';pv24ApplyDisplayMode();await pvBuilderSyncAccess();}catch(e){pv24HasActiveSubscription=false;pv24ApplyDisplayMode();await pvBuilderSyncAccess();const el=document.getElementById('pvPlusStatus');if(el)el.textContent='وضعیت حساب: برای بررسی وارد حساب شو.'}}
 async function pv24AdminLoadPaymentSettings(){const msg=document.getElementById('pv24AdminPaymentMsg');try{if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر تأیید نشد.');const {data,error}=await pvSupabase.from('pv24_payment_settings').select('bank_label,card_number,card_holder,enabled').eq('id',1).maybeSingle();if(error)throw error;if(!data)throw Error('تنظیماتی ثبت نشده است.');document.getElementById('pv24AdminBankLabel').value=data.bank_label||'';document.getElementById('pv24AdminCardNumber').value=data.card_number||'';document.getElementById('pv24AdminCardHolder').value=data.card_holder||'';document.getElementById('pv24AdminPaymentEnabled').checked=!!data.enabled;if(msg)msg.textContent='تنظیمات فعلی بارگذاری شد.';}catch(e){if(msg)msg.textContent='بارگذاری انجام نشد: '+(e.message||'خطا');}}
