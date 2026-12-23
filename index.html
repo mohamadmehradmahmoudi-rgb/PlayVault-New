@@ -2660,8 +2660,8 @@ body:not(.pv-authenticated) #login .pv-login-form input:not([type=checkbox]){
 <details class="pv-login-advanced" id="pvLoginMore"><summary><span>روش‌های ورود بیشتر</span><span class="pv-login-more-arrow" aria-hidden="true">⌄</span></summary>
 <div class="pv-login-methods">
 <button class="pv-login-method" type="button" onclick="pvSendEmailOtp()">✉️ ورود با لینک ایمیل</button>
-<button class="pv-login-method" type="button" onclick="pvOAuthSignIn('google')"><span class="pv-provider-icon">G</span><span>ورود با Google / Gmail</span></button>
-<button class="pv-login-method pv-provider-soon" type="button" disabled aria-disabled="true"><span aria-hidden="true"></span><span>ورود با Apple ID</span><span class="pv-soon-tag">به‌زودی</span></button>
+
+
 </div>
 <div id="pvEmailOtpPanel" class="pv-alt-auth-panel" hidden><p>لینک ورود را از ایمیلت باز کن یا اگر ایمیل برایت کد ۶ رقمی فرستاد، آن را اینجا وارد کن.</p><label for="pvEmailOtpCode">کد ورود ایمیل</label><input id="pvEmailOtpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary" type="button" onclick="pvVerifyEmailOtp()">تأیید کد و ورود</button></div>
 </details>
@@ -2987,7 +2987,7 @@ function renderProfile(){let el=$('#profileContent');if(!el)return;if(!current){
   <div class="pv242-account-copy"><span class="pv242-eyebrow">PLAYER PROFILE · PLAYVAULT</span><h2>${esc(current)}</h2><p>${esc(email)}</p><div class="pv242-badges"><span class="pv242-role">${roleLabel}</span><span class="pv242-membership">${membership}</span></div></div>
   <div class="pv242-account-stats"><div><b>${userFav().length}</b><span>علاقه‌مندی</span></div><div><b>${reviewCount}</b><span>نقد ثبت‌شده</span></div></div>
 </div>
-<div class="pv-identity-card" id="pvIdentityLinks"><div class="pv-identity-heading"><span class="pv-identity-icon">🔗</span><div><b>روش‌های ورود و اتصال حساب</b><p class="muted">هر دو روش به همین حساب، پروفایل و اشتراک متصل می‌شوند.</p></div></div><div class="pv-identity-status-grid"><div class="pv-identity-status" id="pvGoogleIdentityStatus"><span>G · Google / Gmail</span><b>در حال بررسی…</b></div><div class="pv-identity-status" id="pvTelegramIdentityStatus"><span>✈️ تلگرام</span><b>در حال بررسی…</b></div></div><div class="pv-identity-actions"><button class="btn ghost" id="pvLinkGoogleBtn" type="button" onclick="pvLinkGoogleIdentity()">اتصال Google / Gmail</button><button class="btn primary" id="pvTelegramBeginBtnLink" type="button" onclick="pvBeginTelegramLogin('Link')">اتصال تلگرام</button></div><div class="pv-link-telegram-flow"><a id="pvTelegramBotLinkLink" class="btn ghost wide" href="#" target="_blank" rel="noopener noreferrer" hidden>بازکردن بات PlayVault در تلگرام ↗</a><div id="pvTelegramCodePanelLink" hidden><label for="pvTelegramOtpCodeLink">کد شش‌رقمی تلگرام</label><input id="pvTelegramOtpCodeLink" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary wide" type="button" onclick="pvVerifyTelegramLogin('Link')">تأیید و اتصال تلگرام</button></div><p id="pvTelegramStatusLink" class="muted" role="status" aria-live="polite"></p></div><p id="pvIdentityStatus" class="muted" role="status"></p></div><div class="pv-step-track" aria-label="مراحل تنظیم پروفایل"><span class="active">۱ · حساب</span><i></i><span>۲ · شخصی‌سازی</span><i></i><span>۳ · امنیت</span></div>
+<div class="pv-identity-card" id="pvIdentityLinks"><div class="pv-identity-heading"><span class="pv-identity-icon">🔗</span><div><b>روش‌های ورود و اتصال حساب</b><p class="muted">هر دو روش به همین حساب، پروفایل و اشتراک متصل می‌شوند.</p></div></div><div class="pv-identity-status-grid"><div class="pv-identity-status" id="pvGmailIdentityStatus"><span>✉️ جیمیل / ایمیل حساب</span><b>در حال بررسی…</b></div><div class="pv-identity-status" id="pvTelegramIdentityStatus"><span>✈️ تلگرام</span><b>در حال بررسی…</b></div></div><div class="pv-identity-actions"><button class="btn primary" id="pvTelegramBeginBtnLink" type="button" onclick="pvBeginTelegramLogin('Link')">اتصال تلگرام</button></div><div class="pv-link-telegram-flow"><a id="pvTelegramBotLinkLink" class="btn ghost wide" href="#" target="_blank" rel="noopener noreferrer" hidden>بازکردن بات PlayVault در تلگرام ↗</a><div id="pvTelegramCodePanelLink" hidden><label for="pvTelegramOtpCodeLink">کد شش‌رقمی تلگرام</label><input id="pvTelegramOtpCodeLink" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary wide" type="button" onclick="pvVerifyTelegramLogin('Link')">تأیید و اتصال تلگرام</button></div><p id="pvTelegramStatusLink" class="muted" role="status" aria-live="polite"></p></div><p id="pvIdentityStatus" class="muted" role="status"></p></div><div class="pv-step-track" aria-label="مراحل تنظیم پروفایل"><span class="active">۱ · حساب</span><i></i><span>۲ · شخصی‌سازی</span><i></i><span>۳ · امنیت</span></div>
 <div class="pv242-block-head"><div><span class="pv242-eyebrow">YOUR SPACE</span><h3>دسترسی سریع</h3><p class="muted">بخش‌های پرکاربرد حسابت همیشه در دسترس‌اند.</p></div></div>
 <div class="pv242-shortcuts">
   <button class="pv242-shortcut" onclick="showView('catalog')"><span>🎮</span><b>کتابخانه بازی</b><small>کشف بازی‌های تازه</small></button>
@@ -3236,26 +3236,34 @@ async function pvBeginTelegramLogin(prefix=''){
  try{
   pvInit();
   if(!pvSupabase)throw new Error('اتصال PlayVault در دسترس نیست.');
+  if(suffix==='Link'){
+   const {data:{user},error}=await pvSupabase.auth.getUser();
+   if(error||!user)throw new Error('برای اتصال تلگرام، ابتدا وارد حساب فعلی PlayVault شو.');
+  }
   if(!pvBotHumanCheck())throw new Error('ابتدا تأیید امنیتی را کامل کن.');
-  if(btn){btn.disabled=true;btn.textContent='در حال ساخت درخواست ورود...';}
+  if(btn){btn.disabled=true;btn.textContent='در حال ساخت درخواست اتصال...';}
+  ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>sessionStorage.removeItem(k));
   const secretBytes=crypto.getRandomValues(new Uint8Array(32));
   const clientSecret=Array.from(secretBytes).map(b=>b.toString(16).padStart(2,'0')).join('');
   const result=await pvTelegramAuthRequest('begin',{client_secret:clientSecret});
   sessionStorage.setItem('pv_telegram_auth_request',result.request_id);
   sessionStorage.setItem('pv_telegram_auth_secret',clientSecret);
+  sessionStorage.setItem('pv_telegram_auth_scope',suffix);
+  sessionStorage.setItem('pv_telegram_auth_bot_url',result.bot_url||'');
+  sessionStorage.setItem('pv_telegram_auth_started_at',String(Date.now()));
   const link=document.getElementById('pvTelegramBotLink'+suffix);
   const wrap=document.getElementById('pvTelegramBotLinkWrap'+suffix);
   if(link){link.href=result.bot_url;link.hidden=false;}
   if(wrap)wrap.hidden=false;
   const codePanel=document.getElementById('pvTelegramCodePanel'+suffix);
   if(codePanel)codePanel.hidden=false;
-  if(status)status.textContent='درخواست ساخته شد. بات را باز کن، شماره‌ات را به اشتراک بگذار و سپس کد را همین‌جا وارد کن.';
-  pvMsg('درخواست ورود تلگرام آماده است؛ مراحل را در پنل تلگرام کامل کن.');
+  if(status)status.textContent='درخواست ساخته شد. بات را باز کن، مراحل را کامل کن و بعد کد را همین‌جا وارد کن.';
+  pvMsg('درخواست اتصال تلگرام آماده است؛ پس از برگشت از بات، کد را در همین پنل وارد کن.');
  }catch(e){
   if(status)status.textContent=e.message||'ساخت درخواست ورود انجام نشد.';
   pvMsg(e.message||'ورود تلگرام در دسترس نیست.');
  }finally{
-  if(btn){btn.disabled=false;btn.textContent='ساخت درخواست جدید';}
+  if(btn){btn.disabled=false;btn.textContent='اتصال تلگرام';}
  }
 }
 async function pvVerifyTelegramLogin(prefix=''){
@@ -3263,6 +3271,10 @@ async function pvVerifyTelegramLogin(prefix=''){
  try{
   pvInit();
   if(!pvSupabase)throw new Error('اتصال PlayVault در دسترس نیست.');
+  if(suffix==='Link'){
+   const {data:{user},error}=await pvSupabase.auth.getUser();
+   if(error||!user)throw new Error('نشست حساب فعلی بازیابی نشده؛ دوباره وارد حساب شو و سپس اتصال تلگرام را ادامه بده.');
+  }
   const requestId=sessionStorage.getItem('pv_telegram_auth_request')||'';
   const clientSecret=sessionStorage.getItem('pv_telegram_auth_secret')||'';
   const code=(document.getElementById('pvTelegramOtpCode'+suffix)?.value||'').trim();
@@ -3273,8 +3285,7 @@ async function pvVerifyTelegramLogin(prefix=''){
   const result=await pvTelegramAuthRequest('verify',{request_id:requestId,client_secret:clientSecret,code});
   const {data,error}=await pvSupabase.auth.verifyOtp({token_hash:result.token_hash,type:'magiclink'});
   if(error)throw error;
-  sessionStorage.removeItem('pv_telegram_auth_request');
-  sessionStorage.removeItem('pv_telegram_auth_secret');
+  ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>sessionStorage.removeItem(k));
   pv20PostAuth(data,'telegram_otp');
   if(status)status.textContent=suffix?'اتصال تلگرام به همین حساب انجام شد.':'ورود مستقل با تلگرام با موفقیت انجام شد.';
   if(suffix){const codeInput=document.getElementById('pvTelegramOtpCode'+suffix);if(codeInput)codeInput.value='';}
@@ -3287,30 +3298,57 @@ async function pvVerifyTelegramLogin(prefix=''){
  }
 }
 
-async function pvOAuthSignIn(provider){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}if(!['google','apple'].includes(provider))return;const {error}=await pvSupabase.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(e){pvMsg((provider==='google'?'ورود Google / Gmail':'ورود Apple')+' آماده نیست: '+(e.message||'ارائه‌دهنده در Supabase فعال نیست یا تنظیمات اتصال کامل نشده است.'));}}
-async function pvLinkGoogleIdentity(){
- const status=document.getElementById('pvIdentityStatus');try{
-  pvInit();if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');
-  const {data:{user},error:userError}=await pvSupabase.auth.getUser();if(userError||!user)throw Error('ابتدا وارد حساب PlayVault شو.');
-  const {error}=await pvSupabase.auth.linkIdentity({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
-  if(error)throw error;
-  if(status)status.textContent='در حال انتقال به Google برای تأیید مالکیت حساب…';
- }catch(e){if(status)status.textContent='اتصال Google انجام نشد: '+(e.message||'خطا')+' اگر اتصال دستی هویت فعال نیست، در تنظیمات Auth آن را فعال کن.';}
+function pvRestoreTelegramPending(){
+ const requestId=sessionStorage.getItem('pv_telegram_auth_request')||'';
+ const clientSecret=sessionStorage.getItem('pv_telegram_auth_secret')||'';
+ const scope=sessionStorage.getItem('pv_telegram_auth_scope')||'';
+ const startedAt=Number(sessionStorage.getItem('pv_telegram_auth_started_at')||0);
+ if(!requestId||!clientSecret)return false;
+ if(startedAt&&Date.now()-startedAt>10*60*1000){
+  ['pv_telegram_auth_request','pv_telegram_auth_secret','pv_telegram_auth_scope','pv_telegram_auth_bot_url','pv_telegram_auth_started_at'].forEach(k=>sessionStorage.removeItem(k));
+  const expired=document.getElementById(scope==='Link'?'pvTelegramStatusLink':'pvTelegramStatus');
+  if(expired)expired.textContent='درخواست قبلی منقضی شده است؛ یک درخواست تازه بساز.';
+  return false;
+ }
+ const suffix=scope==='Link'?'Link':'';
+ if(suffix==='Link'&&!document.getElementById('pvTelegramCodePanelLink'))return false;
+ if(!suffix&&!document.getElementById('pvTelegramCodePanel'))return false;
+ if(!suffix&&typeof pvSetLoginMode==='function')pvSetLoginMode('phone');
+ const botUrl=sessionStorage.getItem('pv_telegram_auth_bot_url')||'';
+ const link=document.getElementById('pvTelegramBotLink'+suffix);
+ if(link&&botUrl){link.href=botUrl;link.hidden=false;}
+ const wrap=document.getElementById('pvTelegramBotLinkWrap'+suffix);
+ if(wrap)wrap.hidden=false;
+ const panel=document.getElementById('pvTelegramCodePanel'+suffix);
+ if(panel)panel.hidden=false;
+ const status=document.getElementById('pvTelegramStatus'+suffix);
+ if(status)status.textContent='درخواست قبلی بازیابی شد. بعد از انجام مراحل در بات، کد شش‌رقمی را همین‌جا وارد کن.';
+ return true;
 }
 async function pvRenderIdentityLinks(){
- const google=document.getElementById('pvGoogleIdentityStatus'),telegram=document.getElementById('pvTelegramIdentityStatus');if(!google||!telegram)return;
+ const gmail=document.getElementById('pvGmailIdentityStatus'),telegram=document.getElementById('pvTelegramIdentityStatus');
+ if(!gmail||!telegram){pvRestoreTelegramPending();return;}
  try{
-  pvInit();const {data:{user},error}=await pvSupabase.auth.getUser();if(error||!user)throw Error('نشست حساب در دسترس نیست.');
-  const googleLinked=(user.identities||[]).some(x=>x.provider==='google');
+  pvInit();
+  const {data:{user},error}=await pvSupabase.auth.getUser();
+  if(error||!user)throw Error('نشست حساب در دسترس نیست.');
+  const email=String(user.email||'');
+  const hasEmail=!!email&&!email.toLowerCase().endsWith('@telegram.playvault.invalid');
+  gmail.innerHTML='<span>✉️ جیمیل / ایمیل حساب</span><b class="'+(hasEmail?'is-linked':'is-unlinked')+'">'+(hasEmail?'✓ ثبت‌شده: '+esc(email):'○ ایمیل ثبت نشده')+'</b>';
   const {data:tg,error:tgError}=await pvSupabase.from('pv_telegram_auth_identities').select('telegram_user_id').eq('auth_user_id',user.id).maybeSingle();
   if(tgError)throw tgError;
-  google.innerHTML='<span>G · Google / Gmail</span><b class="'+(googleLinked?'is-linked':'is-unlinked')+'">'+(googleLinked?'✓ متصل':'○ متصل نیست')+'</b>';
   telegram.innerHTML='<span>✈️ تلگرام</span><b class="'+(tg?'is-linked':'is-unlinked')+'">'+(tg?'✓ متصل':'○ متصل نیست')+'</b>';
-  const gb=document.getElementById('pvLinkGoogleBtn'),tb=document.getElementById('pvTelegramBeginBtnLink');
-  if(gb)gb.hidden=googleLinked;
-  if(tb)tb.hidden=!!tg;
-  const message=document.getElementById('pvIdentityStatus');if(message)message.textContent='هر دو روش پس از اتصال، همین شناسه حساب PlayVault را باز می‌کنند.';
- }catch(e){google.innerHTML='<span>G · Google / Gmail</span><b>وضعیت نامشخص</b>';telegram.innerHTML='<span>✈️ تلگرام</span><b>وضعیت نامشخص</b>';const message=document.getElementById('pvIdentityStatus');if(message)message.textContent='وضعیت اتصال بارگذاری نشد: '+(e.message||'خطا');}
+  const button=document.getElementById('pvTelegramBeginBtnLink');
+  if(button)button.hidden=!!tg;
+  const message=document.getElementById('pvIdentityStatus');
+  if(message)message.textContent='جیمیل برای حساب فعلی و تلگرام پس از اتصال، به همین پروفایل متصل می‌مانند.';
+ }catch(e){
+  gmail.innerHTML='<span>✉️ جیمیل / ایمیل حساب</span><b>وضعیت نامشخص</b>';
+  telegram.innerHTML='<span>✈️ تلگرام</span><b>وضعیت نامشخص</b>';
+  const message=document.getElementById('pvIdentityStatus');
+  if(message)message.textContent='وضعیت اتصال بارگذاری نشد: '+(e.message||'خطا');
+ }
+ pvRestoreTelegramPending();
 }
 async function pvSendEmailOtp(){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);const email=(document.getElementById('pvEmail')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)){pvMsg('ابتدا ایمیل را در کادر اصلی وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}const captchaToken=pvTurnstileTokenForAuth();const redirectTo=window.location.origin+window.location.pathname;const {error}=await pvSupabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo,...(captchaToken?{captchaToken}:{})}});pvTurnstileReset();if(error)throw error;pvToggleAltPanel('pvEmailOtpPanel');pvMsg('لینک ورود به ایمیلت ارسال شد. لینک را باز کن تا مستقیم وارد PlayVault شوی؛ لازم نیست دوباره دکمه ورود را بزنی.');}catch(e){pvMsg('ارسال لینک ورود ناموفق بود: '+(e.message||'خطا'));}}
 async function pvVerifyEmailOtp(){try{pvInit();if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');const email=(document.getElementById('pvEmail')?.value||'').trim(),token=(document.getElementById('pvEmailOtpCode')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)||!/^[0-9]{6}$/.test(token)){pvMsg('ایمیل و کد ۶ رقمی معتبر را وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}const {data,error}=await pvSupabase.auth.verifyOtp({email,token,type:'email'});if(error)throw error;pv20PostAuth(data,'email_otp');pvMsg('ورود با ایمیل انجام شد.');setTimeout(()=>pvCloudSync(),500);}catch(e){pvMsg('تأیید کد ایمیل ناموفق بود: '+(e.message||'خطا'));}}
