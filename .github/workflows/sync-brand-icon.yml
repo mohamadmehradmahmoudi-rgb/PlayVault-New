@@ -124,7 +124,7 @@ jobs:
           gh workflow run playvault-auto-announcements.yml --ref main \
             -f version="$VERSION" \
             -f title="نسخه $VERSION پلی‌والت با آیکون رسمی جدید" \
-            -f summary="آیکون رسمی PlayVault به‌روزرسانی شد و نسخه‌های جدید Android، iOS و Windows برای ساخت ارسال شدند. پس از آماده‌شدن بسته‌ها، لینک‌های دریافت نسخه جدید در سایت به‌روزرسانی می‌شوند." \
+            -f summary="آیکون رسمی PlayVault به‌روزرسانی شد و نسخه‌های جدید Android، iOS و Windows برای ساخت ارسال شدند. پس از پایان ساخت و بررسی هر بسته، وضعیت انتشار آن جداگانه اعلام می‌شود." \
             -f visual_changes="آیکون رسمی PlayVault در وب‌سایت و برنامه‌ها یکپارچه شد." \
             -f features_added="" \
             -f features_removed="" \
