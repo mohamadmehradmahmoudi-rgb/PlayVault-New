@@ -4349,6 +4349,7 @@ async function pvOwnerSessionMfaGuard(event,session){
 if(!window.__pvOwnerMfaGuardAttached){
  window.__pvOwnerMfaGuardAttached=true;
  pvAuthOnChange(pvOwnerSessionMfaGuard);
+ setTimeout(async()=>{try{if(!pvSupabase)pvInit();if(!pvSupabase)return;const {data,error}=await pvSupabase.auth.getSession();if(!error&&data?.session)pvOwnerSessionMfaGuard('INITIAL_SESSION',data.session);}catch(_){}},0);
 }
 async function pv245QuickAdminEntry(){const msg=document.getElementById('pv245QuickAdminMsg');try{if(!pvSupabase)pvInit();if(!pvSupabase)throw Error('اتصال امن به سرور آماده نیست.');const {data:sessionData,error:sessionError}=await pvSupabase.auth.getSession();if(sessionError||!sessionData?.session)throw Error('ابتدا با حساب آنلاین وارد شو.');if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر از سمت سرور یا تأیید دومرحله‌ای تأیید نشد.');const assurance=await pvSupabase.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error||assurance.data?.currentLevel!=='aal2')throw Error('تأیید دومرحله‌ای کامل نیست؛ پنل باز نشد.');showView('pv23Admin');if(msg)msg.textContent='ورود امن تأیید شد.';}catch(e){if(msg)msg.textContent=e.message||'ورود ناموفق';}}
 </script>
