@@ -6509,8 +6509,14 @@ function loadChat(id){const item=chatHistory.find(x=>x.id===id);if(!item)return;
 function addMessage(role,text){const el=document.createElement("div");el.className="pvb-message "+role;el.textContent=String(text||"");messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight;}
 function clearMessages(){messagesEl.innerHTML="";}
 function renderProjects(){const list=$("pvbProjectList");list.innerHTML="";if(!projects.length){const p=document.createElement("p");p.className="pvb-muted";p.textContent="هنوز پروژه‌ای ذخیره نشده.";list.appendChild(p);return;}projects.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pvb-project-item"+(p.id===projectId?" active":"");const n=document.createElement("span");n.textContent=p.title||"پروژه بدون نام";const m=document.createElement("small");m.textContent=(p.type==="mobile"?"Expo · ":"HTML · ")+(p.updated?new Date(p.updated).toLocaleDateString("fa-IR"):"ذخیره‌شده");b.append(n,m);b.addEventListener("click",()=>loadProject(p.id));list.appendChild(b);});}
-function previewDocument(source){let doc=String(source||"");const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);else doc="<!doctype html><html><head><meta charset=\"utf-8\">"+policy+"</head><body>"+doc+"\n
-<script id="pv-owner-brand-icon-manager">
+function previewDocument(source){
+ let doc=String(source||"");
+ const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
+ if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);
+ else doc="<!doctype html><html><head><meta charset=\"utf-8\">"+policy+"</head><body>"+doc+"</body></html>";
+ return doc;
+}
+
 (()=> {
  const bucket='pv-brand-assets', path='app-icon/icon.png';
  const base='https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/'+bucket+'/'+path;
@@ -6581,4 +6587,5 @@ function previewDocument(source){let doc=String(source||"");const policy='<meta 
  document.addEventListener('click',e=>{if(e.target?.id==='pvOwnerBrandUpload')upload();});
  fetch(base,{cache:'no-store'}).then(r=>{if(r.ok)apply(base+'?v='+Date.now());}).catch(()=>{});
 })();
-</script></body></html>
+</script>
+</body></html>
