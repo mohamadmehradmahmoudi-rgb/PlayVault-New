@@ -11,9 +11,15 @@
   "theme_color": "#080b14",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/pv-brand-assets/app-icon/icon.png?v=a1923e1a7b0c",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/pv-brand-assets/app-icon/icon.png?v=a1923e1a7b0c",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

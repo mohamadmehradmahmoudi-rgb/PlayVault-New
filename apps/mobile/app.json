@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,21 +13,23 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "package": "com.playvault.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#050505"
+        "backgroundColor": "#050505",
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "permissions": [
         "INTERNET"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 2
+      "versionCode": 3
     },
     "extra": {
       "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
