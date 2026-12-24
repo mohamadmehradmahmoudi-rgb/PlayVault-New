@@ -3614,10 +3614,10 @@ async function pvSignIn(){
   const {data,error}=await pvSupabase.auth.signInWithPassword({email,password:pw,...(captchaToken?{options:{captchaToken}}:{})});
   pvTurnstileReset();
   if(error){
-   if(error.code==='invalid_credentials'||error.status===400){
-    pvKeepLoginOpen('ایمیل یا رمز عبور اشتباه است. رمز را دوباره بررسی کن؛ پنجره ورود باز می‌ماند. اگر رمز را فراموش کرده‌ای، بازیابی رمز را انتخاب کن.');
-   }else if(error.code==='email_not_confirmed'){
+   if(error.code==='email_not_confirmed'){
     pvKeepLoginOpen('ایمیل حساب هنوز تأیید نشده است. ابتدا ایمیل تأیید را باز کن؛ پنجره ورود باز می‌ماند.');
+   }else if(error.code==='invalid_credentials'||error.status===400){
+    pvKeepLoginOpen('ایمیل یا رمز عبور اشتباه است. رمز را دوباره بررسی کن؛ پنجره ورود باز می‌ماند. اگر رمز را فراموش کرده‌ای، بازیابی رمز را انتخاب کن.');
    }else if(error.status===429){
     pvKeepLoginOpen('تلاش‌های ورود زیاد بوده است؛ کمی صبر کن و دوباره امتحان کن.');
    }else{
