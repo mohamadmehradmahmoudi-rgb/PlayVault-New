@@ -2923,7 +2923,7 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
 <p id="pvOwnerActionMsg" class="muted" role="status"></p><div class="panel pv-security-alert-panel"><h3>🛡️ هشدارهای امنیتی دستگاه‌ها</h3><p class="muted">دستگاه جدید، فعال‌سازی ورود دائمی و چند نشست هم‌زمان غیرعادی در این بخش ثبت می‌شوند.</p><button class="mini" type="button" onclick="pvOwnerLoadSecurityAlerts()">بارگذاری هشدارها</button><div id="pvOwnerSecurityAlerts" class="muted">فقط مالک می‌تواند هشدارهای امنیتی را ببیند.</div></div>
 </article><div class="grid" id="pv34AdminTools"><article class="panel" id="pv34SafeModeCard"><h3>🛡️ کنترل حالت امن</h3><p class="muted">وضعیت از سرور خوانده می‌شود. تغییر این حالت فقط برای مالک و پس از تأیید دومرحله‌ای مجاز است.</p><div id="pv34SafeModeStatus" class="muted" role="status">در حال بررسی وضعیت…</div><div class="pv24-admin-actions"><button class="mini" id="pv34SafeModeOn" type="button" onclick="pv34SetSafeModeFromAdmin(true)" hidden>فعال‌سازی حالت امن</button><button class="mini" id="pv34SafeModeOff" type="button" onclick="pv34SetSafeModeFromAdmin(false)" hidden>بازگردانی حالت عادی</button></div><small id="pv34SafeModeAccess" class="muted">دسترسی در حال بررسی است.</small></article><!-- V26.01 removed the page-view analytics card from admin panel --><article class="panel pv246-analytics-card"><h3>🟢 ورودها و کاربران آنلاین</h3><p class="muted">فقط ورود موفق حساب‌ها؛ همراه با نوع دستگاه، زمان و نشست‌های فعال.</p><button class="mini" onclick="pv246AdminLoginAnalytics()">بارگذاری آمار ورود</button><div id="pv246LoginAnalytics" class="muted">برای مشاهده، پنل مدیر باید تأیید شده باشد.</div></article><article class="panel"><h3>🚩 گزارش‌ها</h3><p class="muted">گزارش‌های ثبت‌شده در دیتابیس، مشروط به RLS مدیر.</p><button class="mini" onclick="pv22AdminReports()">بارگذاری گزارش‌ها</button><div id="pv22Reports"></div></article><article class="panel"><h3>💡 بازخوردهای کاربران</h3><p class="muted">مشکلات و پیشنهادهای ۷ روز اخیر در سایت نمایش داده می‌شوند؛ موارد قدیمی‌تر فقط از پنل پنهان می‌شوند و در پایگاه داده سرور باقی می‌مانند.</p><button class="mini" type="button" onclick="pv30AdminLoadFeedback()">بارگذاری بازخوردها</button><div id="pv30AdminFeedback" class="pv29-list muted">برای مشاهده، پنل مدیر را باز کن.</div></article><article class="panel"><h3>🤖 پیام‌های ربات تلگرام</h3><p class="muted">پیام‌های ۷ روز اخیر ربات نمایش داده می‌شوند؛ پیام‌های قدیمی‌تر از پنل پنهان می‌شوند و در پایگاه داده سرور باقی می‌مانند.</p><button class="mini" type="button" onclick="pv31AdminLoadTelegram()">بارگذاری پیام‌های تلگرام</button><div id="pv31AdminTelegram" class="pv29-list muted">پس از اتصال ربات، پیام‌ها اینجا نمایش داده می‌شوند.</div></article><article class="panel"><h3>🗄️ بایگانی بازخوردها</h3><p class="muted">پیام‌های قدیمی‌تر از ۷ روز؛ فقط برای مدیر تأییدشده. جست‌وجو در پیام‌های سایت و تلگرام انجام می‌شود و هیچ موردی از سرور حذف نمی‌شود.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pv31ArchiveSearch" type="search" maxlength="80" placeholder="جست‌وجو در متن، عنوان یا نام کاربری" style="flex:1;min-width:190px" onkeydown="if(event.key==='Enter')pv31AdminLoadArchive()"><button class="mini" type="button" onclick="pv31AdminLoadArchive()">جست‌وجو در بایگانی</button></div><div id="pv31ArchiveResults" class="pv29-list muted">برای مشاهده، جست‌وجو یا بارگذاری بایگانی را بزن.</div></article><article class="panel"><h3>👥 مدیریت کاربران</h3><div class="pv232-user-tools"><button class="mini" onclick="pv232LoadUsers()">بارگذاری فهرست حساب‌ها</button><div id="pv232UsersList" class="muted">فهرست پس از بارگذاری نمایش داده می‌شود.</div></div><p class="warning">تغییر نقش، مسدودسازی و حذف حساب از مرورگر انجام نمی‌شود. برای این عملیات به Edge Function مدیریتی با کلید امن سمت سرور نیاز است؛ این نسخه عمداً کنترل محلی ناامن را نمایش نمی‌دهد.</p></article><article class="panel"><h3>🧾 ثبت رویداد مدیریتی</h3><p class="muted">ثبت گزارش تغییرات مدیریتی باید از تابع امن سرور انجام شود.</p></article><article class="panel"><h3>💳 تنظیم کارت مقصد کارت‌به‌کارت</h3><p class="muted">اطلاعات کارت فقط پس از تأیید دارنده کارت وارد شود. فعال‌سازی پرداخت تا زمان تکمیل و بررسی دستی خاموش می‌ماند.</p><label>نام بانک<input id="pv24AdminBankLabel" maxlength="60" placeholder="نام بانک"></label><label>شماره کارت ۱۶ رقمی<input id="pv24AdminCardNumber" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="شماره کارت بدون رمز یا اطلاعات ورود"></label><label>نام صاحب کارت<input id="pv24AdminCardHolder" maxlength="80" placeholder="نام دارنده کارت"></label><label style="display:flex;align-items:center;gap:8px"><input id="pv24AdminPaymentEnabled" type="checkbox" style="width:auto"> فعال‌کردن نمایش کارت و ثبت سفارش</label><button class="mini" type="button" onclick="pv24AdminLoadPaymentSettings()">بارگذاری تنظیمات فعلی</button> <button class="mini" type="button" onclick="pv24AdminSavePaymentSettings()">ذخیره تنظیمات پرداخت</button><p id="pv24AdminPaymentMsg" class="muted" role="status"></p></article>
 <article class="panel"><h3>📜 گزارش فعالیت مدیران</h3><p class="muted">ثبت و مشاهده رویدادهای حساس مدیریتی و پرداخت.</p><button class="mini" type="button" onclick="pv24AdminLoadAudit()">بارگذاری گزارش‌ها</button><div id="pv24AdminAuditList" class="muted">برای مشاهده گزارش‌ها، دسترسی مدیر لازم است.</div></article>
-<article class="panel pv24-admin-card"><h3>💎 سفارش‌های Plus</h3><p class="muted">رسیدها و سفارش‌های منتظر بررسی. تأیید فقط با تطبیق تراکنش واقعی انجام شود.</p><button class="mini" onclick="pv24AdminLoadOrders()">بارگذاری سفارش‌ها</button><div id="pv24AdminOrders" class="muted">برای مشاهده، پنل مدیر باید از Supabase تأیید شده باشد.</div></article></div><article class="panel"><h3>🔐 رمز ورود سریع (محلی)</h3><p class="muted">این رمز فقط برای میان‌بر همین مرورگر است؛ نقش مدیر همچنان باید توسط Supabase تأیید شود.</p><label>رمز میان‌بر جدید<input id="pv245LocalAdminPin" type="password" autocomplete="new-password" maxlength="64"></label><button class="mini" onclick="pv245SetLocalPin()">ذخیره رمز محلی</button><p id="pv245LocalPinMsg" class="muted"></p></article><p id="pv23AdminStatus" class="muted" role="status"></p><article class="panel pv-broadcast-card" style="grid-column:1/-1">
+<article class="panel pv24-admin-card"><h3>💎 سفارش‌های Plus</h3><p class="muted">رسیدها و سفارش‌های منتظر بررسی. تأیید فقط با تطبیق تراکنش واقعی انجام شود.</p><button class="mini" onclick="pv24AdminLoadOrders()">بارگذاری سفارش‌ها</button><div id="pv24AdminOrders" class="muted">برای مشاهده، پنل مدیر باید از Supabase تأیید شده باشد.</div></article></div><article class="panel" id="pv245SecureEntryInfo"><h3>🔐 ورود امن مدیر</h3><p class="muted">رمز میان‌بر محلی حذف شده است؛ ورود به ابزارهای مدیریتی فقط با نشست معتبر Supabase و تأیید دومرحله‌ای واقعی انجام می‌شود. کد تأیید در مرورگر ذخیره نمی‌شود.</p><button class="mini" type="button" onclick="pv245QuickAdminEntry()">ورود امن به پنل</button><p id="pv245QuickAdminMsg" class="muted" role="status"></p></article><p id="pv23AdminStatus" class="muted" role="status"></p><article class="panel pv-broadcast-card" style="grid-column:1/-1">
 <h3>📣 مرکز اطلاع‌رسانی PlayVault</h3>
 <p class="muted">خبر، جشنواره، مسابقه یا اطلاعیه را یک‌بار بنویس و مقصدهای انتشار را انتخاب کن. ارسال فقط پس از تأیید مدیر انجام می‌شود.</p>
 <div class="admin-grid">
@@ -4308,8 +4308,49 @@ async function pv34SetSafeModeFromAdmin(enabled){
 }
 
 // V24.6 local quick-entry convenience; does not grant admin role by itself.
-function pv245SetLocalPin(){const el=document.getElementById('pv245LocalAdminPin'),msg=document.getElementById('pv245LocalPinMsg');if(!el||!msg)return;const v=el.value;if(v.length<8){msg.textContent='رمز میان‌بر حداقل ۸ کاراکتر باشد.';return;}try{localStorage.setItem('pv245_admin_pin_hash_hint',v);msg.textContent='ذخیره شد (این ذخیره‌سازی محلی برای امنیت واقعی کافی نیست).';el.value='';}catch(e){msg.textContent='ذخیره محلی در دسترس نیست.';}}
-async function pv245QuickAdminEntry(){const msg=document.getElementById('pv245QuickAdminMsg');try{if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر باید از سمت سرور تأیید شود.');showView('pv23Admin');if(msg)msg.textContent='ورود به پنل مدیر انجام شد.';}catch(e){if(msg)msg.textContent=e.message||'ورود ناموفق';}}
+// Remove the old local PIN: it was stored as plaintext and was never a valid authentication factor.
+try{localStorage.removeItem('pv245_admin_pin_hash_hint');}catch(_){}
+let pvOwnerMfaGuardBusy=false;
+async function pvOwnerSessionMfaGuard(event,session){
+ if(event==='SIGNED_OUT'){pvOwnerMfaGuardBusy=false;return;}
+ if(!session?.user?.id||!['SIGNED_IN','INITIAL_SESSION'].includes(event))return;
+ setTimeout(async()=>{
+  if(pvOwnerMfaGuardBusy)return;
+  pvOwnerMfaGuardBusy=true;
+  try{
+   if(!pvSupabase)pvInit();
+   if(!pvSupabase)throw Error('اتصال امن به سرور آماده نیست.');
+   const {data:roleData,error:roleError}=await pvSupabase.rpc('pv22_my_role');
+   if(roleError)throw roleError;
+   if(roleData!=='owner')return;
+   pvServerRole='owner';
+   const {data:assurance,error:assuranceError}=await pvSupabase.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(assuranceError)throw assuranceError;
+   if(assurance?.currentLevel!=='aal2'){
+    const verified=await pvEnsureSensitiveStepup();
+    if(!verified){
+     const ownerBox=document.getElementById('pvOwnerControls'),adminTools=document.getElementById('pv34AdminTools');
+     if(ownerBox){ownerBox.hidden=true;ownerBox.style.display='none';}
+     if(adminTools){adminTools.hidden=true;adminTools.style.display='none';}
+     pvMsg('برای ورود مالک، تأیید دومرحله‌ای الزامی است. تا تأیید کد، دسترسی مالک باز نمی‌شود.');
+     return;
+    }
+   }
+   await pv23RefreshAdmin();
+  }catch(e){
+   const ownerBox=document.getElementById('pvOwnerControls'),adminTools=document.getElementById('pv34AdminTools');
+   if(ownerBox){ownerBox.hidden=true;ownerBox.style.display='none';}
+   if(adminTools){adminTools.hidden=true;adminTools.style.display='none';}
+   pvMsg('بررسی امنیت حساب مالک ناموفق بود؛ دسترسی مالک تا تأیید سرور بسته ماند.');
+   console.warn('Owner MFA session guard:',e?.message||'unknown');
+  }finally{pvOwnerMfaGuardBusy=false;}
+ },0);
+}
+if(!window.__pvOwnerMfaGuardAttached){
+ window.__pvOwnerMfaGuardAttached=true;
+ pvAuthOnChange(pvOwnerSessionMfaGuard);
+}
+async function pv245QuickAdminEntry(){const msg=document.getElementById('pv245QuickAdminMsg');try{if(!pvSupabase)pvInit();if(!pvSupabase)throw Error('اتصال امن به سرور آماده نیست.');const {data:sessionData,error:sessionError}=await pvSupabase.auth.getSession();if(sessionError||!sessionData?.session)throw Error('ابتدا با حساب آنلاین وارد شو.');if(!await pv23RefreshAdmin())throw Error('دسترسی مدیر از سمت سرور یا تأیید دومرحله‌ای تأیید نشد.');const assurance=await pvSupabase.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error||assurance.data?.currentLevel!=='aal2')throw Error('تأیید دومرحله‌ای کامل نیست؛ پنل باز نشد.');showView('pv23Admin');if(msg)msg.textContent='ورود امن تأیید شد.';}catch(e){if(msg)msg.textContent=e.message||'ورود ناموفق';}}
 </script>
 
 <script id="pv246-login-analytics">
