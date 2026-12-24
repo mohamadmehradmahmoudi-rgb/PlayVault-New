@@ -6524,20 +6524,16 @@ function previewDocument(source){
  const panel=el('pvOwnerBrandIcon');
  async function ownerVisibility(){
   if(!panel)return;
-  panel.hidden=true;
+  panel.hidden=true;panel.style.display='none';
   try{
    if(!pvSupabase)pvInit();
    if(!pvSupabase)return;
    const {data:sessionData}=await pvSupabase.auth.getSession();
    if(!sessionData?.session)return;
-   let owner=false;
-   try{owner=(typeof pvServerRole!=='undefined'&&pvServerRole==='owner');}catch(_){}
-   if(!owner){
-    const {data,error}=await pvSupabase.rpc('pv_emergency_is_owner_self');
-    owner=!error&&data===true;
-   }
-   if(owner)panel.hidden=false;
-  }catch(_){panel.hidden=true;}
+   const {data:ownerData,error:ownerError}=await pvSupabase.rpc('pv_emergency_is_owner_self');
+   if(ownerError||ownerData!==true)return;
+   panel.hidden=false;panel.style.display='block';
+  }catch(_){panel.hidden=true;panel.style.display='none';}
  }
  if(typeof pvAuthOnChange==='function')pvAuthOnChange(()=>ownerVisibility());
  window.addEventListener('pageshow',ownerVisibility);
@@ -6562,12 +6558,15 @@ function previewDocument(source){
  }
  async function upload(){
   if(!selected)return status('ابتدا یک تصویر انتخاب کن.');
-  if(typeof isOwner!=='function'||!isOwner()||typeof pvServerRole==='undefined'||pvServerRole!=='owner')return status('این عملیات فقط برای مالک مجاز است.');
   if(!pvSupabase)pvInit();
   if(!pvSupabase)return status('اتصال سرور آماده نیست.');
   const button=el('pvOwnerBrandUpload');if(button)button.disabled=true;
   try{
    status('در حال بررسی مجوز مالک و تأیید دومرحله‌ای…');
+   const {data:sessionData}=await pvSupabase.auth.getSession();
+   if(!sessionData?.session)throw new Error('ابتدا با حساب مالک وارد شو.');
+   const {data:ownerData,error:ownerError}=await pvSupabase.rpc('pv_emergency_is_owner_self');
+   if(ownerError||ownerData!==true)throw new Error('مجوز مالک تأیید نشد؛ بارگذاری مسدود شد.');
    if(typeof pvEnsureSensitiveStepup!=='function'||!await pvEnsureSensitiveStepup())throw new Error('تأیید دومرحله‌ای مالک کامل نشد.');
    status('در حال آماده‌سازی تصویر…');
    const blob=await pngBlob(selected);
