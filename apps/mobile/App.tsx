@@ -1,290 +1,34 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  BackHandler,
-  Linking,
-  Platform,
-  Pressable,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar as ExpoStatusBar } from "expo-status-bar";
-import WebView, { WebViewNavigation } from "react-native-webview";
-
-const PLAYVAULT_URL =
-  "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/";
-const PLAYVAULT_ORIGIN = "https://mohamadmehradmahmoudi-rgb.github.io";
-
-function PlayVaultApp() {
-  const webView = useRef<WebView>(null);
-  const [loading, setLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const [failed, setFailed] = useState(false);
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [offline, setOffline] = useState(false);
-
-  const reload = useCallback(() => {
-    setFailed(false);
-    setOffline(false);
-    setLoading(true);
-    webView.current?.reload();
-  }, []);
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (canGoBack) {
-        webView.current?.goBack();
-        return true;
-      }
-      return false;
-    });
-    return () => subscription.remove();
-  }, [canGoBack]);
-
-  const handleNavigation = useCallback((request: WebViewNavigation) => {
-    const url = request.url;
-    if (
-      url.startsWith(PLAYVAULT_ORIGIN + "/") ||
-      url === PLAYVAULT_ORIGIN ||
-      url === "about:blank" ||
-      url.startsWith("blob:") ||
-      url.startsWith("data:")
-    ) {
-      return true;
-    }
-
-    if (url.startsWith("https://") || url.startsWith("mailto:") || url.startsWith("tel:")) {
-      void Linking.openURL(url).catch(() => undefined);
-    }
-    return false;
-  }, []);
-
-  return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-        <StatusBar barStyle="light-content" backgroundColor="#050505" />
-        <ExpoStatusBar style="light" backgroundColor="#050505" />
-        <View style={styles.topLine}>
-          <View style={styles.brandMark}>
-            <Text style={styles.brandGlyph}>P</Text>
-          </View>
-          <View style={styles.brandTextWrap}>
-            <Text style={styles.brand}>PLAYVAULT</Text>
-            <Text style={styles.subtitle}>YOUR GAME UNIVERSE</Text>
-          </View>
-          <View style={styles.liveDot} />
-        </View>
-
-        {failed ? (
-          <View style={styles.error}>
-            <Text style={styles.errorTitle}>اتصال برقرار نشد</Text>
-            <Text style={styles.errorText}>
-              اتصال اینترنت را بررسی کن و دوباره تلاش کن. اطلاعات حساب و سایت تغییری نکرده‌اند.
-            </Text>
-            <Pressable accessibilityRole="button" onPress={reload} style={styles.retry}>
-              <Text style={styles.retryText}>تلاش دوباره</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.webContainer}>
-            {loading && (
-              <View style={styles.loading}>
-                <View style={styles.loadingMark}>
-                  <Text style={styles.loadingGlyph}>P</Text>
-                </View>
-                <ActivityIndicator color="#fff" size="small" />
-                <Text style={styles.loadingText}>در حال اتصال به PlayVault…</Text>
-                <View style={styles.progressTrack}>
-                  <View style={[styles.progressFill, { width: `${Math.max(4, progress * 100)}%` }]} />
-                </View>
-              </View>
-            )}
-            <WebView
-              ref={webView}
-              source={{ uri: PLAYVAULT_URL }}
-              style={styles.web}
-              originWhitelist={["https://*", "about:*", "blob:*", "data:*"]}
-              onShouldStartLoadWithRequest={handleNavigation}
-              onLoadStart={() => {
-                setLoading(true);
-                setFailed(false);
-                setOffline(false);
-              }}
-              onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
-              onLoadEnd={() => setLoading(false)}
-              onNavigationStateChange={(nav) => setCanGoBack(nav.canGoBack)}
-              onError={() => {
-                setLoading(false);
-                setFailed(true);
-                setOffline(true);
-              }}
-              onHttpError={(event) => {
-                if (event.nativeEvent.statusCode >= 500) {
-                  setLoading(false);
-                  setFailed(true);
-                }
-              }}
-              javaScriptEnabled
-              domStorageEnabled
-              sharedCookiesEnabled
-              thirdPartyCookiesEnabled
-              allowsBackForwardNavigationGestures
-              pullToRefreshEnabled
-              setSupportMultipleWindows={false}
-              allowsInlineMediaPlayback
-              mediaPlaybackRequiresUserAction
-              cacheEnabled
-              cacheMode={Platform.OS === "android" ? "LOAD_DEFAULT" : undefined}
-              applicationNameForUserAgent="PlayVaultMobile/1.0"
-              onContentProcessDidTerminate={reload}
-              onRenderProcessGone={reload}
-              startInLoadingState={false}
-              renderToHardwareTextureAndroid
-              androidLayerType="hardware"
-            />
-          </View>
-        )}
-
-        <View style={styles.bottomBar}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="بازگشت"
-            onPress={() => (canGoBack ? webView.current?.goBack() : undefined)}
-            style={[styles.navButton, !canGoBack && styles.disabled]}
-          >
-            <Text style={styles.navIcon}>‹</Text>
-            <Text style={styles.navLabel}>بازگشت</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={reload} style={styles.homeButton}>
-            <Text style={styles.homeGlyph}>P</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="بارگذاری دوباره"
-            onPress={reload}
-            style={styles.navButton}
-          >
-            <Text style={styles.navIcon}>↻</Text>
-            <Text style={styles.navLabel}>تازه‌سازی</Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
-    </SafeAreaProvider>
-  );
+import React,{useCallback,useEffect,useRef,useState}from"react";
+import{ActivityIndicator,BackHandler,Linking,Platform,Pressable,StatusBar,StyleSheet,Text,View}from"react-native";
+import{SafeAreaProvider,SafeAreaView}from"react-native-safe-area-context";
+import{StatusBar as ExpoStatusBar}from"expo-status-bar";
+import WebView,{WebViewNavigation}from"react-native-webview";
+const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/";
+const ORIGIN="https://mohamadmehradmahmoudi-rgb.github.io";
+const BRIDGE=`(function(){if(window.__pvBridge)return true;window.__pvBridge=true;var send=function(x){try{window.ReactNativeWebView.postMessage(JSON.stringify(x))}catch(e){}};var read=function(){try{var c=eval("pvSupabase");c.auth.getSession().then(function(r){var s=r.data&&r.data.session;send({type:"auth",ok:!!s,email:s&&s.user.email||"",uid:s&&s.user.id||""})}).catch(function(e){send({type:"auth",ok:false,error:String(e.message||e)})})}catch(e){send({type:"auth",ok:false,error:String(e.message||e)})}};window.__pvReadAuth=read;setTimeout(read,900);return true})();true;`;
+export default function App(){
+ const ref=useRef<WebView>(null);const[tab,setTab]=useState<"site"|"sync">("site");const[loading,setLoading]=useState(true);const[progress,setProgress]=useState(0);const[failed,setFailed]=useState(false);const[back,setBack]=useState(false);const[account,setAccount]=useState<{ok:boolean,email:string,uid:string}>({ok:false,email:"",uid:""});const[status,setStatus]=useState("برای بررسی، ابتدا در سایت وارد حساب خود شو.");const[busy,setBusy]=useState(false);
+ const reload=useCallback(()=>{setFailed(false);setLoading(true);ref.current?.reload()},[]);
+ const check=useCallback(()=>ref.current?.injectJavaScript("window.__pvReadAuth&&window.__pvReadAuth();true;"),[]);
+ useEffect(()=>{if(Platform.OS!=="android")return;const s=BackHandler.addEventListener("hardwareBackPress",()=>{if(tab==="sync"){setTab("site");return true}if(back){ref.current?.goBack();return true}return false});return()=>s.remove()},[tab,back]);
+ const nav=useCallback((r:WebViewNavigation)=>{const u=r.url;if(u===ORIGIN||u.startsWith(ORIGIN+"/")||u==="about:blank"||u.startsWith("blob:")||u.startsWith("data:"))return true;if(u.startsWith("https://")||u.startsWith("mailto:")||u.startsWith("tel:"))void Linking.openURL(u).catch(()=>{});return false},[]);
+ const message=useCallback((e:any)=>{try{const d=JSON.parse(e.nativeEvent.data);if(d.type==="auth"){setAccount({ok:!!d.ok,email:d.email||"",uid:d.uid||""});setStatus(d.ok?"حساب اصلی PlayVault شناسایی شد. داده‌های سروری با همین شناسه بین دستگاه‌ها مشترک‌اند.":d.error||"وارد حساب نشده‌ای.")}if(d.type==="sync"){setBusy(false);setStatus(d.message||"عملیات پایان یافت.")}}catch{}},[]);
+ const sync=()=>{if(!account.ok){setStatus("ابتدا با ایمیل یا تلگرام در سایت وارد شو.");setTab("site");return}setBusy(true);setStatus("در حال همگام‌سازی…");ref.current?.injectJavaScript(`(async()=>{try{if(typeof pvCloudSync!=="function")throw Error("همگام‌سازی سایت در دسترس نیست");await pvCloudSync();let m=document.getElementById("pvCloudMsg")?.textContent||"درخواست انجام شد";window.ReactNativeWebView.postMessage(JSON.stringify({type:"sync",message:m}))}catch(e){window.ReactNativeWebView.postMessage(JSON.stringify({type:"sync",message:String(e.message||e)}))}})();true;`)};
+ return <SafeAreaProvider><SafeAreaView style={s.safe} edges={["top","bottom"]}>
+ <StatusBar barStyle="light-content" backgroundColor="#050505"/><ExpoStatusBar style="light"/>
+ <View style={s.header}><View style={s.logo}><Text style={s.logoText}>P</Text></View><View><Text style={s.brand}>PLAYVAULT</Text><Text style={s.tag}>ONE ACCOUNT · ALL DEVICES</Text></View><View style={[s.dot,account.ok&&s.dotOn]}/></View>
+ <View style={s.body}><View style={[s.web,tab!=="site"&&s.hide]}>
+ {failed?<View style={s.center}><Text style={s.title}>اتصال برقرار نشد</Text><Text style={s.muted}>اینترنت را بررسی کن و دوباره تلاش کن.</Text><Pressable onPress={reload} style={s.whiteBtn}><Text style={s.blackText}>تلاش دوباره</Text></Pressable></View>:<>
+ {loading&&<View style={s.loader}><Text style={s.logoText}>P</Text><ActivityIndicator color="white"/><Text style={s.muted}>در حال اتصال به PlayVault…</Text><View style={s.track}><View style={[s.fill,{width:`${Math.max(4,progress*100)}%`}]}/></View></View>}
+ <WebView ref={ref} source={{uri:SITE}} style={s.web} originWhitelist={["https://*","about:*","blob:*","data:*"]} onShouldStartLoadWithRequest={nav} injectedJavaScript={BRIDGE} onMessage={message} onLoadStart={()=>{setLoading(true);setFailed(false)}} onLoadProgress={({nativeEvent})=>setProgress(nativeEvent.progress)} onLoadEnd={()=>{setLoading(false);check()}} onNavigationStateChange={x=>setBack(x.canGoBack)} onError={()=>{setLoading(false);setFailed(true)}} onHttpError={e=>{if(e.nativeEvent.statusCode>=500){setLoading(false);setFailed(true)}}} javaScriptEnabled domStorageEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsBackForwardNavigationGestures pullToRefreshEnabled setSupportMultipleWindows={false} cacheEnabled cacheMode={Platform.OS==="android"?"LOAD_DEFAULT":undefined} applicationNameForUserAgent="PlayVaultMobile/1.1" onContentProcessDidTerminate={reload} onRenderProcessGone={reload}/>
+ </>}</View>
+ {tab==="sync"&&<View style={s.sync}><Text style={s.eyebrow}>PLAYVAULT CLOUD</Text><Text style={s.title}>مرکز همگام‌سازی</Text><Text style={s.muted}>یک حساب و یک پایگاه داده مشترک در دستگاه‌های مختلف.</Text>
+ <View style={s.card}><Row label="وضعیت حساب" value={account.ok?"متصل":"وارد نشده‌ای"}/><Row label="ایمیل" value={account.email||"حساب تلگرام یا ایمیل"}/><Row label="شناسه حساب" value={account.uid?account.uid.slice(0,8)+"…":"—"}/></View>
+ <Text style={s.notice}>اطلاعاتی که در پایگاه داده PlayVault ذخیره شده‌اند با همان حساب در دستگاه‌های دیگر در دسترس‌اند. همگام‌سازی فعلی سایت علاقه‌مندی‌ها و نقدها را نیز تطبیق می‌دهد؛ تنظیمات صرفاً محلی هنوز همگی به فضای ابری منتقل نمی‌شوند.</Text>
+ <Text style={s.status}>{status}</Text><Pressable onPress={check} style={s.outline}><Text style={s.outlineText}>بررسی دوباره حساب</Text></Pressable><Pressable disabled={busy||!account.ok} onPress={sync} style={[s.whiteBtn,(busy||!account.ok)&&s.dim]}>{busy?<ActivityIndicator color="#000"/>:<Text style={s.blackText}>همگام‌سازی داده‌های پشتیبانی‌شده</Text>}</Pressable><Pressable onPress={()=>setTab("site")} style={s.outline}><Text style={s.outlineText}>رفتن به سایت و ورود</Text></Pressable>
+ </View>}</View>
+ <View style={s.bottom}><Pressable onPress={()=>setTab("site")} style={[s.tab,tab==="site"&&s.active]}><Text style={s.icon}>⌂</Text><Text style={s.label}>PlayVault</Text></Pressable><Pressable onPress={()=>{setTab("sync");check()}} style={[s.tab,tab==="sync"&&s.active]}><Text style={s.icon}>⟳</Text><Text style={s.label}>همگام‌سازی</Text></Pressable><Pressable onPress={reload} style={s.tab}><Text style={s.icon}>↻</Text><Text style={s.label}>تازه‌سازی</Text></Pressable></View>
+ </SafeAreaView></SafeAreaProvider>
 }
-
-export default function App() {
-  return <PlayVaultApp />;
-}
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#050505" },
-  topLine: {
-    height: 58,
-    paddingHorizontal: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#292929",
-    backgroundColor: "#050505",
-  },
-  brandMark: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: "#777",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#101010",
-  },
-  brandGlyph: { color: "#fff", fontSize: 20, fontWeight: "900" },
-  brandTextWrap: { marginLeft: 10 },
-  brand: { color: "#fff", fontSize: 13, fontWeight: "900", letterSpacing: 2.2 },
-  subtitle: { color: "#777", fontSize: 8, letterSpacing: 1.8, marginTop: 2 },
-  liveDot: {
-    marginLeft: "auto",
-    width: 7,
-    height: 7,
-    borderRadius: 5,
-    backgroundColor: "#d8d8d8",
-  },
-  webContainer: { flex: 1, backgroundColor: "#050505" },
-  web: { flex: 1, backgroundColor: "#050505" },
-  loading: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 2,
-    backgroundColor: "#050505",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14,
-  },
-  loadingMark: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "#777",
-    backgroundColor: "#111",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 8,
-  },
-  loadingGlyph: { color: "#fff", fontSize: 40, fontWeight: "900" },
-  loadingText: { color: "#aaa", fontSize: 12 },
-  progressTrack: { width: 150, height: 2, backgroundColor: "#252525", overflow: "hidden" },
-  progressFill: { height: 2, backgroundColor: "#fff" },
-  bottomBar: {
-    height: 62,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#292929",
-    backgroundColor: "#080808",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    paddingHorizontal: 18,
-  },
-  navButton: {
-    minWidth: 76,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 1,
-  },
-  disabled: { opacity: 0.35 },
-  navIcon: { color: "#fff", fontSize: 23, lineHeight: 25 },
-  navLabel: { color: "#999", fontSize: 9 },
-  homeButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: "#777",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#171717",
-  },
-  homeGlyph: { color: "#fff", fontSize: 25, fontWeight: "900" },
-  error: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 30,
-    backgroundColor: "#050505",
-  },
-  errorTitle: { color: "#fff", fontSize: 21, fontWeight: "800", marginBottom: 10 },
-  errorText: { color: "#aaa", fontSize: 13, lineHeight: 22, textAlign: "center" },
-  retry: {
-    marginTop: 22,
-    minHeight: 48,
-    minWidth: 150,
-    borderRadius: 14,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  retryText: { color: "#050505", fontSize: 13, fontWeight: "800" },
-});
+function Row({label,value}:{label:string,value:string}){return <View style={s.row}><Text style={s.muted}>{label}</Text><Text numberOfLines={1} style={s.value}>{value}</Text></View>}
+const s=StyleSheet.create({safe:{flex:1,backgroundColor:"#050505"},header:{height:58,paddingHorizontal:18,flexDirection:"row",alignItems:"center",gap:10,borderBottomWidth:1,borderColor:"#292929"},logo:{width:34,height:34,borderRadius:11,borderWidth:1,borderColor:"#777",alignItems:"center",justifyContent:"center"},logoText:{color:"#fff",fontSize:24,fontWeight:"900"},brand:{color:"#fff",fontSize:13,fontWeight:"900",letterSpacing:2},tag:{color:"#777",fontSize:8,letterSpacing:1},dot:{marginLeft:"auto",width:7,height:7,borderRadius:5,backgroundColor:"#555"},dotOn:{backgroundColor:"#fff"},body:{flex:1},web:{flex:1,backgroundColor:"#050505"},hide:{display:"none"},loader:{...StyleSheet.absoluteFillObject,zIndex:2,backgroundColor:"#050505",alignItems:"center",justifyContent:"center",gap:15},track:{width:150,height:2,backgroundColor:"#292929"},fill:{height:2,backgroundColor:"#fff"},center:{flex:1,alignItems:"center",justifyContent:"center",padding:24},title:{color:"#fff",fontSize:25,fontWeight:"900",marginVertical:8},muted:{color:"#999",fontSize:12,lineHeight:21},whiteBtn:{height:48,borderRadius:13,backgroundColor:"#fff",alignItems:"center",justifyContent:"center",marginTop:12,paddingHorizontal:12},blackText:{color:"#000",fontWeight:"900",fontSize:12},bottom:{height:62,backgroundColor:"#080808",borderTopWidth:1,borderColor:"#292929",flexDirection:"row",justifyContent:"space-around",alignItems:"center"},tab:{minWidth:80,height:48,alignItems:"center",justifyContent:"center",borderRadius:12},active:{backgroundColor:"#1b1b1b"},icon:{color:"#fff",fontSize:22},label:{color:"#aaa",fontSize:9},sync:{flex:1,padding:20,backgroundColor:"#050505"},eyebrow:{color:"#777",fontSize:10,letterSpacing:2,fontWeight:"900"},card:{marginTop:20,padding:16,borderWidth:1,borderColor:"#303030",borderRadius:17,backgroundColor:"#111"},row:{minHeight:40,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,borderBottomWidth:1,borderColor:"#292929"},value:{color:"#eee",fontSize:11,maxWidth:"60%",textAlign:"right"},notice:{color:"#999",fontSize:11,lineHeight:21,marginTop:15,padding:14,borderWidth:1,borderColor:"#282828",borderRadius:14},status:{color:"#ddd",fontSize:11,lineHeight:20,marginTop:15},outline:{height:43,borderWidth:1,borderColor:"#383838",borderRadius:12,alignItems:"center",justifyContent:"center",marginTop:9},outlineText:{color:"#ddd",fontSize:11,fontWeight:"700"},dim:{opacity:.4}});
