@@ -4089,7 +4089,7 @@ async function pv23RefreshAdmin(){
   if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');
   const {data:s}=await pvSupabase.auth.getSession(),userId=s?.session?.user?.id||null;
   if(!userId){pvServerRole='user';pv23AdminCheckCache=false;pv23AdminCheckUser=null;pv23AdminCheckAt=Date.now();return pv23ApplyAdminState(false);}
-  const {data:roleData,error:roleError}=await pvSupabase.rpc('pv22_my_role');if(roleError)throw roleError;pvServerRole=['owner','admin','user'].includes(roleData)?roleData:'user';
+  const {data:roleData,error:roleError}=await pvSupabase.rpc('pv22_my_role');if(roleError)throw roleError;pvServerRole=['owner','admin','user'].includes(roleData)?roleData:'user';window.dispatchEvent(new Event('pv:owner-role-ready'));
   if(pv23AdminCheckUser===userId&&Date.now()-pv23AdminCheckAt<60000){pv23ApplyAdminState(pv23AdminCheckCache);return await pv34AdminMfaGateAfterRole(pv23AdminCheckCache);}
   if(pv23AdminCheckPending&&pv23AdminCheckPendingUser===userId){const roleOk=await pv23AdminCheckPending;pv23ApplyAdminState(roleOk);return await pv34AdminMfaGateAfterRole(roleOk);}
   const checkUser=userId;
