@@ -41,7 +41,7 @@ jobs:
           magick apps/mobile/assets/icon.png -strip apps/mobile/assets/adaptive-icon.png
           magick apps/mobile/assets/icon.png -define icon:auto-resize=256,128,64,48,32,16 apps/windows/assets/icon.ico
           cp apps/mobile/assets/icon.png apps/windows/assets/icon.png
-          if [[ -f apps/mobile/assets/icon.png ]] && git diff --quiet -- apps/mobile/assets/icon.png apps/mobile/assets/adaptive-icon.png apps/windows/assets/icon.ico apps/windows/assets/icon.png; then
+          if ! git status --porcelain -- apps/mobile/assets/icon.png apps/mobile/assets/adaptive-icon.png apps/windows/assets/icon.ico apps/windows/assets/icon.png | grep -q .; then
             echo "The uploaded icon is already synchronized."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
