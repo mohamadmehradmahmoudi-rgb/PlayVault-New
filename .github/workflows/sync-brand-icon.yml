@@ -1,0 +1,131 @@
+name: PlayVault icon sync and app release
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: playvault-brand-icon-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-icon-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and validate owner-uploaded icon
+        id: icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/pv-brand-assets/app-icon/icon.png"
+          if ! curl --fail --silent --show-error --max-time 30 "$URL" -o /tmp/pv-icon-source.png; then
+            echo "No owner-uploaded icon is available yet; nothing to publish."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          file /tmp/pv-icon-source.png | grep -qi 'PNG image data'
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
+          mkdir -p apps/mobile/assets apps/windows/assets
+          magick /tmp/pv-icon-source.png -resize '1024x1024^' -gravity center -extent 1024x1024 -strip apps/mobile/assets/icon.png
+          magick apps/mobile/assets/icon.png -strip apps/mobile/assets/adaptive-icon.png
+          magick apps/mobile/assets/icon.png -define icon:auto-resize=256,128,64,48,32,16 apps/windows/assets/icon.ico
+          cp apps/mobile/assets/icon.png apps/windows/assets/icon.png
+          if [[ -f apps/mobile/assets/icon.png ]] && git diff --quiet -- apps/mobile/assets/icon.png apps/mobile/assets/adaptive-icon.png apps/windows/assets/icon.ico apps/windows/assets/icon.png; then
+            echo "The uploaded icon is already synchronized."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          HASH="$(sha256sum apps/mobile/assets/icon.png | cut -c1-12)"
+          node - "$HASH" <<'NODE'
+          const fs = require('node:fs');
+          const hash = process.argv[2];
+          const appPath = 'apps/mobile/app.json';
+          const app = JSON.parse(fs.readFileSync(appPath, 'utf8'));
+          const [major, minor, patch] = String(app.expo.version || '1.0.0').split('.').map(Number);
+          app.expo.version = [major || 1, minor || 0, (patch || 0) + 1].join('.');
+          app.expo.icon = './assets/icon.png';
+          app.expo.android = app.expo.android || {};
+          app.expo.android.versionCode = Number(app.expo.android.versionCode || 0) + 1;
+          app.expo.android.adaptiveIcon = {
+            ...(app.expo.android.adaptiveIcon || {}),
+            backgroundColor: '#050505',
+            foregroundImage: './assets/adaptive-icon.png'
+          };
+          app.expo.ios = app.expo.ios || {};
+          app.expo.ios.buildNumber = String(Number(app.expo.ios.buildNumber || 0) + 1);
+          fs.writeFileSync(appPath, JSON.stringify(app, null, 2) + '\n');
+          const winPath = 'apps/windows/package.json';
+          const win = JSON.parse(fs.readFileSync(winPath, 'utf8'));
+          win.version = app.expo.version;
+          win.build = win.build || {};
+          win.build.win = win.build.win || {};
+          win.build.win.icon = 'assets/icon.ico';
+          win.build.nsis = {
+            ...(win.build.nsis || {}),
+            installerIcon: 'assets/icon.ico',
+            uninstallerIcon: 'assets/icon.ico'
+          };
+          fs.writeFileSync(winPath, JSON.stringify(win, null, 2) + '\n');
+          const manifestPath = 'manifest.webmanifest';
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          const iconUrl = 'https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/pv-brand-assets/app-icon/icon.png?v=' + hash;
+          manifest.icons = [
+            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ];
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+          const swPath = 'sw.js';
+          let sw = fs.readFileSync(swPath, 'utf8');
+          sw = sw.replace(/const CACHE_NAME = "[^"]+";/, 'const CACHE_NAME = "playvault-shell-' + hash + '";');
+          fs.writeFileSync(swPath, sw);
+          fs.writeFileSync('/tmp/pv-version', app.expo.version);
+          NODE
+          VERSION="$(cat /tmp/pv-version)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Commit synchronized app icons and version
+        if: steps.icon.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mobile/assets apps/mobile/app.json apps/windows/assets apps/windows/package.json manifest.webmanifest sw.js
+          git commit -m "PlayVault app icon: v${{ steps.icon.outputs.version }}"
+          git push origin main
+      - name: Start all platform builds
+        if: steps.icon.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run mobile-ci.yml --ref main
+          gh workflow run ios-build.yml --ref main
+          gh workflow run windows-desktop.yml --ref main
+      - name: Announce the new app version everywhere
+        if: steps.icon.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.icon.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh workflow run playvault-auto-announcements.yml --ref main \
+            -f version="$VERSION" \
+            -f title="نسخه $VERSION پلی‌والت با آیکون رسمی جدید" \
+            -f summary="آیکون رسمی PlayVault به‌روزرسانی شد و نسخه‌های جدید Android، iOS و Windows برای ساخت ارسال شدند. پس از آماده‌شدن بسته‌ها، لینک‌های دریافت نسخه جدید در سایت به‌روزرسانی می‌شوند." \
+            -f visual_changes="آیکون رسمی PlayVault در وب‌سایت و برنامه‌ها یکپارچه شد." \
+            -f features_added="" \
+            -f features_removed="" \
+            -f bug_fixes=""
