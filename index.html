@@ -6496,7 +6496,7 @@ function previewDocument(source){let doc=String(source||"");const policy='<meta 
  let selected=null;
  const status=t=>{const n=el('pvOwnerBrandStatus');if(n)n.textContent=t;};
  function apply(url){
-  ['pvBrandFavicon','pvBrandTouchIcon'].forEach(id=>{const n=el(id);if(n)n.href=url;});
+  [['pvBrandFavicon','icon'],['pvBrandTouchIcon','apple-touch-icon']].forEach(([id,rel])=>{let n=el(id);if(!n){n=document.createElement('link');n.id=id;n.rel=rel;document.head.appendChild(n);}n.href=url;if(id==='pvBrandFavicon')n.type='image/png';});
   const preview=el('pvOwnerBrandPreview');if(preview)preview.src=url;
  }
  async function pngBlob(file){
