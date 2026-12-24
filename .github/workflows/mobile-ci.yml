@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android-apk:
@@ -60,3 +60,16 @@ jobs:
           path: apps/mobile/dist-release/PlayVault-Android-Release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish stable Android APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlayVault Android
+          body: Automatically updated Android APK for the PlayVault app.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
