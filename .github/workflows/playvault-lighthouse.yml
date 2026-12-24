@@ -29,10 +29,13 @@ jobs:
         shell: bash
         run: |
           URL="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
+          EXPECTED_BUILD="$(grep -oE 'name="pv-build" content="[^"]+"' index.html | head -n1 | sed -E 's/.*content="([^"]+)".*/\\1/')"
+          if [[ -z "$EXPECTED_BUILD" ]]; then
+            echo "Could not read pv-build marker from checked-out source."
+            exit 1
+          fi
           for attempt in $(seq 1 30); do
-            EXPECTED_BUILD="$(grep -oE 'name="pv-build" content="[^"]+"' index.html | head -n1 | sed -E 's/.*content="([^"]+)".*/\1/')"
-if [[ -z "$EXPECTED_BUILD" ]]; then echo "Could not read pv-build marker from checked-out source."; exit 1; fi
-if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -Fq "name=\"pv-build\" content=\"$EXPECTED_BUILD\"" /tmp/playvault.html; then
+            if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -Fq "name=\"pv-build\" content=\"$EXPECTED_BUILD\"" /tmp/playvault.html; then
               echo "Published performance build marker is reachable."
               exit 0
             fi
