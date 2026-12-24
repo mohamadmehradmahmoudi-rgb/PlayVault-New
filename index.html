@@ -6530,12 +6530,19 @@ function previewDocument(source){
    if(!pvSupabase)return;
    const {data:sessionData}=await pvSupabase.auth.getSession();
    if(!sessionData?.session)return;
-   const {data,error}=await pvSupabase.rpc('pv_emergency_is_owner_self');
-   if(!error&&data===true)panel.hidden=false;
+   let owner=false;
+   try{owner=(typeof pvServerRole!=='undefined'&&pvServerRole==='owner');}catch(_){}
+   if(!owner){
+    const {data,error}=await pvSupabase.rpc('pv_emergency_is_owner_self');
+    owner=!error&&data===true;
+   }
+   if(owner)panel.hidden=false;
   }catch(_){panel.hidden=true;}
  }
  if(typeof pvAuthOnChange==='function')pvAuthOnChange(()=>ownerVisibility());
  window.addEventListener('pageshow',ownerVisibility);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ownerVisibility();});
+ window.addEventListener('pv:owner-role-ready',ownerVisibility);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ownerVisibility,{once:true});else ownerVisibility();
 
  let selected=null;
