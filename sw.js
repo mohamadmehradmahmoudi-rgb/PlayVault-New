@@ -1,5 +1,5 @@
 /* PlayVault offline app-shell cache. API calls and downloads are never cached. */
-const CACHE_NAME = "playvault-shell-v30.11-app-versions-1.0.1";
+const CACHE_NAME = "playvault-shell-v30.12-login-error-retention-20261225";
 const APP_SHELL = ["./", "./index.html", "./king.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
