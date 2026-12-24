@@ -29,6 +29,10 @@ on:
       - 'icons/**'
   workflow_dispatch:
     inputs:
+      version:
+        description: "شماره نسخه برنامه"
+        required: true
+        type: string
       title:
         description: "عنوان اطلاعیه برای تغییرات خارج از GitHub"
         required: true
@@ -182,6 +186,7 @@ jobs:
           REMOVED: ${{ inputs.features_removed }}
           FIXES: ${{ inputs.bug_fixes }}
           RUN_NUMBER: ${{ github.run_number }}
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: |
           set -euo pipefail
@@ -189,7 +194,7 @@ jobs:
             echo "::error::GitHub repository secret PLAYVAULT_RELEASE_SECRET is missing."
             exit 1
           fi
-          payload="$(jq -n --arg version "manual-$RUN_NUMBER" --arg title "$TITLE" --arg summary "$SUMMARY" --arg visual "$VISUAL" --arg added "$ADDED" --arg removed "$REMOVED" --arg fixes "$FIXES" '{
+          payload="$(jq -n --arg version "$VERSION" --arg title "$TITLE" --arg summary "$SUMMARY" --arg visual "$VISUAL" --arg added "$ADDED" --arg removed "$REMOVED" --arg fixes "$FIXES" '{
             version:$version,title:$title,summary:$summary,
             visual_changes:($visual|split("\n")|map(select(length>0))),
             features_added:($added|split("\n")|map(select(length>0))),
