@@ -46,7 +46,7 @@ jobs:
       - name: Package iOS simulator app and Xcode project
         run: |
           mkdir -p output
-          APP_PATH="$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
+          APP_PATH="$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
           test -s "$APP_PATH/main.jsbundle"
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" output/PlayVault-iOS-Simulator.app.zip
