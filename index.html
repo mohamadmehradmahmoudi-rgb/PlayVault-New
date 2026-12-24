@@ -2792,6 +2792,7 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
   <button class="pv30-home-card" onclick="showView('moderationBot')"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات تحلیل متن</b><small>ابزار تحلیل محتوای متنی</small></span><span class="pv30-card-arrow">↗</span></button>
   <a class="pv30-home-card pv30-card-assistant" href="assistant.html" aria-label="باز کردن بات همیار PlayVault"><span class="pv30-card-icon">🤖</span><span class="pv30-card-text"><b>بات همیار</b><small>گفت‌وگو و راهنمایی هوشمند PlayVault</small></span><span class="pv30-card-arrow">↗</span></a>
   <a id="pvKingOwnerCard" class="pv30-home-card pv30-card-king hidden" href="king.html" hidden aria-label="باز کردن King PlayVault، فقط مالک"><span class="pv30-card-icon">♛</span><span class="pv30-card-text"><b>King PlayVault</b><small>دستیار ارشد و مرکز گزارش‌های خصوصی مالک</small></span><span class="pv30-card-arrow">↗</span></a>
+  <button id="pvOwnerHomeCard" class="pv30-home-card hidden" type="button" hidden onclick="showView('pv23Admin')" aria-label="باز کردن پنل اختصاصی مالک"><span class="pv30-card-icon">👑</span><span class="pv30-card-text"><b>پنل مالک</b><small>مدیریت کامل و ابزارهای اختصاصی مالک PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card pv30-card-builder pv30-card-builder-comingsoon" type="button" disabled aria-disabled="true" tabindex="-1" aria-label="سازنده هوشمند PlayVault — به‌زودی"><span class="pv30-card-icon">🛠️</span><span class="pv30-card-text"><b>سازنده هوشمند</b><small>ساخت سایت و اپ با گفت‌وگوی فارسی و پیش‌نمایش زنده</small><span class="pv30-builder-comingsoon-tag">COMING SOON</span></span><span class="pv30-card-arrow" aria-hidden="true">⌛</span></button>
   <button class="pv30-home-card" onclick="showView('about')"><span class="pv30-card-icon">ℹ️</span><span class="pv30-card-text"><b>درباره PlayVault</b><small>اطلاعات و معرفی پروژه</small></span><span class="pv30-card-arrow">↗</span></button>
   <button class="pv30-home-card hidden" id="pvSidebarAdmin" onclick="showView('pv23Admin')"><span class="pv30-card-icon">🛡️</span><span class="pv30-card-text"><b>مدیریت</b><small>پنل مدیریت PlayVault</small></span><span class="pv30-card-arrow">↗</span></button>
@@ -3953,6 +3954,13 @@ async function pv31AdminLoadArchive(){
 async function pv22AdminReports(){let out=document.getElementById('pv22Reports');if(!pvSupabase)pvInit();if(!pvSupabase){out.textContent='اتصال در دسترس نیست';return}out.textContent='در حال دریافت آمار و گزارش‌ها…';try{const [r,c,d]=await Promise.all([pvSupabase.from('pv22_reports').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(100),pvSupabase.from('pv22_community_messages').select('id',{count:'exact',head:true}),pvSupabase.from('pv22_dm_messages').select('id',{count:'exact',head:true})]);if(r.error)throw r.error;if(c.error)throw c.error;if(d.error)throw d.error;const totalReports=r.count??(r.data||[]).length;out.innerHTML=`<div class="pv20-notice-row"><b>آمار واقعی دیتابیس</b><span>پیام‌های انجمن: ${Number(c.count||0).toLocaleString('fa-IR')} · پیام‌های خصوصی: ${Number(d.count||0).toLocaleString('fa-IR')} · کل گزارش‌ها: ${Number(totalReports).toLocaleString('fa-IR')}</span><small>گزارش‌های زیر حداکثر ۱۰۰ مورد اخیر هستند.</small></div>`+((r.data||[]).map(x=>`<div class="pv20-notice-row"><b>${pv22Esc(x.target_type)}</b><span>شناسه محتوا: ${pv22Esc(x.target_id||'—')} · ${pv22Esc(x.reason)}</span><small>${pv22Esc(x.status||'ثبت‌شده')} · ${new Date(x.created_at).toLocaleString('fa-IR')}</small></div>`).join('')||'<p class="muted">گزارشی ثبت نشده است.</p>')}catch(e){out.textContent='آمار یا گزارش‌ها با RLS مدیر قابل دریافت نیستند: '+(e.message||'خطای نامشخص')}}
 
 // : server-verified admin visibility. This UI flag is not a substitute for RLS.
+function pv30SetOwnerHomeCards(isOwner){
+ const show=!!isOwner;
+ for(const id of ['pvOwnerHomeCard','pvKingOwnerCard']){
+  const card=document.getElementById(id);
+  if(card){card.hidden=!show;card.classList.toggle('hidden',!show);}
+ }
+}
 let pv23AdminCheckCache=null,pv23AdminCheckUser=null,pv23AdminCheckAt=0,pv23AdminCheckPending=null,pv23AdminCheckPendingUser=null;
 function pv23ApplyAdminState(value){
  pv23ServerAdmin=!!value;
@@ -4123,8 +4131,8 @@ async function pv23RefreshAdmin(){
   if(!pvSupabase)pvInit();
   if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');
   const {data:s}=await pvSupabase.auth.getSession(),userId=s?.session?.user?.id||null;
-  if(!userId){pvServerRole='user';pv23AdminCheckCache=false;pv23AdminCheckUser=null;pv23AdminCheckAt=Date.now();return pv23ApplyAdminState(false);}
-  const {data:roleData,error:roleError}=await pvSupabase.rpc('pv22_my_role');if(roleError)throw roleError;pvServerRole=['owner','admin','user'].includes(roleData)?roleData:'user';window.dispatchEvent(new Event('pv:owner-role-ready'));
+  if(!userId){pvServerRole='user';pv30SetOwnerHomeCards(false);pv23AdminCheckCache=false;pv23AdminCheckUser=null;pv23AdminCheckAt=Date.now();return pv23ApplyAdminState(false);}
+  const {data:roleData,error:roleError}=await pvSupabase.rpc('pv22_my_role');if(roleError)throw roleError;pvServerRole=['owner','admin','user'].includes(roleData)?roleData:'user';pv30SetOwnerHomeCards(pvServerRole==='owner');window.dispatchEvent(new Event('pv:owner-role-ready'));
   if(pv23AdminCheckUser===userId&&Date.now()-pv23AdminCheckAt<60000){pv23ApplyAdminState(pv23AdminCheckCache);return await pv34AdminMfaGateAfterRole(pv23AdminCheckCache);}
   if(pv23AdminCheckPending&&pv23AdminCheckPendingUser===userId){const roleOk=await pv23AdminCheckPending;pv23ApplyAdminState(roleOk);return await pv34AdminMfaGateAfterRole(roleOk);}
   const checkUser=userId;
@@ -4139,7 +4147,7 @@ async function pv23RefreshAdmin(){
   try{const roleOk=await pending;pv23ApplyAdminState(roleOk);return await pv34AdminMfaGateAfterRole(roleOk);}
   finally{if(pv23AdminCheckPending===pending){pv23AdminCheckPending=null;pv23AdminCheckPendingUser=null;}}
  }catch(e){
-  pv23ServerAdmin=false;
+  pv23ServerAdmin=false;pv30SetOwnerHomeCards(false);
   if(tab)tab.classList.add('hidden');if(sideAdmin)sideAdmin.classList.add('hidden');
   if(status)status.textContent='تأیید مدیر انجام نشد: '+(e.message||'خطای نامشخص');
   return false;
@@ -6568,7 +6576,7 @@ html body :where([dir="ltr"],.pv-identity-email,.pv-email,.pv-username,.pv-user-
  html body.pv-authenticated main>.view-pane.active{min-width:0}
 }
 </style>
-\n
+
 <script id="pv-builder-studio-script">
 (function(){
 "use strict";
