@@ -2761,7 +2761,22 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
 .pv30-card-builder-comingsoon:hover,.pv30-card-builder-comingsoon:active{transform:none!important;box-shadow:none!important}
 .pv30-builder-comingsoon-tag{display:inline-flex!important;align-items:center;width:max-content;max-width:100%;margin-top:7px;padding:4px 9px;border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.5px;line-height:1.4;background:#111}
 </style>
-</head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
+<style id="pv-brand-progress-style">
+.pv-brand-progress{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);overflow:hidden}
+.pv-brand-progress-track{height:5px;border-radius:20px;background:rgba(255,255,255,.10);overflow:hidden;margin-bottom:12px}
+#pvBrandProgressFill{display:block;width:var(--pv-progress,0%);height:100%;border-radius:20px;background:linear-gradient(90deg,rgba(255,255,255,.35),#fff,rgba(255,255,255,.55));transition:width .55s ease;position:relative;overflow:hidden}
+#pvBrandProgressFill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:pvBrandWave 1.7s ease-in-out infinite}
+.pv-brand-progress-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pv-brand-step{position:relative;text-align:center;color:var(--muted);font-size:clamp(10px,2.6vw,12px);padding-top:4px;transition:color .35s ease,opacity .35s ease;white-space:nowrap}
+.pv-brand-step.active{color:var(--text);animation:pvBrandPulse 1.8s ease-in-out infinite}
+.pv-brand-step.done{color:var(--text);opacity:.88}
+.pv-brand-step.active::after{content:"";display:block;height:2px;margin:5px auto 0;width:70%;border-radius:9px;background:#fff;animation:pvBrandWave 1.7s ease-in-out infinite}
+#pvOwnerBrandStatus[data-progress="running"]{animation:pvBrandPulse 1.8s ease-in-out infinite}
+#pvOwnerBrandStatus[data-progress="error"]{color:#ff8585}
+@keyframes pvBrandWave{0%{transform:translateX(-110%);opacity:.25}50%{opacity:1}100%{transform:translateX(110%);opacity:.25}}
+@keyframes pvBrandPulse{0%,100%{opacity:.68}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#pvBrandProgressFill::after,.pv-brand-step.active,#pvOwnerBrandStatus[data-progress="running"],.pv-brand-step.active::after{animation:none!important}#pvBrandProgressFill{transition:none}}
+</style></head><body><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
 <div class="stats"><div><strong id="gameCount">—</strong><span>بازی در نمونه</span></div><div><strong>انجمن</strong><span>نظر و امتیاز</span></div><div><strong>چندسکویی</strong><span>رایانه • کنسول • موبایل</span></div></div>
@@ -2913,7 +2928,16 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
  <div style="flex:1;min-width:180px"><label for="pvOwnerBrandFile">۱) انتخاب تصویر (PNG، JPG یا WebP)</label><input id="pvOwnerBrandFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">حداکثر ۱۰ مگابایت؛ حداقل ابعاد ۲۵۶×۲۵۶ پیکسل. تصویر به PNG مربعی ۱۰۲۴ پیکسل تبدیل می‌شود.</small></div>
  </div>
  <button class="mini" id="pvOwnerBrandUpload" type="button">۲) ذخیره و انتشار آیکون</button>
- <p id="pvOwnerBrandStatus" class="muted" role="status" aria-live="polite">در حال بررسی آیکون فعلی…</p>
+ <p id="pvOwnerBrandStatus" class="muted" role="status" aria-live="polite">آماده انتخاب تصویر.</p>
+ <div id="pvBrandProgress" class="pv-brand-progress" data-stage="idle" hidden aria-label="مراحل انتشار آیکون">
+  <div class="pv-brand-progress-track"><span id="pvBrandProgressFill"></span></div>
+  <div class="pv-brand-progress-steps">
+   <span class="pv-brand-step">ساخت آیکون</span>
+   <span class="pv-brand-step">بارگذاری</span>
+   <span class="pv-brand-step">فعال‌سازی سایت</span>
+   <span class="pv-brand-step">پایان</span>
+  </div>
+ </div>
  <p class="muted">پس از ذخیره، آیکون وب‌سایت فوراً به‌روزرسانی می‌شود. همگام‌سازی فایل‌های Android، iOS و Windows به‌صورت خودکار در گردش انتشار اجرا می‌شود؛ ساخت و آماده‌شدن هر بسته جداگانه بررسی می‌شود.</p>
  </div>
 <label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
@@ -6617,7 +6641,17 @@ function previewDocument(source){
  const el=id=>document.getElementById(id);
  const panel=el('pvOwnerBrandIcon');
  let selected=null;
- const status=t=>{const n=el('pvOwnerBrandStatus');if(n)n.textContent=t;};
+ const status=(message,stage='idle')=>{
+  const n=el('pvOwnerBrandStatus'),progress=el('pvBrandProgress'),fill=el('pvBrandProgressFill');
+  if(n){n.textContent=message;n.dataset.progress=stage==='error'?'error':(['checking','building','uploading','activating'].includes(stage)?'running':'idle');}
+  if(!progress)return;
+  if(stage==='idle'||stage==='selected'){progress.hidden=true;return;}
+  progress.hidden=false;progress.dataset.stage=stage;
+  const order={checking:0,building:0,uploading:1,activating:2,done:3,error:0};
+  const active=order[stage]??0,steps=progress.querySelectorAll('.pv-brand-step');
+  steps.forEach((step,i)=>{step.classList.toggle('done',stage==='done'||i<active);step.classList.toggle('active',stage!=='done'&&i===active);});
+  if(fill){fill.style.setProperty('--pv-progress',(stage==='done'?100:Math.max(7,active/3*100))+'%');}
+ };
  function apply(url){
   [['pvBrandFavicon','icon'],['pvBrandTouchIcon','apple-touch-icon']].forEach(([id,rel])=>{let n=el(id);if(!n){n=document.createElement('link');n.id=id;n.rel=rel;document.head.appendChild(n);}n.href=url;if(id==='pvBrandFavicon')n.type='image/png';});
   const preview=el('pvOwnerBrandPreview');if(preview)preview.src=url;
@@ -6632,28 +6666,29 @@ function previewDocument(source){
   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('تبدیل تصویر ناموفق بود.')),'image/png'));
  }
  async function upload(){
-  if(!selected)return status('ابتدا یک تصویر انتخاب کن.');
+  if(!selected)return status('ابتدا یک تصویر انتخاب کن.','error');
   if(!pvSupabase)pvInit();
-  if(!pvSupabase)return status('اتصال سرور آماده نیست.');
+  if(!pvSupabase)return status('اتصال سرور آماده نیست.','error');
   const button=el('pvOwnerBrandUpload');if(button)button.disabled=true;
   try{
-   status('در حال بررسی مجوز مالک و تأیید دومرحله‌ای…');
+   status('در حال بررسی مجوز مالک و تأیید دومرحله‌ای…','checking');
    const {data:sessionData}=await pvSupabase.auth.getSession();
    if(!sessionData?.session)throw new Error('ابتدا با حساب مالک وارد شو.');
    const {data:ownerData,error:ownerError}=await pvSupabase.rpc('pv_emergency_is_owner_self');
    if(ownerError||ownerData!==true)throw new Error('مجوز مالک تأیید نشد؛ بارگذاری مسدود شد.');
    if(typeof pvEnsureSensitiveStepup!=='function'||!await pvEnsureSensitiveStepup())throw new Error('تأیید دومرحله‌ای مالک کامل نشد.');
-   status('در حال آماده‌سازی تصویر…');
+   status('در حال ساخت و آماده‌سازی فایل آیکون…','building');
    const blob=await pngBlob(selected);
-   status('در حال بارگذاری آیکون روی سرور…');
+   status('در حال بارگذاری آیکون روی سرور…','uploading');
    const {error}=await pvSupabase.storage.from(bucket).upload(path,blob,{upsert:true,contentType:'image/png',cacheControl:'0'});
    if(error)throw error;
    const url=base+'?v='+Date.now();
    const check=await fetch(url,{method:'GET',cache:'no-store'});
    if(!check.ok)throw new Error('فایل بارگذاری شد اما تأیید دریافت آن ناموفق بود.');
+   status('در حال فعال‌سازی آیکون جدید در وب‌سایت…','activating');
    apply(url);
-   status('آیکون جدید در سرور ذخیره و برای وب‌سایت اعمال شد. همگام‌سازی خودکار نسخه‌های نصب‌شدنی معمولاً تا ۱۰ دقیقه آینده آغاز می‌شود؛ آماده‌شدن هر بسته به زمان ساخت و بررسی بستگی دارد.');
-  }catch(e){status('بارگذاری انجام نشد: '+(e?.message||'خطای نامشخص'));}
+   status('پایان؛ آیکون جدید با موفقیت در وب‌سایت فعال شد. همگام‌سازی و ساخت نسخه‌های Android، iOS و Windows طبق گردش انتشار خودکار در مرحله جداگانه انجام می‌شود.','done');
+  }catch(e){status('عملیات کامل نشد: '+(e?.message||'خطای نامشخص'),'error');}
   finally{if(button)button.disabled=false;}
  }
  document.addEventListener('change',e=>{
@@ -6663,7 +6698,7 @@ function previewDocument(source){
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)){status('فقط PNG، JPG یا WebP پذیرفته می‌شود.');e.target.value='';return;}
   if(file.size>10485760){status('حجم تصویر باید حداکثر ۱۰ مگابایت باشد.');e.target.value='';return;}
   selected=file;const url=URL.createObjectURL(file);const preview=el('pvOwnerBrandPreview');if(preview)preview.src=url;
-  status('تصویر انتخاب شد؛ برای ذخیره، دکمه را بزن.');
+  status('تصویر انتخاب شد؛ برای شروع مراحل، دکمه ذخیره و انتشار را بزن.','selected');
  });
  document.addEventListener('click',e=>{if(e.target?.id==='pvOwnerBrandUpload')upload();});
  fetch(base,{cache:'no-store'}).then(r=>{if(r.ok)apply(base+'?v='+Date.now());}).catch(()=>{});
