@@ -32,6 +32,8 @@ jobs:
         run: npm install
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Validate standalone iOS JavaScript bundle
+        run: npx expo export --platform ios --output-dir dist-ios
       - name: Generate iOS native project
         run: npx expo prebuild --platform ios --non-interactive
       - name: Install CocoaPods
@@ -40,12 +42,13 @@ jobs:
           pod install
       - name: Build iOS Simulator app
         run: |
-          xcodebuild -workspace ios/PlayVault.xcworkspace -scheme PlayVault -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          xcodebuild -workspace ios/PlayVault.xcworkspace -scheme PlayVault -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package iOS simulator app and Xcode project
         run: |
           mkdir -p output
           APP_PATH="$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
+          test -s "$APP_PATH/main.jsbundle"
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" output/PlayVault-iOS-Simulator.app.zip
           ditto -c -k --sequesterRsrc --keepParent ios output/PlayVault-iOS-Xcode-Project.zip
       - name: Upload Apple build artifacts
