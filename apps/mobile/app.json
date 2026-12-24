@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
-    "icon": "../../icon.svg",
     "splash": {
       "backgroundColor": "#050505",
       "resizeMode": "contain"
@@ -25,9 +24,6 @@
       ],
       "edgeToEdgeEnabled": true
     },
-    "plugins": [
-      "react-native-webview"
-    ],
     "extra": {
       "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
     }
