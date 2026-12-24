@@ -41,15 +41,22 @@ jobs:
         run: npx expo export --platform android --output-dir dist-android
       - name: Generate Android native project
         run: npx expo prebuild --platform android --non-interactive
-      - name: Build installable debug APK
+      - name: Build standalone release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+      - name: Verify packaged JavaScript bundle
+        run: |
+          APK=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
+          mkdir -p dist-release
+          cp "$APK" dist-release/PlayVault-Android-Release.apk
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: PlayVault-Android-APK
-          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: PlayVault-Android-APK-Release
+          path: apps/mobile/dist-release/PlayVault-Android-Release.apk
           if-no-files-found: error
           retention-days: 30
