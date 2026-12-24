@@ -264,6 +264,13 @@ body.light #pv23UserResults .pv2645-search-result{background:#ffffff;color:#0000
 @keyframes pvTextMarquee{from{transform:translateX(0)}to{transform:translateX(50%)}}
 @media(prefers-reduced-motion:reduce){.pv-text-marquee-track{animation:none!important;transform:none!important}.pv-text-marquee-track span[aria-hidden=true]{display:none}}
 body.light .pv-long-copy-toggle{background:#fff;color:#000;border-color:#bbb}
+
+/* Shared live bot progress: visible only while a request is actually pending. */
+.pv-chat-thinking::after,.pv-chat-progress .pv-chat-dots::after,.pvb-loading::after{content:'…';display:inline-block;min-width:1.6em;letter-spacing:2px;animation:pv-chat-dots 1.15s steps(4,end) infinite}
+.pv-chat-progress{display:flex;align-items:center;gap:8px;align-self:flex-start;margin:8px 0;padding:9px 12px;border:1px solid var(--line,#444);border-radius:13px;background:var(--panel2,#171717);color:var(--muted,#aaa);font-size:12px;max-width:92%}
+.pv-chat-progress .pv-chat-dots{display:inline-block;min-width:1.6em}
+@keyframes pv-chat-dots{0%{opacity:.2}50%{opacity:1}100%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pv-chat-thinking::after,.pv-chat-progress .pv-chat-dots::after,.pvb-loading::after{animation:none}}
 </style>
 <style>
 /*  visual polish */
@@ -4757,7 +4764,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   if(!history.length||history[history.length-1].role!=='user')return;
   const session=await ensureSession();
   const body={messages:history.slice(-10),conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$('pv3-model').value};
-  controller=new AbortController();$('pv3-stop').hidden=false;$('pv3-send').disabled=true;status.textContent='در حال فکرکردن و آماده‌سازی پاسخ…';
+  controller=new AbortController();$('pv3-stop').hidden=false;$('pv3-send').disabled=true;status.textContent='در حال بررسی درخواست و آماده‌سازی پاسخ';status.classList.add('pv-chat-thinking');
   try{
    const response=await fetch('https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-ai',{
     method:'POST',signal:controller.signal,
@@ -4777,7 +4784,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   }catch(e){
    if(e?.name==='AbortError'){status.textContent='درخواست از سمت رابط متوقف شد. ممکن است پردازش سمت سرور فوراً متوقف نشود.';}
    else{status.textContent=e?.message||'خطای نامشخص';}
-  }finally{controller=null;$('pv3-stop').hidden=true;$('pv3-send').disabled=false;scroll();}
+  }finally{controller=null;status.classList.remove('pv-chat-thinking');$('pv3-stop').hidden=true;$('pv3-send').disabled=false;scroll();}
  }
  async function regenerate(){
   if(controller)return;
@@ -6073,6 +6080,7 @@ $('pvEmergencySend').onclick=async()=>{
   const message=$('pvEmergencyMessage').value.trim();if(!message||!incident)return;
   chatLine('user',message);$('pvEmergencyMessage').value='';
   $('pvEmergencySend').disabled=true;
+  const progress=document.createElement('p');progress.className='pv-chat-progress';progress.setAttribute('role','status');progress.innerHTML='در حال بررسی پیام و آماده‌سازی راهنمایی <span class="pv-chat-dots" aria-hidden="true"></span>';$('pvEmergencyChatLog').appendChild(progress);
   try{
     const {data,error}=await pvSupabase.functions.invoke('playvault-emergency-assistant',{
       body:{incident_id:incident.id,message}
@@ -6080,7 +6088,7 @@ $('pvEmergencySend').onclick=async()=>{
     if(error)throw error;
     chatLine('assistant',data?.reply||'پاسخت ثبت شد و برای بررسی به پنل خصوصی امنیت ارسال شد.');
   }catch(_){chatLine('assistant','فعلاً ارتباط با راهنمای امنیتی برقرار نشد. لطفاً چند لحظه بعد دوباره تلاش کن.')}
-  finally{$('pvEmergencySend').disabled=false}
+  finally{progress.remove();$('pvEmergencySend').disabled=false}
 };
 async function init(){
   if(typeof pvInit==='function')pvInit();
@@ -6450,7 +6458,7 @@ function newProject(){if(busy)return;messages=[];chatId="chat-"+Date.now();curre
 function downloadSelected(){if(isMobile()){if(!selectedPath||!currentFiles[selectedPath])return;downloadBlob(currentFiles[selectedPath],"text/plain;charset=utf-8",selectedPath.split("/").pop());return;}if(currentHtml)downloadBlob(currentHtml,"text/html;charset=utf-8",(projectTitle||"playvault-project")+".html");}
 function downloadBlob(data,mime,name){const u=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 async function sendPrompt(text){if(busy)return;const q=String(text||"").trim();if(!q)return;if(!window.pvSupabase&&typeof pvInit==="function")pvInit();if(typeof pvSupabase==="undefined"||!pvSupabase){setStatus("اتصال حساب آماده نیست؛ صفحه را تازه‌سازی کن.");return;}let session;try{const x=await pvSupabase.auth.getSession();session=x.data&&x.data.session;if(!session)throw new Error("ابتدا وارد حساب PlayVault شو.");}catch(e){setStatus(e.message||"نشست ورود پیدا نشد.");return;}
-busy=true;send.disabled=true;prompt.disabled=true;addMessage("user",q);messages.push({role:"user",content:q});persistChat();prompt.value="";const loading=document.createElement("div");loading.className="pvb-loading";loading.textContent="در حال تولید فایل‌های پروژه…";messagesEl.appendChild(loading);setStatus("در حال اتصال امن به موتور سازنده…");
+busy=true;send.disabled=true;prompt.disabled=true;addMessage("user",q);messages.push({role:"user",content:q});persistChat();prompt.value="";const loading=document.createElement("div");loading.className="pvb-loading";loading.textContent="در حال تولید فایل‌های پروژه";messagesEl.appendChild(loading);setStatus("در حال اتصال امن به موتور سازنده…");
 try{const body={project_type:isMobile()?"mobile":"web",messages:messages.slice(-8),current_html:currentHtml||"",current_files:currentFiles};const {data,error}=await pvSupabase.functions.invoke("playvault-app-builder",{body});if(error){let d=error.message||"ارتباط با موتور سازنده برقرار نشد.";if(error.name==="FunctionsFetchError"||/failed to fetch|networkerror|load failed/i.test(d))throw new Error("ارتباط مرورگر با سرور سازنده قطع شد؛ اتصال را بررسی کن.");if(error.context&&typeof error.context.json==="function"){try{const p=await error.context.json();if(p?.error)d=p.error;if(p?.diagnostic){const x=p.diagnostic;d+=" (کد فنی: "+String(x.provider_status||"")+" / "+String(x.provider_code||"")+"؛ شناسه: "+String(x.request_id||"")+")";}}catch(_){}}throw new Error(d);}
 projectTitle=String(data.title||"پروژه جدید").slice(0,80);$("pvbPreviewTitle").textContent=projectTitle;const summary=String(data.summary||"نسخه جدید آماده شد.");if(isMobile()){if(data.project_type!=="mobile"||!Array.isArray(data.files))throw new Error("پاسخ موتور، پروژه Expo معتبر نبود.");const mergedFiles={...currentFiles};data.files.forEach(f=>{mergedFiles[f.path]=f.content;});currentFiles=mergedFiles;currentHtml="";selectedPath="App.tsx";showCode();$("pvbBuildInfo").textContent=Object.keys(currentFiles).length+" فایل Expo · "+data.files.length+" فایل به‌روزرسانی‌شده · Android + iOS";setStatus(data.files.length+" فایل به‌روزرسانی شد؛ مجموع پروژه "+Object.keys(currentFiles).length+" فایل است.");}else{if(typeof data.html!=="string")throw new Error("پاسخ سازنده فاقد HTML معتبر بود.");currentHtml=data.html;currentFiles={};showPreview();$("pvbBuildInfo").textContent="پیش‌نمایش وب ایزوله · ذخیره برای نگهداری";setStatus("نسخه وب آماده شد.");}
 messages.push({role:"assistant",content:summary});addMessage("assistant",summary);persistChat();setApproval(true);renderProjects();$("pvbDownload").disabled=isMobile()?false:!currentHtml;
