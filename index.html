@@ -6700,7 +6700,9 @@ function previewDocument(source){
   selected=file;const url=URL.createObjectURL(file);const preview=el('pvOwnerBrandPreview');if(preview)preview.src=url;
   status('تصویر انتخاب شد؛ برای شروع مراحل، دکمه ذخیره و انتشار را بزن.','selected');
  });
- document.addEventListener('click',e=>{if(e.target?.id==='pvOwnerBrandUpload')upload();});
+ const uploadButton=el('pvOwnerBrandUpload');
+ if(uploadButton)uploadButton.addEventListener('click',upload);
+ document.addEventListener('click',e=>{if(e.target?.closest?.('#pvOwnerBrandUpload')&&e.target!==uploadButton)upload();});
  fetch(base,{cache:'no-store'}).then(r=>{if(r.ok)apply(base+'?v='+Date.now());}).catch(()=>{});
 })();
 </script>
