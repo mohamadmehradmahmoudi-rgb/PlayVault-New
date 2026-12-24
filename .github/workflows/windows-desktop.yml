@@ -1,0 +1,32 @@
+name: PlayVault Windows Desktop
+on:
+  push:
+    branches: [main]
+    paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/windows/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
+        run: npm run dist
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayVault-Windows-x64
+          path: apps/windows/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
