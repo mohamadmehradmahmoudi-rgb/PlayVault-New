@@ -2809,17 +2809,7 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
   <p class="pv-app-download-foot">دانلود اندروید از فایل رسمی انتشار PlayVault انجام می‌شود.</p>
  </article>
  <div class="pv30-home-foot"><span>✦</span><div><b>آماده‌ای وارد بازی شوی؟</b><small>کتابخانه PlayVault منتظر کشف بعدی توست.</small></div><button class="btn primary" onclick="showView('catalog')">شروع کن</button></div>
-<div class="panel" id="pvOwnerBrandIcon" style="margin:18px 0" hidden>
-<h3>🎨 مدیریت آیکون رسمی PlayVault</h3>
-<p class="muted">فقط مالک می‌تواند تصویر را تغییر دهد. تصویر پس از تبدیل به PNG مربعی در فضای ذخیره‌سازی امن ثبت می‌شود.</p>
-<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0">
-<img id="pvOwnerBrandPreview" alt="پیش‌نمایش آیکون PlayVault" width="88" height="88" style="width:88px;height:88px;object-fit:cover;border:1px solid var(--line);border-radius:20px;background:#111">
-<div style="flex:1;min-width:180px"><label for="pvOwnerBrandFile">انتخاب تصویر جدید (PNG، JPG یا WebP)</label><input id="pvOwnerBrandFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">حداکثر ۱۰ مگابایت؛ تصویر به‌صورت خودکار مربعی و ۱۰۲۴ پیکسل می‌شود.</small></div>
-</div>
-<button class="mini" id="pvOwnerBrandUpload" type="button">ذخیره آیکون رسمی</button>
-<p id="pvOwnerBrandStatus" class="muted" role="status">هنوز تصویری بارگذاری نشده است.</p>
-<p class="muted">پس از ذخیره، آیکون وب‌سایت به‌روزرسانی می‌شود. ساخت نسخه‌های جدید Android، iOS و Windows در فرایند انتشار جداگانه انجام می‌شود.</p>
-</div></section><section id="login" class="view-pane"><div class="pv-login-screen"><div class="pv-login-brand"><div class="mark">🎮</div><span class="pv-login-tag">حساب PlayVault</span><h1>به دنیای بازی‌ها<br><span>خوش آمدی.</span></h1><p>برای ورود به کتابخانه شخصی، ذخیره علاقه‌مندی‌ها، ثبت نقد و استفاده از امکانات انجمن، وارد حساب شو یا حساب جدید بساز.</p><p class="muted">با ایمیل یا تلگرام وارد PlayVault شو؛ هر روش مسیر ورود مستقل خودش را دارد.</p></div><div class="pv-login-form"><h2>ورود یا ساخت حساب</h2><p class="muted">اگر تازه واردی، نام نمایشی را هم وارد کن و ثبت‌نام را بزن.</p><div aria-hidden="true" style="position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important"><label for="pvBotWebsite">وب‌سایت</label><input id="pvBotWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div><div class="pv-auth-mode-switch" role="tablist" aria-label="روش ورود">
+</section><section id="login" class="view-pane"><div class="pv-login-screen"><div class="pv-login-brand"><div class="mark">🎮</div><span class="pv-login-tag">حساب PlayVault</span><h1>به دنیای بازی‌ها<br><span>خوش آمدی.</span></h1><p>برای ورود به کتابخانه شخصی، ذخیره علاقه‌مندی‌ها، ثبت نقد و استفاده از امکانات انجمن، وارد حساب شو یا حساب جدید بساز.</p><p class="muted">با ایمیل یا تلگرام وارد PlayVault شو؛ هر روش مسیر ورود مستقل خودش را دارد.</p></div><div class="pv-login-form"><h2>ورود یا ساخت حساب</h2><p class="muted">اگر تازه واردی، نام نمایشی را هم وارد کن و ثبت‌نام را بزن.</p><div aria-hidden="true" style="position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important"><label for="pvBotWebsite">وب‌سایت</label><input id="pvBotWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div><div class="pv-auth-mode-switch" role="tablist" aria-label="روش ورود">
 <button id="pvAuthEmailTab" class="pv-auth-mode-tab active" type="button" role="tab" aria-selected="true" aria-controls="pvEmailLoginPanel" onclick="pvSetLoginMode('email')">✉️ ورود با ایمیل</button>
 <button id="pvAuthPhoneTab" class="pv-auth-mode-tab" type="button" role="tab" aria-selected="false" aria-controls="pvPhoneLoginPanel" onclick="pvSetLoginMode('phone')">✈️ ورود با تلگرام</button>
 </div>
@@ -2915,6 +2905,17 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
 <section id="dm" class="view-pane"><div class="section-head"><div><p class="eyebrow">PRIVATE MESSAGES</p><h2>✉️ پیام‌های خصوصی</h2></div></div><div class="pv23-dm-layout"><aside class="panel"><h3>گفتگوها</h3><button class="mini" onclick="pv23LoadInbox()">↻ تازه‌سازی صندوق ورودی</button><div id="pv23Inbox" class="pv23-inbox"><p class="muted">برای دریافت گفتگوها وارد حساب آنلاین شو.</p></div><hr><h3>یافتن بازیکن</h3><input id="pv23UserSearch" placeholder="نام یا شناسه نمایشی بازیکن…" autocomplete="off" oninput="pv2645QueueUserSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();pv23SearchUsers()}"><button class="mini" type="button" onclick="pv23SearchUsers()">جست‌وجو</button><div id="pv23UserResults" aria-live="polite"></div></aside><div class="panel"><div class="pv23-chat-head"><b id="pv23ChatTitle">یک گفتگو انتخاب کن</b><div><button class="mini" type="button" onclick="pv23BackToInbox()">← گفتگوها</button> <button class="mini" onclick="pv23ToggleBlock()" id="pv23BlockButton" disabled>مسدودسازی</button> <button class="mini" onclick="pv22Report('user',document.getElementById('pv22DmTarget').value)" id="pv23ReportUserButton" disabled>گزارش کاربر</button></div></div><input id="pv22DmTarget" type="hidden"><small id="pv22DmTyping" class="muted" aria-live="polite"></small><button class="mini" id="pv22OlderMessages" type="button" onclick="pv22LoadOlderDm()" hidden>بارگذاری پیام‌های قدیمی‌تر</button><small id="pv22HistoryStatus" class="muted" role="status"></small><div id="pv22DmMessages" class="pv23-chat-messages" style="max-height:380px;overflow:auto;margin:12px 0"></div><div id="pv22DmReplyPreview" hidden class="mini" style="display:flex;gap:8px;align-items:center;padding:8px;margin:6px 0"><span id="pv22DmReplyText"></span><button type="button" onclick="pv22ClearDmReply()">لغو پاسخ</button></div><textarea id="pv22DmText" rows="3" oninput="pv23SetDmTyping(!!this.value.trim())" onblur="pv23SetDmTyping(false)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();pv22SendDm();}" style="width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام خصوصی..." maxlength="2000"></textarea><label class="mini" style="display:inline-flex;padding:9px 12px;margin:8px 0;cursor:pointer">📎 افزودن فایل <input id="pv22DmFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,application/zip,application/x-7z-compressed,application/vnd.rar" style="display:none" onchange="pv22ShowSelectedFiles()"></label><small id="pv22DmFileInfo" class="muted">حداکثر ۵ فایل، هرکدام تا ۱۰ مگابایت</small><button class="btn primary" id="pv22DmSendButton" onclick="pv22SendDm()">ارسال پیام</button><p id="pv22DmMsg" class="muted"></p></div></div><p class="warning">پیام‌ها از مسیر امن Supabase و سیاست‌های RLS عبور می‌کنند؛ پیوست‌ها فقط پس از تأیید اسکن امنیتی قابل دریافت هستند.</p></section>
 <section id="pv23Admin" class="view-pane"><div style="max-width:1500px;margin:0 auto 14px;display:flex;justify-content:flex-start"><button class="mini" type="button" onclick="showView('catalog')" style="padding:10px 14px">← بازگشت به PlayVault</button></div><div class="section-head"><div><p class="eyebrow">مدیریت امن</p><h2>🛡️ پنل مدیریت PlayVault</h2><p class="muted">دسترسی این صفحه فقط پس از تأیید نقش مدیر در Supabase فعال می‌شود.</p></div></div><div class="panel" id="pv34AdminMfaGate" hidden style="margin:0 0 16px"><h3>🔐 تأیید امنیتی مدیر</h3><p id="pv34AdminMfaText" class="muted">برای دسترسی به ابزارهای حساس، تأیید دومرحله‌ای با برنامهٔ Authenticator لازم است.</p><button class="btn primary" type="button" onclick="pv34AdminMfaVerify()">تأیید دومرحله‌ای با کد برنامه</button><div id="pv34AdminMfaChallengeBox" hidden></div><p id="pv34AdminMfaMsg" class="muted" role="status"></p></div><article class="panel" id="pvOwnerControls" hidden style="grid-column:1/-1">
 <h3>👑 مدیریت مالک</h3><p class="muted">این بخش فقط برای مالکِ تأییدشده در سرور نمایش داده می‌شود. مدیران اجازه تعیین یا عزل مدیر دیگر را ندارند.</p><a class="pv-owner-king-link" href="king.html">♛ باز کردن King PlayVault — مرکز گزارش‌های خصوصی و دستیار ارشد مالک</a>
+ <div class="panel" id="pvOwnerBrandIcon" style="margin:18px 0">
+ <h3>🎨 انتخاب آیکون سایت و اپلیکیشن‌ها</h3>
+ <p class="muted">این ابزار فقط در پنل مالک نمایش داده می‌شود. تصویر انتخابی پس از تأیید مجوز و تأیید دومرحله‌ای، برای وب‌سایت و فرایند ساخت نسخه‌های Android، iOS و Windows همگام می‌شود.</p>
+ <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0">
+ <img id="pvOwnerBrandPreview" alt="پیش‌نمایش آیکون رسمی PlayVault" width="88" height="88" style="width:88px;height:88px;object-fit:cover;border:1px solid var(--line);border-radius:20px;background:#111">
+ <div style="flex:1;min-width:180px"><label for="pvOwnerBrandFile">۱) انتخاب تصویر (PNG، JPG یا WebP)</label><input id="pvOwnerBrandFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">حداکثر ۱۰ مگابایت؛ حداقل ابعاد ۲۵۶×۲۵۶ پیکسل. تصویر به PNG مربعی ۱۰۲۴ پیکسل تبدیل می‌شود.</small></div>
+ </div>
+ <button class="mini" id="pvOwnerBrandUpload" type="button">۲) ذخیره و انتشار آیکون</button>
+ <p id="pvOwnerBrandStatus" class="muted" role="status" aria-live="polite">در حال بررسی آیکون فعلی…</p>
+ <p class="muted">پس از ذخیره، آیکون وب‌سایت فوراً به‌روزرسانی می‌شود. همگام‌سازی فایل‌های Android، iOS و Windows به‌صورت خودکار در گردش انتشار اجرا می‌شود؛ ساخت و آماده‌شدن هر بسته جداگانه بررسی می‌شود.</p>
+ </div>
 <label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
 <label for="pvOwnerTargetId">شناسه حساب انتخاب‌شده</label><input id="pvOwnerTargetId" type="text" readonly placeholder="از نتایج جستجو انتخاب کن">
 <p class="muted" role="note">تغییر نقش مدیر از داخل سایت غیرفعال است؛ مدیریت نقش‌ها فقط از مسیر امن خارج از سایت انجام می‌شود.</p>
@@ -3297,7 +3298,7 @@ function renderAdmin(){const tab=document.getElementById('adminTab');if(tab)tab.
 
 function pvTransitionShowError(token,message){if(token!==undefined&&token!==window.__pvTransitionToken)return;window.__pvTransitionToken=(window.__pvTransitionToken||0)+1;const overlay=document.getElementById('pvTransitionOverlay'),text=document.getElementById('pvTransitionText');if(text)text.textContent=message||'بارگذاری کامل نشد؛ تلاش دوباره یا بازگشت امن را انتخاب کن.';if(overlay)overlay.hidden=false;const card=overlay?.querySelector('.pv-transition-card');if(card&&!card.querySelector('[data-pv-transition-exit]')){const exit=document.createElement('button');exit.type='button';exit.dataset.pvTransitionExit='1';exit.className='btn primary';exit.textContent='بازگشت امن به صفحه اصلی';exit.addEventListener('click',()=>{pvTransitionFinish(token);showView('catalog');});card.appendChild(exit);const retry=document.createElement('button');retry.type='button';retry.className='btn ghost';retry.textContent='تلاش دوباره';retry.addEventListener('click',()=>{const target=window.__pvCurrentView||'catalog';pvTransitionFinish(token);showView(target);});card.appendChild(retry);}window.__pvTransitionHold=true;}
 function pvTransitionFinish(token){if(token!==undefined&&token!==window.__pvTransitionToken)return;const overlay=document.getElementById('pvTransitionOverlay');if(overlay)overlay.hidden=true;clearTimeout(window.__pvTransitionTimer);clearTimeout(window.__pvTransitionFailsafe);window.__pvTransitionHold=false;}
-function showView(name,holdForContent=false){const logged=document.body.classList.contains('pv-authenticated');const publicViews=new Set(['login','about','home']);if(!logged&&!publicViews.has(name))return;if(logged&&name==='login')name='profile';const el=document.getElementById(name);if(!el)return;document.body.dataset.pvCurrentView=name;const token=window.__pvTransitionToken=(window.__pvTransitionToken||0)+1;document.querySelectorAll('.view-pane').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.view-tab').forEach(b=>b.classList.toggle('active',(b.getAttribute('onclick')||'').includes("showView('"+name+"')")));if(name!=='login')el.scrollIntoView({behavior:'smooth',block:'start'});let contentLoad=null;if(name==='community'&&typeof pv22LoadCommunity==='function')contentLoad=pv22LoadCommunity();else if(name==='feedback'&&typeof pv30LoadMyFeedback==='function')contentLoad=pv30LoadMyFeedback();else if(name==='pv23Admin'&&pv23ServerAdmin){const tasks=[];if(typeof pv30AdminLoadFeedback==='function')tasks.push(pv30AdminLoadFeedback());if(typeof pv24AdminLoadOrders==='function')tasks.push(pv24AdminLoadOrders());if(typeof pv24AdminLoadAudit==='function')tasks.push(pv24AdminLoadAudit());if(typeof pv34RefreshSafeModeCard==='function')tasks.push(pv34RefreshSafeModeCard());contentLoad=Promise.allSettled(tasks);}else if(name==='dm'&&typeof pv23LoadInbox==='function')contentLoad=pv23LoadInbox();else if(name==='notifications'&&typeof pv21LoadCloudNotifications==='function')contentLoad=pv21LoadCloudNotifications();if(logged&&typeof pv22Track==='function')pv22Track();const overlay=document.getElementById('pvTransitionOverlay');if(!overlay)return;overlay.hidden=false;clearTimeout(window.__pvTransitionTimer);clearTimeout(window.__pvTransitionFailsafe);window.__pvCurrentView=name;window.__pvTransitionFailsafe=setTimeout(()=>pvTransitionShowError(token,'بارگذاری بیش از ۳۰ ثانیه طول کشید؛ برای جلوگیری از نمایش صفحه ناقص، انتقال متوقف شد.'),30000);if(contentLoad&&typeof contentLoad.then==='function'){window.__pvTransitionHold=true;Promise.resolve(contentLoad).then(result=>{if(result===false)pvTransitionShowError(token,'بارگذاری محتوای این صفحه کامل نشد. برای جلوگیری از نمایش صفحه ناقص، دوباره تلاش کن یا امن بازگرد.');else pvTransitionFinish(token);},e=>{console.warn('PlayVault view content load:',e?.message||e);pvTransitionShowError(token,'بارگذاری این صفحه کامل نشد. برای جلوگیری از نمایش صفحه ناقص، دوباره تلاش کن یا امن بازگرد.');});}else if(holdForContent){window.__pvTransitionHold=true;}else{window.__pvTransitionHold=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===window.__pvTransitionToken)window.__pvTransitionTimer=setTimeout(()=>pvTransitionFinish(token),220);}));}}
+function showView(name,holdForContent=false){const logged=document.body.classList.contains('pv-authenticated');const publicViews=new Set(['login','about','home']);if(!logged&&!publicViews.has(name))return;if(logged&&name==='login')name='profile';const el=document.getElementById(name);if(!el)return;const previousView=document.body.dataset.pvCurrentView||'';document.body.dataset.pvCurrentView=name;const token=window.__pvTransitionToken=(window.__pvTransitionToken||0)+1;document.querySelectorAll('.view-pane').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.view-tab').forEach(b=>b.classList.toggle('active',(b.getAttribute('onclick')||'').includes("showView('"+name+"')")));if(name==='pv23Admin'){if(previousView!=='pv23Admin')el.scrollTop=0;}else if(name!=='login')el.scrollIntoView({behavior:'smooth',block:'start'});let contentLoad=null;if(name==='community'&&typeof pv22LoadCommunity==='function')contentLoad=pv22LoadCommunity();else if(name==='feedback'&&typeof pv30LoadMyFeedback==='function')contentLoad=pv30LoadMyFeedback();else if(name==='pv23Admin'&&pv23ServerAdmin){const tasks=[];if(typeof pv30AdminLoadFeedback==='function')tasks.push(pv30AdminLoadFeedback());if(typeof pv24AdminLoadOrders==='function')tasks.push(pv24AdminLoadOrders());if(typeof pv24AdminLoadAudit==='function')tasks.push(pv24AdminLoadAudit());if(typeof pv34RefreshSafeModeCard==='function')tasks.push(pv34RefreshSafeModeCard());const ownerBox=document.getElementById('pvOwnerControls'),adminTools=document.getElementById('pv34AdminTools');if(typeof privateConsole==='function'&&pvServerRole==='owner'&&ownerBox&&!ownerBox.hidden)tasks.push(privateConsole('pvOwnerControls',true));else if(typeof privateConsole==='function'&&pvServerRole==='admin'&&adminTools&&!adminTools.hidden)tasks.push(privateConsole('pv34AdminTools',false));contentLoad=Promise.allSettled(tasks);}else if(name==='dm'&&typeof pv23LoadInbox==='function')contentLoad=pv23LoadInbox();else if(name==='notifications'&&typeof pv21LoadCloudNotifications==='function')contentLoad=pv21LoadCloudNotifications();if(logged&&typeof pv22Track==='function')pv22Track();const overlay=document.getElementById('pvTransitionOverlay');if(!overlay)return;overlay.hidden=false;clearTimeout(window.__pvTransitionTimer);clearTimeout(window.__pvTransitionFailsafe);window.__pvCurrentView=name;window.__pvTransitionFailsafe=setTimeout(()=>pvTransitionShowError(token,'بارگذاری بیش از ۳۰ ثانیه طول کشید؛ برای جلوگیری از نمایش صفحه ناقص، انتقال متوقف شد.'),30000);if(contentLoad&&typeof contentLoad.then==='function'){window.__pvTransitionHold=true;Promise.resolve(contentLoad).then(result=>{if(result===false)pvTransitionShowError(token,'بارگذاری محتوای این صفحه کامل نشد. برای جلوگیری از نمایش صفحه ناقص، دوباره تلاش کن یا امن بازگرد.');else pvTransitionFinish(token);},e=>{console.warn('PlayVault view content load:',e?.message||e);pvTransitionShowError(token,'بارگذاری این صفحه کامل نشد. برای جلوگیری از نمایش صفحه ناقص، دوباره تلاش کن یا امن بازگرد.');});}else if(holdForContent){window.__pvTransitionHold=true;}else{window.__pvTransitionHold=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===window.__pvTransitionToken)window.__pvTransitionTimer=setTimeout(()=>pvTransitionFinish(token),220);}));}}
 
 // v9 theme toggle: persists preference in this browser.
 function applyTheme(){document.body.classList.remove('light');document.documentElement.classList.remove('light');localStorage.setItem('pv_theme','dark');}
@@ -6082,15 +6083,19 @@ async function privateConsole(hostId,owner){
   const host=$(hostId);if(!host||!pvSupabase)return;
   let panel=$('pvEmergencyPrivatePanel');
   if(!panel){panel=document.createElement('section');panel.id='pvEmergencyPrivatePanel';panel.className='pv-emergency-private-panel'}
+  const rebuild=panel.parentElement!==host||panel.dataset.pvConsoleOwner!==String(!!owner);
   if(panel.parentElement!==host)host.appendChild(panel);
-  panel.innerHTML='<h3>🚨 محافظ اضطراری PlayVault · پنل خصوصی امنیت</h3>'+
-    '<p>این گزارش فقط برای مالک و مدیران تأییدشده قابل مشاهده است؛ پیش از تأیید مالک هیچ پیام عمومی یا تلگرامی ارسال نمی‌شود.</p>'+
-    '<div id="pvEmergencyPrivateStatus">در حال دریافت وضعیت…</div>'+
-    (owner?'<div class="pv-emergency-private-actions" style="margin:12px 0;padding:12px;border:1px solid #f59e0b;border-radius:12px;background:#241b08"><b>کنترل دستی مالک</b><button type="button" id="pvEmergencyManualOn">فعال‌سازی دستی حالت امن</button><button type="button" id="pvEmergencyManualOff">بازگردانی دستی به حالت عادی</button><small style="display:block;color:#fde68a;margin-top:6px">این کنترل فقط برای مالک نمایش داده می‌شود. مالک حتی در حالت امن دسترسی کامل خود را حفظ می‌کند.</small></div>':'')+
-    '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button></div>'+
-    '<h4>رخدادهای اضطراری</h4><div id="pvEmergencyPrivateIncidents"></div>'+
-    '<h4>پایش یکپارچه سامانه‌های دفاعی</h4><div id="pvEmergencyPrivateSignals"></div>';
-  $('pvEmergencyPrivateRefresh').onclick=()=>privateConsole(hostId,owner);
+  if(rebuild){
+    panel.innerHTML='<h3>🚨 محافظ اضطراری PlayVault · پنل خصوصی امنیت</h3>'+
+      '<p>این گزارش فقط برای مالک و مدیران تأییدشده قابل مشاهده است؛ پیش از تأیید مالک هیچ پیام عمومی یا تلگرامی ارسال نمی‌شود.</p>'+
+      '<div id="pvEmergencyPrivateStatus">در حال دریافت وضعیت…</div>'+
+      (owner?'<div class="pv-emergency-private-actions" style="margin:12px 0;padding:12px;border:1px solid #f59e0b;border-radius:12px;background:#241b08"><b>کنترل دستی مالک</b><button type="button" id="pvEmergencyManualOn">فعال‌سازی دستی حالت امن</button><button type="button" id="pvEmergencyManualOff">بازگردانی دستی به حالت عادی</button><small style="display:block;color:#fde68a;margin-top:6px">این کنترل فقط برای مالک نمایش داده می‌شود. مالک حتی در حالت امن دسترسی کامل خود را حفظ می‌کند.</small></div>':'')+
+      '<div class="pv-emergency-private-actions"><button type="button" id="pvEmergencyPrivateRefresh">تازه‌سازی رخدادها</button></div>'+
+      '<h4>رخدادهای اضطراری</h4><div id="pvEmergencyPrivateIncidents"></div>'+
+      '<h4>پایش یکپارچه سامانه‌های دفاعی</h4><div id="pvEmergencyPrivateSignals"></div>';
+    panel.dataset.pvConsoleOwner=String(!!owner);
+  }
+  const refreshButton=$('pvEmergencyPrivateRefresh');if(refreshButton)refreshButton.onclick=()=>privateConsole(hostId,owner);
   const requireOwnerMfa=async()=>await pvEnsureSensitiveStepup();
   if(owner){
     const manualOn=$('pvEmergencyManualOn'),manualOff=$('pvEmergencyManualOff');
@@ -6204,11 +6209,15 @@ async function check(){
     }
     if(isOwner()){
       $('pvEmergencyOverlay').hidden=true;stopSiren();
-      await privateConsole('pvOwnerControls',true);return;
+      const adminView=$('pv23Admin'),ownerBox=$('pvOwnerControls');
+      if(adminView?.classList.contains('active')&&ownerBox&&!ownerBox.hidden)await privateConsole('pvOwnerControls',true);
+      return;
     }
     if(isAdmin()){
       $('pvEmergencyOverlay').hidden=true;stopSiren();
-      await privateConsole('pv34AdminTools',false);return;
+      const adminView=$('pv23Admin'),adminTools=$('pv34AdminTools');
+      if(adminView?.classList.contains('active')&&adminTools&&!adminTools.hidden)await privateConsole('pv34AdminTools',false);
+      return;
     }
     $('pvEmergencyPrivatePanel')?.remove();
     if(!session?.user){$('pvEmergencyPrivatePanel')?.remove();return;}
@@ -6607,25 +6616,6 @@ function previewDocument(source){
  const base='https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/'+bucket+'/'+path;
  const el=id=>document.getElementById(id);
  const panel=el('pvOwnerBrandIcon');
- async function ownerVisibility(){
-  if(!panel)return;
-  panel.hidden=true;panel.style.display='none';
-  try{
-   if(!pvSupabase)pvInit();
-   if(!pvSupabase)return;
-   const {data:sessionData}=await pvSupabase.auth.getSession();
-   if(!sessionData?.session)return;
-   const {data:ownerData,error:ownerError}=await pvSupabase.rpc('pv_emergency_is_owner_self');
-   if(ownerError||ownerData!==true)return;
-   panel.hidden=false;panel.style.display='block';
-  }catch(_){panel.hidden=true;panel.style.display='none';}
- }
- if(typeof pvAuthOnChange==='function')pvAuthOnChange(()=>ownerVisibility());
- window.addEventListener('pageshow',ownerVisibility);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)ownerVisibility();});
- window.addEventListener('pv:owner-role-ready',ownerVisibility);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ownerVisibility,{once:true});else ownerVisibility();
-
  let selected=null;
  const status=t=>{const n=el('pvOwnerBrandStatus');if(n)n.textContent=t;};
  function apply(url){
