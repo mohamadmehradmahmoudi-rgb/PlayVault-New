@@ -3608,7 +3608,7 @@ async function pvSignIn(){
   if(!pvBotHumanCheck()){pvKeepLoginOpen('درخواست خیلی سریع شناسایی شد؛ چند لحظه صبر کن و دوباره تلاش کن.');return;}
   if(!pvSupabase){pvKeepLoginOpen('اتصال امن آماده نیست؛ اینترنت و بارگذاری کتابخانه را بررسی کن.');return;}
   const email=document.getElementById('pvEmail').value.trim().toLowerCase(),pw=document.getElementById('pvPassword').value;
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email)||!pw){pvKeepLoginOpen('ایمیل و رمز عبور را کامل وارد کن.');return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)||!pw){pvKeepLoginOpen('ایمیل و رمز عبور را کامل وارد کن.');return;}
   await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);
   const captchaToken=pvTurnstileTokenForAuth();
   const {data,error}=await pvSupabase.auth.signInWithPassword({email,password:pw,...(captchaToken?{options:{captchaToken}}:{})});
