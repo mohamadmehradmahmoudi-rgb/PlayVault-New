@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "PlayVault",
+    "slug": "playvault-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "playvault",
+    "icon": "../../icon.svg",
+    "splash": {
+      "backgroundColor": "#050505",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.playvault.mobile"
+    },
+    "android": {
+      "package": "com.playvault.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#050505"
+      },
+      "permissions": [
+        "INTERNET"
+      ],
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "react-native-webview"
+    ],
+    "extra": {
+      "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
+    }
+  }
+}
