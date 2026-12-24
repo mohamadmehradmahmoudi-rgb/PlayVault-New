@@ -6526,7 +6526,7 @@ function previewDocument(source){let doc=String(source||"");const policy='<meta 
    const check=await fetch(url,{method:'GET',cache:'no-store'});
    if(!check.ok)throw new Error('فایل بارگذاری شد اما تأیید دریافت آن ناموفق بود.');
    apply(url);
-   status('آیکون جدید در سرور ذخیره و برای وب‌سایت اعمال شد. برای نسخه‌های نصب‌شدنی، فرایند ساخت مجدد لازم است.');
+   status('آیکون جدید در سرور ذخیره و برای وب‌سایت اعمال شد. همگام‌سازی خودکار نسخه‌های نصب‌شدنی معمولاً تا ۱۰ دقیقه آینده آغاز می‌شود؛ آماده‌شدن هر بسته به زمان ساخت و بررسی بستگی دارد.');
   }catch(e){status('بارگذاری انجام نشد: '+(e?.message||'خطای نامشخص'));}
   finally{if(button)button.disabled=false;}
  }
