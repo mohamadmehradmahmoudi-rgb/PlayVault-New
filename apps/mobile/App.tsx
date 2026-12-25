@@ -71,6 +71,28 @@ body.pv-native-app .pv24-plan-featured{border-color:#777!important;box-shadow:in
 body.pv-native-app :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
 @media(max-width:380px){body.pv-native-app .pv30-home-grid{grid-template-columns:1fr!important}body.pv-native-app #games,body.pv-native-app #pvServerGames,body.pv-native-app #favGames{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){body.pv-native-app *,body.pv-native-app *:before,body.pv-native-app *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* App-only visual polish: existing features and routes remain unchanged */
+body.pv-native-app .view-pane :is(.notification,.notif-item,.pv-notification,.pv20-notification){padding:13px!important;border:1px solid #303030!important;border-radius:15px!important;background:#101010!important;box-shadow:none!important}
+body.pv-native-app .view-pane :is(.profile-card,.account-card,.settings-card,.achievement-card,.community-card,.chat-card){min-width:0!important;border:1px solid #303030!important;border-radius:17px!important;background:#101010!important;box-shadow:none!important;overflow:hidden!important}
+body.pv-native-app .view-pane :is(.search-row,.filters,.filter-row,.toolbar,.profile-actions){display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}
+body.pv-native-app .view-pane :is(.search-row input,.filters input,.filter-row input){flex:1 1 140px!important;min-width:0!important}
+body.pv-native-app .view-pane :is(.badge,.tag,.chip,.status-pill){border:1px solid #444!important;background:#1a1a1a!important;color:#ddd!important;border-radius:999px!important}
+body.pv-native-app .view-pane :is(.table-wrap,.table-container,.overflow-x-auto){max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+body.pv-native-app .view-pane table{min-width:500px!important;border-collapse:separate!important;border-spacing:0!important}
+body.pv-native-app .view-pane th{background:#181818!important;color:#eee!important}
+body.pv-native-app .view-pane td,body.pv-native-app .view-pane th{border-color:#303030!important;padding:10px!important}
+body.pv-native-app .view-pane :is(.empty-state,.no-results,.empty){padding:22px 14px!important;border:1px dashed #383838!important;border-radius:15px!important;color:#aaa!important;text-align:center!important}
+body.pv-native-app .view-pane :is(button,.btn,.mini,.view-tab){transition:background-color .16s ease,border-color .16s ease,transform .16s ease!important}
+body.pv-native-app .view-pane :is(button,.btn,.mini):active{transform:scale(.985)!important}
+body.pv-native-app .view-pane :is(button.primary,.btn.primary,.btn-primary,.primary-button){background:#fff!important;color:#050505!important;border:1px solid #fff!important}
+body.pv-native-app .view-pane :is(button.secondary,.btn.secondary,.btn-secondary,.outline){background:#151515!important;color:#eee!important;border:1px solid #444!important}
+body.pv-native-app .view-pane :is(.modal,.modal-content,.dialog,.drawer){background:#101010!important;border:1px solid #444!important;border-radius:20px!important;color:#fff!important}
+body.pv-native-app .view-pane :is(input,textarea,select):focus{border-color:#aaa!important;box-shadow:0 0 0 2px #fff1!important;outline:none!important}
+body.pv-native-app .view-pane :is(.avatar,.profile-avatar){border:1px solid #444!important;object-fit:cover!important}
+@media(min-width:600px){body.pv-native-app .pv30-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.pv-native-app #games,body.pv-native-app #pvServerGames,body.pv-native-app #favGames{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:359px){body.pv-native-app main{padding-inline:9px!important}body.pv-native-app .pv30-bottom-nav{width:calc(100% - 16px)!important;padding:5px!important}}
+
 `;
 const APP_THEME_SCRIPT = "(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css="+JSON.stringify(APP_THEME_CSS)+";var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\'DOMContentLoaded\',add,{once:true});}catch(e){}})();true;";
 
