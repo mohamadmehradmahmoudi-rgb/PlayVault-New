@@ -42,6 +42,10 @@ jobs:
           magick /tmp/pv-icon-source.png -resize '780x780' -gravity center -background '#050505' -extent 1024x1024 -strip apps/mobile/assets/icon.png
           magick /tmp/pv-icon-source.png -resize '680x680' -gravity center -background '#050505' -extent 1024x1024 -strip apps/mobile/assets/adaptive-icon.png
           cp apps/mobile/assets/adaptive-icon.png apps/mobile/assets/maskable-icon.png
+          magick apps/mobile/assets/icon.png -resize 192x192 apps/mobile/assets/icon-192.png
+          magick apps/mobile/assets/icon.png -resize 512x512 apps/mobile/assets/icon-512.png
+          magick apps/mobile/assets/maskable-icon.png -resize 192x192 apps/mobile/assets/maskable-icon-192.png
+          magick apps/mobile/assets/maskable-icon.png -resize 512x512 apps/mobile/assets/maskable-icon-512.png
           magick apps/mobile/assets/icon.png -define icon:auto-resize=256,128,64,48,32,16 apps/windows/assets/icon.ico
           cp apps/mobile/assets/icon.png apps/windows/assets/icon.png
           if ! git status --porcelain -- apps/mobile/assets/icon.png apps/mobile/assets/adaptive-icon.png apps/windows/assets/icon.ico apps/windows/assets/icon.png | grep -q .; then
@@ -85,19 +89,20 @@ jobs:
           const iconUrl = './apps/mobile/assets/icon.png?v=' + hash;
           const maskableIconUrl = './apps/mobile/assets/maskable-icon.png?v=' + hash;
           manifest.icons = [
-            { src: iconUrl, sizes: '1024x1024', type: 'image/png', purpose: 'any' },
-            { src: maskableIconUrl, sizes: '1024x1024', type: 'image/png', purpose: 'maskable' }
+            { src: './apps/mobile/assets/icon-192.png?v=' + hash, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: './apps/mobile/assets/icon-512.png?v=' + hash, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: './apps/mobile/assets/maskable-icon-192.png?v=' + hash, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+            { src: './apps/mobile/assets/maskable-icon-512.png?v=' + hash, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
           ];
           fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
           const htmlPath = 'index.html';
           let html = fs.readFileSync(htmlPath, 'utf8');
+          html = html.replace(/<link rel="apple-touch-icon" href="[^"]*">/g, '<link rel="apple-touch-icon" href="./apps/mobile/assets/icon.png?v=' + hash + '">');
           html = html.replace(
             '<link rel="manifest" href="./manifest.webmanifest">',
             '<link rel="icon" type="image/png" href="./apps/mobile/assets/icon.png?v=' + hash + '">' +
-            '<link rel="apple-touch-icon" href="./apps/mobile/assets/icon.png?v=' + hash + '">' +
             '<link rel="manifest" href="./manifest.webmanifest">'
           );
-          html = html.replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="./apps/mobile/assets/icon.png?v=' + hash + '">');
           fs.writeFileSync(htmlPath, html);
           const swPath = 'sw.js';
           let sw = fs.readFileSync(swPath, 'utf8');
