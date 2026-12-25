@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: playvault-mobile-ci-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
@@ -100,10 +104,11 @@ jobs:
             generatedAt:new Date().toISOString(),
             installPolicy:"android-package-installer"
           };
-          fs.writeFileSync("android-update.json",JSON.stringify(data,null,2)+"\n");
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
           NODE
           git fetch origin main
           git checkout -B main origin/main
+          cp /tmp/pv-android-update.json android-update.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add android-update.json
