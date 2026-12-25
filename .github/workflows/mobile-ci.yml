@@ -45,16 +45,69 @@ jobs:
         run: npx expo export --platform android --output-dir dist-android
       - name: Generate Android native project
         run: npx expo prebuild --platform android --non-interactive
+      - name: Configure stable Android release signing
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/apps/mobile/android/app/playvault-upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          cat > /tmp/playvault-signing.init.gradle <<'GRADLE'
+          gradle.beforeProject { project ->
+            project.plugins.withId('com.android.application') {
+              project.android {
+                signingConfigs {
+                  release {
+                    storeFile project.file(System.getenv('ANDROID_KEYSTORE_FILE'))
+                    storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                    keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                    keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                  }
+                }
+                buildTypes {
+                  release {
+                    signingConfig signingConfigs.release
+                  }
+                }
+              }
+            }
+          }
+          GRADLE
       - name: Build standalone release APK
+        working-directory: apps/mobile
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/apps/mobile/android/app/playvault-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
-      - name: Verify packaged JavaScript bundle
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            ./gradlew assembleRelease
+          else
+            ./gradlew -I /tmp/playvault-signing.init.gradle assembleRelease
+          fi
+      - name: Verify APK signature and packaged JavaScript bundle
         run: |
+          set -euo pipefail
           APK=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
           test -n "$APK"
           unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          fi
           mkdir -p dist-release
           cp "$APK" dist-release/PlayVault-Android-Release.apk
       - name: Upload Android APK
@@ -104,7 +157,7 @@ jobs:
             generatedAt:new Date().toISOString(),
             installPolicy:"android-package-installer"
           };
-          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\\n");
           NODE
           git fetch origin main
           git checkout -B main origin/main
