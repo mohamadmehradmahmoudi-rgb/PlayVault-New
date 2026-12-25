@@ -46,8 +46,8 @@ body.pv-native-app .card-body{padding:11px!important}
 body.pv-native-app .section-head{gap:10px!important;align-items:flex-start!important;flex-wrap:wrap!important}
 body.pv-native-app .section-head h2{font-size:22px!important}
 body.pv-native-app .view-pane .panel{padding:14px!important}
-body.pv-native-app .view-pane :is(button,.btn,.mini,.view-tab){min-height:42px!important;border-radius:12px!important}
-body.pv-native-app .view-pane :is(input,textarea,select){min-height:44px!important;border-radius:12px!important;background:#0d0d0d!important;border-color:#3a3a3a!important;color:#fff!important}
+body.pv-native-app .view-pane :is(button,.btn,.mini,.view-tab){min-height:44px!important;border-radius:12px!important}
+body.pv-native-app .view-pane :is(input,textarea,select){min-height:44px!important;font-size:16px!important;scroll-margin-bottom:160px!important;border-radius:12px!important;background:#0d0d0d!important;border-color:#3a3a3a!important;color:#fff!important}
 body.pv-native-app .pv30-bottom-nav{display:grid!important;position:fixed!important;z-index:9995!important;left:50%!important;right:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:calc(100% - 24px)!important;max-width:520px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;padding:7px!important;border:1px solid #383838!important;border-radius:20px!important;background:rgba(8,8,8,.96)!important;box-shadow:0 8px 28px #0009!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
 body.pv-native-app .pv30-bottom-nav .pv61-dock-item{min-width:0!important;min-height:49px!important;padding:6px 2px!important;gap:3px!important;border-radius:13px!important;color:#aaa!important;font-size:9px!important}
 body.pv-native-app .pv30-bottom-nav .pv61-dock-item span{font-size:18px!important;filter:grayscale(1)}
