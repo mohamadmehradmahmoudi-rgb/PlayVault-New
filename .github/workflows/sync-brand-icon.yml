@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/sync-brand-icon.yml"
+      - "manifest.webmanifest"
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
