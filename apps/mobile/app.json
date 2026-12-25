@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -30,7 +30,7 @@
         "ACCESS_FINE_LOCATION"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 8
+      "versionCode": 9
     },
     "extra": {
       "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
