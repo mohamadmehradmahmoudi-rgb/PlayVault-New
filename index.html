@@ -6752,4 +6752,63 @@ function previewDocument(source){
  fetch(base,{cache:'no-store'}).then(r=>{if(r.ok)apply(base+'?v='+Date.now());}).catch(()=>{});
 })();
 </script>
+
+<script id="pv-installed-app-status">
+(function(){
+ 'use strict';
+ var apk='https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk';
+ var scheme='playvault://open';
+ var cards=Array.prototype.slice.call(document.querySelectorAll('.pv-app-download-android'));
+ if(!cards.length)return;
+ var metadata=null,nativeInfo=null;
+ function paint(action,url){
+  cards.forEach(function(card){
+   var label=card.querySelector('.pv-app-download-action');
+   card.href=url||apk;
+   card.classList.toggle('pv-installed',action==='OPEN');
+   card.classList.toggle('pv-update',action==='UPDATE');
+   card.classList.toggle('pv-install',action==='INSTALL');
+   card.setAttribute('aria-disabled','false');
+   card.setAttribute('data-pv-app-action',action);
+   if(label)label.textContent=action;
+   card.setAttribute('aria-label',action==='OPEN'?'Open PlayVault app':action==='UPDATE'?'Update PlayVault app':'Install PlayVault app');
+  });
+ }
+ function apply(){
+  if(!metadata)return;
+  if(nativeInfo){
+   var installed=Number(nativeInfo.versionCode||0),latest=Number(metadata.versionCode||0);
+   if(installed>0&&latest>installed)paint('UPDATE',apk);
+   else if(installed>0)paint('OPEN',scheme);
+   else paint('INSTALL',apk);
+   return;
+  }
+  // Browser-side detection is available only on browsers that support related-app discovery.
+  if(navigator.getInstalledRelatedApps){
+   navigator.getInstalledRelatedApps().then(function(apps){
+    var found=(apps||[]).some(function(app){return app.id==='com.playvault.mobile'||app.platform==='play'&&app.id==='com.playvault.mobile';});
+    paint(found?'OPEN':'INSTALL',found?scheme:apk);
+   }).catch(function(){paint('INSTALL',apk);});
+  }else paint('INSTALL',apk);
+ }
+ window.__pvSetNativeAppInfo=function(info){nativeInfo=info||null;apply();};
+ document.addEventListener('click',function(e){
+  var card=e.target&&e.target.closest?e.target.closest('.pv-app-download-android'):null;
+  if(!card)return;
+  var action=card.getAttribute('data-pv-app-action');
+  if(action==='OPEN'&&window.ReactNativeWebView){
+   e.preventDefault();
+   try{window.ReactNativeWebView.postMessage(JSON.stringify({type:'app-open'}));}catch(_){}
+  }
+ });
+ fetch('./android-update.json?check='+Date.now(),{cache:'no-store'})
+  .then(function(r){if(!r.ok)throw Error('metadata');return r.json();})
+  .then(function(data){
+   if(data.platform!=='android'||data.packageName!=='com.playvault.mobile'||data.apkUrl!==apk||!Number.isFinite(Number(data.versionCode)))throw Error('invalid metadata');
+   metadata=data;
+   [['pvAndroidTitle','Android · v'+data.version],['pvAndroidTitleEn','Android · v'+data.version],['pvAndroidVersion','APK · versionCode '+data.versionCode],['pvAndroidVersionEn','APK · versionCode '+data.versionCode]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el)el.textContent=pair[1];});
+   apply();
+  }).catch(function(){paint('INSTALL',apk);});
+})();
+</script>
 </body></html>
