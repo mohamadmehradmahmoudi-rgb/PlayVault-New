@@ -1,6 +1,6 @@
 {
   "name": "playvault-windows",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "PlayVault Windows desktop app",
   "main": "main.cjs",
