@@ -39,6 +39,23 @@ body.pv-native-desktop :is(button,.btn,.mini,.view-tab){border-radius:12px!impor
 body.pv-native-desktop :is(input,textarea,select){background:#0d0d0d!important;border-color:#3a3a3a!important;color:#fff!important}
 body.pv-native-desktop :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
 @media(prefers-reduced-motion:reduce){body.pv-native-desktop *,body.pv-native-desktop *:before,body.pv-native-desktop *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* App-only desktop visual polish */
+body.pv-native-desktop .view-pane{min-width:0!important;overflow-wrap:anywhere}
+body.pv-native-desktop .view-pane :is(.section-head,.toolbar,.filters,.filter-row,.profile-actions){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important}
+body.pv-native-desktop .view-pane :is(.notification,.notif-item,.pv-notification,.pv20-notification){padding:15px!important;border:1px solid #303030!important;border-radius:16px!important;background:#101010!important;box-shadow:none!important}
+body.pv-native-desktop .view-pane :is(.profile-card,.account-card,.settings-card,.achievement-card,.community-card,.chat-card){border:1px solid #303030!important;border-radius:18px!important;background:#101010!important;box-shadow:none!important}
+body.pv-native-desktop .view-pane :is(.table-wrap,.table-container,.overflow-x-auto){max-width:100%!important;overflow-x:auto!important}
+body.pv-native-desktop .view-pane th{background:#181818!important;color:#eee!important}
+body.pv-native-desktop .view-pane td,body.pv-native-desktop .view-pane th{border-color:#303030!important}
+body.pv-native-desktop .view-pane :is(.empty-state,.no-results,.empty){padding:28px!important;border:1px dashed #383838!important;border-radius:16px!important;color:#aaa!important;text-align:center!important}
+body.pv-native-desktop .view-pane :is(button.primary,.btn.primary,.btn-primary,.primary-button){background:#fff!important;color:#050505!important;border:1px solid #fff!important}
+body.pv-native-desktop .view-pane :is(button.secondary,.btn.secondary,.btn-secondary,.outline){background:#151515!important;color:#eee!important;border:1px solid #444!important}
+body.pv-native-desktop .view-pane :is(.modal,.modal-content,.dialog,.drawer){background:#101010!important;border:1px solid #444!important;border-radius:20px!important;color:#fff!important}
+body.pv-native-desktop .view-pane :is(input,textarea,select):focus{border-color:#aaa!important;box-shadow:0 0 0 2px #fff1!important;outline:none!important}
+body.pv-native-desktop .pv30-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:1120px){body.pv-native-desktop .pv30-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 `;
 
 let win;
