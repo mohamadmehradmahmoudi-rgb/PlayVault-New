@@ -6683,7 +6683,7 @@ function previewDocument(source){
  let doc=String(source||"");
  const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
  if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);
- else doc="<!doctype html><html><head><meta charset=\\"utf-8\\">"+policy+"</head><body>"+doc+"</body></html>";
+ else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"</body></html>";
  return doc;
 }
 </script>
