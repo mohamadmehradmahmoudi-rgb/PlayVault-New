@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#080b14",
-  "theme_color": "#080b14",
+  "theme_color": "#050505",
   "icons": [
     {
       "src": "https://cjtfzplxfbyqhqtwwjlv.supabase.co/storage/v1/object/public/pv-brand-assets/app-icon/icon.png?v=5b91c512202d",
