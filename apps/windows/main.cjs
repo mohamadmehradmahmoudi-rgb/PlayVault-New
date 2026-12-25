@@ -3,7 +3,7 @@ const path=require("node:path");
 const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/";
 const ORIGIN="https://mohamadmehradmahmoudi-rgb.github.io";
 const APP_THEME_CSS = String.raw`
-body.pv-native-desktop{background:#050505!important;color:#fff!important}
+body.pv-native-desktop{--bg:#050505;--panel:#101010;--panel2:#0d0d0d;--line:#303030;--text:#fff;--muted:#aaa;--purple:#fff;--cyan:#fff;--pink:#fff;color-scheme:dark;background:#050505!important;color:#fff!important}
 body.pv-native-desktop #pv61FxToggle,body.pv-native-desktop .pv61-ambient,body.pv-native-desktop .pv61-scanline,body.pv-native-desktop #pv61-cursor-glow{display:none!important}
 body.pv-native-desktop .top{background:rgba(7,7,7,.98)!important;border-bottom:1px solid #303030!important;backdrop-filter:none!important}
 body.pv-native-desktop .pv-nav a{border-radius:12px!important;color:#ddd!important}
@@ -27,6 +27,14 @@ body.pv-native-desktop .pv30-home-foot>span,body.pv-native-desktop .pv30-home-fo
 body.pv-native-desktop .view-pane .panel,body.pv-native-desktop .view-pane .card,body.pv-native-desktop .pv24-plan{border-color:#303030!important;background:#101010!important;box-shadow:none!important}
 body.pv-native-desktop .view-pane .card:hover{border-color:#666!important;box-shadow:0 12px 28px #0008!important}
 body.pv-native-desktop .pv30-bottom-nav{display:none!important}
+body.pv-native-desktop .pv23-dm-layout{grid-template-columns:minmax(240px,.75fr) minmax(0,1.5fr)!important;gap:16px!important}
+body.pv-native-desktop .pv23-chat-messages,body.pv-native-desktop #pv22DmMessages{max-height:calc(100vh - 390px)!important;min-height:320px!important;overflow:auto!important;padding:14px!important;border:1px solid #303030!important;border-radius:16px!important;background:#080808!important}
+body.pv-native-desktop .pv23-message{max-width:78%!important;padding:12px!important;border:1px solid #333!important;border-radius:15px!important;background:#141414!important;color:#fff!important}
+body.pv-native-desktop .pv23-message.mine{margin-inline-start:auto!important;background:#202020!important;border-color:#555!important}
+body.pv-native-desktop .pv23-message.theirs{margin-inline-end:auto!important;background:#101010!important}
+body.pv-native-desktop .pv23-chat-head{border-color:#333!important}
+body.pv-native-desktop #pv20NotifList{display:grid!important;gap:10px!important}
+body.pv-native-desktop .pv242-account-hero,body.pv-native-desktop .pv-plus-hero,body.pv-native-desktop .pv24-hero{background:#111!important;border:1px solid #333!important;box-shadow:none!important}
 body.pv-native-desktop :is(button,.btn,.mini,.view-tab){border-radius:12px!important}
 body.pv-native-desktop :is(input,textarea,select){background:#0d0d0d!important;border-color:#3a3a3a!important;color:#fff!important}
 body.pv-native-desktop :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
