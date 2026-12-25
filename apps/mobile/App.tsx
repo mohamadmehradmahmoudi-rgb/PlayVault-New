@@ -9,7 +9,7 @@ const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/";
 const APK_URL="https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk";
 const ORIGIN="https://mohamadmehradmahmoudi-rgb.github.io";
 const APP_THEME_CSS = String.raw`
-body.pv-native-app{background:#050505!important;color:#fff!important;overscroll-behavior-y:contain}
+body.pv-native-app{--bg:#050505;--panel:#101010;--panel2:#0d0d0d;--line:#303030;--text:#fff;--muted:#aaa;--purple:#fff;--cyan:#fff;--pink:#fff;color-scheme:dark;background:#050505!important;color:#fff!important;overscroll-behavior-y:contain}
 body.pv-native-app #pv61FxToggle,body.pv-native-app .pv61-ambient,body.pv-native-app .pv61-scanline,body.pv-native-app #pv61-cursor-glow{display:none!important}
 body.pv-native-app .top{position:sticky!important;top:0!important;z-index:40!important;min-height:48px!important;padding:7px 12px!important;background:#080808!important;border-bottom:1px solid #292929!important;backdrop-filter:none!important}
 body.pv-native-app .top .brand,body.pv-native-app .top .pv-nav,body.pv-native-app .top #pvSidebarToggle{display:none!important}
@@ -56,6 +56,18 @@ body.pv-native-app .pv30-bottom-nav .pv61-dock-item.is-active span{filter:graysc
 body.pv-native-app .pv-dock-desktop-only{display:none!important}
 body.pv-native-app .modal-box,body.pv-native-app .detailbox{width:min(100% - 20px,520px)!important;max-width:520px!important;border:1px solid #444!important;border-radius:20px!important;background:#101010!important}
 body.pv-native-app .pv-chat-progress{background:#111!important;border-color:#383838!important}
+body.pv-native-app .pv23-dm-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+body.pv-native-app .pv23-dm-layout>.panel{min-width:0!important;padding:13px!important}
+body.pv-native-app .pv23-chat-head{display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding-bottom:10px!important;border-bottom:1px solid #303030!important}
+body.pv-native-app .pv23-chat-messages,body.pv-native-app #pv22DmMessages{max-height:calc(100dvh - 360px)!important;min-height:220px!important;overflow:auto!important;padding:10px!important;border:1px solid #303030!important;border-radius:16px!important;background:#080808!important;overscroll-behavior:contain}
+body.pv-native-app .pv23-message{max-width:88%!important;padding:11px!important;margin:8px 0!important;border:1px solid #333!important;border-radius:15px!important;background:#141414!important;color:#fff!important;overflow-wrap:anywhere!important}
+body.pv-native-app .pv23-message.mine{margin-inline-start:auto!important;background:#202020!important;border-color:#555!important}
+body.pv-native-app .pv23-message.theirs{margin-inline-end:auto!important;background:#101010!important}
+body.pv-native-app #pv22DmText{min-height:86px!important}
+body.pv-native-app #pv20NotifList{display:grid!important;gap:9px!important}
+body.pv-native-app #profileContent,body.pv-native-app #pv20NotifList{border-radius:16px!important}
+body.pv-native-app .pv242-account-hero,body.pv-native-app .pv-plus-hero,body.pv-native-app .pv24-hero{background:#111!important;border:1px solid #333!important;box-shadow:none!important}
+body.pv-native-app .pv24-plan-featured{border-color:#777!important;box-shadow:inset 0 0 0 1px #555!important}
 body.pv-native-app :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
 @media(max-width:380px){body.pv-native-app .pv30-home-grid{grid-template-columns:1fr!important}body.pv-native-app #games,body.pv-native-app #pvServerGames,body.pv-native-app #favGames{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){body.pv-native-app *,body.pv-native-app *:before,body.pv-native-app *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
