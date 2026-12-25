@@ -92,6 +92,8 @@ jobs:
             packageName:"com.playvault.mobile",
             version,
             versionCode:Number(versionCode),
+            minimumSupportedVersionCode:6,
+            minimumSupportedVersion:"1.0.5",
             available:true,
             apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
             sha256,
