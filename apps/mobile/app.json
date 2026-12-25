@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "5"
+      "buildNumber": "6"
     },
     "android": {
       "package": "com.playvault.mobile",
@@ -25,7 +25,7 @@
         "INTERNET"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 5
+      "versionCode": 6
     },
     "extra": {
       "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
