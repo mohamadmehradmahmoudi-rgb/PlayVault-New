@@ -24,7 +24,7 @@ jobs:
       - name: Build Windows installer
         run: npm run dist
       - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PlayVault-Windows-x64
           path: apps/windows/dist/*.exe

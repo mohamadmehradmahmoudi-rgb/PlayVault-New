@@ -58,7 +58,7 @@ jobs:
           mkdir -p dist-release
           cp "$APK" dist-release/PlayVault-Android-Release.apk
       - name: Upload Android APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PlayVault-Android-APK-Release
           path: apps/mobile/dist-release/PlayVault-Android-Release.apk
