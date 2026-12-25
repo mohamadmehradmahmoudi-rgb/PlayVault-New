@@ -2,11 +2,42 @@ const {app,BrowserWindow,shell,Menu,dialog}=require("electron");
 const path=require("node:path");
 const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/";
 const ORIGIN="https://mohamadmehradmahmoudi-rgb.github.io";
+const APP_THEME_CSS = String.raw`
+body.pv-native-desktop{background:#050505!important;color:#fff!important}
+body.pv-native-desktop #pv61FxToggle,body.pv-native-desktop .pv61-ambient,body.pv-native-desktop .pv61-scanline,body.pv-native-desktop #pv61-cursor-glow{display:none!important}
+body.pv-native-desktop .top{background:rgba(7,7,7,.98)!important;border-bottom:1px solid #303030!important;backdrop-filter:none!important}
+body.pv-native-desktop .pv-nav a{border-radius:12px!important;color:#ddd!important}
+body.pv-native-desktop .pv-nav a[aria-current=page],body.pv-native-desktop .pv-nav a:hover{background:#1b1b1b!important;border-color:#444!important;color:#fff!important;box-shadow:none!important}
+body.pv-native-desktop main{width:min(1480px,100%)!important;margin:0 auto!important;padding:20px 28px 48px!important}
+body.pv-native-desktop .pv30-home{width:100%!important;padding:12px 0 34px!important}
+body.pv-native-desktop .pv30-home-hero{border:1px solid #333!important;border-radius:26px!important;background:linear-gradient(120deg,#121212,#080808)!important;box-shadow:none!important}
+body.pv-native-desktop .pv30-home-hero:after{display:none!important}
+body.pv-native-desktop .pv30-home-copy h1 span{background:none!important;color:#fff!important}
+body.pv-native-desktop .pv30-kicker,body.pv-native-desktop .pv30-live-pill{color:#ccc!important}
+body.pv-native-desktop .pv30-home-copy p,body.pv-native-desktop .pv30-home-heading p{color:#aaa!important}
+body.pv-native-desktop .pv30-home-emblem{background:#171717!important;box-shadow:0 0 42px #fff1,inset 0 1px #fff2!important;filter:grayscale(1)}
+body.pv-native-desktop .pv30-orbit-ring{border-color:#ffffff30!important}
+body.pv-native-desktop .pv30-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+body.pv-native-desktop .pv30-home-card{border:1px solid #303030!important;border-radius:18px!important;background:#101010!important;box-shadow:none!important}
+body.pv-native-desktop .pv30-home-card:hover{border-color:#666!important;transform:translateY(-2px)!important;box-shadow:0 10px 24px #0008!important}
+body.pv-native-desktop .pv30-card-icon{background:#1b1b1b!important;border-color:#444!important;filter:grayscale(1)}
+body.pv-native-desktop .pv30-card-arrow{color:#ccc!important}
+body.pv-native-desktop .pv30-home-foot{background:#101010!important;border-color:#333!important}
+body.pv-native-desktop .pv30-home-foot>span,body.pv-native-desktop .pv30-home-foot small{color:#bbb!important}
+body.pv-native-desktop .view-pane .panel,body.pv-native-desktop .view-pane .card,body.pv-native-desktop .pv24-plan{border-color:#303030!important;background:#101010!important;box-shadow:none!important}
+body.pv-native-desktop .view-pane .card:hover{border-color:#666!important;box-shadow:0 12px 28px #0008!important}
+body.pv-native-desktop .pv30-bottom-nav{display:none!important}
+body.pv-native-desktop :is(button,.btn,.mini,.view-tab){border-radius:12px!important}
+body.pv-native-desktop :is(input,textarea,select){background:#0d0d0d!important;border-color:#3a3a3a!important;color:#fff!important}
+body.pv-native-desktop :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop *,body.pv-native-desktop *:before,body.pv-native-desktop *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+`;
+
 let win;
 function allowed(raw){try{const u=new URL(raw);return u.origin===ORIGIN&&u.pathname.startsWith("/PlayVault-New")}catch{return false}}
 function create(){win=new BrowserWindow({width:1440,height:920,minWidth:980,minHeight:680,backgroundColor:"#050505",title:"PlayVault",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,allowRunningInsecureContent:false}});win.webContents.session.setPermissionRequestHandler((contents,permission,callback,details)=>{const requestingUrl=details?.requestingUrl||contents.getURL();if(permission!=="geolocation"||!allowed(requestingUrl)){callback(false);return;}dialog.showMessageBox(win,{type:"question",buttons:["Allow once","Deny"],defaultId:1,cancelId:1,title:"PlayVault location permission",message:"Allow PlayVault to access your location?",detail:"Only for this request. Your location is displayed locally and is not uploaded automatically."}).then(({response})=>callback(response===0)).catch(()=>callback(false));});
 win.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith("https://")||url.startsWith("mailto:"))shell.openExternal(url);return{action:"deny"}});
 win.webContents.on("will-navigate",(e,url)=>{if(allowed(url)||url==="about:blank")return;e.preventDefault();if(url.startsWith("https://")||url.startsWith("mailto:"))shell.openExternal(url)});
-win.loadURL(SITE);win.on("closed",()=>win=null)}
+win.webContents.on("did-finish-load",()=>{const script="(()=>{try{document.body.classList.add(\u0027pv-native-desktop\u0027);if(!document.getElementById(\u0027pv-native-desktop-theme\u0027)){const s=document.createElement(\u0027style\u0027);s.id=\u0027pv-native-desktop-theme\u0027;s.textContent="+JSON.stringify(APP_THEME_CSS)+";(document.head||document.documentElement).appendChild(s)}}catch(e){}})();";void win.webContents.executeJavaScript(script).catch(()=>{});});win.loadURL(SITE);win.on("closed",()=>win=null)}
 app.whenReady().then(()=>{Menu.setApplicationMenu(Menu.buildFromTemplate([{label:"PlayVault",submenu:[{label:"خانه",click:()=>win?.loadURL(SITE)},{label:"مرکز همگام‌سازی",click:()=>win?.webContents.executeJavaScript("document.getElementById('pvSync')?.scrollIntoView({behavior:'smooth'});")},{type:"separator"},{role:"reload"},{role:"toggleDevTools"},{role:"quit"}]},{label:"ناوبری",submenu:[{role:"back"},{role:"forward"},{role:"reload"}]}]));create();app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)create()})});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
