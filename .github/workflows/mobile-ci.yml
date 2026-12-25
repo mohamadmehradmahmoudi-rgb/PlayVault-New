@@ -157,7 +157,7 @@ jobs:
             generatedAt:new Date().toISOString(),
             installPolicy:"android-package-installer"
           };
-          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\\n");
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
           NODE
           git fetch origin main
           git checkout -B main origin/main
