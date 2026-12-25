@@ -69,6 +69,30 @@ body.pv-native-app #profileContent,body.pv-native-app #pv20NotifList{border-radi
 body.pv-native-app .pv242-account-hero,body.pv-native-app .pv-plus-hero,body.pv-native-app .pv24-hero{background:#111!important;border:1px solid #333!important;box-shadow:none!important}
 body.pv-native-app .pv24-plan-featured{border-color:#777!important;box-shadow:inset 0 0 0 1px #555!important}
 body.pv-native-app :focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+/* Mobile-only immersive presentation and truthful data visualization */
+body.pv-native-app .pv30-home-hero{perspective:900px;transform-style:preserve-3d;overflow:hidden!important}
+body.pv-native-app .pv30-home-hero:before{content:"";position:absolute!important;inset:-35% -20%!important;z-index:-1!important;pointer-events:none!important;display:block!important;background:radial-gradient(ellipse at 18% 28%,rgba(255,255,255,.13),transparent 38%),radial-gradient(ellipse at 82% 72%,rgba(255,255,255,.07),transparent 42%)!important;animation:pvAppAmbient 12s ease-in-out infinite alternate!important}
+body.pv-native-app .pv30-home-copy,body.pv-native-app .pv30-home-orbit{transform:translateZ(12px);will-change:transform}
+body.pv-native-app .pv30-orbit-ring{animation:pvAppOrbit 18s linear infinite!important;transform-origin:center}
+body.pv-native-app .pv30-home-card{position:relative!important;transform:translateZ(0);transition:transform .22s ease,border-color .22s ease,background-color .22s ease!important;overflow:hidden!important}
+body.pv-native-app .pv30-home-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.055) 48%,transparent 68%);transform:translateX(-130%);transition:transform .65s ease}
+body.pv-native-app .pv30-home-card:active{transform:scale(.975) translateY(1px)!important;background:#181818!important}
+body.pv-native-app .pv30-home-card:active:after{transform:translateX(130%)}
+body.pv-native-app .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 24px!important;padding:0!important;border:0!important;background:transparent!important}
+body.pv-native-app .stats>div{min-width:0!important;padding:13px 7px!important;border:1px solid #333!important;border-radius:15px!important;background:linear-gradient(145deg,#151515,#090909)!important;text-align:center!important}
+body.pv-native-app .stats strong{font-size:clamp(16px,5vw,22px)!important;font-variant-numeric:tabular-nums!important;letter-spacing:-.4px!important}
+body.pv-native-app .stats span{display:block!important;margin-top:5px!important;font-size:10px!important;line-height:1.5!important;color:#aaa!important}
+body.pv-native-app .pv242-account-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%!important}
+body.pv-native-app .pv242-account-stats>div{min-width:0!important;padding:14px 11px!important;border:1px solid #383838!important;border-radius:15px!important;background:linear-gradient(145deg,#171717,#0a0a0a)!important;text-align:center!important;transition:transform .2s ease,border-color .2s ease!important}
+body.pv-native-app .pv242-account-stats b{font-size:clamp(17px,5vw,23px)!important;font-variant-numeric:tabular-nums!important}
+body.pv-native-app .pv242-account-stats span{display:block!important;margin-top:5px!important;font-size:10px!important;line-height:1.5!important;color:#aaa!important}
+body.pv-native-app .view-pane :is(.progress,.progress-bar,[role=progressbar]){overflow:hidden!important;border-radius:999px!important;background:#292929!important}
+body.pv-native-app .view-pane :is(.progress-bar,[role=progressbar] [aria-valuenow]){border-radius:999px!important;transition:width .5s ease!important}
+@keyframes pvAppAmbient{from{transform:translate3d(-2%,0,0) scale(.96);opacity:.55}to{transform:translate3d(2%,1%,0) scale(1.05);opacity:1}}
+@keyframes pvAppOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(max-width:350px){body.pv-native-app .stats{grid-template-columns:1fr!important}body.pv-native-app .pv242-account-stats{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){body.pv-native-app .pv30-home-hero:before,body.pv-native-app .pv30-orbit-ring{animation:none!important}body.pv-native-app .pv30-home-card:after{display:none!important}}
+
 @media(max-width:380px){body.pv-native-app .pv30-home-grid{grid-template-columns:1fr!important}body.pv-native-app #games,body.pv-native-app #pvServerGames,body.pv-native-app #favGames{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){body.pv-native-app *,body.pv-native-app *:before,body.pv-native-app *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
