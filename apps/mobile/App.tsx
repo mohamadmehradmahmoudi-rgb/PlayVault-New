@@ -177,6 +177,20 @@ body.pv-native-app :is(#games .card-body p,#pvServerGames .card-body p,#favGames
 body.pv-native-app :is(#games .card-actions,#pvServerGames .card-actions,#favGames .card-actions){display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-top:auto!important}
 body.pv-native-app :is(#games .card-actions button,#pvServerGames .card-actions button,#favGames .card-actions button){min-height:40px!important;flex:1 1 auto!important}
 @media(hover:hover){body.pv-native-app :is(#games>.card,#pvServerGames>.card,#favGames>.card):hover{transform:translateY(-3px)!important;border-color:#777!important;box-shadow:0 15px 28px #000a,inset 0 1px #ffffff18!important}body.pv-native-app :is(#games>.card,#pvServerGames>.card,#favGames>.card):hover .cover img{transform:scale(1.035)!important}}
+
+
+/* VISUAL STAGE 04 — calm live header and orbit motion */
+body.pv-native-app .pv30-home-hero{isolation:isolate!important;overflow:hidden!important}
+body.pv-native-app .pv30-home-hero:before{content:""!important;position:absolute!important;z-index:-1!important;inset:-28%!important;pointer-events:none!important;background:radial-gradient(ellipse at 18% 24%,#ffffff15,transparent 36%),radial-gradient(ellipse at 82% 76%,#ffffff0c,transparent 42%)!important;animation:pvNativeHeaderGlow 14s ease-in-out infinite alternate!important}
+body.pv-native-app .pv30-home-orbit{position:relative!important;isolation:isolate!important}
+body.pv-native-app .pv30-orbit-ring{animation:pvNativeOrbit 34s linear infinite!important;transform-origin:center!important}
+body.pv-native-app .pv30-live-pill{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:7px 11px!important;border:1px solid #4a4a4a!important;border-radius:999px!important;background:#101010cc!important;color:#ddd!important}
+body.pv-native-app .pv30-live-pill i{background:#eee!important;box-shadow:0 0 10px #fff8!important;animation:pvNativeLivePulse 2.8s ease-in-out infinite!important}
+body.pv-native-app .pv30-home-foot{border:1px solid #383838!important;background:linear-gradient(110deg,#141414,#090909)!important}
+@keyframes pvNativeHeaderGlow{0%{transform:translate3d(-1.5%,0,0) scale(.98);opacity:.55}100%{transform:translate3d(1.5%,1%,0) scale(1.04);opacity:1}}
+@keyframes pvNativeOrbit{to{transform:rotate(360deg)}}
+@keyframes pvNativeLivePulse{0%,100%{opacity:.55;box-shadow:0 0 4px #fff4}50%{opacity:1;box-shadow:0 0 12px #fff9}}
+@media(prefers-reduced-motion:reduce){body.pv-native-app .pv30-home-hero:before,body.pv-native-app .pv30-orbit-ring,body.pv-native-app .pv30-live-pill i{animation:none!important}}
 `;
 const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css=${JSON.stringify(APP_THEME_CSS)};var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\'DOMContentLoaded\',add,{once:true});var activeField=null;var reveal=function(el){if(!el)return;activeField=el;try{el.style.scrollMarginBottom="150px";if(!el.getAttribute("aria-label")&&!el.labels?.length){var hint=el.getAttribute("placeholder")||el.getAttribute("name");if(hint)el.setAttribute("aria-label",hint)}}catch(e){}setTimeout(function(){try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)};document.addEventListener("focusin",function(e){var el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable=true]"))reveal(el)},true);document.addEventListener("focusout",function(e){if(e.target===activeField)activeField=null},true);if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){if(activeField)setTimeout(function(){reveal(activeField)},80)})}}catch(e){}})();true;`;
 
