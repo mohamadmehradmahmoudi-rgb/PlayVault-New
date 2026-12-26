@@ -104,6 +104,18 @@ body.pv-native-desktop .pv30-home-foot{border:1px solid #383838!important;backgr
 @keyframes pvDeskOrbit{to{transform:rotate(360deg)}}
 @keyframes pvDeskLivePulse{0%,100%{opacity:.55;box-shadow:0 0 4px #fff4}50%{opacity:1;box-shadow:0 0 12px #fff9}}
 @media(prefers-reduced-motion:reduce){body.pv-native-desktop .pv30-home-hero:before,body.pv-native-desktop .pv30-orbit-ring,body.pv-native-desktop .pv30-live-pill i{animation:none!important}}
+
+
+/* VISUAL STAGE 05 — pointer feedback, loading and success micro-interactions */
+body.pv-native-desktop .view-pane :is(button,.btn,.mini,.view-tab,.pv-nav a){transform:translateZ(0)!important;transition:transform .16s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease!important}
+body.pv-native-desktop .view-pane :is(button,.btn,.mini,.view-tab):active{transform:scale(.98)!important;filter:brightness(1.12)!important}
+body.pv-native-desktop .view-pane :is(button:disabled,.btn:disabled,[aria-disabled=true]){opacity:.52!important;cursor:wait!important;filter:grayscale(1)!important}
+body.pv-native-desktop .view-pane :is(.pv-chat-progress,.pvb-loading,.loading,[aria-busy=true]){border-color:#444!important;background:linear-gradient(110deg,#101010,#1a1a1a,#101010)!important;background-size:220% 100%!important;animation:pvDeskLoadingSweep 2.2s ease-in-out infinite!important}
+body.pv-native-desktop .view-pane :is(.toast,.pv-toast,.alert,[role=alert],[role=status]){border:1px solid #444!important;border-radius:13px!important;background:#151515!important;color:#eee!important;box-shadow:0 10px 28px #0009!important;animation:pvDeskToastIn .2s ease-out both!important}
+body.pv-native-desktop .view-pane :is(.success,.alert-success,[data-state=success]){border-color:#777!important;background:#171717!important;color:#fff!important}
+@keyframes pvDeskLoadingSweep{0%{background-position:100% 0}100%{background-position:-120% 0}}
+@keyframes pvDeskToastIn{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop .view-pane :is(button,.btn,.mini,.view-tab,.toast,.pv-toast,.alert,[role=alert],[role=status]){animation:none!important;transition:none!important}body.pv-native-desktop .view-pane :is(.pv-chat-progress,.pvb-loading,.loading,[aria-busy=true]){animation:none!important}}
 `;
 
 let win;
