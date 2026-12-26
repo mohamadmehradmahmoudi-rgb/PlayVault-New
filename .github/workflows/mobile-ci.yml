@@ -92,7 +92,670 @@ jobs:
           test -s "$KEYSTORE_PATH"
           keytool -list -keystore "$KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null
           echo "Approved keystore certificate fingerprint:"
-          keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | grep -E "SHA256:"
+          APPROVED_CERT_SHA256="$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | awk -F': ' '/SHA256:/ {print tolower($NF); exit}' | tr -d ':')"
+          if ! printf '%s' "$APPROVED_CERT_SHA256" | grep -Eq '^[0-9a-f]{64}          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("apps/mobile/android/app/build.gradle")
+          source = path.read_text()
+          if "signingConfigs" not in source or "buildTypes" not in source:
+              raise SystemExit("Generated Android app/build.gradle has no expected signing/buildTypes blocks")
+
+          def block(text, pattern):
+              match = re.search(pattern + r"\s*\{", text)
+              if not match:
+                  raise SystemExit("Could not locate Gradle block: " + pattern)
+              opening = text.find("{", match.start())
+              depth = 0
+              quote = None
+              escaped = False
+              for i in range(opening, len(text)):
+                  ch = text[i]
+                  if quote:
+                      if escaped:
+                          escaped = False
+                      elif ch == "\\":
+                          escaped = True
+                      elif ch == quote:
+                          quote = None
+                      continue
+                  if ch in ("'", '"'):
+                      quote = ch
+                  elif ch == "{":
+                      depth += 1
+                  elif ch == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return opening, i
+              raise SystemExit("Unclosed Gradle block: " + pattern)
+
+          s_open, s_close = block(source, r"signingConfigs")
+          b_open, b_close = block(source, r"buildTypes")
+          release_open, release_close = block(source[b_open:b_close+1], r"release")
+          release_open += b_open
+          release_close += b_open
+          release_body = source[release_open:release_close+1]
+          release_body, count = re.subn(
+              r"(?m)^([ \t]*)signingConfig\s+signingConfigs\.\w+",
+              r"\1signingConfig signingConfigs.release",
+              release_body,
+              count=1
+          )
+          if count != 1:
+              raise SystemExit("Could not safely replace release signingConfig in generated Gradle file")
+          source = source[:release_open] + release_body + source[release_close+1:]
+          s_open, s_close = block(source, r"signingConfigs")
+          signing = """
+              release {
+                  storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          """
+          if re.search(r"(?m)^\s*release\s*\{", source[s_open:s_close]):
+              raise SystemExit("A release signingConfig already exists; refusing ambiguous patch")
+          source = source[:s_close] + signing + source[s_close:]
+          path.write_text(source)
+          print("Patched generated app/build.gradle to use playVault release keystore.")
+          print("Release signingConfig is now declared before Android variant configuration.")
+          PY
+      - name: Build standalone release APK
+        working-directory: apps/mobile
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/apps/mobile/android/app/playvault-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Verify APK signature and packaged JavaScript bundle
+        run: |
+          set -euo pipefail
+          APK=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+            SIGNATURE_REPORT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
+            printf '%s\n' "$SIGNATURE_REPORT"
+            ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_REPORT" | awk -F': ' '/certificate SHA-256 digest/ {print tolower($NF); exit}' | tr -d ':')"
+            EXPECTED_CERT_SHA256="${PLAYVAULT_APPROVED_CERT_SHA256:-}"
+            if ! printf '%s' "$ACTUAL_CERT_SHA256" | grep -Eq '^[0-9a-f]{64}            if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+              echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
+              exit 1
+            fi
+            if ! printf '%s\n' "$SIGNATURE_REPORT" | grep -q 'certificate SHA-256 digest'; then
+              echo "::error::Could not verify the release signing certificate."
+              exit 1
+            fi
+          fi
+          mkdir -p dist-release
+          cp "$APK" dist-release/PlayVault-Android-Release.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayVault-Android-APK-Release
+          path: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish stable Android APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlayVault Android
+          body: Automatically updated Android APK for the PlayVault app.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+      - name: Publish verified Android update metadata
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
+          APK="apps/mobile/dist-release/PlayVault-Android-Release.apk"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          node - "$VERSION" "$VERSION_CODE" "$SHA256" <<'NODE'
+          const fs=require('node:fs');
+          const [version,versionCode,sha256]=process.argv.slice(2);
+          const data={
+            platform:"android",
+            packageName:"com.playvault.mobile",
+            version,
+            versionCode:Number(versionCode),
+            minimumSupportedVersionCode:6,
+            minimumSupportedVersion:"1.0.5",
+            available:true,
+            apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
+            sha256,
+            generatedAt:new Date().toISOString(),
+            installPolicy:"android-package-installer"
+          };
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
+          NODE
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/pv-android-update.json android-update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android v${VERSION} update metadata"
+            git push origin main
+          fi
+; then
+            echo "::error::Could not extract a valid SHA-256 fingerprint from the approved keystore."
+            exit 1
+          fi
+          echo "SHA256: $APPROVED_CERT_SHA256"
+          echo "PLAYVAULT_APPROVED_CERT_SHA256=$APPROVED_CERT_SHA256" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("apps/mobile/android/app/build.gradle")
+          source = path.read_text()
+          if "signingConfigs" not in source or "buildTypes" not in source:
+              raise SystemExit("Generated Android app/build.gradle has no expected signing/buildTypes blocks")
+
+          def block(text, pattern):
+              match = re.search(pattern + r"\s*\{", text)
+              if not match:
+                  raise SystemExit("Could not locate Gradle block: " + pattern)
+              opening = text.find("{", match.start())
+              depth = 0
+              quote = None
+              escaped = False
+              for i in range(opening, len(text)):
+                  ch = text[i]
+                  if quote:
+                      if escaped:
+                          escaped = False
+                      elif ch == "\\":
+                          escaped = True
+                      elif ch == quote:
+                          quote = None
+                      continue
+                  if ch in ("'", '"'):
+                      quote = ch
+                  elif ch == "{":
+                      depth += 1
+                  elif ch == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return opening, i
+              raise SystemExit("Unclosed Gradle block: " + pattern)
+
+          s_open, s_close = block(source, r"signingConfigs")
+          b_open, b_close = block(source, r"buildTypes")
+          release_open, release_close = block(source[b_open:b_close+1], r"release")
+          release_open += b_open
+          release_close += b_open
+          release_body = source[release_open:release_close+1]
+          release_body, count = re.subn(
+              r"(?m)^([ \t]*)signingConfig\s+signingConfigs\.\w+",
+              r"\1signingConfig signingConfigs.release",
+              release_body,
+              count=1
+          )
+          if count != 1:
+              raise SystemExit("Could not safely replace release signingConfig in generated Gradle file")
+          source = source[:release_open] + release_body + source[release_close+1:]
+          s_open, s_close = block(source, r"signingConfigs")
+          signing = """
+              release {
+                  storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          """
+          if re.search(r"(?m)^\s*release\s*\{", source[s_open:s_close]):
+              raise SystemExit("A release signingConfig already exists; refusing ambiguous patch")
+          source = source[:s_close] + signing + source[s_close:]
+          path.write_text(source)
+          print("Patched generated app/build.gradle to use playVault release keystore.")
+          print("Release signingConfig is now declared before Android variant configuration.")
+          PY
+      - name: Build standalone release APK
+        working-directory: apps/mobile
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/apps/mobile/android/app/playvault-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Verify APK signature and packaged JavaScript bundle
+        run: |
+          set -euo pipefail
+          APK=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+            SIGNATURE_REPORT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
+            printf '%s\n' "$SIGNATURE_REPORT"
+            ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_REPORT" | awk -F': ' '/certificate SHA-256 digest/ {print tolower($NF); exit}' | tr -d ':')"
+            EXPECTED_CERT_SHA256="3977a0d446a650a590e71767a403721c59c5c50b3ab51267a62c0d85626d69bb"
+            if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "::error::Release APK certificate fingerprint does not match the approved PlayVault upload key."
+              exit 1
+            fi
+            if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+              echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
+              exit 1
+            fi
+            if ! printf '%s\n' "$SIGNATURE_REPORT" | grep -q 'certificate SHA-256 digest'; then
+              echo "::error::Could not verify the release signing certificate."
+              exit 1
+            fi
+          fi
+          mkdir -p dist-release
+          cp "$APK" dist-release/PlayVault-Android-Release.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayVault-Android-APK-Release
+          path: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish stable Android APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlayVault Android
+          body: Automatically updated Android APK for the PlayVault app.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+      - name: Publish verified Android update metadata
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
+          APK="apps/mobile/dist-release/PlayVault-Android-Release.apk"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          node - "$VERSION" "$VERSION_CODE" "$SHA256" <<'NODE'
+          const fs=require('node:fs');
+          const [version,versionCode,sha256]=process.argv.slice(2);
+          const data={
+            platform:"android",
+            packageName:"com.playvault.mobile",
+            version,
+            versionCode:Number(versionCode),
+            minimumSupportedVersionCode:6,
+            minimumSupportedVersion:"1.0.5",
+            available:true,
+            apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
+            sha256,
+            generatedAt:new Date().toISOString(),
+            installPolicy:"android-package-installer"
+          };
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
+          NODE
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/pv-android-update.json android-update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android v${VERSION} update metadata"
+            git push origin main
+          fi
+; then
+              echo "::error::Could not extract a valid SHA-256 fingerprint from the signed APK."
+              exit 1
+            fi
+            if ! printf '%s' "$EXPECTED_CERT_SHA256" | grep -Eq '^[0-9a-f]{64}            if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+              echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
+              exit 1
+            fi
+            if ! printf '%s\n' "$SIGNATURE_REPORT" | grep -q 'certificate SHA-256 digest'; then
+              echo "::error::Could not verify the release signing certificate."
+              exit 1
+            fi
+          fi
+          mkdir -p dist-release
+          cp "$APK" dist-release/PlayVault-Android-Release.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayVault-Android-APK-Release
+          path: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish stable Android APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlayVault Android
+          body: Automatically updated Android APK for the PlayVault app.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+      - name: Publish verified Android update metadata
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
+          APK="apps/mobile/dist-release/PlayVault-Android-Release.apk"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          node - "$VERSION" "$VERSION_CODE" "$SHA256" <<'NODE'
+          const fs=require('node:fs');
+          const [version,versionCode,sha256]=process.argv.slice(2);
+          const data={
+            platform:"android",
+            packageName:"com.playvault.mobile",
+            version,
+            versionCode:Number(versionCode),
+            minimumSupportedVersionCode:6,
+            minimumSupportedVersion:"1.0.5",
+            available:true,
+            apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
+            sha256,
+            generatedAt:new Date().toISOString(),
+            installPolicy:"android-package-installer"
+          };
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
+          NODE
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/pv-android-update.json android-update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android v${VERSION} update metadata"
+            git push origin main
+          fi
+; then
+            echo "::error::Could not extract a valid SHA-256 fingerprint from the approved keystore."
+            exit 1
+          fi
+          echo "SHA256: $APPROVED_CERT_SHA256"
+          echo "PLAYVAULT_APPROVED_CERT_SHA256=$APPROVED_CERT_SHA256" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("apps/mobile/android/app/build.gradle")
+          source = path.read_text()
+          if "signingConfigs" not in source or "buildTypes" not in source:
+              raise SystemExit("Generated Android app/build.gradle has no expected signing/buildTypes blocks")
+
+          def block(text, pattern):
+              match = re.search(pattern + r"\s*\{", text)
+              if not match:
+                  raise SystemExit("Could not locate Gradle block: " + pattern)
+              opening = text.find("{", match.start())
+              depth = 0
+              quote = None
+              escaped = False
+              for i in range(opening, len(text)):
+                  ch = text[i]
+                  if quote:
+                      if escaped:
+                          escaped = False
+                      elif ch == "\\":
+                          escaped = True
+                      elif ch == quote:
+                          quote = None
+                      continue
+                  if ch in ("'", '"'):
+                      quote = ch
+                  elif ch == "{":
+                      depth += 1
+                  elif ch == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return opening, i
+              raise SystemExit("Unclosed Gradle block: " + pattern)
+
+          s_open, s_close = block(source, r"signingConfigs")
+          b_open, b_close = block(source, r"buildTypes")
+          release_open, release_close = block(source[b_open:b_close+1], r"release")
+          release_open += b_open
+          release_close += b_open
+          release_body = source[release_open:release_close+1]
+          release_body, count = re.subn(
+              r"(?m)^([ \t]*)signingConfig\s+signingConfigs\.\w+",
+              r"\1signingConfig signingConfigs.release",
+              release_body,
+              count=1
+          )
+          if count != 1:
+              raise SystemExit("Could not safely replace release signingConfig in generated Gradle file")
+          source = source[:release_open] + release_body + source[release_close+1:]
+          s_open, s_close = block(source, r"signingConfigs")
+          signing = """
+              release {
+                  storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          """
+          if re.search(r"(?m)^\s*release\s*\{", source[s_open:s_close]):
+              raise SystemExit("A release signingConfig already exists; refusing ambiguous patch")
+          source = source[:s_close] + signing + source[s_close:]
+          path.write_text(source)
+          print("Patched generated app/build.gradle to use playVault release keystore.")
+          print("Release signingConfig is now declared before Android variant configuration.")
+          PY
+      - name: Build standalone release APK
+        working-directory: apps/mobile
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/apps/mobile/android/app/playvault-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Verify APK signature and packaged JavaScript bundle
+        run: |
+          set -euo pipefail
+          APK=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+            SIGNATURE_REPORT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
+            printf '%s\n' "$SIGNATURE_REPORT"
+            ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_REPORT" | awk -F': ' '/certificate SHA-256 digest/ {print tolower($NF); exit}' | tr -d ':')"
+            EXPECTED_CERT_SHA256="3977a0d446a650a590e71767a403721c59c5c50b3ab51267a62c0d85626d69bb"
+            if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "::error::Release APK certificate fingerprint does not match the approved PlayVault upload key."
+              exit 1
+            fi
+            if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+              echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
+              exit 1
+            fi
+            if ! printf '%s\n' "$SIGNATURE_REPORT" | grep -q 'certificate SHA-256 digest'; then
+              echo "::error::Could not verify the release signing certificate."
+              exit 1
+            fi
+          fi
+          mkdir -p dist-release
+          cp "$APK" dist-release/PlayVault-Android-Release.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayVault-Android-APK-Release
+          path: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish stable Android APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlayVault Android
+          body: Automatically updated Android APK for the PlayVault app.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+      - name: Publish verified Android update metadata
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
+          APK="apps/mobile/dist-release/PlayVault-Android-Release.apk"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          node - "$VERSION" "$VERSION_CODE" "$SHA256" <<'NODE'
+          const fs=require('node:fs');
+          const [version,versionCode,sha256]=process.argv.slice(2);
+          const data={
+            platform:"android",
+            packageName:"com.playvault.mobile",
+            version,
+            versionCode:Number(versionCode),
+            minimumSupportedVersionCode:6,
+            minimumSupportedVersion:"1.0.5",
+            available:true,
+            apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
+            sha256,
+            generatedAt:new Date().toISOString(),
+            installPolicy:"android-package-installer"
+          };
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
+          NODE
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/pv-android-update.json android-update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android v${VERSION} update metadata"
+            git push origin main
+          fi
+; then
+              echo "::error::Approved keystore fingerprint is missing or invalid."
+              exit 1
+            fi
+            echo "Approved keystore SHA-256: $EXPECTED_CERT_SHA256"
+            echo "Release APK SHA-256:       $ACTUAL_CERT_SHA256"
+            if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "::error::Release APK certificate fingerprint does not match the fingerprint extracted from the approved keystore."
+              exit 1
+            fi
+            if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+              echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
+              exit 1
+            fi
+            if ! printf '%s\n' "$SIGNATURE_REPORT" | grep -q 'certificate SHA-256 digest'; then
+              echo "::error::Could not verify the release signing certificate."
+              exit 1
+            fi
+          fi
+          mkdir -p dist-release
+          cp "$APK" dist-release/PlayVault-Android-Release.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayVault-Android-APK-Release
+          path: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish stable Android APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PlayVault Android
+          body: Automatically updated Android APK for the PlayVault app.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+      - name: Publish verified Android update metadata
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
+          APK="apps/mobile/dist-release/PlayVault-Android-Release.apk"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          node - "$VERSION" "$VERSION_CODE" "$SHA256" <<'NODE'
+          const fs=require('node:fs');
+          const [version,versionCode,sha256]=process.argv.slice(2);
+          const data={
+            platform:"android",
+            packageName:"com.playvault.mobile",
+            version,
+            versionCode:Number(versionCode),
+            minimumSupportedVersionCode:6,
+            minimumSupportedVersion:"1.0.5",
+            available:true,
+            apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
+            sha256,
+            generatedAt:new Date().toISOString(),
+            installPolicy:"android-package-installer"
+          };
+          fs.writeFileSync("/tmp/pv-android-update.json",JSON.stringify(data,null,2)+"\n");
+          NODE
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/pv-android-update.json android-update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android v${VERSION} update metadata"
+            git push origin main
+          fi
+; then
+            echo "::error::Could not extract a valid SHA-256 fingerprint from the approved keystore."
+            exit 1
+          fi
+          echo "SHA256: $APPROVED_CERT_SHA256"
+          echo "PLAYVAULT_APPROVED_CERT_SHA256=$APPROVED_CERT_SHA256" >> "$GITHUB_ENV"
           python3 - <<'PY'
           from pathlib import Path
           import re
