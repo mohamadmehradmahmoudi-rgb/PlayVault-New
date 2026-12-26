@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: playvault-mobile-ci-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-android-apk:
@@ -90,34 +90,74 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
           keytool -list -keystore "$KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null
-          cat > /tmp/playvault-signing.init.gradle <<'GRADLE'
-          gradle.beforeProject { project ->
-            project.plugins.withId('com.android.application') {
-              def androidExt = project.extensions.findByName('android')
-              def releaseConfig = androidExt.signingConfigs.findByName('playVaultRelease')
-              if (releaseConfig == null) {
-                releaseConfig = androidExt.signingConfigs.create('playVaultRelease')
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("apps/mobile/android/app/build.gradle")
+          source = path.read_text()
+          if "signingConfigs" not in source or "buildTypes" not in source:
+              raise SystemExit("Generated Android app/build.gradle has no expected signing/buildTypes blocks")
+
+          def block(text, pattern):
+              match = re.search(pattern + r"\\s*\\{", text)
+              if not match:
+                  raise SystemExit("Could not locate Gradle block: " + pattern)
+              opening = text.find("{", match.start())
+              depth = 0
+              quote = None
+              escaped = False
+              for i in range(opening, len(text)):
+                  ch = text[i]
+                  if quote:
+                      if escaped:
+                          escaped = False
+                      elif ch == "\\\\":
+                          escaped = True
+                      elif ch == quote:
+                          quote = None
+                      continue
+                  if ch in ("'", '"'):
+                      quote = ch
+                  elif ch == "{":
+                      depth += 1
+                  elif ch == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return opening, i
+              raise SystemExit("Unclosed Gradle block: " + pattern)
+
+          s_open, s_close = block(source, r"signingConfigs")
+          b_open, b_close = block(source, r"buildTypes")
+          release_open, release_close = block(source[b_open:b_close+1], r"release")
+          release_open += b_open
+          release_close += b_open
+          release_body = source[release_open:release_close+1]
+          release_body, count = re.subn(
+              r"(?m)^([ \\t]*)signingConfig\\s+signingConfigs\\.\\w+",
+              r"\\1signingConfig signingConfigs.release",
+              release_body,
+              count=1
+          )
+          if count != 1:
+              raise SystemExit("Could not safely replace release signingConfig in generated Gradle file")
+          source = source[:release_open] + release_body + source[release_close+1:]
+          s_open, s_close = block(source, r"signingConfigs")
+          signing = """
+              release {
+                  storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
               }
-              def applyPlayVaultSigning = {
-                releaseConfig.storeFile = project.file(System.getenv('ANDROID_KEYSTORE_FILE'))
-                releaseConfig.storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                releaseConfig.keyAlias = System.getenv('ANDROID_KEY_ALIAS')
-                releaseConfig.keyPassword = System.getenv('ANDROID_KEY_PASSWORD')
-                androidExt.buildTypes.getByName('release').signingConfig = releaseConfig
-              }
-              // Set it immediately so the config exists before Android variants are created.
-              applyPlayVaultSigning()
-              // Expo/React Native project scripts can overwrite release signing later
-              // in the project build.gradle; re-apply after that script has completed.
-              project.afterEvaluate {
-                applyPlayVaultSigning()
-                if (androidExt.buildTypes.getByName('release').signingConfig.name != 'playVaultRelease') {
-                  throw new GradleException('PlayVault release signing config was not retained after project evaluation.')
-                }
-              }
-            }
-          }
-          GRADLE
+          """
+          if re.search(r"(?m)^\\s*release\\s*\\{", source[s_open:s_close]):
+              raise SystemExit("A release signingConfig already exists; refusing ambiguous patch")
+          source = source[:s_close] + signing + source[s_close:]
+          path.write_text(source)
+          print("Patched generated app/build.gradle to use playVault release keystore.")
+          print("Release signingConfig is now declared before Android variant configuration.")
+          PY
       - name: Build standalone release APK
         working-directory: apps/mobile
         env:
