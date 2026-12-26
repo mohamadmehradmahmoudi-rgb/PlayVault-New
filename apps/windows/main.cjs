@@ -70,6 +70,14 @@ body.pv-native-desktop :is(.pv30-home-heading h2,.section-head h2,.view-pane h2,
 body.pv-native-desktop :is(.pv30-home-emblem,.pv30-card-icon,.pv30-orbit-chip){filter:grayscale(1)!important}
 body.pv-native-desktop :is(.pv30-orbit-ring,.pv30-home-foot,.view-pane hr){border-color:#ffffff2b!important}
 body.pv-native-desktop :focus-visible{outline:2px solid #eee!important;outline-offset:3px!important}
+
+
+/* VISUAL STAGE 02 — desktop navigation surface */
+body.pv-native-desktop .top{background:rgba(9,9,9,.9)!important;border-bottom:1px solid #444!important;box-shadow:0 8px 24px #0005!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+body.pv-native-desktop .pv-nav a{min-height:42px!important;padding:10px 13px!important;border:1px solid transparent!important;border-radius:13px!important;transition:background .18s ease,border-color .18s ease,color .18s ease!important}
+body.pv-native-desktop .pv-nav a[aria-current=page]{background:linear-gradient(180deg,#f2f2f2,#d7d7d7)!important;color:#080808!important;border-color:#fff!important;box-shadow:0 3px 14px #fff2!important}
+body.pv-native-desktop .pv-nav a:hover:not([aria-current=page]){background:#1b1b1b!important;border-color:#4b4b4b!important;color:#fff!important}
+@media(prefers-reduced-transparency:reduce){body.pv-native-desktop .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#090909!important}}
 `;
 
 let win;
