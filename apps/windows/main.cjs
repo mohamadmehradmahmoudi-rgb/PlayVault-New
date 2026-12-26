@@ -128,6 +128,21 @@ body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats){display:
 body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats)>div{min-width:0!important;padding:16px 12px!important;border:1px solid #383838!important;border-radius:16px!important;background:linear-gradient(145deg,#1a1a1a,#0b0b0b)!important;text-align:center!important}
 body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) strong,body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) b{font-size:24px!important;font-variant-numeric:tabular-nums!important}
 body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) small,body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) span{display:block!important;margin-top:6px!important;color:#aaa!important;font-size:11px!important}
+
+
+/* VISUAL STAGE 08 — modern chat and sticky composer */
+body.pv-native-desktop .pv23-dm-layout>.panel:has(.pv-native-chat-composer){display:flex!important;flex-direction:column!important;min-height:calc(100vh - 230px)!important;gap:10px!important}
+body.pv-native-desktop #pv22DmMessages{flex:1 1 auto!important;min-height:320px!important;max-height:calc(100vh - 390px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:15px!important;background:radial-gradient(ellipse at 50% 0%,#171717,#080808 70%)!important}
+body.pv-native-desktop .pv23-message{max-width:min(76%,720px)!important;padding:13px 16px!important;border-radius:17px!important;border:1px solid #393939!important;background:linear-gradient(145deg,#191919,#101010)!important;box-shadow:0 4px 12px #0005!important;animation:pvDeskMessageIn .18s ease-out both!important}
+body.pv-native-desktop .pv23-message.mine{border-color:#666!important;background:linear-gradient(145deg,#252525,#171717)!important}
+body.pv-native-desktop .pv23-message.theirs{background:linear-gradient(145deg,#141414,#0b0b0b)!important}
+body.pv-native-desktop .pv-native-chat-composer{position:sticky!important;bottom:0!important;z-index:25!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;padding:14px 0!important;border-top:1px solid #383838!important;background:linear-gradient(180deg,#0b0b0bde,#080808 18%)!important;backdrop-filter:blur(10px)!important}
+body.pv-native-desktop .pv-native-chat-composer #pv22DmText{grid-column:1/-1!important;width:100%!important;min-height:72px!important;max-height:160px!important;border-radius:15px!important;background:#111!important;border-color:#444!important}
+body.pv-native-desktop .pv-native-chat-composer label{display:flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;margin:0!important;border:1px dashed #555!important;border-radius:12px!important;background:#111!important;color:#ddd!important}
+body.pv-native-desktop .pv-native-chat-composer #pv22DmFileInfo{font-size:11px!important;color:#aaa!important}
+body.pv-native-desktop .pv-native-chat-composer #pv22DmSendButton{min-width:130px!important;min-height:46px!important;border-radius:13px!important;background:#fff!important;color:#050505!important;font-weight:900!important}
+@keyframes pvDeskMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop .pv23-message{animation:none!important}}
 `;
 
 let win;
