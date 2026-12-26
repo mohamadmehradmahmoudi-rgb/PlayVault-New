@@ -1,4 +1,5 @@
 name: PlayVault Mobile CI
+# Re-run signing verification after correcting the approved certificate fingerprint.
 
 on:
   push:
