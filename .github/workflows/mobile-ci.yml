@@ -62,23 +62,22 @@ jobs:
           KEYSTORE_PATH="$GITHUB_WORKSPACE/apps/mobile/android/app/playvault-upload.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
+          # Validate that the configured upload keystore and alias are usable before building.
+          keytool -list -keystore "$KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null
           cat > /tmp/playvault-signing.init.gradle <<'GRADLE'
-          gradle.beforeProject { project ->
-            project.plugins.withId('com.android.application') {
-              project.android {
-                signingConfigs {
-                  release {
-                    storeFile project.file(System.getenv('ANDROID_KEYSTORE_FILE'))
-                    storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                    keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                    keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-                  }
+          gradle.projectsEvaluated {
+            allprojects { project ->
+              if (project.plugins.hasPlugin('com.android.application')) {
+                def androidExt = project.extensions.findByName('android')
+                def releaseConfig = androidExt.signingConfigs.findByName('playVaultRelease')
+                if (releaseConfig == null) {
+                  releaseConfig = androidExt.signingConfigs.create('playVaultRelease')
                 }
-                buildTypes {
-                  release {
-                    signingConfig signingConfigs.release
-                  }
-                }
+                releaseConfig.storeFile = project.file(System.getenv('ANDROID_KEYSTORE_FILE'))
+                releaseConfig.storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                releaseConfig.keyAlias = System.getenv('ANDROID_KEY_ALIAS')
+                releaseConfig.keyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+                androidExt.buildTypes.getByName('release').signingConfig = releaseConfig
               }
             }
           }
@@ -106,7 +105,16 @@ jobs:
           unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
           if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
             BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+            SIGNATURE_REPORT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
+            printf '%s\\n' "$SIGNATURE_REPORT"
+            if printf '%s\\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+              echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
+              exit 1
+            fi
+            if ! printf '%s\\n' "$SIGNATURE_REPORT" | grep -q 'Signer #1 certificate SHA-256 digest'; then
+              echo "::error::Could not verify the release signing certificate."
+              exit 1
+            fi
           fi
           mkdir -p dist-release
           cp "$APK" dist-release/PlayVault-Android-Release.apk
