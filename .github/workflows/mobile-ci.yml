@@ -1,5 +1,5 @@
 name: PlayVault Mobile CI
-# Re-run signing verification after correcting the approved certificate fingerprint.
+# Signing verification derives the approved fingerprint directly from the JKS; no duplicated pin.
 
 on:
   push:
