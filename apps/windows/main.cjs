@@ -143,6 +143,19 @@ body.pv-native-desktop .pv-native-chat-composer #pv22DmFileInfo{font-size:11px!i
 body.pv-native-desktop .pv-native-chat-composer #pv22DmSendButton{min-width:130px!important;min-height:46px!important;border-radius:13px!important;background:#fff!important;color:#050505!important;font-weight:900!important}
 @keyframes pvDeskMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){body.pv-native-desktop .pv23-message{animation:none!important}}
+
+
+/* VISUAL STAGE 09 — consistent professional typography */
+body.pv-native-desktop{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;font-size:14px!important;letter-spacing:0!important;text-rendering:optimizeLegibility!important;-webkit-font-smoothing:antialiased!important}
+body.pv-native-desktop .view-pane :is(h1,h2,h3,h4){font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;color:#f8f8f8!important;letter-spacing:-.3px!important;line-height:1.45!important;font-weight:800!important}
+body.pv-native-desktop .view-pane h1{font-size:34px!important}
+body.pv-native-desktop .view-pane h2{font-size:27px!important}
+body.pv-native-desktop .view-pane h3{font-size:18px!important}
+body.pv-native-desktop .view-pane :is(p,li,label,.muted,small){line-height:1.8!important}
+body.pv-native-desktop .view-pane :is(.eyebrow,.pv30-kicker){font-size:11px!important;letter-spacing:1.5px!important;font-weight:800!important}
+body.pv-native-desktop .view-pane :is(button,.btn,.mini,.view-tab){font-family:inherit!important;font-size:13px!important;font-weight:750!important;line-height:1.45!important}
+body.pv-native-desktop .view-pane :is(svg,.icon,[class*=icon]){flex-shrink:0!important;vertical-align:middle!important}
+body.pv-native-desktop .view-pane :is(.section-head,.pv30-home-heading){gap:12px!important}
 `;
 
 let win;
