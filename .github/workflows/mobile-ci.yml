@@ -1,5 +1,6 @@
 name: PlayVault Mobile CI
 # Signing verification derives the approved fingerprint directly from the JKS; no duplicated pin.
+# Validate dynamic keystore-to-APK fingerprint matching on every release build.
 
 on:
   push:
