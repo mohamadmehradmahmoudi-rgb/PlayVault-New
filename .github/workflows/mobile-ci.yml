@@ -168,11 +168,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            ./gradlew assembleRelease
-          else
-            ./gradlew -I /tmp/playvault-signing.init.gradle assembleRelease
-          fi
+          ./gradlew assembleRelease
       - name: Verify APK signature and packaged JavaScript bundle
         run: |
           set -euo pipefail
