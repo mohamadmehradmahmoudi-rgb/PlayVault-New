@@ -155,6 +155,15 @@ body.pv-native-app :is(.pv30-home-heading h2,.section-head h2,.view-pane h2,.vie
 body.pv-native-app :is(.pv30-home-emblem,.pv30-card-icon,.pv30-orbit-chip){filter:grayscale(1)!important}
 body.pv-native-app :is(.pv30-orbit-ring,.pv30-home-foot,.view-pane hr){border-color:#ffffff2b!important}
 body.pv-native-app :focus-visible{outline:2px solid #eee!important;outline-offset:3px!important}
+
+
+/* VISUAL STAGE 02 — floating glass navigation (mobile) */
+body.pv-native-app .pv30-bottom-nav{background:rgba(12,12,12,.78)!important;border:1px solid rgba(220,220,220,.22)!important;box-shadow:0 12px 34px #000b,inset 0 1px #ffffff18!important;backdrop-filter:blur(16px) saturate(115%)!important;-webkit-backdrop-filter:blur(16px) saturate(115%)!important}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;color:#aaa!important;font-size:10px!important;font-weight:700!important;letter-spacing:.1px!important}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item span{font-size:19px!important;line-height:1!important;filter:grayscale(1)!important}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item.is-active{background:linear-gradient(180deg,#f8f8f8,#dcdcdc)!important;color:#080808!important;box-shadow:0 2px 12px #fff2,inset 0 1px #fff!important}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item.is-active span{color:#080808!important;filter:grayscale(1)!important}
+@media(prefers-reduced-transparency:reduce){body.pv-native-app .pv30-bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#101010!important}}
 `;
 const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css=${JSON.stringify(APP_THEME_CSS)};var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\'DOMContentLoaded\',add,{once:true});var activeField=null;var reveal=function(el){if(!el)return;activeField=el;try{el.style.scrollMarginBottom="150px";if(!el.getAttribute("aria-label")&&!el.labels?.length){var hint=el.getAttribute("placeholder")||el.getAttribute("name");if(hint)el.setAttribute("aria-label",hint)}}catch(e){}setTimeout(function(){try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)};document.addEventListener("focusin",function(e){var el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable=true]"))reveal(el)},true);document.addEventListener("focusout",function(e){if(e.target===activeField)activeField=null},true);if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){if(activeField)setTimeout(function(){reveal(activeField)},80)})}}catch(e){}})();true;`;
 
