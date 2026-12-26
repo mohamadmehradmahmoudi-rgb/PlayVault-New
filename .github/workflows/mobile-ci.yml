@@ -100,7 +100,7 @@ jobs:
               raise SystemExit("Generated Android app/build.gradle has no expected signing/buildTypes blocks")
 
           def block(text, pattern):
-              match = re.search(pattern + r"\\s*\\{", text)
+              match = re.search(pattern + r"\s*\{", text)
               if not match:
                   raise SystemExit("Could not locate Gradle block: " + pattern)
               opening = text.find("{", match.start())
@@ -112,7 +112,7 @@ jobs:
                   if quote:
                       if escaped:
                           escaped = False
-                      elif ch == "\\\\":
+                      elif ch == "\\":
                           escaped = True
                       elif ch == quote:
                           quote = None
@@ -134,8 +134,8 @@ jobs:
           release_close += b_open
           release_body = source[release_open:release_close+1]
           release_body, count = re.subn(
-              r"(?m)^([ \\t]*)signingConfig\\s+signingConfigs\\.\\w+",
-              r"\\1signingConfig signingConfigs.release",
+              r"(?m)^([ \t]*)signingConfig\s+signingConfigs\.\w+",
+              r"\1signingConfig signingConfigs.release",
               release_body,
               count=1
           )
@@ -151,7 +151,7 @@ jobs:
                   keyPassword System.getenv("ANDROID_KEY_PASSWORD")
               }
           """
-          if re.search(r"(?m)^\\s*release\\s*\\{", source[s_open:s_close]):
+          if re.search(r"(?m)^\s*release\s*\{", source[s_open:s_close]):
               raise SystemExit("A release signingConfig already exists; refusing ambiguous patch")
           source = source[:s_close] + signing + source[s_close:]
           path.write_text(source)
