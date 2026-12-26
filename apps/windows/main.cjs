@@ -159,13 +159,28 @@ body.pv-native-desktop .view-pane :is(.section-head,.pv30-home-heading){gap:12px
 
 
 /* VISUAL STAGE 10 — layered floating dialogs on Windows */
-body.pv-native-desktop .view-pane .modal{display:grid!important;place-items:center!important;padding:28px!important;background:rgba(0,0,0,.78)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;z-index:10020!important}
-body.pv-native-desktop .view-pane .modal-box{position:relative!important;width:min(620px,100%)!important;max-width:620px!important;max-height:86vh!important;margin:auto!important;padding:30px!important;overflow-y:auto!important;border:1px solid #555!important;border-radius:24px!important;background:linear-gradient(155deg,#191919,#090909)!important;box-shadow:0 24px 70px #000c,inset 0 1px #ffffff18!important;animation:pvDeskDialogIn .2s ease-out both!important}
-body.pv-native-desktop .view-pane .modal-box .close{top:16px!important;left:16px!important;width:40px!important;height:40px!important;border:1px solid #444!important;border-radius:12px!important;background:#111!important;color:#fff!important}
-body.pv-native-desktop .view-pane .detailbox{width:100%!important;max-width:100%!important}
-body.pv-native-desktop .view-pane :is(.drawer,.dialog,.popover-panel){border:1px solid #4a4a4a!important;border-radius:20px!important;background:#111!important;box-shadow:0 22px 60px #000c!important}
+body.pv-native-desktop .modal{display:grid!important;place-items:center!important;padding:28px!important;background:rgba(0,0,0,.78)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;z-index:10020!important}
+body.pv-native-desktop .modal-box{position:relative!important;width:min(620px,100%)!important;max-width:620px!important;max-height:86vh!important;margin:auto!important;padding:30px!important;overflow-y:auto!important;border:1px solid #555!important;border-radius:24px!important;background:linear-gradient(155deg,#191919,#090909)!important;box-shadow:0 24px 70px #000c,inset 0 1px #ffffff18!important;animation:pvDeskDialogIn .2s ease-out both!important}
+body.pv-native-desktop .modal-box .close{top:16px!important;left:16px!important;width:40px!important;height:40px!important;border:1px solid #444!important;border-radius:12px!important;background:#111!important;color:#fff!important}
+body.pv-native-desktop .detailbox{width:100%!important;max-width:100%!important}
+body.pv-native-desktop :is(.drawer,.dialog,.popover-panel){border:1px solid #4a4a4a!important;border-radius:20px!important;background:#111!important;box-shadow:0 22px 60px #000c!important}
 @keyframes pvDeskDialogIn{from{opacity:.5;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){body.pv-native-desktop .view-pane .modal-box{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop .modal-box{animation:none!important}}
+
+
+/* VISUAL STAGE 11 — categorized notification center and unread states */
+body.pv-native-desktop #pv20NotifList{display:grid!important;gap:12px!important;padding:16px!important;border:1px solid #333!important;border-radius:20px!important;background:linear-gradient(145deg,#111,#080808)!important}
+body.pv-native-desktop #pv20NotifList .pv20-notice-row{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:16px!important;padding:17px!important;border:1px solid #333!important;border-radius:16px!important;background:linear-gradient(145deg,#171717,#0d0d0d)!important;transition:border-color .18s ease,background .18s ease!important}
+body.pv-native-desktop #pv20NotifList .pv20-notice-row[data-read=false]{border-color:#666!important;background:linear-gradient(145deg,#202020,#101010)!important;box-shadow:inset 3px 0 #ddd!important}
+body.pv-native-desktop #pv20NotifList .pv20-notice-row>div:first-child{display:grid!important;gap:7px!important;min-width:0!important;flex:1!important}
+body.pv-native-desktop #pv20NotifList .pv20-notice-row b{font-size:15px!important;color:#fff!important}
+body.pv-native-desktop #pv20NotifList .pv20-notice-row p{margin:0!important;color:#bbb!important;font-size:13px!important;line-height:1.75!important}
+body.pv-native-desktop .pv-native-notif-category{display:inline-flex!important;justify-self:start!important;padding:5px 10px!important;border:1px solid #4b4b4b!important;border-radius:999px!important;background:#202020!important;color:#ddd!important;font-size:10px!important;font-weight:800!important}
+body.pv-native-desktop #pv20NotifList .pv20-notice-row button{min-width:90px!important;min-height:42px!important;border:1px solid #555!important;border-radius:12px!important;background:#181818!important;color:#eee!important}
+body.pv-native-desktop #pv20NotifCount,.pv-native-has-unread{min-width:20px!important;height:20px!important;padding:0 6px!important;border:2px solid #080808!important;border-radius:999px!important;background:#fff!important;color:#050505!important;font-size:10px!important;font-weight:900!important;box-shadow:0 0 12px #fff3!important}
+body.pv-native-desktop .pv-bell-panel{border:1px solid #4a4a4a!important;border-radius:20px!important;background:rgba(12,12,12,.96)!important;box-shadow:0 20px 55px #000b!important;backdrop-filter:blur(16px)!important}
+body.pv-native-desktop .pv-bell-item{border-bottom:1px solid #333!important;color:#eee!important}
+body.pv-native-desktop #pv20NotifStatus{padding:9px 12px!important;border-radius:10px!important;background:#111!important;color:#bbb!important}
 `;
 
 let win;
