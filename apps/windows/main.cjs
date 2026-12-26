@@ -116,6 +116,18 @@ body.pv-native-desktop .view-pane :is(.success,.alert-success,[data-state=succes
 @keyframes pvDeskLoadingSweep{0%{background-position:100% 0}100%{background-position:-120% 0}}
 @keyframes pvDeskToastIn{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){body.pv-native-desktop .view-pane :is(button,.btn,.mini,.view-tab,.toast,.pv-toast,.alert,[role=alert],[role=status]){animation:none!important;transition:none!important}body.pv-native-desktop .view-pane :is(.pv-chat-progress,.pvb-loading,.loading,[aria-busy=true]){animation:none!important}}
+
+
+/* VISUAL STAGE 07 — modern profile, badges and readable stats */
+body.pv-native-desktop #profileContent{display:grid!important;gap:16px!important;padding:22px!important;border-radius:22px!important;background:linear-gradient(145deg,#151515,#090909)!important;border-color:#424242!important}
+body.pv-native-desktop #profileContent :is(.profile-layout,.pv242-account-hero){display:grid!important;grid-template-columns:minmax(180px,.8fr) minmax(0,2fr)!important;gap:18px!important;align-items:center!important}
+body.pv-native-desktop #profileContent :is(.profile-avatar,.avatar,[data-profile-avatar]){width:92px!important;height:92px!important;border-radius:26px!important;border:2px solid #777!important;object-fit:cover!important;box-shadow:0 0 0 6px #ffffff0b,0 10px 24px #0008!important}
+body.pv-native-desktop #profileContent :is(h2,h3,b,strong){color:#fff!important}
+body.pv-native-desktop #profileContent :is(.badge,.tag,.chip,.status-pill,[class*=badge]){display:inline-flex!important;align-items:center!important;gap:6px!important;padding:7px 11px!important;border:1px solid #555!important;border-radius:999px!important;background:#1a1a1a!important;color:#eee!important;font-size:11px!important;font-weight:700!important}
+body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;margin:12px 0!important}
+body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats)>div{min-width:0!important;padding:16px 12px!important;border:1px solid #383838!important;border-radius:16px!important;background:linear-gradient(145deg,#1a1a1a,#0b0b0b)!important;text-align:center!important}
+body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) strong,body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) b{font-size:24px!important;font-variant-numeric:tabular-nums!important}
+body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) small,body.pv-native-desktop #profileContent :is(.stats,.pv242-account-stats) span{display:block!important;margin-top:6px!important;color:#aaa!important;font-size:11px!important}
 `;
 
 let win;
