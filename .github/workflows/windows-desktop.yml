@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
+  pull_request:
+    paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
   workflow_dispatch:
 permissions:
   contents: read
