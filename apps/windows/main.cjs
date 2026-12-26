@@ -56,6 +56,20 @@ body.pv-native-desktop .view-pane :is(input,textarea,select):focus{border-color:
 body.pv-native-desktop .pv30-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-width:1120px){body.pv-native-desktop .pv30-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
+
+
+/* VISUAL STAGE 01 — Cyber Future: app-only monochrome foundation */
+body.pv-native-desktop{--bg:#050505!important;--panel:#111!important;--panel2:#0b0b0b!important;--line:#343434!important;--text:#f7f7f7!important;--muted:#a3a3a3!important;background:#050505!important;color:#f7f7f7!important}
+body.pv-native-desktop :is(.view-pane,.pv30-home){color:#f7f7f7!important}
+body.pv-native-desktop :is(.panel,.card,.pv24-plan,.profile-card,.account-card,.settings-card,.achievement-card,.community-card,.chat-card){background:linear-gradient(145deg,#151515 0%,#0b0b0b 100%)!important;border:1px solid #353535!important;box-shadow:inset 0 1px #ffffff0a,0 8px 22px #0005!important}
+body.pv-native-desktop .pv30-home-hero{background:radial-gradient(ellipse at 82% 10%,#ffffff13,transparent 42%),linear-gradient(145deg,#191919,#080808 76%)!important;border-color:#555!important;box-shadow:inset 0 1px #ffffff12,0 14px 34px #0009!important}
+body.pv-native-desktop :is(.pv30-home-card,#games>.card,#pvServerGames>.card,#favGames>.card){border-color:#3b3b3b!important;background:linear-gradient(145deg,#181818,#0b0b0b)!important}
+body.pv-native-desktop :is(.pv30-kicker,.pv30-live-pill,.eyebrow){color:#c4c4c4!important}
+body.pv-native-desktop :is(.pv30-card-text small,.muted,.pv30-home-copy p){color:#a5a5a5!important}
+body.pv-native-desktop :is(.pv30-home-heading h2,.section-head h2,.view-pane h2,.view-pane h3){color:#fff!important}
+body.pv-native-desktop :is(.pv30-home-emblem,.pv30-card-icon,.pv30-orbit-chip){filter:grayscale(1)!important}
+body.pv-native-desktop :is(.pv30-orbit-ring,.pv30-home-foot,.view-pane hr){border-color:#ffffff2b!important}
+body.pv-native-desktop :focus-visible{outline:2px solid #eee!important;outline-offset:3px!important}
 `;
 
 let win;
