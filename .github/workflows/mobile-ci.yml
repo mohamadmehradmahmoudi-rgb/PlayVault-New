@@ -27,13 +27,13 @@ jobs:
         working-directory: apps/mobile
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -45,6 +45,33 @@ jobs:
         run: npx expo export --platform android --output-dir dist-android
       - name: Generate Android native project
         run: npx expo prebuild --platform android --non-interactive
+      - name: Install Android NDK reliably
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          fi
+          test -n "$SDKMANAGER"
+          NDK_VERSION="27.1.12297006"
+          NDK_DIR="$ANDROID_HOME/ndk/$NDK_VERSION"
+          for attempt in 1 2 3; do
+            echo "Installing Android NDK $NDK_VERSION (attempt $attempt/3)"
+            rm -rf "$NDK_DIR"
+            rm -rf "$ANDROID_HOME/.temp"
+            if "$SDKMANAGER" --install "ndk;$NDK_VERSION"; then
+              if [ -s "$NDK_DIR/source.properties" ] && grep -q "Pkg.Revision = $NDK_VERSION" "$NDK_DIR/source.properties"; then
+                echo "Verified Android NDK $NDK_VERSION installation."
+                exit 0
+              fi
+              echo "::warning::NDK install returned success but source.properties verification failed."
+            else
+              echo "::warning::NDK installation attempt $attempt failed; clearing partial files and retrying."
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not install a valid Android NDK $NDK_VERSION after 3 clean attempts."
+          exit 1
       - name: Configure stable Android release signing
         if: github.event_name != 'pull_request'
         working-directory: .
@@ -62,7 +89,6 @@ jobs:
           KEYSTORE_PATH="$GITHUB_WORKSPACE/apps/mobile/android/app/playvault-upload.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
-          # Validate that the configured upload keystore and alias are usable before building.
           keytool -list -keystore "$KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null
           cat > /tmp/playvault-signing.init.gradle <<'GRADLE'
           gradle.beforeProject { project ->
@@ -104,18 +130,18 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
             BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
             SIGNATURE_REPORT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
-            printf '%s\\n' "$SIGNATURE_REPORT"
-            ACTUAL_CERT_SHA256="$(printf '%s\\n' "$SIGNATURE_REPORT" | awk -F': ' '/Signer #1 certificate SHA-256 digest/ {print tolower($2); exit}' | tr -d ':')"
+            printf '%s\n' "$SIGNATURE_REPORT"
+            ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_REPORT" | awk -F': ' '/Signer #1 certificate SHA-256 digest/ {print tolower($2); exit}' | tr -d ':')"
             EXPECTED_CERT_SHA256="3977a0d446a650a590e71767a403721c59c5c50b3a5b1267a62c0d85626d69bb"
             if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
               echo "::error::Release APK certificate fingerprint does not match the approved PlayVault upload key."
               exit 1
             fi
-            if printf '%s\\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+            if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
               echo "::error::Release APK is signed with the Android Debug certificate. Refusing to publish an invalid update."
               exit 1
             fi
-            if ! printf '%s\\n' "$SIGNATURE_REPORT" | grep -q 'Signer #1 certificate SHA-256 digest'; then
+            if ! printf '%s\n' "$SIGNATURE_REPORT" | grep -q 'Signer #1 certificate SHA-256 digest'; then
               echo "::error::Could not verify the release signing certificate."
               exit 1
             fi
