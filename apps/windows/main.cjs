@@ -78,6 +78,18 @@ body.pv-native-desktop .pv-nav a{min-height:42px!important;padding:10px 13px!imp
 body.pv-native-desktop .pv-nav a[aria-current=page]{background:linear-gradient(180deg,#f2f2f2,#d7d7d7)!important;color:#080808!important;border-color:#fff!important;box-shadow:0 3px 14px #fff2!important}
 body.pv-native-desktop .pv-nav a:hover:not([aria-current=page]){background:#1b1b1b!important;border-color:#4b4b4b!important;color:#fff!important}
 @media(prefers-reduced-transparency:reduce){body.pv-native-desktop .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#090909!important}}
+
+
+/* VISUAL STAGE 03 — premium game cards and portrait artwork */
+body.pv-native-desktop :is(#games,#pvServerGames,#favGames){align-items:stretch!important;gap:16px!important}
+body.pv-native-desktop :is(#games>.card,#pvServerGames>.card,#favGames>.card){display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important;border-radius:20px!important;border:1px solid #3c3c3c!important;background:linear-gradient(180deg,#171717,#0a0a0a)!important;box-shadow:0 10px 24px #0008,inset 0 1px #ffffff10!important;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important}
+body.pv-native-desktop :is(#games .cover,#pvServerGames .cover,#favGames .cover){height:auto!important;aspect-ratio:3/4!important;overflow:hidden!important;background:#151515!important}
+body.pv-native-desktop :is(#games .cover img,#pvServerGames .cover img,#favGames .cover img){width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transition:transform .35s ease,filter .35s ease!important}
+body.pv-native-desktop :is(#games .card-body,#pvServerGames .card-body,#favGames .card-body){display:flex!important;flex:1!important;flex-direction:column!important;gap:9px!important;padding:14px!important}
+body.pv-native-desktop :is(#games .card-body h3,#pvServerGames .card-body h3,#favGames .card-body h3){font-size:15px!important;line-height:1.5!important;color:#fff!important}
+body.pv-native-desktop :is(#games .card-body p,#pvServerGames .card-body p,#favGames .card-body p){font-size:12px!important;line-height:1.65!important;color:#aaa!important}
+body.pv-native-desktop :is(#games .card-actions,#pvServerGames .card-actions,#favGames .card-actions){display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:auto!important}
+@media(hover:hover){body.pv-native-desktop :is(#games>.card,#pvServerGames>.card,#favGames>.card):hover{transform:translateY(-4px)!important;border-color:#777!important;box-shadow:0 17px 32px #000a!important}body.pv-native-desktop :is(#games>.card,#pvServerGames>.card,#favGames>.card):hover .cover img{transform:scale(1.04)!important}}
 `;
 
 let win;
