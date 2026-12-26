@@ -181,6 +181,15 @@ body.pv-native-desktop #pv20NotifCount,.pv-native-has-unread{min-width:20px!impo
 body.pv-native-desktop .pv-bell-panel{border:1px solid #4a4a4a!important;border-radius:20px!important;background:rgba(12,12,12,.96)!important;box-shadow:0 20px 55px #000b!important;backdrop-filter:blur(16px)!important}
 body.pv-native-desktop .pv-bell-item{border-bottom:1px solid #333!important;color:#eee!important}
 body.pv-native-desktop #pv20NotifStatus{padding:9px 12px!important;border-radius:10px!important;background:#111!important;color:#bbb!important}
+
+
+/* VISUAL STAGE 12 — smooth page, card and overlay transitions */
+body.pv-native-desktop .view-pane.active{animation:pvDeskPageIn .2s cubic-bezier(.2,.7,.2,1) both!important;will-change:opacity,transform!important}
+body.pv-native-desktop :is(.pv30-home-card,#games>.card,#pvServerGames>.card,#favGames>.card){transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background-color .22s ease!important}
+body.pv-native-desktop .pv-nav a{transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease!important}
+body.pv-native-desktop .view-pane :is(.panel,.modal-box,.detailbox){transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease!important}
+@keyframes pvDeskPageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop .view-pane.active{animation:none!important;will-change:auto!important}body.pv-native-desktop :is(.pv30-home-card,#games>.card,#pvServerGames>.card,#favGames>.card,.pv-nav a,.view-pane .panel){transition:none!important}}
 `;
 
 let win;
