@@ -141,6 +141,20 @@ body.pv-native-app .pv-chat-progress{border-color:#484848!important}
 @media(prefers-reduced-motion:reduce){body.pv-native-app .pv30-home-hero:before,body.pv-native-app .pv30-orbit-ring{animation:none!important}}
 
 
+
+
+/* VISUAL STAGE 01 — Cyber Future: app-only monochrome foundation */
+body.pv-native-app{--bg:#050505!important;--panel:#111!important;--panel2:#0b0b0b!important;--line:#343434!important;--text:#f7f7f7!important;--muted:#a3a3a3!important;background:#050505!important;color:#f7f7f7!important}
+body.pv-native-app :is(.view-pane,.pv30-home){color:#f7f7f7!important}
+body.pv-native-app :is(.panel,.card,.pv24-plan,.profile-card,.account-card,.settings-card,.achievement-card,.community-card,.chat-card){background:linear-gradient(145deg,#151515 0%,#0b0b0b 100%)!important;border:1px solid #353535!important;box-shadow:inset 0 1px #ffffff0a,0 8px 22px #0005!important}
+body.pv-native-app .pv30-home-hero{background:radial-gradient(ellipse at 82% 10%,#ffffff13,transparent 42%),linear-gradient(145deg,#191919,#080808 76%)!important;border-color:#555!important;box-shadow:inset 0 1px #ffffff12,0 14px 34px #0009!important}
+body.pv-native-app :is(.pv30-home-card,#games>.card,#pvServerGames>.card,#favGames>.card){border-color:#3b3b3b!important;background:linear-gradient(145deg,#181818,#0b0b0b)!important}
+body.pv-native-app :is(.pv30-kicker,.pv30-live-pill,.eyebrow){color:#c4c4c4!important}
+body.pv-native-app :is(.pv30-card-text small,.muted,.pv30-home-copy p){color:#a5a5a5!important}
+body.pv-native-app :is(.pv30-home-heading h2,.section-head h2,.view-pane h2,.view-pane h3){color:#fff!important}
+body.pv-native-app :is(.pv30-home-emblem,.pv30-card-icon,.pv30-orbit-chip){filter:grayscale(1)!important}
+body.pv-native-app :is(.pv30-orbit-ring,.pv30-home-foot,.view-pane hr){border-color:#ffffff2b!important}
+body.pv-native-app :focus-visible{outline:2px solid #eee!important;outline-offset:3px!important}
 `;
 const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css=${JSON.stringify(APP_THEME_CSS)};var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\'DOMContentLoaded\',add,{once:true});var activeField=null;var reveal=function(el){if(!el)return;activeField=el;try{el.style.scrollMarginBottom="150px";if(!el.getAttribute("aria-label")&&!el.labels?.length){var hint=el.getAttribute("placeholder")||el.getAttribute("name");if(hint)el.setAttribute("aria-label",hint)}}catch(e){}setTimeout(function(){try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)};document.addEventListener("focusin",function(e){var el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable=true]"))reveal(el)},true);document.addEventListener("focusout",function(e){if(e.target===activeField)activeField=null},true);if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){if(activeField)setTimeout(function(){reveal(activeField)},80)})}}catch(e){}})();true;`;
 
