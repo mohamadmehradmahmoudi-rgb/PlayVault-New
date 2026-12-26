@@ -90,6 +90,20 @@ body.pv-native-desktop :is(#games .card-body h3,#pvServerGames .card-body h3,#fa
 body.pv-native-desktop :is(#games .card-body p,#pvServerGames .card-body p,#favGames .card-body p){font-size:12px!important;line-height:1.65!important;color:#aaa!important}
 body.pv-native-desktop :is(#games .card-actions,#pvServerGames .card-actions,#favGames .card-actions){display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:auto!important}
 @media(hover:hover){body.pv-native-desktop :is(#games>.card,#pvServerGames>.card,#favGames>.card):hover{transform:translateY(-4px)!important;border-color:#777!important;box-shadow:0 17px 32px #000a!important}body.pv-native-desktop :is(#games>.card,#pvServerGames>.card,#favGames>.card):hover .cover img{transform:scale(1.04)!important}}
+
+
+/* VISUAL STAGE 04 — calm live header and orbit motion */
+body.pv-native-desktop .pv30-home-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+body.pv-native-desktop .pv30-home-hero:before{content:""!important;position:absolute!important;z-index:-1!important;inset:-28%!important;pointer-events:none!important;background:radial-gradient(ellipse at 18% 24%,#ffffff15,transparent 36%),radial-gradient(ellipse at 82% 76%,#ffffff0c,transparent 42%)!important;animation:pvDeskHeaderGlow 16s ease-in-out infinite alternate!important}
+body.pv-native-desktop .pv30-home-orbit{position:relative!important;isolation:isolate!important}
+body.pv-native-desktop .pv30-orbit-ring{animation:pvDeskOrbit 38s linear infinite!important;transform-origin:center!important}
+body.pv-native-desktop .pv30-live-pill{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 12px!important;border:1px solid #4a4a4a!important;border-radius:999px!important;background:#101010cc!important;color:#ddd!important}
+body.pv-native-desktop .pv30-live-pill i{background:#eee!important;box-shadow:0 0 10px #fff8!important;animation:pvDeskLivePulse 3s ease-in-out infinite!important}
+body.pv-native-desktop .pv30-home-foot{border:1px solid #383838!important;background:linear-gradient(110deg,#141414,#090909)!important}
+@keyframes pvDeskHeaderGlow{0%{transform:translate3d(-1%,0,0) scale(.98);opacity:.55}100%{transform:translate3d(1%,1%,0) scale(1.04);opacity:1}}
+@keyframes pvDeskOrbit{to{transform:rotate(360deg)}}
+@keyframes pvDeskLivePulse{0%,100%{opacity:.55;box-shadow:0 0 4px #fff4}50%{opacity:1;box-shadow:0 0 12px #fff9}}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop .pv30-home-hero:before,body.pv-native-desktop .pv30-orbit-ring,body.pv-native-desktop .pv30-live-pill i{animation:none!important}}
 `;
 
 let win;
