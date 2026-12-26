@@ -156,6 +156,16 @@ body.pv-native-desktop .view-pane :is(.eyebrow,.pv30-kicker){font-size:11px!impo
 body.pv-native-desktop .view-pane :is(button,.btn,.mini,.view-tab){font-family:inherit!important;font-size:13px!important;font-weight:750!important;line-height:1.45!important}
 body.pv-native-desktop .view-pane :is(svg,.icon,[class*=icon]){flex-shrink:0!important;vertical-align:middle!important}
 body.pv-native-desktop .view-pane :is(.section-head,.pv30-home-heading){gap:12px!important}
+
+
+/* VISUAL STAGE 10 — layered floating dialogs on Windows */
+body.pv-native-desktop .view-pane .modal{display:grid!important;place-items:center!important;padding:28px!important;background:rgba(0,0,0,.78)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;z-index:10020!important}
+body.pv-native-desktop .view-pane .modal-box{position:relative!important;width:min(620px,100%)!important;max-width:620px!important;max-height:86vh!important;margin:auto!important;padding:30px!important;overflow-y:auto!important;border:1px solid #555!important;border-radius:24px!important;background:linear-gradient(155deg,#191919,#090909)!important;box-shadow:0 24px 70px #000c,inset 0 1px #ffffff18!important;animation:pvDeskDialogIn .2s ease-out both!important}
+body.pv-native-desktop .view-pane .modal-box .close{top:16px!important;left:16px!important;width:40px!important;height:40px!important;border:1px solid #444!important;border-radius:12px!important;background:#111!important;color:#fff!important}
+body.pv-native-desktop .view-pane .detailbox{width:100%!important;max-width:100%!important}
+body.pv-native-desktop .view-pane :is(.drawer,.dialog,.popover-panel){border:1px solid #4a4a4a!important;border-radius:20px!important;background:#111!important;box-shadow:0 22px 60px #000c!important}
+@keyframes pvDeskDialogIn{from{opacity:.5;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){body.pv-native-desktop .view-pane .modal-box{animation:none!important}}
 `;
 
 let win;
