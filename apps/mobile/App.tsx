@@ -231,6 +231,19 @@ body.pv-native-app .pv-native-chat-composer #pv22DmFileInfo{font-size:10px!impor
 body.pv-native-app .pv-native-chat-composer #pv22DmSendButton{min-height:46px!important;border-radius:13px!important;background:#fff!important;color:#050505!important;font-weight:900!important}
 @keyframes pvNativeMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){body.pv-native-app .pv23-message{animation:none!important}}
+
+
+/* VISUAL STAGE 09 — consistent professional typography */
+body.pv-native-app{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;font-size:14px!important;letter-spacing:0!important;text-rendering:optimizeLegibility!important;-webkit-font-smoothing:antialiased!important}
+body.pv-native-app .view-pane :is(h1,h2,h3,h4){font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;color:#f8f8f8!important;letter-spacing:-.25px!important;line-height:1.45!important;font-weight:800!important}
+body.pv-native-app .view-pane h1{font-size:clamp(25px,7vw,34px)!important}
+body.pv-native-app .view-pane h2{font-size:clamp(20px,5.6vw,27px)!important}
+body.pv-native-app .view-pane h3{font-size:16px!important}
+body.pv-native-app .view-pane :is(p,li,label,.muted,small){line-height:1.8!important}
+body.pv-native-app .view-pane :is(.eyebrow,.pv30-kicker){font-size:10px!important;letter-spacing:1.3px!important;font-weight:800!important}
+body.pv-native-app .view-pane :is(button,.btn,.mini,.view-tab){font-family:inherit!important;font-size:12px!important;font-weight:750!important;line-height:1.45!important}
+body.pv-native-app .view-pane :is(svg,.icon,[class*=icon]){flex-shrink:0!important;vertical-align:middle!important}
+body.pv-native-app .view-pane :is(.section-head,.pv30-home-heading){gap:10px!important}
 `;
 const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css=${JSON.stringify(APP_THEME_CSS)};var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\\'DOMContentLoaded\\',add,{once:true});var mountChatComposer=function(){var t=document.getElementById("pv22DmText");if(!t||t.parentElement?.classList.contains("pv-native-chat-composer"))return;var p=t.parentElement;if(!p)return;var wrap=document.createElement("div");wrap.className="pv-native-chat-composer";p.insertBefore(wrap,t);var n=t,guard=0;while(n&&guard++<8){var next=n.nextElementSibling;wrap.appendChild(n);if(n.id==="pv22DmMsg")break;n=next}};mountChatComposer();var chatObserver=new MutationObserver(function(){mountChatComposer()});chatObserver.observe(document.documentElement,{childList:true,subtree:true});var activeField=null;var reveal=function(el){if(!el)return;activeField=el;try{el.style.scrollMarginBottom="150px";if(!el.getAttribute("aria-label")&&!el.labels?.length){var hint=el.getAttribute("placeholder")||el.getAttribute("name");if(hint)el.setAttribute("aria-label",hint)}}catch(e){}setTimeout(function(){try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)};document.addEventListener("focusin",function(e){var el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable=true]"))reveal(el)},true);document.addEventListener("focusout",function(e){if(e.target===activeField)activeField=null},true);if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){if(activeField)setTimeout(function(){reveal(activeField)},80)})}}catch(e){}})();true;`;
 
