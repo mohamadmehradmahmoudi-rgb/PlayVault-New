@@ -3243,7 +3243,17 @@ function renderProfile(){let el=$('#profileContent');if(!el)return;if(!current){
   <div class="pv242-avatar-wrap">${avatarHtml}<span class="pv242-online-dot" title="حساب واردشده"></span></div>
   <div class="pv242-account-copy"><span class="pv242-eyebrow">PLAYER PROFILE · PLAYVAULT</span><h2>${esc(current)}</h2><p>${esc(email)}</p><div class="pv242-badges"><span class="pv242-role">${roleLabel}</span><span class="pv242-membership">${membership}</span></div></div>
   <div class="pv242-account-stats"><div><b>${userFav().length}</b><span>علاقه‌مندی</span></div><div><b>${reviewCount}</b><span>نقد ثبت‌شده</span></div></div>
+
 </div>
+<section class="pv-next-gamer-card" aria-label="پروفایل گیمری">
+ <div class="pv-next-gamer-head"><div><span>PLAYER PROGRESSION</span><h3>هویت گیمری تو</h3><p>پیشرفت بر اساس فعالیت‌های ثبت‌شده حساب</p></div><div class="pv-next-level"><small>LEVEL</small><b id="pvNextLevel">۱</b></div></div>
+ <div class="pv-next-xp-line"><div><b id="pvNextXp">۰ XP</b><span id="pvNextXpProgress">۰ تا سطح بعدی</span></div><div class="pv-next-xp-track"><i id="pvNextXpBar"></i></div></div>
+ <div class="pv-next-gamer-stats"><div><b id="pvNextGamerFavorites">۰</b><span>علاقه‌مندی</span></div><div><b id="pvNextGamerReviews">۰</b><span>نقد</span></div><div><b id="pvNextGamerVisits">۰</b><span>روز فعال</span></div><div><b id="pvNextGamerBadges">۰</b><span>نشان</span></div></div>
+ <div class="pv-next-badges-wrap"><b>نشان‌های کسب‌شده</b><div id="pvNextBadgeList" class="pv-next-badge-list"><span class="muted">در حال بارگذاری…</span></div></div>
+ <div class="pv-next-favorite-wrap"><b>بازی‌های محبوب</b><div id="pvNextProfileGames" class="pv-next-profile-games"><span class="muted">هنوز بازی محبوبی ثبت نشده است.</span></div></div>
+ <div class="pv-next-bio-wrap"><label for="pvNextBio">معرفی کوتاه بازیکن</label><textarea id="pvNextBio" maxlength="240" rows="3" placeholder="سبک بازی و علاقه‌مندی‌هایت را بنویس…">${esc(pv20OnlineUser?.user_metadata?.bio||"")}</textarea><button class="mini" type="button" onclick="pvNextSaveProfileBio()">ذخیره معرفی</button><small id="pvNextBioStatus" class="muted" role="status"></small></div>
+ <p id="pvNextGamerStatus" class="muted" role="status" aria-live="polite"></p>
+</section>
 <div class="pv-identity-card" id="pvIdentityLinks"><div class="pv-identity-heading"><span class="pv-identity-icon">🔗</span><div><b>روش‌های ورود و اتصال حساب</b><p class="muted">هر دو روش به همین حساب، پروفایل و اشتراک متصل می‌شوند.</p></div></div><div class="pv-identity-status-grid"><div class="pv-identity-status" id="pvGmailIdentityStatus"><span>✉️ جیمیل / ایمیل حساب</span><b>در حال بررسی…</b></div><div class="pv-identity-status" id="pvTelegramIdentityStatus"><span>✈️ تلگرام</span><b>در حال بررسی…</b></div></div><div class="pv-identity-actions"><button class="btn primary" id="pvTelegramBeginBtnLink" type="button" onclick="pvBeginTelegramLogin('Link')">اتصال تلگرام</button></div><div class="pv-link-telegram-flow"><a id="pvTelegramBotLinkLink" class="btn ghost wide" href="#" target="_blank" rel="noopener noreferrer" hidden>بازکردن بات PlayVault در تلگرام ↗</a><div id="pvTelegramCodePanelLink" hidden><label for="pvTelegramOtpCodeLink">کد شش‌رقمی تلگرام</label><input id="pvTelegramOtpCodeLink" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"><button class="btn primary wide" type="button" onclick="pvVerifyTelegramLogin('Link')">تأیید و اتصال تلگرام</button></div><p id="pvTelegramStatusLink" class="muted" role="status" aria-live="polite"></p></div><p id="pvIdentityStatus" class="muted" role="status"></p></div><div class="pv-step-track" aria-label="مراحل تنظیم پروفایل"><span class="active">۱ · حساب</span><i></i><span>۲ · شخصی‌سازی</span><i></i><span>۳ · امنیت</span></div>
 <div class="pv242-block-head"><div><span class="pv242-eyebrow">YOUR SPACE</span><h3>دسترسی سریع</h3><p class="muted">بخش‌های پرکاربرد حسابت همیشه در دسترس‌اند.</p></div></div>
 <div class="pv242-shortcuts">
@@ -6923,6 +6933,72 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
  window.pvNextRenderDashboard=render;
  window.addEventListener('pv:supabase-ready',()=>setTimeout(render,250));
+})();
+</script>
+
+<style id="pv-next-era-gamer-profile-css">
+.pv-next-gamer-card{margin:14px 0;padding:20px;border:1px solid #363636;border-radius:22px;background:linear-gradient(145deg,#121212,#080808);color:#fff}
+.pv-next-gamer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pv-next-gamer-head>div:first-child>span{font-size:10px;letter-spacing:1.6px;color:#999;font-weight:900}
+.pv-next-gamer-head h3{margin:5px 0;color:#fff;font-size:20px}
+.pv-next-gamer-head p{margin:0;color:#888;font-size:11px}
+.pv-next-level{width:64px;height:64px;display:grid;align-content:center;justify-items:center;border:1px solid #777;border-radius:18px;background:#1a1a1a}
+.pv-next-level small{font-size:9px;color:#aaa;letter-spacing:1px}.pv-next-level b{font-size:25px;color:#fff}
+.pv-next-xp-line{margin:18px 0}.pv-next-xp-line>div:first-child{display:flex;justify-content:space-between;gap:10px;color:#ccc;font-size:11px;margin-bottom:8px}.pv-next-xp-track{height:9px;border-radius:99px;background:#242424;overflow:hidden}.pv-next-xp-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#777,#fff);border-radius:99px;transition:width .35s ease}
+.pv-next-gamer-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pv-next-gamer-stats>div{padding:12px;border:1px solid #2d2d2d;border-radius:13px;background:#0b0b0b;text-align:center}.pv-next-gamer-stats b,.pv-next-gamer-stats span{display:block}.pv-next-gamer-stats b{font-size:20px;color:#fff}.pv-next-gamer-stats span{font-size:10px;color:#999;margin-top:3px}
+.pv-next-badges-wrap,.pv-next-favorite-wrap,.pv-next-bio-wrap{margin-top:18px}.pv-next-badges-wrap>b,.pv-next-favorite-wrap>b{display:block;margin-bottom:9px;font-size:13px;color:#eee}
+.pv-next-badge-list,.pv-next-profile-games{display:flex;gap:8px;flex-wrap:wrap}.pv-next-badge{padding:8px 11px;border:1px solid #444;border-radius:12px;background:#151515;color:#ddd;font-size:11px}.pv-next-badge.locked{opacity:.42}
+.pv-next-profile-game{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #333;border-radius:12px;background:#101010;color:#ddd;font-size:11px;cursor:pointer}
+.pv-next-bio-wrap label{display:block;margin-bottom:7px;color:#ddd;font-size:12px}.pv-next-bio-wrap textarea{width:100%;max-width:100%;resize:vertical;padding:11px;border:1px solid #383838;border-radius:12px;background:#101010;color:#fff}.pv-next-bio-wrap button{margin-top:8px}
+@media(max-width:520px){.pv-next-gamer-card{padding:14px}.pv-next-gamer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-next-level{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.pv-next-xp-track i{transition:none}}
+</style>
+
+<script id="pv-next-era-gamer-profile-script">
+(function(){
+ 'use strict';
+ const el=id=>document.getElementById(id);
+ const fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ const catalog=[
+  ['first_visit','👣 اولین حضور'],['first_favorite','❤️ اولین علاقه‌مندی'],['collector_5_favorites','🎯 مجموعه‌دار'],
+  ['first_review','⭐ اولین نقد'],['critic_3_reviews','📝 منتقد فعال'],['regular_7_days','🔥 بازیکن وفادار']
+ ];
+ window.pvNextLoadGamerProfile=async function(){
+  if(!el('pvNextBadgeList')||!current)return;
+  const status=el('pvNextGamerStatus');if(status)status.textContent='در حال دریافت آمار تأییدشده حساب…';
+  try{
+   if(typeof pvInit==='function')pvInit();
+   if(!pvSupabase)throw Error('اتصال حساب در دسترس نیست.');
+   const {data:userData,error:userError}=await pvSupabase.auth.getUser();if(userError)throw userError;
+   const user=userData?.user;if(!user)throw Error('برای مشاهده پیشرفت، دوباره وارد حساب شو.');
+   const [ach,fav,rev,vis]=await Promise.all([
+    pvSupabase.from('pv35_user_achievements').select('achievement_key,unlocked_at').eq('user_id',user.id),
+    pvSupabase.from('pv19_favorites').select('game_id',{count:'exact',head:true}).eq('user_id',user.id),
+    pvSupabase.from('pv19_reviews').select('game_id',{count:'exact',head:true}).eq('user_id',user.id),
+    pvSupabase.from('pv2633_daily_visits').select('visit_day',{count:'exact',head:true}).eq('user_id',user.id)
+   ]);
+   if(ach.error)throw ach.error;
+   const achievements=ach.data||[],favorites=fav.error?userFav().length:(fav.count||0),reviewsCount=rev.error?0:(rev.count||0),visits=vis.error?0:(vis.count||0);
+   const xp=favorites*10+reviewsCount*25+visits*5+achievements.length*50;
+   const level=Math.floor(Math.sqrt(xp/100))+1,base=(level-1)*(level-1)*100,next=level*level*100,progress=Math.max(0,Math.min(100,(xp-base)/(next-base)*100));
+   el('pvNextLevel').textContent=fa(level);el('pvNextXp').textContent=fa(xp)+' XP';el('pvNextXpProgress').textContent=fa(Math.max(0,next-xp))+' XP تا سطح بعدی';el('pvNextXpBar').style.width=progress+'%';
+   el('pvNextGamerFavorites').textContent=fa(favorites);el('pvNextGamerReviews').textContent=fa(reviewsCount);el('pvNextGamerVisits').textContent=fa(visits);el('pvNextGamerBadges').textContent=fa(achievements.length);
+   const unlocked=new Set(achievements.map(x=>x.achievement_key));
+   el('pvNextBadgeList').innerHTML=catalog.map(([key,label])=>'<span class="pv-next-badge '+(unlocked.has(key)?'':'locked')+'">'+label+(unlocked.has(key)?' ✓':' · قفل')+'</span>').join('');
+   const ids=typeof userFav==='function'?userFav():[],games=typeof allGames==='function'?allGames():[];
+   el('pvNextProfileGames').innerHTML=ids.map(id=>games.find(g=>Number(g.id)===Number(id))).filter(Boolean).slice(0,8).map(g=>'<button class="pv-next-profile-game" type="button" onclick="detail('+Number(g.id)+')">'+String(g.e||'🎮')+' '+(typeof esc==='function'?esc(g.n):g.n)+'</button>').join('')||'<span class="muted">با ذخیره بازی‌ها، فهرست محبوبت اینجا می‌آید.</span>';
+   if(el('pvNextBio')&&typeof user.user_metadata?.bio==='string')el('pvNextBio').value=user.user_metadata.bio;
+   if(status)status.textContent=(fav.error||rev.error||vis.error)?'بخشی از آمار به‌دلیل محدودیت دسترسی نمایش داده نشد؛ نشان‌ها از سرور خوانده شدند.':'آمار از داده‌های حساب و دستاوردهای ثبت‌شده در سرور محاسبه شد.';
+  }catch(e){if(status)status.textContent=e?.message||'بارگذاری پروفایل گیمری ناموفق بود.';}
+ };
+ window.pvNextSaveProfileBio=async function(){
+  const input=el('pvNextBio'),status=el('pvNextBioStatus');if(!input)return;
+  const bio=input.value.trim();if(bio.length>240){if(status)status.textContent='معرفی حداکثر ۲۴۰ نویسه است.';return;}
+  try{if(typeof pvInit==='function')pvInit();if(!pvSupabase)throw Error('اتصال حساب در دسترس نیست.');const {data,error}=await pvSupabase.auth.updateUser({data:{bio}});if(error)throw error;if(status)status.textContent='معرفی پروفایل ذخیره شد.';if(typeof pv20OnlineUser!=='undefined'&&data?.user)pv20OnlineUser=data.user;}
+  catch(e){if(status)status.textContent=e?.message||'ذخیره معرفی انجام نشد.';}
+ };
+ if(typeof window.showView==='function'&&!window.__pvNextProfileViewWrapped){const original=window.showView;window.showView=function(name){const result=original.apply(this,arguments);if(name==='profile')setTimeout(()=>window.pvNextLoadGamerProfile(),0);return result};window.__pvNextProfileViewWrapped=true;}
+ if(typeof window.renderProfile==='function'&&!window.__pvNextProfileRenderWrapped){const original=window.renderProfile;window.renderProfile=function(){const result=original.apply(this,arguments);setTimeout(()=>window.pvNextLoadGamerProfile(),0);return result};window.__pvNextProfileRenderWrapped=true;}
 })();
 </script>
 </body></html>";
