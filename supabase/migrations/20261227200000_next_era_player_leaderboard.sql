@@ -1,0 +1,57 @@
+-- PlayVault NEXT ERA: opt-in player leaderboard derived from server activity.
+-- XP is calculated from trusted activity rows; no client-supplied score is accepted.
+
+create or replace function public.pv_next_player_leaderboard(p_limit integer default 20)
+returns table(
+ rank_no bigint,
+ user_id uuid,
+ display_name text,
+ avatar text,
+ xp bigint,
+ level integer,
+ badge_count bigint
+)
+language plpgsql
+stable
+security definer
+set search_path=''
+as $function$
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ if not private.pv_emergency_access_allowed() then raise exception 'Leaderboard is paused by emergency safe mode'; end if;
+ return query
+ with favorite_counts as (
+  select f.user_id,count(*)::bigint as total from public.pv19_favorites f group by f.user_id
+ ), review_counts as (
+  select r.user_id,count(*)::bigint as total from public.pv19_reviews r group by r.user_id
+ ), visit_counts as (
+  select v.user_id,count(*)::bigint as total from public.pv2633_daily_visits v group by v.user_id
+ ), badge_counts as (
+  select a.user_id,count(*)::bigint as total from public.pv35_user_achievements a group by a.user_id
+ ), player_scores as (
+  select p.user_id,
+   coalesce(nullif(pg_catalog.btrim(p.display_name),''),'Player') as display_name,
+   coalesce(p.avatar,'🎮') as avatar,
+   (coalesce(f.total,0)*10+coalesce(r.total,0)*25+coalesce(v.total,0)*5+coalesce(a.total,0)*50)::bigint as xp,
+   coalesce(a.total,0)::bigint as badge_count
+  from public.pv21_profiles p
+  left join favorite_counts f on f.user_id=p.user_id
+  left join review_counts r on r.user_id=p.user_id
+  left join visit_counts v on v.user_id=p.user_id
+  left join badge_counts a on a.user_id=p.user_id
+ )
+ select
+  pg_catalog.row_number() over(order by s.xp desc,s.display_name asc)::bigint,
+  s.user_id,s.display_name,s.avatar,s.xp,
+  (pg_catalog.floor(pg_catalog.sqrt(s.xp::numeric/100))::integer+1),
+  s.badge_count
+ from player_scores s
+ join auth.users au on au.id=s.user_id
+ where pg_catalog.lower(coalesce(au.raw_user_meta_data->>'leaderboard_public','false'))='true'
+ order by s.xp desc,s.display_name asc
+ limit greatest(1,least(coalesce(p_limit,20),50));
+end;
+$function$;
+
+revoke all on function public.pv_next_player_leaderboard(integer) from public,anon;
+grant execute on function public.pv_next_player_leaderboard(integer) to authenticated;
