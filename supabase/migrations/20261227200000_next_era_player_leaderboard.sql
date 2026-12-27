@@ -55,3 +55,31 @@ $function$;
 
 revoke all on function public.pv_next_player_leaderboard(integer) from public,anon;
 grant execute on function public.pv_next_player_leaderboard(integer) to authenticated;
+
+create or replace function public.pv_next_mission_summary()
+returns table(
+ favorites_count bigint,
+ reviews_count bigint,
+ visits_count bigint,
+ today_checked_in boolean,
+ badge_count bigint
+)
+language plpgsql
+stable
+security definer
+set search_path=''
+as $function$
+declare v_uid uuid:=auth.uid();
+begin
+ if v_uid is null then raise exception 'Authentication required'; end if;
+ if not private.pv_emergency_access_allowed() then raise exception 'Mission progress is paused by emergency safe mode'; end if;
+ return query select
+  (select count(*)::bigint from public.pv19_favorites f where f.user_id=v_uid),
+  (select count(*)::bigint from public.pv19_reviews r where r.user_id=v_uid),
+  (select count(*)::bigint from public.pv2633_daily_visits v where v.user_id=v_uid),
+  exists(select 1 from public.pv2633_daily_visits v where v.user_id=v_uid and v.visit_day=(now() at time zone 'Asia/Tehran')::date),
+  (select count(*)::bigint from public.pv35_user_achievements a where a.user_id=v_uid);
+end;
+$function$;
+revoke all on function public.pv_next_mission_summary() from public,anon;
+grant execute on function public.pv_next_mission_summary() to authenticated;
