@@ -2927,7 +2927,20 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
 <div id="pv24OrderModal" class="modal hidden"><div class="modal-box pv24-modal-box"><button class="close" onclick="pv24CloseOrder()">×</button><span class="pv24-kicker">SECURE ORDER</span><h2>تکمیل سفارش Plus</h2><div id="pv24OrderDetails"></div><div id="pv24OrderPayInfo" class="pv24-card-info">پس از ایجاد سفارش، اطلاعات پرداخت نمایش داده می‌شود.</div><label>کد پیگیری بانکی<input id="pv24Tracking" maxlength="80" placeholder="کد پیگیری درج‌شده در رسید"></label><label>تصویر رسید پرداخت<input id="pv24Proof" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">تصویر باید مربوط به همین سفارش باشد. اطلاعات حساس کارت یا رمز را در تصویر ارسال نکن.</p><button class="btn primary wide" id="pv24SubmitProof" onclick="pv24SubmitProof()">ارسال رسید برای بررسی</button><p id="pv24OrderMsg" class="muted" role="status"></p></div></div>
 <p class="warning">نسخه بتا: پرداخت خودکار بانکی فعال نیست. سیستم رسید را ثبت می‌کند اما فعال‌سازی Plus فقط پس از تأیید مدیر در دیتابیس انجام می‌شود. تشخیص هوش مصنوعی از روی عکس، تأیید بانکی محسوب نمی‌شود.</p>
 </section><section id="favorites" class="view-pane"><div class="section-head"><div><p class="eyebrow">SAVED</p><h2>علاقه‌مندی‌ها</h2></div></div><div id="favGames" class="grid"></div></section>
-<section id="community" class="view-pane"><div class="section-head"><div><p class="eyebrow">PLAYVAULT COMMUNITY</p><h2>🌐 انجمن رسمی PlayVault</h2><p class="muted">یک فضای عمومی برای گفت‌وگو؛ پیام‌ها در سرور ذخیره می‌شوند، پس اطلاعات خصوصی نفرست.</p></div></div><div class="panel"><div id="pv22CommunityMessages" style="max-height:420px;overflow:auto"><p class="muted">برای مشاهده/ارسال پیام، اتصال و نصب SQL نسخه 22 لازم است.</p></div><textarea id="pv22CommunityText" rows="3" style="width:100%;margin:12px 0;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام عمومی..."></textarea><button class="btn primary" onclick="pv22SendCommunity()">ارسال</button><button class="mini" onclick="pv22LoadCommunity()">بارگذاری پیام‌ها</button><p id="pv22CommunityMsg" class="muted"></p><p class="warning">: امکان ویرایش و حذف پیام خودت اضافه شده است. گزارش محتوا از مسیر سرور ثبت می‌شود؛ پاسخ زنجیره‌ای و نظارت خودکار کامل هنوز به توسعه بعدی Edge Function نیاز دارند.</p></div></section>
+<section id="community" class="view-pane"><div class="section-head"><div><p class="eyebrow">PLAYVAULT COMMUNITY</p><h2>🌐 انجمن رسمی PlayVault</h2><p class="muted">یک فضای عمومی برای گفت‌وگو؛ پیام‌ها در سرور ذخیره می‌شوند، پس اطلاعات خصوصی نفرست.</p></div></div>
+<div class="panel pv-next-community-panel" id="pvNextCommunityPanel">
+ <div class="pv-next-community-head"><div><span>PLAYVAULT SOCIAL NETWORK</span><h3>اتاق‌ها و گروه‌های بازی</h3><p class="muted">وارد اتاق موردعلاقه‌ات شو یا گروه جدید بساز.</p></div><button class="mini" type="button" onclick="pvNextLoadRooms()">به‌روزرسانی</button></div>
+ <div id="pvNextCommunityRooms" class="pv-next-room-list"><p class="muted">در حال بارگذاری اتاق‌ها…</p></div>
+ <div class="pv-next-room-chat">
+  <div class="pv-next-room-chat-head"><b id="pvNextRoomTitle">یک اتاق انتخاب کن</b><span id="pvNextRoomMeta" class="muted"></span></div>
+  <div id="pvNextRoomMessages" class="pv-next-room-messages" aria-live="polite"><p class="muted">پیام‌های اتاق اینجا نمایش داده می‌شوند.</p></div>
+  <textarea id="pvNextRoomText" rows="2" maxlength="1000" placeholder="پیام خودت را بنویس…"></textarea>
+  <div class="pv-next-room-actions"><button class="btn primary" type="button" onclick="pvNextSendRoomMessage()">ارسال پیام</button><span id="pvNextCommunityStatus" class="muted" role="status"></span></div>
+ </div>
+ <details class="pv-next-create-group"><summary>＋ ساخت گروه بازی جدید</summary><label>نام گروه<input id="pvNextGroupName" maxlength="50" placeholder="مثلاً گروه Minecraft"></label><label>توضیح کوتاه<textarea id="pvNextGroupDescription" rows="2" maxlength="180" placeholder="موضوع و هدف گروه…"></textarea></label><button class="mini" type="button" onclick="pvNextCreateGroup()">ساخت گروه</button></details>
+ <div class="pv-next-player-discovery"><div><span>FIND YOUR TEAM</span><h3>پیدا کردن بازیکن و دنبال‌کردن</h3></div><div class="pv-next-player-search"><input id="pvNextPlayerQuery" maxlength="32" placeholder="نام نمایشی بازیکن"><button class="mini" type="button" onclick="pvNextSearchPlayers()">جست‌وجو</button></div><div id="pvNextFollowSummary" class="pv-next-follow-summary"></div><div id="pvNextPlayerResults" class="pv-next-player-results"></div></div>
+</div>
+<div class="panel"><div id="pv22CommunityMessages" style="max-height:420px;overflow:auto"><p class="muted">برای مشاهده/ارسال پیام، اتصال و نصب SQL نسخه 22 لازم است.</p></div><textarea id="pv22CommunityText" rows="3" style="width:100%;margin:12px 0;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام عمومی..."></textarea><button class="btn primary" onclick="pv22SendCommunity()">ارسال</button><button class="mini" onclick="pv22LoadCommunity()">بارگذاری پیام‌ها</button><p id="pv22CommunityMsg" class="muted"></p><p class="warning">: امکان ویرایش و حذف پیام خودت اضافه شده است. گزارش محتوا از مسیر سرور ثبت می‌شود؛ پاسخ زنجیره‌ای و نظارت خودکار کامل هنوز به توسعه بعدی Edge Function نیاز دارند.</p></div></section>
 <section id="feedback" class="view-pane">
  <div class="section-head"><div><p class="eyebrow">YOUR FEEDBACK MATTERS</p><h2>💡 بازخورد و پیشنهادات</h2><p class="muted">مشکلی پیدا کردی یا ایده‌ای برای بهتر شدن PlayVault داری؟ اینجا ثبتش کن.</p></div></div>
  <div class="panel" style="max-width:900px;margin:0 auto">
@@ -6999,6 +7012,91 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
  };
  if(typeof window.showView==='function'&&!window.__pvNextProfileViewWrapped){const original=window.showView;window.showView=function(name){const result=original.apply(this,arguments);if(name==='profile')setTimeout(()=>window.pvNextLoadGamerProfile(),0);return result};window.__pvNextProfileViewWrapped=true;}
  if(typeof window.renderProfile==='function'&&!window.__pvNextProfileRenderWrapped){const original=window.renderProfile;window.renderProfile=function(){const result=original.apply(this,arguments);setTimeout(()=>window.pvNextLoadGamerProfile(),0);return result};window.__pvNextProfileRenderWrapped=true;}
+})();
+</script>
+
+<style id="pv-next-era-community-css">
+#community>.panel:not(.pv-next-community-panel){display:none!important}
+.pv-next-community-panel{margin-top:16px;padding:18px;border:1px solid #343434;border-radius:22px;background:linear-gradient(145deg,#111,#080808);color:#fff}
+.pv-next-community-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pv-next-community-head>div>span,.pv-next-player-discovery>div>span{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#999}
+.pv-next-community-head h3,.pv-next-player-discovery h3{margin:5px 0;color:#fff;font-size:19px}
+.pv-next-room-list{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:thin}
+.pv-next-room-chip{flex:none;padding:10px 14px;border:1px solid #383838;border-radius:13px;background:#111;color:#ddd;cursor:pointer;text-align:right}
+.pv-next-room-chip.active{background:#eee;color:#080808;border-color:#fff}
+.pv-next-room-chip b,.pv-next-room-chip small{display:block}.pv-next-room-chip b{font-size:12px}.pv-next-room-chip small{font-size:10px;opacity:.7;margin-top:3px}
+.pv-next-room-chat{padding:14px;border:1px solid #303030;border-radius:17px;background:#090909}
+.pv-next-room-chat-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.pv-next-room-messages{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:360px;overflow:auto;padding:10px;border:1px solid #262626;border-radius:13px;background:#050505}
+.pv-next-room-message{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid #242424;border-radius:12px;background:#101010}
+.pv-next-room-message-main{min-width:0;flex:1}.pv-next-room-message-main>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pv-next-room-message-main b{font-size:11px;color:#eee}.pv-next-room-message-main time{font-size:9px;color:#777}.pv-next-room-message p{margin:5px 0 0;color:#ccc;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.pv-next-room-chat textarea,.pv-next-create-group input,.pv-next-create-group textarea,.pv-next-player-search input{width:100%;margin-top:9px;padding:11px;border:1px solid #383838;border-radius:12px;background:#101010;color:#fff}
+.pv-next-room-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px}
+.pv-next-create-group{margin-top:14px;padding:13px;border:1px solid #303030;border-radius:14px;background:#0b0b0b}
+.pv-next-create-group summary{cursor:pointer;color:#eee;font-weight:800}.pv-next-create-group label{display:block;margin:12px 0;color:#bbb;font-size:11px}
+.pv-next-player-discovery{margin-top:18px;padding-top:16px;border-top:1px solid #2a2a2a}
+.pv-next-player-search{display:flex;gap:8px;align-items:center}.pv-next-player-search input{flex:1;min-width:0}
+.pv-next-follow-summary{margin:10px 0;color:#999;font-size:11px}
+.pv-next-player-results{display:grid;gap:8px}
+.pv-next-player-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #292929;border-radius:13px;background:#101010}
+.pv-next-player-result>div{min-width:0}.pv-next-player-result b{display:block;color:#eee;font-size:12px}.pv-next-player-result small{color:#888;font-size:10px}
+.pv-next-player-actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:520px){.pv-next-community-panel{padding:12px}.pv-next-room-chat{padding:9px}.pv-next-room-messages{min-height:150px;max-height:48vh}.pv-next-player-search{align-items:stretch}.pv-next-player-result{align-items:flex-start;flex-direction:column}.pv-next-player-actions{width:100%}}
+</style>
+
+<script id="pv-next-era-community-script">
+(function(){
+ 'use strict';
+ const el=id=>document.getElementById(id);
+ const esc=v=>typeof pv22Esc==='function'?pv22Esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let activeRoom=null,rooms=[],searchTerm='',following=new Set();
+ const status=t=>{if(el('pvNextCommunityStatus'))el('pvNextCommunityStatus').textContent=t||''};
+ async function auth(){if(typeof pv22Auth!=='function')throw Error('اتصال حساب در دسترس نیست.');const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب آنلاین شو.');if(!pvSupabase)throw Error('اتصال سرور در دسترس نیست.');return u}
+ function renderRooms(){const box=el('pvNextCommunityRooms');if(!box)return;box.innerHTML=rooms.map(r=>'<button type="button" class="pv-next-room-chip '+(r.id===activeRoom?'active':'')+'" onclick="pvNextOpenRoom(\''+r.id+'\')"><b>'+esc(r.title)+'</b><small>'+(r.room_type==='group'?'گروه بازیکنان':r.room_type==='general'?'اتاق عمومی':'اتاق بازی')+'</small></button>').join('')||'<p class="muted">اتاقی در دسترس نیست.</p>'}
+ window.pvNextLoadRooms=async function(){
+  if(!el('pvNextCommunityPanel'))return;
+  try{await auth();const {data,error}=await pvSupabase.from('pv_next_community_rooms').select('id,slug,title,description,room_type,game_key,created_by').eq('is_active',true).order('room_type').order('title');if(error)throw error;rooms=data||[];renderRooms();if(!activeRoom||!rooms.some(r=>r.id===activeRoom)){const first=rooms.find(r=>r.slug==='general')||rooms[0];if(first)await window.pvNextOpenRoom(first.id)}else renderRooms();await window.pvNextLoadFollowSummary();}
+  catch(e){status((e?.message||'بارگذاری اتاق‌ها ناموفق بود.')+' · ابتدا migration جامعه NEXT ERA باید روی Supabase اجرا شود.');}
+ };
+ window.pvNextOpenRoom=async function(id){
+  try{const u=await auth(),room=rooms.find(r=>r.id===id);if(!room)return;const {error:joinError}=await pvSupabase.from('pv_next_room_members').upsert({room_id:id,user_id:u.id},{onConflict:'room_id,user_id',ignoreDuplicates:true});if(joinError)throw joinError;activeRoom=id;renderRooms();el('pvNextRoomTitle').textContent=room.title;el('pvNextRoomMeta').textContent=room.description||'';await window.pvNextLoadRoomMessages();}
+  catch(e){status(e?.message||'ورود به اتاق ناموفق بود.');}
+ };
+ window.pvNextLoadRoomMessages=async function(){
+  if(!activeRoom)return;
+  try{const {data,error}=await pvSupabase.from('pv_next_room_messages').select('id,user_id,body,created_at').eq('room_id',activeRoom).order('created_at',{ascending:false}).limit(80);if(error)throw error;const rows=(data||[]).reverse(),ids=[...new Set(rows.map(x=>x.user_id))];let profiles=new Map();if(ids.length){const p=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);if(!p.error)profiles=new Map((p.data||[]).map(x=>[x.user_id,x]));}
+   el('pvNextRoomMessages').innerHTML=rows.map(x=>{const p=profiles.get(x.user_id)||{};const name=esc(p.display_name||'بازیکن');const own=x.user_id===window.__pvNextCommunityUserId;return '<article class="pv-next-room-message"><div class="pv-next-room-message-main"><div><b>'+name+'</b><time>'+new Date(x.created_at).toLocaleString('fa-IR')+'</time>'+(own?'':'<button class="mini" type="button" onclick="pv2644OpenProfile(\''+x.user_id+'\')">پروفایل</button>')+'</div><p>'+esc(x.body)+'</p></div></article>'}).join('')||'<p class="muted">هنوز پیامی در این اتاق نیست؛ اولین پیام را تو بفرست.</p>';
+   el('pvNextRoomMessages').scrollTop=el('pvNextRoomMessages').scrollHeight;
+  }catch(e){status(e?.message||'دریافت پیام‌ها ناموفق بود.');}
+ };
+ window.pvNextSendRoomMessage=async function(){
+  const input=el('pvNextRoomText'),body=String(input?.value||'').trim();if(!body||body.length>1000){status('پیام باید بین ۱ تا ۱۰۰۰ نویسه باشد.');return}
+  try{const u=await auth();if(!activeRoom)throw Error('ابتدا یک اتاق انتخاب کن.');const {error}=await pvSupabase.from('pv_next_room_messages').insert({room_id:activeRoom,user_id:u.id,body});if(error)throw error;input.value='';status('پیام ارسال شد.');await window.pvNextLoadRoomMessages();}
+  catch(e){status(e?.message||'ارسال پیام ناموفق بود.')}
+ };
+ window.pvNextCreateGroup=async function(){
+  const title=String(el('pvNextGroupName')?.value||'').trim(),description=String(el('pvNextGroupDescription')?.value||'').trim();if(title.length<2||title.length>50){status('نام گروه باید ۲ تا ۵۰ نویسه باشد.');return}
+  try{const u=await auth(),slug='group-'+u.id.slice(0,8)+'-'+Date.now();const {data,error}=await pvSupabase.from('pv_next_community_rooms').insert({slug,title,description,room_type:'group',created_by:u.id}).select('id').single();if(error)throw error;const {error:joinError}=await pvSupabase.from('pv_next_room_members').upsert({room_id:data.id,user_id:u.id},{onConflict:'room_id,user_id',ignoreDuplicates:true});if(joinError)throw joinError;el('pvNextGroupName').value='';el('pvNextGroupDescription').value='';status('گروه ساخته شد.');await window.pvNextLoadRooms();await window.pvNextOpenRoom(data.id);}
+  catch(e){status(e?.message||'ساخت گروه انجام نشد.')}
+ };
+ window.pvNextSearchPlayers=async function(){
+  const q=String(el('pvNextPlayerQuery')?.value||'').trim();if(q.length<2){status('برای جست‌وجو حداقل دو حرف وارد کن.');return}searchTerm=q;
+  try{const u=await auth(),{data,error}=await pvSupabase.rpc('pv2645_search_players',{search_term:q});if(error)throw error;const rows=(data||[]).filter(x=>x.user_id!==u.id).slice(0,10);const follows=await pvSupabase.from('pv_next_follows').select('followed_id').eq('follower_id',u.id);if(follows.error)throw follows.error;following=new Set((follows.data||[]).map(x=>x.followed_id));el('pvNextPlayerResults').innerHTML=rows.map(x=>'<div class="pv-next-player-result"><div><b>'+esc(x.display_name||'بازیکن')+'</b><small>عضو جامعه PlayVault</small></div><div class="pv-next-player-actions"><button class="mini" type="button" onclick="pv2644OpenProfile(\''+x.user_id+'\')">پروفایل</button><button class="mini" type="button" onclick="pvNextToggleFollow(\''+x.user_id+'\')">'+(following.has(x.user_id)?'دنبال می‌کنی':'دنبال کردن')+'</button></div></div>').join('')||'<p class="muted">بازیکنی با این نام پیدا نشد.</p>';status('نتایج جست‌وجو آماده است.');}
+  catch(e){status((e?.message||'جست‌وجوی بازیکن ناموفق بود.')+' · در صورت خطای RPC، دسترسی تابع جست‌وجوی بازیکنان را بررسی کن.');}
+ };
+ window.pvNextToggleFollow=async function(id){
+  try{const u=await auth();if(id===u.id)throw Error('نمی‌توانی خودت را دنبال کنی.');const exists=following.has(id);const result=exists?await pvSupabase.from('pv_next_follows').delete().eq('follower_id',u.id).eq('followed_id',id):await pvSupabase.from('pv_next_follows').insert({follower_id:u.id,followed_id:id});if(result.error)throw result.error;await window.pvNextSearchPlayers();await window.pvNextLoadFollowSummary();}
+  catch(e){status(e?.message||'تغییر دنبال‌کردن ناموفق بود.');}
+ };
+ window.pvNextLoadFollowSummary=async function(){
+  try{const u=await auth(),[a,b]=await Promise.all([pvSupabase.from('pv_next_follows').select('followed_id',{count:'exact',head:true}).eq('follower_id',u.id),pvSupabase.from('pv_next_follows').select('follower_id',{count:'exact',head:true}).eq('followed_id',u.id)]);if(a.error||b.error)throw a.error||b.error;el('pvNextFollowSummary').textContent='دنبال می‌کنی: '+(a.count||0)+' · دنبال‌کننده‌ها: '+(b.count||0);}
+  catch(e){if(el('pvNextFollowSummary'))el('pvNextFollowSummary').textContent='آمار دنبال‌کردن پس از اجرای migration در دسترس خواهد بود.';}
+ };
+ window.pv22LoadCommunity=window.pvNextLoadRooms;
+ window.pv22SendCommunity=window.pvNextSendRoomMessage;
+ const originalAuth=window.pv22Auth;
+ if(typeof originalAuth==='function'&&!window.__pvNextCommunityAuthWrapped){window.pv22Auth=async function(){const u=await originalAuth.apply(this,arguments);window.__pvNextCommunityUserId=u?.id||null;return u};window.__pvNextCommunityAuthWrapped=true;}
+ if(el('pvNextCommunityPanel'))window.pvNextLoadRooms();
 })();
 </script>
 </body></html>";
