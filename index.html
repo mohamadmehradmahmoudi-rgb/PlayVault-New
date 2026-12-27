@@ -7331,7 +7331,7 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
   window.pv34AdminMfaGateAfterRole=async function(roleOk){
    const ok=await originalGate.apply(this,arguments);
    const visible=!!(ok&&pvServerRole==='owner');
-   const center=el('pvNextOwnerCommandCenter');if(center)center.hidden=!visible;
+   const center=el('pvNextOwnerCommandCenter'),ownerBox=el('pvOwnerControls');if(center)center.hidden=!visible;if(ownerBox)ownerBox.hidden=!visible;
    const mfa=el('pvNextOwnerMfaStatus');if(mfa)mfa.textContent=visible?'نقش مالک و نشست حساس تأیید شده‌اند.':'برای نمایش این مرکز، تأیید مالک و نشست حساس لازم است.';
    if(visible)setTimeout(()=>window.pvNextOwnerRefreshOverview(),0);
    return ok;
@@ -7342,7 +7342,7 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
  if(typeof originalRefresh==='function'&&!window.__pvNextOwnerRefreshWrapped){
   window.pv23RefreshAdmin=async function(){
    const ok=await originalRefresh.apply(this,arguments),visible=!!(ok&&pvServerRole==='owner');
-   const center=el('pvNextOwnerCommandCenter');if(center)center.hidden=!visible;
+   const center=el('pvNextOwnerCommandCenter'),ownerBox=el('pvOwnerControls');if(center)center.hidden=!visible;if(ownerBox)ownerBox.hidden=!visible;
    return ok;
   };
   window.__pvNextOwnerRefreshWrapped=true;
