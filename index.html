@@ -6996,14 +6996,13 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
    if(!pvSupabase)throw Error('اتصال حساب در دسترس نیست.');
    const {data:userData,error:userError}=await pvSupabase.auth.getUser();if(userError)throw userError;
    const user=userData?.user;if(!user)throw Error('برای مشاهده پیشرفت، دوباره وارد حساب شو.');
-   const [ach,fav,rev,vis]=await Promise.all([
+   const [ach,summary]=await Promise.all([
     pvSupabase.from('pv35_user_achievements').select('achievement_key,unlocked_at').eq('user_id',user.id),
-    pvSupabase.from('pv19_favorites').select('game_id',{count:'exact',head:true}).eq('user_id',user.id),
-    pvSupabase.from('pv19_reviews').select('game_id',{count:'exact',head:true}).eq('user_id',user.id),
-    pvSupabase.from('pv2633_daily_visits').select('visit_day',{count:'exact',head:true}).eq('user_id',user.id)
+    pvSupabase.rpc('pv_next_mission_summary')
    ]);
-   if(ach.error)throw ach.error;
-   const achievements=ach.data||[],favorites=fav.error?userFav().length:(fav.count||0),reviewsCount=rev.error?0:(rev.count||0),visits=vis.error?0:(vis.count||0);
+   if(ach.error)throw ach.error;if(summary.error)throw summary.error;
+   const stats=Array.isArray(summary.data)?summary.data[0]:summary.data;if(!stats)throw Error('آمار پیشرفت حساب در دسترس نیست.');
+   const achievements=ach.data||[],favorites=Number(stats.favorites_count||0),reviewsCount=Number(stats.reviews_count||0),visits=Number(stats.visits_count||0);
    const xp=favorites*10+reviewsCount*25+visits*5+achievements.length*50;
    const level=Math.floor(Math.sqrt(xp/100))+1,base=(level-1)*(level-1)*100,next=level*level*100,progress=Math.max(0,Math.min(100,(xp-base)/(next-base)*100));
    el('pvNextLevel').textContent=fa(level);el('pvNextXp').textContent=fa(xp)+' XP';el('pvNextXpProgress').textContent=fa(Math.max(0,next-xp))+' XP تا سطح بعدی';el('pvNextXpBar').style.width=progress+'%';
