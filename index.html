@@ -2800,6 +2800,24 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
    <div class="pv30-home-emblem">🎮</div>
   </div>
  </div>
+
+ <section id="pvNextDashboard" class="pv-next-dashboard" aria-label="داشبورد شخصی PlayVault">
+  <div class="pv-next-dashboard-head">
+   <div><span class="pv-next-eyebrow">YOUR PLAYVAULT COMMAND CENTER</span><h2><span id="pvNextGreeting">خوش آمدی</span> <b id="pvNextUser">بازیکن</b></h2><p id="pvNextSubline">مسیر بازی و فعالیت‌هایت را از اینجا دنبال کن.</p></div>
+   <span class="pv-next-live">● داشبورد شخصی</span>
+  </div>
+  <div class="pv-next-stats" aria-live="polite">
+   <article><span>بازی‌های دیده‌شده</span><strong id="pvNextViewedCount">۰</strong></article>
+   <article><span>علاقه‌مندی‌ها</span><strong id="pvNextFavCount">۰</strong></article>
+   <article><span>بازی‌های کتابخانه</span><strong id="pvNextLibraryCount">۰</strong></article>
+   <article><span>اعلان‌های خوانده‌نشده</span><strong id="pvNextNoticeCount">—</strong></article>
+  </div>
+  <div class="pv-next-dashboard-grid">
+   <article class="pv-next-panel pv-next-recent"><div class="pv-next-panel-head"><div><span>CONTINUE EXPLORING</span><h3>بازی‌های اخیر</h3></div><button class="mini" type="button" onclick="showView('catalog')">کتابخانه ↗</button></div><div id="pvNextRecentGames" class="pv-next-game-list"><p class="muted">هنوز بازی‌ای باز نکرده‌ای.</p></div></article>
+   <article class="pv-next-panel"><div class="pv-next-panel-head"><div><span>CURATED FOR YOU</span><h3>پیشنهادهای هوشمند</h3></div></div><div id="pvNextRecommendations" class="pv-next-recommendations"><p class="muted">با ذخیره چند بازی، پیشنهادها دقیق‌تر می‌شوند.</p></div></article>
+  </div>
+  <article class="pv-next-panel pv-next-activity"><div class="pv-next-panel-head"><div><span>YOUR RECENT SIGNALS</span><h3>خلاصه فعالیت</h3></div><button class="mini" type="button" onclick="showView('profile')">پروفایل من ↗</button></div><div id="pvNextActivity" class="pv-next-activity-list"><p class="muted">فعالیت‌های حساب پس از ورود نمایش داده می‌شوند.</p></div></article>
+ </section>
  <div class="pv30-home-heading"><div><span class="pv30-kicker">EXPLORE PLAYVAULT</span><h2>از کجا شروع کنیم؟</h2><p class="muted">همه‌چیز با یک لمس در دسترس است.</p></div><span class="pv30-live-pill"><i></i> دنیای PlayVault</span></div>
  <div class="pv30-home-grid">
   <button class="pv30-home-card pv30-card-games" onclick="showView('catalog')"><span class="pv30-card-icon">🎮</span><span class="pv30-card-text"><b>کتابخانه بازی‌ها</b><small>کشف، جست‌وجو و بررسی بازی‌ها</small></span><span class="pv30-card-arrow">↗</span></button>
@@ -6831,6 +6849,82 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
 @media(prefers-reduced-motion:reduce){body:not(.light) :is(.btn.primary,.pv30-home-card,.card,.panel){transition:none!important}}
 </style>
 
+
+<style id="pv-next-era-dashboard-css">
+.pv-next-dashboard{margin:0 0 28px;padding:clamp(16px,2.5vw,26px);border:1px solid #343434;border-radius:24px;background:linear-gradient(145deg,#111 0%,#080808 58%,#141414 100%);box-shadow:0 18px 50px #0008;color:#fff}
+.pv-next-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.pv-next-eyebrow,.pv-next-panel-head>div>span{font-size:10px;font-weight:900;letter-spacing:1.7px;color:#aaa}
+.pv-next-dashboard-head h2{margin:7px 0;font-size:clamp(22px,3vw,32px);color:#fff}
+.pv-next-dashboard-head h2 b{color:#d7d7d7}
+.pv-next-dashboard-head p{margin:5px 0;color:#999;font-size:13px}
+.pv-next-live{padding:8px 12px;border:1px solid #454545;border-radius:99px;color:#ddd;font-size:11px;white-space:nowrap}
+.pv-next-live:first-letter{color:#aaa}
+.pv-next-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.pv-next-stats article{min-width:0;padding:14px;border:1px solid #303030;border-radius:16px;background:#0b0b0b}
+.pv-next-stats span{display:block;color:#999;font-size:11px;line-height:1.7}
+.pv-next-stats strong{display:block;margin-top:5px;color:#fff;font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
+.pv-next-dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.pv-next-panel{min-width:0;padding:16px;border:1px solid #303030;border-radius:18px;background:#0b0b0b}
+.pv-next-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.pv-next-panel-head h3{margin:4px 0 0;font-size:17px;color:#fff}
+.pv-next-game-list,.pv-next-recommendations,.pv-next-activity-list{display:grid;gap:8px}
+.pv-next-game-row,.pv-next-activity-row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #252525;border-radius:13px;background:#101010;min-width:0}
+.pv-next-game-emoji{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:11px;background:#1a1a1a;font-size:22px}
+.pv-next-game-copy{flex:1;min-width:0}
+.pv-next-game-copy b,.pv-next-game-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-next-game-copy b{font-size:12px;color:#eee}
+.pv-next-game-copy small{margin-top:3px;color:#888;font-size:10px}
+.pv-next-game-row button{flex:none}
+.pv-next-activity{margin-top:12px}
+.pv-next-activity-row{justify-content:space-between;color:#bbb;font-size:11px}
+.pv-next-activity-row b{color:#fff}
+@media(max-width:700px){.pv-next-dashboard{padding:14px;border-radius:19px}.pv-next-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pv-next-stats article{padding:11px}.pv-next-stats strong{font-size:22px}.pv-next-dashboard-grid{grid-template-columns:1fr}.pv-next-panel{padding:13px}}
+@media(prefers-reduced-motion:reduce){.pv-next-dashboard *{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<script id="pv-next-era-dashboard-script">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const safe=(v)=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const key=()=>String(current||'guest');
+ function readRecent(){try{const all=JSON.parse(localStorage.getItem('pv_next_recent_v1')||'{}');return Array.isArray(all[key()])?all[key()]:[]}catch(_){return[]}}
+ function writeRecent(id){if(!current||!Number.isFinite(Number(id)))return;try{const all=JSON.parse(localStorage.getItem('pv_next_recent_v1')||'{}');const list=Array.isArray(all[key()])?all[key()]:[];const next=[{id:Number(id),at:Date.now()},...list.filter(x=>Number(x.id)!==Number(id))].slice(0,8);all[key()]=next;localStorage.setItem('pv_next_recent_v1',JSON.stringify(all));}catch(_){}}
+ function gameById(id){return typeof allGames==='function'?allGames().find(g=>Number(g.id)===Number(id)):null}
+ function row(g,caption){return '<div class="pv-next-game-row"><span class="pv-next-game-emoji">'+safe(g.e||'🎮')+'</span><span class="pv-next-game-copy"><b>'+safe(g.n)+'</b><small>'+safe(caption||g.g||'بازی')+'</small></span><button class="mini" type="button" data-pv-next-open="'+Number(g.id)+'">باز کردن</button></div>'}
+ function render(){
+  if(!$('pvNextDashboard'))return;
+  const signed=!!current, name=signed?String(current).split('@')[0]:'بازیکن';
+  $('pvNextGreeting').textContent=signed?'خوش برگشتی،':'به PlayVault خوش آمدی،';
+  $('pvNextUser').textContent=name;
+  $('pvNextSubline').textContent=signed?'خلاصه‌ای از مسیر بازی و انتخاب‌های اخیرت.':'برای دیدن آمار شخصی و ذخیره فعالیت‌ها وارد حساب شو.';
+  const games=typeof allGames==='function'?allGames():[];
+  const favorites=signed&&typeof userFav==='function'?userFav():[];
+  const recent=readRecent().map(x=>gameById(x.id)).filter(Boolean);
+  $('pvNextViewedCount').textContent=String(readRecent().length).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  $('pvNextFavCount').textContent=String(favorites.length).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  $('pvNextLibraryCount').textContent=String(games.length).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  const unread=$('pvBellCount');$('pvNextNoticeCount').textContent=unread&&unread.textContent.trim()?unread.textContent.trim():'۰';
+  $('pvNextRecentGames').innerHTML=recent.length?recent.slice(0,4).map(g=>row(g,'آخرین بازدید')).join(''):'<p class="muted">هنوز بازی‌ای باز نکرده‌ای. از کتابخانه یک بازی انتخاب کن.</p>';
+  const favoriteGames=favorites.map(gameById).filter(Boolean);
+  const favoriteGenres=[...new Set(favoriteGames.map(g=>g.g))];
+  const picks=games.filter(g=>!favorites.includes(g.id)&&(!favoriteGenres.length||favoriteGenres.includes(g.g))).slice(0,3);
+  $('pvNextRecommendations').innerHTML=picks.length?picks.map(g=>row(g,favoriteGenres.includes(g.g)?'هم‌ژانر با علاقه‌مندی‌ها':'پیشنهاد برای شروع')).join(''):'<p class="muted">برای دریافت پیشنهاد، چند بازی را به علاقه‌مندی‌ها اضافه کن.</p>';
+  const activities=[];
+  if(signed&&favorites.length)activities.push(['بازی‌های ذخیره‌شده',favorites.length+' مورد']);
+  if(signed&&recent.length)activities.push(['بازدیدهای اخیر',recent.length+' بازی']);
+  if(signed&&typeof reviews==='function'){const all=reviews();const count=Object.values(all||{}).reduce((n,list)=>n+(Array.isArray(list)?list.filter(x=>x&&x.user===current).length:0),0);if(count)activities.push(['نقدهای ثبت‌شده',count+' نقد']);}
+  $('pvNextActivity').innerHTML=activities.length?activities.map(x=>'<div class="pv-next-activity-row"><span>'+safe(x[0])+'</span><b>'+safe(x[1])+'</b></div>').join(''):'<p class="muted">با مرور بازی‌ها و ذخیره علاقه‌مندی‌ها، فعالیت‌هایت اینجا نمایش داده می‌شود.</p>';
+ }
+ const originalDetail=window.detail;
+ if(typeof originalDetail==='function'&&!window.__pvNextDetailWrapped){window.detail=function(id){writeRecent(id);const result=originalDetail.apply(this,arguments);render();return result};window.__pvNextDetailWrapped=true;}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-pv-next-open]');if(!b)return;const id=Number(b.getAttribute('data-pv-next-open'));if(typeof window.detail==='function')window.detail(id);});
+ if(typeof window.showView==='function'&&!window.__pvNextShowWrapped){const originalShow=window.showView;window.showView=function(name){const result=originalShow.apply(this,arguments);if(name==='home')setTimeout(render,0);return result};window.__pvNextShowWrapped=true;}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
+ window.pvNextRenderDashboard=render;
+ window.addEventListener('pv:supabase-ready',()=>setTimeout(render,250));
+})();
+</script>
 </body></html>";
  return doc;
 }
