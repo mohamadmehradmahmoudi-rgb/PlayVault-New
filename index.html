@@ -7257,6 +7257,98 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
  }
 })();
 </script>
+
+<style id="pv-next-era-owner-command-css">
+.pv-next-owner-command{margin:18px 0;padding:17px;border:1px solid #686868;border-radius:20px;background:linear-gradient(145deg,#191919,#080808);color:#fff}
+.pv-next-owner-command[hidden]{display:none!important}
+.pv-next-owner-command-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pv-next-owner-command-head>div>span{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#aaa}
+.pv-next-owner-command-head h3{margin:5px 0;color:#fff;font-size:20px}
+.pv-next-owner-command-head p{margin:0;color:#999;font-size:11px}
+.pv-next-owner-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.pv-next-owner-stats article{padding:12px;border:1px solid #343434;border-radius:13px;background:#0d0d0d;min-width:0}
+.pv-next-owner-stats span,.pv-next-owner-stats b{display:block}.pv-next-owner-stats span{font-size:10px;color:#999}.pv-next-owner-stats b{margin-top:5px;font-size:21px;color:#fff;font-variant-numeric:tabular-nums}
+.pv-next-owner-release-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pv-next-owner-release-summary>div{padding:11px;border:1px solid #333;border-radius:12px;background:#101010}
+.pv-next-owner-release-summary span,.pv-next-owner-release-summary b{display:block}.pv-next-owner-release-summary span{font-size:10px;color:#999}.pv-next-owner-release-summary b{font-size:13px;color:#eee;margin-top:4px}
+.pv-next-owner-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.pv-next-owner-quick-actions button{padding:11px 8px;border:1px solid #424242;border-radius:12px;background:#141414;color:#eee;font-size:11px;cursor:pointer}
+.pv-next-owner-quick-actions button:hover{border-color:#aaa;background:#202020}
+.pv-next-owner-release-feed{display:grid;gap:8px;margin-top:12px}
+.pv-next-owner-audit-row{padding:10px;border:1px solid #333;border-radius:11px;background:#101010;margin:7px 0}
+.pv-next-owner-audit-row b,.pv-next-owner-audit-row small{display:block}.pv-next-owner-audit-row b{font-size:11px;color:#eee}.pv-next-owner-audit-row small{font-size:10px;color:#999;margin-top:4px}
+@media(max-width:650px){.pv-next-owner-command{padding:13px}.pv-next-owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-next-owner-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-next-owner-release-summary{grid-template-columns:1fr}}
+</style>
+
+<script id="pv-next-era-owner-command-script">
+(function(){
+ 'use strict';
+ const el=id=>document.getElementById(id);
+ const fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ const esc=v=>typeof window.esc==='function'?window.esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ window.pvNextOwnerJump=function(id){const target=el(id);if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
+ function renderAudit(events){
+  const box=el('pvOwnerSecurityAlerts');if(!box)return;
+  const rows=(events||[]).filter(x=>/(security|login|mfa|safe_mode|stepup|account|owner|role|moderation|report)/i.test(String(x.action||''))).slice(0,15);
+  const list=rows.length?rows:(events||[]).slice(0,10);
+  box.innerHTML=list.map(x=>'<div class="pv-next-owner-audit-row"><b>'+esc(x.action||'رویداد مدیریتی')+'</b><small>'+esc(x.reason||'بدون توضیح')+' · '+esc(x.created_at?new Date(x.created_at).toLocaleString('fa-IR'):'زمان نامشخص')+'</small></div>').join('')||'<p class="muted">هنوز رویدادی در گزارش ممیزی ثبت نشده است.</p>';
+ }
+ window.pvOwnerLoadSecurityAlerts=async function(){
+  const box=el('pvOwnerSecurityAlerts');if(box)box.textContent='در حال دریافت رویدادهای ممیزی…';
+  try{if(pvServerRole!=='owner'||!pv23ServerAdmin||el('pvOwnerControls')?.hidden)throw Error('این بخش فقط برای مالکِ تأییدشده در دسترس است.');const data=await pvOwnerAdminApi('list_audit',{});renderAudit(data.events||[]);}
+  catch(e){if(box)box.textContent='دریافت گزارش ممیزی ناموفق بود: '+(e?.message||'خطای نامشخص');}
+ };
+ window.pvNextOwnerRefreshOverview=async function(){
+  const status=el('pvNextOwnerOverviewStatus');if(!status)return;
+  if(pvServerRole!=='owner'||!pv23ServerAdmin||el('pvOwnerControls')?.hidden){status.textContent='این مرکز فقط پس از تأیید نقش مالک و نشست حساس فعال می‌شود.';return;}
+  status.textContent='در حال دریافت آمار و وضعیت سرویس‌ها…';
+  try{
+   if(!pvSupabase)pvInit();
+   const tasks=await Promise.allSettled([
+    pvSupabase.from('games').select('id',{count:'exact',head:true}).eq('published',true),
+    pvOwnerAdminApi('list_reports',{}),
+    pvOwnerAdminApi('list_accounts',{page:1}),
+    pvOwnerAdminApi('list_audit',{}),
+    pvSupabase.from('pv32_releases').select('version,title,published_at').order('published_at',{ascending:false}).limit(1),
+    fetch('./android-update.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(Error('android metadata unavailable')))
+   ]);
+   const val=i=>tasks[i].status==='fulfilled'?tasks[i].value:null;
+   const games=val(0),reports=val(1),accounts=val(2),audit=val(3),release=val(4),android=val(5);
+   el('pvNextOwnerGames').textContent=fa(games&&!games.error?games.count||0:'—');
+   el('pvNextOwnerReports').textContent=fa(reports?.reports?.length??'—');
+   el('pvNextOwnerAccounts').textContent=accounts?.accounts?(fa(accounts.accounts.length)+(accounts.next_page?'+':'')):'—';
+   el('pvNextOwnerAudit').textContent=fa(audit?.events?.length??'—');
+   el('pvNextOwnerAndroidVersion').textContent=android?.version?'v'+android.version+' · code '+android.versionCode:'نامشخص';
+   el('pvNextOwnerReleaseVersion').textContent=release&&!release.error&&release.data?.[0]?'v'+release.data[0].version:'نامشخص';
+   if(audit?.events)renderAudit(audit.events);
+   if(typeof window.pv32LoadReleaseFeed==='function')await window.pv32LoadReleaseFeed();
+   const failed=tasks.filter(x=>x.status==='rejected'||(x.status==='fulfilled'&&x.value?.error)).length;
+   status.textContent=failed?'بخشی از اطلاعات در دسترس نبود؛ مقادیر نامشخص با خط تیره نمایش داده شده‌اند.':'وضعیت مرکز کنترل به‌روزرسانی شد.';
+  }catch(e){status.textContent='به‌روزرسانی مرکز کنترل ناموفق بود: '+(e?.message||'خطای نامشخص');}
+ };
+ const originalGate=window.pv34AdminMfaGateAfterRole;
+ if(typeof originalGate==='function'&&!window.__pvNextOwnerGateWrapped){
+  window.pv34AdminMfaGateAfterRole=async function(roleOk){
+   const ok=await originalGate.apply(this,arguments);
+   const visible=!!(ok&&pvServerRole==='owner');
+   const center=el('pvNextOwnerCommandCenter');if(center)center.hidden=!visible;
+   const mfa=el('pvNextOwnerMfaStatus');if(mfa)mfa.textContent=visible?'نقش مالک و نشست حساس تأیید شده‌اند.':'برای نمایش این مرکز، تأیید مالک و نشست حساس لازم است.';
+   if(visible)setTimeout(()=>window.pvNextOwnerRefreshOverview(),0);
+   return ok;
+  };
+  window.__pvNextOwnerGateWrapped=true;
+ }
+ const originalRefresh=window.pv23RefreshAdmin;
+ if(typeof originalRefresh==='function'&&!window.__pvNextOwnerRefreshWrapped){
+  window.pv23RefreshAdmin=async function(){
+   const ok=await originalRefresh.apply(this,arguments),visible=!!(ok&&pvServerRole==='owner');
+   const center=el('pvNextOwnerCommandCenter');if(center)center.hidden=!visible;
+   return ok;
+  };
+  window.__pvNextOwnerRefreshWrapped=true;
+ }
+})();
+</script>
 </body></html>";
  return doc;
 }
