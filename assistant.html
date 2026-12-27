@@ -397,8 +397,7 @@ async function requestAnswer(){
  const latestUserMessage=history[history.length-1];$("chatTitle").textContent=String(latestUserMessage.content||"گفت‌وگوی جدید").slice(0,42);
  const buildRequested=builderMode;
  const requestMessages=history.slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-3000)}));
- const pvContext=await buildPlayVaultContext(session);if(requestMessages.length)requestMessages[requestMessages.length-1].content+="\n\n"+pvContext;\n const pvContext=await buildPlayVaultContext(session);if(requestMessages.length)requestMessages[requestMessages.length-1].content+="\\n\\n"+pvContext;
- while(requestMessages.length>1&&requestMessages.reduce((n,m)=>n+m.content.length,0)>18000)requestMessages.shift();
+ const pvContext=await buildPlayVaultContext(session);if(requestMessages.length)requestMessages[requestMessages.length-1].content+="\n\n"+pvContext;\n  while(requestMessages.length>1&&requestMessages.reduce((n,m)=>n+m.content.length,0)>18000)requestMessages.shift();
  const body={messages:requestMessages,conversation_id:conversationId,image_data_url:pendingImage||undefined,file_text:pendingFileText||undefined,file_name:pendingFileName||undefined,web_search:webEnabled,model_preference:$("modelSelect").value,build_project:buildRequested,analyze_public_text:publicTextAnalysisMode};
  controller=new AbortController();$("stopBtn").hidden=false;$("sendBtn").disabled=true;setStatus("در حال اتصال به سرویس اصلی OpenAI…");
  const typing=document.createElement("div");typing.className="typing-indicator";typing.id="pvTyping";typing.innerHTML='<span>در حال بررسی سرویس‌ها و آماده‌سازی پاسخ</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';messages.appendChild(typing);scroll();
