@@ -41,6 +41,8 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm install
+      - name: Expo dependency compatibility
+        run: npx expo install --check
       - name: TypeScript validation
         run: npm run typecheck
       - name: Expo Android bundle validation
