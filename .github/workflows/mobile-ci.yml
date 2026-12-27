@@ -24,6 +24,8 @@ concurrency:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    env:
+      EAS_BUILD_PROFILE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'production' || 'preview' }}
     defaults:
       run:
         working-directory: apps/mobile
