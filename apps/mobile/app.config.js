@@ -1,6 +1,6 @@
 const { expo } = require("./app.json");
 
-const profile = process.env.EAS_BUILD_PROFILE || "production";
+const profile = process.env.EAS_BUILD_PROFILE || "preview";
 const channel =
   profile === "preview"
     ? "preview"
