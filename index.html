@@ -2910,7 +2910,7 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
   </div>
   <p id="pv2643-scan-note" class="muted" aria-live="polite">برای بررسی وضعیت آنلاین، دکمه اسکن را بزن.</p>
 </div>
-<div class="filters"><input id="search" placeholder="نام، ژانر، پلتفرم یا توضیحات بازی…" aria-label="جست‌وجوی پیشرفته بازی"><select id="genre"><option value="">همه ژانرها</option></select><select id="platform"><option value="">همه پلتفرم‌ها</option><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Switch</option><option>Android</option><option>iOS</option></select><select id="pv35MinRating" aria-label="حداقل امتیاز"><option value="">هر امتیازی</option><option value="3">حداقل ۳ از ۵</option><option value="4">حداقل ۴ از ۵</option><option value="4.5">حداقل ۴٫۵ از ۵</option></select><button id="deviceFilter" class="mini" type="button">فقط دستگاه من</button><select id="sort"><option value="name">نام</option><option value="rating">امتیاز کاربران</option><option value="genre">ژانر</option></select></div><p class="muted" id="pvServerCatalogStatus" aria-live="polite">کتابخانه یکپارچه در حال آماده‌سازی است…</p><div id="pvServerGames" class="grid" hidden></div><div id="games" class="grid" aria-live="polite"></div></section>
+<div class="pv-next-library-toolbar"><div class="pv-next-library-modes" role="group" aria-label="فیلترهای هوشمند کتابخانه"><button type="button" data-pv-library-mode="all" aria-pressed="true">همه بازی‌ها</button><button type="button" data-pv-library-mode="favorites" aria-pressed="false">❤️ علاقه‌مندی‌ها</button><button type="button" data-pv-library-mode="recommended" aria-pressed="false">✦ پیشنهاد من</button><button type="button" data-pv-library-mode="popular" aria-pressed="false">🔥 محبوب‌ها</button><button type="button" data-pv-library-mode="recent" aria-pressed="false">🕘 اخیراً دیده‌شده</button></div><p id="pvNextLibraryHint" class="muted">جست‌وجو و فیلترها را با هم ترکیب کن.</p></div><div class="filters"><input id="search" placeholder="نام، ژانر، پلتفرم یا توضیحات بازی…" aria-label="جست‌وجوی پیشرفته بازی"><select id="genre"><option value="">همه ژانرها</option></select><select id="platform"><option value="">همه پلتفرم‌ها</option><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Switch</option><option>Android</option><option>iOS</option></select><select id="pvNextPriceFilter" aria-label="فیلتر قیمت"><option value="">همه قیمت‌ها</option><option value="free">رایگان</option><option value="paid">پولی</option></select><select id="pv35MinRating" aria-label="حداقل امتیاز"><option value="">هر امتیازی</option><option value="3">حداقل ۳ از ۵</option><option value="4">حداقل ۴ از ۵</option><option value="4.5">حداقل ۴٫۵ از ۵</option></select><button id="deviceFilter" class="mini" type="button">فقط دستگاه من</button><select id="sort"><option value="name">نام</option><option value="rating">امتیاز کاربران</option><option value="genre">ژانر</option><option value="popularity">محبوبیت سرور</option></select></div><p class="muted" id="pvServerCatalogStatus" aria-live="polite">کتابخانه یکپارچه در حال آماده‌سازی است…</p><div id="pvServerGames" class="grid" hidden></div><div id="games" class="grid" aria-live="polite"></div></section>
 <section id="plus" class="view-pane">
 <div class="pv24-hero"><div class="pv24-orb pv24-orb-a"></div><div class="pv24-orb pv24-orb-b"></div><span class="pv24-kicker">PLAYVAULT PLUS</span><h2>سطح بازی‌ات را <em>ارتقا بده</em> ✦</h2><p>امکانات بیشتر و تجربه‌ای یکپارچه در PlayVault.</p><div class="pv246-plus-status-wrap"><div class="pv24-status" id="pvPlusStatus">وضعیت حساب: در حال بررسی…</div><span class="pv246-plus-stamp">✦ MEMBER EXPERIENCE</span></div><div class="pv24-perks"><span>✦ نشان Plus</span><span>◐ ظاهر ثابت سیاه‌وسفید</span><span>📊 آمار پیشرفته</span><span>🪄 شخصی‌سازی بیشتر</span></div></div>
 
@@ -3220,13 +3220,16 @@ const catalogSnapshot=allGames();
 const reviewSnapshot=reviews();
 const favoriteSnapshot=new Set(userFav());
 const renderSnapshot={reviews:reviewSnapshot,favorites:favoriteSnapshot};
-let q=$('#search').value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\\s\\-_.:!?'’]+/g,' ').trim(),terms=q.split(' ').filter(Boolean),gr=$('#genre').value,pl=$('#platform').value,sort=$('#sort').value,onlyDevice=$('#deviceFilter').classList.contains('active'),minRating=Number($('#pv35MinRating')?.value||0);
+const libraryMode=window.__pvNextLibraryMode||'all';
+const recentStore=load('pv_next_recent_v1',{}),recentIds=new Set((current&&Array.isArray(recentStore[current])?recentStore[current]:[]).map(x=>Number(x.id)));
+const favoriteGenres=[...new Set(catalogSnapshot.filter(g=>favoriteSnapshot.has(g.id)).map(g=>g.g))];
+let q=$('#search').value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\\s\\-_.:!?'’]+/g,' ').trim(),terms=q.split(' ').filter(Boolean),gr=$('#genre').value,pl=$('#platform').value,sort=$('#sort').value,onlyDevice=$('#deviceFilter').classList.contains('active'),minRating=Number($('#pv35MinRating')?.value||0);priceFilter=$('#pvNextPriceFilter')?.value||'';
 let pref={}; if(current){let foundUser=users().find(x=>x.name===current);if(foundUser&&foundUser.settings)pref=foundUser.settings;}
 let ageMax=99;if(pref.ageFilter){let bands={'under12':12,'12_15':15,'16_17':17,'18plus':99};ageMax=bands[pref.ageBand||'under12'];}
-let list=catalogSnapshot.filter(g=>{const haystack=[g.n,g.g,g.d||'',...(g.p||[]),...(g.aliases||[])].join(' ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\\s\\-_.:!?'’]+/g,' ').trim();const rating=Number(average(g.id,reviewSnapshot)||0);return terms.every(term=>haystack.includes(term))&&(!gr||g.g===gr)&&(!pl||g.p.includes(pl))&&(!onlyDevice||g.p.includes(pvDevice))&&(!minRating||rating>=minRating)&&((g.age||0)<=ageMax)});
-if(sort==='rating')list.sort((a,b)=>parseFloat(average(b.id,reviewSnapshot)||0)-parseFloat(average(a.id,reviewSnapshot)||0));else if(sort==='genre')list.sort((a,b)=>a.g.localeCompare(b.g)||a.n.localeCompare(b.n));else list.sort((a,b)=>a.n.localeCompare(b.n));
+let list=catalogSnapshot.filter(g=>{const haystack=[g.n,g.g,g.d||'',...(g.p||[]),...(g.aliases||[])].join(' ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\\s\\-_.:!?'’]+/g,' ').trim();const rating=Number(average(g.id,reviewSnapshot)||0);return terms.every(term=>haystack.includes(term))&&(!gr||g.g===gr)&&(!pl||g.p.includes(pl))&&(!onlyDevice||g.p.includes(pvDevice))&&(!minRating||rating>=minRating)&&((g.age||0)<=ageMax)&&(!priceFilter||(priceFilter==='free'?['free','free_to_play'].includes(g.serverData?.price_status):g.serverData?.price_status==='paid'))&&(libraryMode!=='favorites'||favoriteSnapshot.has(g.id))&&(libraryMode!=='recent'||recentIds.has(Number(g.id)))&&(libraryMode!=='recommended'||(favoriteGenres.length?favoriteGenres.includes(g.g):rating>=4))&&(libraryMode!=='popular'||Number(g.serverData?.popularity_score||0)>=50)});
+if(sort==='rating')list.sort((a,b)=>parseFloat(average(b.id,reviewSnapshot)||0)-parseFloat(average(a.id,reviewSnapshot)||0));else if(sort==='genre')list.sort((a,b)=>a.g.localeCompare(b.g)||a.n.localeCompare(b.n));else if(sort==='popularity')list.sort((a,b)=>Number(b.serverData?.popularity_score||0)-Number(a.serverData?.popularity_score||0));else list.sort((a,b)=>a.n.localeCompare(b.n));
 $('#games').innerHTML=list.map(g=>renderCard(g,renderSnapshot)).join('')||'<p class="muted">چیزی پیدا نشد.</p>';
-$('#gameCount').textContent=catalogSnapshot.length;
+$('#gameCount').textContent=list.length;
 $('#favGames').innerHTML=[...favoriteSnapshot].map(id=>catalogSnapshot.find(g=>g.id===id)).filter(Boolean).map(g=>renderCard(g,renderSnapshot)).join('')||'<p class="muted">برای دیدن علاقه‌مندی‌ها وارد حساب شو و بازی ذخیره کن.</p>';
 renderDownloads();renderUser();renderProfile();renderAdmin();}
 function renderUser(){let u=current?`<span>سلام، ${esc(current)}</span> <button class="mini" onclick="pvSignOut()">خروج</button>`:`<button class="mini" onclick="openAuth()">ورود</button>`;$('#userbar').innerHTML=u}
@@ -5681,7 +5684,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
      if(!local.img&&image)local.img=image;
      if(!local.d&&remote.description)local.d=String(remote.description);
      if((!local.p||!local.p.length)&&platforms.length)local.p=platforms;
-     local.serverData={slug:remote.slug||'',price_status:remote.price_status||'unknown',distribution_status:remote.distribution_status||'',pro_required:!!remote.pro_required};
+     local.serverData={slug:remote.slug||'',price_status:remote.price_status||'unknown',distribution_status:remote.distribution_status||'',pro_required:!!remote.pro_required,popularity_score:Number(remote.popularity_score||0)};
      if(!local.links)local.links={};
      const link=official||store;
      if(link)for(const platform of (platforms.length?platforms:['PC']))if(!local.links[platform])local.links[platform]=link;
@@ -5692,7 +5695,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
     while(merged.some(game=>Number(game.id)===id))id++;
     const links={};const link=official||store;
     if(link)for(const platform of (platforms.length?platforms:['PC']))links[platform]=link;
-    const game={id,n:title,g:String(remote.category||'بازی'),p:platforms.length?platforms:['PC'],e:'🎮',d:String(remote.description||'اطلاعات این بازی در کتابخانه PlayVault.'),links,rating:0,age:12,img:image,serverData:{slug:remote.slug||'',price_status:remote.price_status||'unknown',distribution_status:remote.distribution_status||'',pro_required:!!remote.pro_required}};
+    const game={id,n:title,g:String(remote.category||'بازی'),p:platforms.length?platforms:['PC'],e:'🎮',d:String(remote.description||'اطلاعات این بازی در کتابخانه PlayVault.'),links,rating:0,age:12,img:image,serverData:{slug:remote.slug||'',price_status:remote.price_status||'unknown',distribution_status:remote.distribution_status||'',pro_required:!!remote.pro_required,popularity_score:Number(remote.popularity_score||0)}};
     games.push(game);merged.push(game);byTitle.set(key,game);added++;
    }
    if(typeof genres==='function')genres();
@@ -7180,6 +7183,52 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
   catch(e){if(el('pvNextLeaderboardOptIn'))el('pvNextLeaderboardOptIn').checked=false;if(status)status.textContent=e?.message||'ذخیره تنظیم جدول ناموفق بود.';}
  };
  if(typeof window.showView==='function'&&!window.__pvNextMissionsViewWrapped){const original=window.showView;window.showView=function(name){const result=original.apply(this,arguments);if(name==='missions')setTimeout(()=>window.pvNextLoadMissions(),0);return result};window.__pvNextMissionsViewWrapped=true;}
+})();
+</script>
+
+<style id="pv-next-era-smart-library-css">
+.pv-next-library-toolbar{margin:18px 0 8px;padding:13px;border:1px solid #303030;border-radius:16px;background:#0b0b0b}
+.pv-next-library-modes{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+.pv-next-library-modes button{flex:none;padding:9px 13px;border:1px solid #353535;border-radius:99px;background:#151515;color:#ccc;font-size:11px;cursor:pointer}
+.pv-next-library-modes button[aria-pressed=true]{background:#eee;color:#080808;border-color:#fff;font-weight:900}
+.pv-next-library-toolbar>p{margin:5px 2px 0;font-size:10px}
+#catalog .filters select,#catalog .filters input{min-width:135px}
+.pv-next-similar-games{margin-top:22px;padding-top:16px;border-top:1px solid #333}
+.pv-next-similar-games h3{margin:0 0 10px;font-size:16px}
+.pv-next-similar-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pv-next-similar-item{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #333;border-radius:12px;background:#111;color:#eee;text-align:right;cursor:pointer}
+.pv-next-similar-item span{font-size:19px}.pv-next-similar-item b{font-size:11px}
+@media(max-width:520px){.pv-next-library-toolbar{padding:9px}.pv-next-library-modes button{padding:8px 11px;font-size:10px}#catalog .filters{gap:7px}#catalog .filters select,#catalog .filters input{min-width:calc(50% - 5px);flex:1}}
+</style>
+
+<script id="pv-next-era-smart-library-script">
+(function(){
+ 'use strict';
+ const modes=['all','favorites','recommended','popular','recent'];
+ const labels={all:'نمایش همه بازی‌ها',favorites:'فهرست علاقه‌مندی‌ها',recommended:'بازی‌های هم‌ژانر با علاقه‌مندی‌ها',popular:'بازی‌های دارای محبوبیت سروری',recent:'بازی‌هایی که اخیراً باز کرده‌ای'};
+ window.__pvNextLibraryMode='all';
+ window.pvNextSetLibraryMode=function(mode){
+  if(!modes.includes(mode))return;window.__pvNextLibraryMode=mode;
+  document.querySelectorAll('[data-pv-library-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pvLibraryMode===mode)));
+  const hint=document.getElementById('pvNextLibraryHint');if(hint)hint.textContent=labels[mode];
+  if(typeof render==='function')render();
+ };
+ document.querySelectorAll('[data-pv-library-mode]').forEach(b=>b.addEventListener('click',()=>window.pvNextSetLibraryMode(b.dataset.pvLibraryMode)));
+ document.getElementById('pvNextPriceFilter')?.addEventListener('change',()=>{if(typeof render==='function')render()});
+ const originalDetail=window.detail;
+ if(typeof originalDetail==='function'&&!window.__pvNextSimilarWrapped){
+  window.detail=function(id){
+   const result=originalDetail.apply(this,arguments);
+   const game=typeof allGames==='function'?allGames().find(g=>Number(g.id)===Number(id)):null;
+   const host=document.getElementById('detailContent');
+   if(game&&host){
+    const related=allGames().filter(g=>Number(g.id)!==Number(id)&&g.g===game.g).slice(0,4);
+    if(related.length){const section=document.createElement('section');section.className='pv-next-similar-games';section.innerHTML='<h3>بازی‌های مشابه در ژانر '+(typeof esc==='function'?esc(game.g):game.g)+'</h3><div class="pv-next-similar-list">'+related.map(g=>'<button type="button" class="pv-next-similar-item" onclick="detail('+Number(g.id)+')"><span>'+String(g.e||'🎮')+'</span><b>'+(typeof esc==='function'?esc(g.n):g.n)+'</b></button>').join('')+'</div>';host.appendChild(section);}
+   }
+   return result;
+  };
+  window.__pvNextSimilarWrapped=true;
+ }
 })();
 </script>
 </body></html>";
