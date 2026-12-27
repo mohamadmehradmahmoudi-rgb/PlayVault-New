@@ -77,7 +77,7 @@ drop policy if exists pv_next_members_leave_self on public.pv_next_room_members;
 create policy pv_next_members_leave_self on public.pv_next_room_members for delete to authenticated using (user_id=(select auth.uid()));
 
 drop policy if exists pv_next_messages_read_members on public.pv_next_room_messages;
-create policy pv_next_messages_read_members on public.pv_next_room_messages for select to authenticated using (exists(select 1 from public.pv_next_room_members m where m.room_id=room_id and m.user_id=(select auth.uid())));
+create policy pv_next_messages_read_members on public.pv_next_room_messages for select to authenticated using (exists(select 1 from public.pv_next_room_members m where m.room_id=pv_next_room_messages.room_id and m.user_id=(select auth.uid())));
 drop policy if exists pv_next_messages_send_member on public.pv_next_room_messages;
 create policy pv_next_messages_send_member on public.pv_next_room_messages for insert to authenticated with check (user_id=(select auth.uid()) and exists(select 1 from public.pv_next_room_members m where m.room_id=room_id and m.user_id=(select auth.uid())));
 drop policy if exists pv_next_messages_edit_own on public.pv_next_room_messages;
