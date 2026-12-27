@@ -6685,7 +6685,34 @@ function previewDocument(source){
  let doc=String(source||"");
  const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
  if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);
- else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"</body></html>";
+ else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"
+<!-- PLAYVAULT-V1.2.2-CYBER-STAGE-1 -->
+<style id="pv122-cyber-command-center">
+/* 1/3 — Cyberpunk Command Center: quiet HUD geometry and restrained motion. */
+:root{--bg:#050505;--panel:#0b0b0c;--panel2:#101012;--line:#303034;--text:#f7f7f8;--muted:#a7a7ad;--purple:#d8d8dc;--cyan:#f0f0f2;--pink:#bfc0c5;--pv-glow:0 16px 42px #0009}
+html{scroll-behavior:smooth}
+body:not(.light){background-color:#050505!important;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px),radial-gradient(ellipse at 50% -18%,#34343a55,transparent 54%)!important;background-size:42px 42px,42px 42px,auto!important}
+body:not(.light)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,#fff0 0 3px,#ffffff05 4px 5px);opacity:.28}
+body:not(.light) .top{background:rgba(5,5,6,.92)!important;border-bottom:1px solid #45454b!important;box-shadow:0 8px 30px #0008}
+body:not(.light) .top:after{content:"SYSTEM / PLAYVAULT";font:700 9px/1.2 monospace;letter-spacing:2px;color:#929299;white-space:nowrap}
+body:not(.light) .pv30-home-hero,.hero{position:relative;isolation:isolate;border:1px solid #424249!important;background:linear-gradient(125deg,#101013f2,#070708ed 62%,#151518e8)!important;box-shadow:0 24px 70px #000b,inset 0 1px #ffffff12!important;overflow:hidden}
+body:not(.light) .pv30-home-hero:after,body:not(.light) .hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff0a 48%,transparent 72%);transform:translateX(-100%);animation:pv122-scan 9s ease-in-out infinite}
+body:not(.light) .pv30-kicker,body:not(.light) .eyebrow{font-family:monospace!important;letter-spacing:2.2px!important;color:#d4d4d8!important}
+body:not(.light) .pv30-live-pill{border:1px solid #666!important;background:#111!important;color:#eee!important}
+body:not(.light) .pv30-home-orbit{filter:grayscale(1) contrast(1.08)}
+body:not(.light) .pv30-home-card,body:not(.light) .stats,body:not(.light) .pv30-home-foot{border:1px solid #39393f!important;background:linear-gradient(145deg,#141416,#09090a)!important;box-shadow:0 12px 30px #0008,inset 0 1px #ffffff0c!important}
+body:not(.light) .pv30-home-card{position:relative;isolation:isolate;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+body:not(.light) .pv30-home-card:before{content:"";position:absolute;inset:8px;border:1px solid #ffffff0a;border-radius:inherit;pointer-events:none;z-index:-1}
+body:not(.light) .pv30-card-icon{background:#202024!important;border:1px solid #515158!important;filter:grayscale(1)}
+body:not(.light) .pv30-card-text small,body:not(.light) .muted{color:#aaa!important}
+body:not(.light) .btn.primary,body:not(.light) .view-tab.active{background:linear-gradient(110deg,#f1f1f3,#aeb0b6)!important;color:#09090a!important;border:1px solid #fff!important;box-shadow:0 5px 22px #fff2!important}
+body:not(.light) :is(.panel,.card,.about,.admin,.download-list,.pv-login-form,.pv-identity-card){border-color:#39393f!important}
+@keyframes pv122-scan{0%,55%{transform:translateX(-110%);opacity:0}65%{opacity:1}100%{transform:translateX(110%);opacity:0}}
+@media(hover:hover) and (pointer:fine){body:not(.light) .pv30-home-card:hover{transform:translateY(-5px);border-color:#aaa!important;box-shadow:0 18px 42px #000b,0 0 0 1px #ffffff18!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body:not(.light) .pv30-home-hero:after,body:not(.light) .hero:after{animation:none}}
+</style>
+
+</body></html>";
  return doc;
 }
 </script>
