@@ -7025,7 +7025,6 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
   catch(e){if(status)status.textContent=e?.message||'ذخیره معرفی انجام نشد.';}
  };
  if(typeof window.showView==='function'&&!window.__pvNextProfileViewWrapped){const original=window.showView;window.showView=function(name){const result=original.apply(this,arguments);if(name==='profile')setTimeout(()=>window.pvNextLoadGamerProfile(),0);return result};window.__pvNextProfileViewWrapped=true;}
- if(typeof window.renderProfile==='function'&&!window.__pvNextProfileRenderWrapped){const original=window.renderProfile;window.renderProfile=function(){const result=original.apply(this,arguments);setTimeout(()=>window.pvNextLoadGamerProfile(),0);return result};window.__pvNextProfileRenderWrapped=true;}
 })();
 </script>
 
