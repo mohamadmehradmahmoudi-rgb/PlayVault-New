@@ -6760,6 +6760,20 @@ body.pv-native-app .pv30-bottom-nav{background:rgba(8,8,9,.94)!important;border-
 @media(prefers-reduced-motion:reduce){body:not(.light) :is(.pv30-home-card,.card,.pv242-shortcut,.pv30-bottom-nav){transition:none!important}}
 </style>
 
+
+<!-- PLAYVAULT-V1.2.3-STYLE-4-NEURAL-STATION -->
+<style id="pv123-neural-station">
+/* 4/7 — Neural Station: make the site assistant feel like the central system interface. */
+body:not(.light) .pv30-card-assistant{border-color:#777!important;background:linear-gradient(125deg,#242428,#101012 58%,#080809)!important;box-shadow:inset 0 1px #ffffff20,0 16px 38px #000b,0 0 26px #ffffff0b!important}
+body:not(.light) .pv30-card-assistant .pv30-card-icon{background:radial-gradient(circle at 50% 35%,#55555d,#18181b 72%)!important;border:1px solid #999!important;box-shadow:0 0 0 5px #ffffff08,0 0 24px #ffffff16!important}
+body:not(.light) .pv30-card-assistant .pv30-card-text b:before{content:"NEURAL NODE / ";font:700 8px monospace;letter-spacing:1.5px;color:#c9c9ce}
+body:not(.light) .pv30-card-assistant .pv30-card-text small:after{content:"  •  SYSTEM LINK";font:700 8px monospace;letter-spacing:1px;color:#b8b8bf}
+body:not(.light) .pv30-card-assistant:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,#ffffff0d 50%,transparent 75%);transform:translateX(-120%);animation:pv123-neural-sweep 8s ease-in-out infinite}
+body:not(.light) .pv30-card-assistant .pv30-card-arrow{color:#f4f4f5!important;text-shadow:0 0 12px #fff8}
+@keyframes pv123-neural-sweep{0%,62%{transform:translateX(-120%);opacity:0}70%{opacity:1}100%{transform:translateX(120%);opacity:0}}
+@media(prefers-reduced-motion:reduce){body:not(.light) .pv30-card-assistant:after{animation:none}}
+</style>
+
 </body></html>";
  return doc;
 }
