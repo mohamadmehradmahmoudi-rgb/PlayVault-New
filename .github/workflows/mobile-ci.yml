@@ -77,7 +77,7 @@ jobs:
           echo "::error::Could not install a valid Android NDK $NDK_VERSION after 3 clean attempts."
           exit 1
       - name: Configure stable Android release signing
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: .
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -226,7 +226,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish stable Android APK download
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
@@ -239,7 +239,7 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
       - name: Publish verified Android update metadata
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
