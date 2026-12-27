@@ -1,0 +1,61 @@
+name: PlayVault EAS Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Target EAS Update channel"
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+      message:
+        description: "Short description of this update"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-eas-update-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  publish-update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Missing EXPO_TOKEN repository secret. No update was published."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Validate Android bundle
+        run: npx expo export --platform android --output-dir dist-ota-android
+      - name: Validate iOS bundle
+        run: npx expo export --platform ios --output-dir dist-ota-ios
+      - name: Publish selected channel
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          UPDATE_CHANNEL: ${{ inputs.channel }}
+          UPDATE_MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          npx eas-cli@latest update --channel "$UPDATE_CHANNEL" --message "$UPDATE_MESSAGE" --non-interactive
