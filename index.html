@@ -7148,14 +7148,13 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
   try{
    if(!pvSupabase)pvInit();if(!pvSupabase)throw Error('اتصال سرور در دسترس نیست.');
    const {data:userData,error:userError}=await pvSupabase.auth.getUser();if(userError)throw userError;const user=userData?.user;if(!user)throw Error('برای دیدن مأموریت‌ها وارد حساب شو.');
-   const [ach,fav,rev,vis]=await Promise.all([
+   const [ach,summary]=await Promise.all([
     pvSupabase.from('pv35_user_achievements').select('achievement_key,unlocked_at').eq('user_id',user.id),
-    pvSupabase.from('pv19_favorites').select('game_id',{count:'exact',head:true}).eq('user_id',user.id),
-    pvSupabase.from('pv19_reviews').select('game_id',{count:'exact',head:true}).eq('user_id',user.id),
-    pvSupabase.from('pv2633_daily_visits').select('visit_day',{count:'exact'}).eq('user_id',user.id).order('visit_day',{ascending:false}).limit(30)
+    pvSupabase.rpc('pv_next_mission_summary')
    ]);
-   if(ach.error)throw ach.error;if(fav.error)throw fav.error;if(rev.error)throw rev.error;if(vis.error)throw vis.error;
-   const achievements=ach.data||[],keys=new Set(achievements.map(x=>x.achievement_key)),favorites=fav.count||0,reviews=rev.count||0,visits=vis.data||[],visitCount=vis.count||0,today=todayTehran(),checked=visits.some(x=>String(x.visit_day).slice(0,10)===today);
+   if(ach.error)throw ach.error;if(summary.error)throw summary.error;
+   const stats=Array.isArray(summary.data)?summary.data[0]:summary.data;if(!stats)throw Error('آمار مأموریت‌ها در دسترس نیست.');
+   const achievements=ach.data||[],keys=new Set(achievements.map(x=>x.achievement_key)),favorites=Number(stats.favorites_count||0),reviews=Number(stats.reviews_count||0),visitCount=Number(stats.visits_count||0),checked=!!stats.today_checked_in;
    const xp=favorites*10+reviews*25+visitCount*5+achievements.length*50,level=Math.floor(Math.sqrt(xp/100))+1;
    el('pvNextMissionLevel').textContent=fa(level);el('pvNextMissionXp').textContent=fa(xp)+' XP';el('pvNextMissionBadges').textContent=fa(achievements.length);el('pvNextMissionVisits').textContent=fa(visitCount);
    el('pvNextCheckinStatus').textContent=checked?'حضور امروز ثبت شده است.':'هنوز حضور امروز ثبت نشده است.';
