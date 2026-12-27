@@ -7138,7 +7138,7 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
  window.pvNextLoadLeaderboard=async function(){
   const box=el('pvNextLeaderboard');if(!box)return;
   try{if(!pvSupabase)pvInit();if(!pvSupabase)throw Error('اتصال سرور در دسترس نیست.');const {data,error}=await pvSupabase.rpc('pv_next_player_leaderboard',{p_limit:20});if(error)throw error;
-   box.innerHTML=(data||[]).map(x=>'<div class="pv-next-rank-row"><span class="pv-next-rank-no">'+fa(x.rank_no)+'</span><span class="pv-next-rank-avatar">'+esc(x.avatar||'🎮')+'</span><span class="pv-next-rank-copy"><b>'+esc(x.display_name||'بازیکن')+'</b><small>سطح '+fa(x.level)+' · '+fa(x.badge_count)+' نشان</small></span><b class="pv-next-rank-xp">'+fa(x.xp)+' XP</b></div>').join('')||'<p class="muted">هنوز بازیکنی برای نمایش عمومی اجازه نداده است.</p>';
+   box.innerHTML=(data||[]).map(x=>{const avatar=typeof pv2644AvatarMarkup==='function'?pv2644AvatarMarkup(x.avatar||'🎮'):esc(x.avatar||'🎮');const profile=/^[0-9a-f-]{36}$/i.test(String(x.user_id||''))?'<button class="mini" type="button" onclick="pv2644OpenProfile(\\''+x.user_id+'\\')">پروفایل</button>':'';return '<div class="pv-next-rank-row"><span class="pv-next-rank-no">'+fa(x.rank_no)+'</span><span class="pv-next-rank-avatar">'+avatar+'</span><span class="pv-next-rank-copy"><b>'+esc(x.display_name||'بازیکن')+'</b><small>سطح '+fa(x.level)+' · '+fa(x.badge_count)+' نشان</small></span><b class="pv-next-rank-xp">'+fa(x.xp)+' XP</b>'+profile+'</div>'}).join('')||'<p class="muted">هنوز بازیکنی برای نمایش عمومی اجازه نداده است.</p>';
   }catch(e){box.textContent='جدول رتبه‌بندی پس از اجرای migration و فعال‌سازی اختیاری کاربران در دسترس می‌شود.';}
  };
  window.pvNextLoadMissions=async function(){
