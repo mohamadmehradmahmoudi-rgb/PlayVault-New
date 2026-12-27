@@ -25,16 +25,17 @@
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "permissions": [
-        "INTERNET",
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "INTERNET"
       ],
       "edgeToEdgeEnabled": true,
       "versionCode": 15,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
-      "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
+      "siteUrl": "https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/",
+      "eas": {
+        "projectId": "01416618-2c25-411d-a80c-a8762eeacce7"
+      }
     },
     "icon": "./assets/icon.png",
     "plugins": [
@@ -44,6 +45,16 @@
           "locationWhenInUsePermission": "PlayVault uses your location only when you tap Get Location."
         }
       ]
-    ]
+    ],
+    "owner": "mohamadmehradmahmoudis-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/01416618-2c25-411d-a80c-a8762eeacce7",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    }
   }
 }
