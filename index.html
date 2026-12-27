@@ -6912,7 +6912,7 @@ body:not(.light) :focus-visible{outline:2px solid #dedee2!important;outline-offs
  const safe=(v)=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=()=>String(current||'guest');
  function readRecent(){try{const all=JSON.parse(localStorage.getItem('pv_next_recent_v1')||'{}');return Array.isArray(all[key()])?all[key()]:[]}catch(_){return[]}}
- function writeRecent(id){if(!current||!Number.isFinite(Number(id)))return;try{const all=JSON.parse(localStorage.getItem('pv_next_recent_v1')||'{}');const list=Array.isArray(all[key()])?all[key()]:[];const next=[{id:Number(id),at:Date.now()},...list.filter(x=>Number(x.id)!==Number(id))].slice(0,8);all[key()]=next;localStorage.setItem('pv_next_recent_v1',JSON.stringify(all));}catch(_){}}
+ function writeRecent(id){if(!current||!Number.isFinite(Number(id)))return;try{const all=JSON.parse(localStorage.getItem('pv_next_recent_v1')||'{}');const list=Array.isArray(all[key()])?all[key()]:[];const g=gameById(id);const next=[{id:Number(id),name:String(g?.n||''),genre:String(g?.g||''),at:Date.now()},...list.filter(x=>Number(x.id)!==Number(id))].slice(0,8);all[key()]=next;localStorage.setItem('pv_next_recent_v1',JSON.stringify(all));}catch(_){}}
  function gameById(id){return typeof allGames==='function'?allGames().find(g=>Number(g.id)===Number(id)):null}
  function row(g,caption){return '<div class="pv-next-game-row"><span class="pv-next-game-emoji">'+safe(g.e||'🎮')+'</span><span class="pv-next-game-copy"><b>'+safe(g.n)+'</b><small>'+safe(caption||g.g||'بازی')+'</small></span><button class="mini" type="button" data-pv-next-open="'+Number(g.id)+'">باز کردن</button></div>'}
  function render(){
