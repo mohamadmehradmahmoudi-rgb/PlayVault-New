@@ -32,8 +32,9 @@ Email/password, magic link, Telegram OTP, account linking, MFA, upload, chat, no
 ## Over-the-air updates
 
 - Release builds include `expo-updates` and use the Expo EAS Update service.
-- The `production` and `preview` EAS build profiles are pinned to their matching update channels in `eas.json`.
+- The app config embeds the matching `expo-channel-name` header for the EAS build profile; local release builds default to `production`, while EAS `preview` builds target `preview`.
 - OTA updates are checked automatically on app launch and are applied safely on restart. They update JavaScript and compatible assets only; native code, permissions, SDK changes, and native dependencies still require a new signed APK/IPA.
 - Publish updates only through the manually triggered `.github/workflows/eas-update.yml` workflow. Test on the `preview` channel before selecting `production`.
 - The first build containing `expo-updates` is required. Existing installed binaries without the native updates module cannot receive OTA updates.
+
 
