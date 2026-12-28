@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.5 (release candidate)
+- Corrected the Gitleaks configuration to extend the built-in rules and use a rule-scoped AND allowlist. Only the public sb_publishable_ format in root index.html is suppressed for generic-api-key; default secret detection remains enabled.
+
+# PlayVault changelog
+
 ## Mobile release candidate — 1.2.5
 - Set the OTA-enabled PlayVault production app candidate to version 1.2.5, Android versionCode 22 and iOS buildNumber 22. This supersedes the unreleased 1.3.1.1 candidate; it is not a downgrade of any published release.
 - Expo Updates remains enabled with runtimeVersion appVersion and preview-only channel for PR builds. Production OTA remains blocked until reviewed code is merged and a production-signed binary is published.
