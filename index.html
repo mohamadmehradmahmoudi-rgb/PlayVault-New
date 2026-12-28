@@ -7226,9 +7226,6 @@ window.pvNextSearchPlayers=async function(){
      <div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,streak/7*100):0}%"></i></div>
     </div>
    `;
-    `<div class="pv-next-mission-row"><div><b>✦ چالش هفتگی اختصاصی Pro</b><small>${isPro?'در پنج روز متفاوت این هفته فعال باش؛ پاداش ۳۵ XP':'فقط برای اعضای Pro فعال می‌شود'}</small></div><small>${isPro?fa(Math.min(weeklyVisits,5))+' از ۵ روز':'قفل · Pro'}</small><div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,weeklyVisits/5*100):0}%"></i></div></div>`,
-    `<div class="pv-next-mission-row"><div><b>✦ پاداش زنجیره Pro</b><small>${isPro?'هر هفت روز متوالی، ۳۰ XP اضافه':'فقط برای اعضای Pro فعال می‌شود'}</small></div><small>${isPro?fa(streak)+' روز':'قفل · Pro'}</small><div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,streak/7*100):0}%"></i></div></div>`
-   ].join('');
    el('pvNextMissionList').innerHTML=html+proTask;
    if(el('pvNextLeaderboardOptIn'))el('pvNextLeaderboardOptIn').checked=String(userData.user.user_metadata?.leaderboard_public||'false').toLowerCase()==='true';
    if(status)status.textContent='XP از سرور محاسبه می‌شود؛ سقف کل ۱۰٬۰۰۰ است. رتبه فعلی: '+rank[0]+'.';
