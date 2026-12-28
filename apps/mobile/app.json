@@ -53,6 +53,7 @@
       "enabled": true,
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
-    }
+    },
+    "description": "PlayVault mobile app with stable OTA shell runtime pv-shell-1"
   }
 }
