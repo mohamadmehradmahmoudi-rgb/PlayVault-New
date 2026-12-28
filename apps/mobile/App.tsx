@@ -281,6 +281,33 @@ body.pv-native-app .pv30-bottom-nav .pv61-dock-item{transition:background-color 
 body.pv-native-app .view-pane :is(.panel,.modal-box,.detailbox,.pv-native-chat-composer){transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease!important}
 @keyframes pvNativePageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){body.pv-native-app .view-pane.active{animation:none!important;will-change:auto!important}body.pv-native-app :is(.pv30-home-card,#games>.card,#pvServerGames>.card,#favGames>.card,.pv30-bottom-nav .pv61-dock-item,.view-pane .panel){transition:none!important}}
+
+/* VISUAL STAGE 13 — matte black glass pill dock (native app only) */
+body.pv-native-app .pv30-bottom-nav{
+ display:grid!important;position:fixed!important;z-index:9995!important;
+ left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100% - 24px)!important;max-width:520px!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;
+ padding:7px!important;border:1px solid rgba(255,255,255,.17)!important;
+ border-radius:999px!important;background:rgba(9,9,9,.72)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.10)!important;
+ backdrop-filter:blur(24px) saturate(125%)!important;-webkit-backdrop-filter:blur(24px) saturate(125%)!important;
+}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item{
+ display:flex!important;min-width:0!important;min-height:48px!important;padding:5px 2px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+ border:1px solid transparent!important;border-radius:999px!important;background:transparent!important;
+ color:#aaa!important;font-size:9px!important;font-weight:700!important;letter-spacing:.1px!important;
+}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item span{font-size:18px!important;line-height:1!important;filter:grayscale(1)!important}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item.is-active{
+ border-color:rgba(255,255,255,.15)!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.08))!important;
+ color:#fff!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 2px 9px rgba(0,0,0,.22)!important;
+}
+body.pv-native-app .pv30-bottom-nav .pv61-dock-item.is-active span{color:#fff!important;filter:grayscale(1)!important}
+@media(max-width:359px){body.pv-native-app .pv30-bottom-nav{width:calc(100% - 16px)!important;padding:6px!important;gap:3px!important}body.pv-native-app .pv30-bottom-nav .pv61-dock-item{min-height:46px!important;font-size:8px!important}}
+@media(prefers-reduced-transparency:reduce){body.pv-native-app .pv30-bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(12,12,12,.96)!important}}
 `;
 const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css=${JSON.stringify(APP_THEME_CSS)};var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\\'DOMContentLoaded\\',add,{once:true});var mountChatComposer=function(){var t=document.getElementById("pv22DmText");if(!t||t.parentElement?.classList.contains("pv-native-chat-composer"))return;var p=t.parentElement;if(!p)return;var wrap=document.createElement("div");wrap.className="pv-native-chat-composer";p.insertBefore(wrap,t);var n=t,guard=0;while(n&&guard++<8){var next=n.nextElementSibling;wrap.appendChild(n);if(n.id==="pv22DmMsg")break;n=next}};mountChatComposer();var chatObserver=new MutationObserver(function(){mountChatComposer()});chatObserver.observe(document.documentElement,{childList:true,subtree:true});var decorateNotifications=function(){try{var list=document.getElementById("pv20NotifList");if(!list)return;var items=typeof window.pv20Notifs==="function"?window.pv20Notifs():[];Array.prototype.forEach.call(list.querySelectorAll(".pv20-notice-row"),function(row,index){var item=items[index]||{};row.setAttribute("data-read",item.read?"true":"false");row.setAttribute("data-category",String(item.type||"system"));var content=row.firstElementChild;if(!content)return;var chip=content.querySelector(".pv-native-notif-category");if(!chip){chip=document.createElement("span");chip.className="pv-native-notif-category";content.insertBefore(chip,content.firstChild)}var type=String(item.type||"system").toLowerCase();chip.textContent=type==="message"?"پیام":type==="community"?"انجمن":type==="update"?"به‌روزرسانی":type==="security"?"امنیتی":"سیستم";});var count=document.getElementById("pv20NotifCount");if(count){count.classList.toggle("pv-native-has-unread",Number(count.textContent||0)>0)}}catch(e){}};var bindNotifList=function(){var list=document.getElementById("pv20NotifList");if(!list||list.dataset.pvNativeObserved)return;list.dataset.pvNativeObserved="1";var observer=new MutationObserver(function(){decorateNotifications()});observer.observe(list,{childList:true,subtree:true});decorateNotifications()};var notifRootObserver=new MutationObserver(bindNotifList);notifRootObserver.observe(document.documentElement,{childList:true,subtree:true});bindNotifList();var activeField=null;var reveal=function(el){if(!el)return;activeField=el;try{el.style.scrollMarginBottom="150px";if(!el.getAttribute("aria-label")&&!el.labels?.length){var hint=el.getAttribute("placeholder")||el.getAttribute("name");if(hint)el.setAttribute("aria-label",hint)}}catch(e){}setTimeout(function(){try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)};document.addEventListener("focusin",function(e){var el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable=true]"))reveal(el)},true);document.addEventListener("focusout",function(e){if(e.target===activeField)activeField=null},true);if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){if(activeField)setTimeout(function(){reveal(activeField)},80)})}}catch(e){}})();true;`;
 
