@@ -117,6 +117,10 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: npx eas-cli@latest build --platform ios --profile production --non-interactive --wait
+      - name: Submit signed iOS build to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest submit --platform ios --latest --profile production --non-interactive
       - name: Download and verify IPA
         run: |
           set -euo pipefail
