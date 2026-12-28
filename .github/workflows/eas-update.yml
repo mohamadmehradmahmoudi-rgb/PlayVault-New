@@ -25,6 +25,8 @@ concurrency:
 jobs:
   publish-update:
     runs-on: ubuntu-latest
+    env:
+      EAS_BUILD_PROFILE: ${{ inputs.channel == 'production' && 'production' || 'preview' }}
     defaults:
       run:
         working-directory: apps/mobile
@@ -35,6 +37,16 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Prevent production OTA from feature branches
+        env:
+          UPDATE_CHANNEL: ${{ inputs.channel }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$UPDATE_CHANNEL" = "production" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production OTA can only be published from the reviewed main branch. Use preview for feature branches."
+            exit 1
+          fi
       - name: Require Expo token
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
