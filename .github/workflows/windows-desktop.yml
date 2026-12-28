@@ -23,6 +23,10 @@ jobs:
           cache-dependency-path: apps/windows/package.json
       - name: Install dependencies
         run: npm install
+      - name: Apply non-breaking dependency security fixes
+        run: npm audit fix --audit-level=high || true
+      - name: Block release on unresolved high-severity vulnerabilities
+        run: npm audit --audit-level=high
       - name: Validate Windows app version
         shell: pwsh
         run: |
