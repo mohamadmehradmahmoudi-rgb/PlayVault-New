@@ -15,6 +15,8 @@
 - Kept the full APK installer path for native-code, SDK, permission and native dependency updates.
 - Aligned OTA channel configuration with the selected EAS update channel.
 - Added a workflow guard so production OTA cannot be published from a feature branch.
+- Added CI assertions to verify the embedded EAS channel on every mobile build and validate preview/production profile mapping; unsupported profiles are rejected.
+- Local builds default to the preview channel unless an explicit EAS profile is selected, preventing accidental production-channel use.
 - Android versionCode: 21.
 - iOS buildNumber: 21.
 
