@@ -1,5 +1,11 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.6 (release candidate)
+- Removed the Supabase signInWithPassword response from the local-profile persistence path. The profile bridge now accepts only a sanitized display-name string sourced from the login form/session-scoped pending profile name; session tokens remain in the encrypted Supabase storage adapter.
+- Restored the single existing Supabase auth-state bootstrap as the owner of the magic-link session UI; removed the redundant second UI bridge to avoid competing navigation transitions.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.5 (release candidate)
 - Corrected the Gitleaks configuration to extend the built-in rules and use a rule-scoped AND allowlist. Only the public sb_publishable_ format in root index.html is suppressed for generic-api-key; default secret detection remains enabled.
 
