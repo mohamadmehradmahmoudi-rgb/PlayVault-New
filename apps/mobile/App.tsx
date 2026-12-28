@@ -336,16 +336,18 @@ export default function App(){
 
  const applyOtaUpdate=useCallback(()=>{if(!otaReady)return;setOtaBusy(true);void Updates.reloadAsync().catch(()=>{setOtaBusy(false);setOtaMessage("اعمال OTA ناموفق بود؛ برنامه را ببند و دوباره باز کن یا بعداً تلاش کن.");})},[otaReady]);
  const checkAvailableUpdate=useCallback(async()=>{
-  if(!account.ok||Platform.OS!=="android")return;
+  if(!account.ok||Platform.OS==="web")return;
   let apk:{version:string;versionCode:number;apkUrl:string}|null=null;
-  try{
-   const response=await fetch(SITE+"android-update.json?check="+Date.now(),{cache:"no-store"});
-   if(response.ok){
-    const data=await response.json();
-    const valid=data.platform==="android"&&data.packageName==="com.playvault.mobile"&&data.apkUrl===APK_URL&&data.available===true&&typeof data.sha256==="string"&&/^[a-f0-9]{64}$/i.test(data.sha256);
-    if(valid&&Number(data.versionCode)>installedCode)apk={version:String(data.version||"نسخه جدید"),versionCode:Number(data.versionCode),apkUrl:data.apkUrl};
-   }
-  }catch{}
+  if(Platform.OS==="android"){
+   try{
+    const response=await fetch(SITE+"android-update.json?check="+Date.now(),{cache:"no-store"});
+    if(response.ok){
+     const data=await response.json();
+     const valid=data.platform==="android"&&data.packageName==="com.playvault.mobile"&&data.apkUrl===APK_URL&&data.available===true&&typeof data.sha256==="string"&&/^[a-f0-9]{64}$/i.test(data.sha256);
+     if(valid&&Number(data.versionCode)>installedCode)apk={version:String(data.version||"نسخه جدید"),versionCode:Number(data.versionCode),apkUrl:data.apkUrl};
+    }
+   }catch{}
+  }
   let otaAvailable=false;
   if(Updates.isEnabled&&!__DEV__){try{const result=await Updates.checkForUpdateAsync();otaAvailable=!!result.isAvailable;}catch{}}
   if(otaAvailable||apk){
