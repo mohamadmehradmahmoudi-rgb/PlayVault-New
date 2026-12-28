@@ -13,11 +13,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: playvault-ios-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-ios-simulator:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     defaults:
       run:
         working-directory: apps/mobile
@@ -30,21 +34,49 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Patch Expo CLI tar 8 extraction compatibility
+        run: node patch-expo-cli-tar8.js
       - name: TypeScript validation
         run: npm run typecheck
       - name: Validate standalone iOS JavaScript bundle
         run: npx expo export --platform ios --output-dir dist-ios
       - name: Generate iOS native project
-        run: npx expo prebuild --platform ios --non-interactive
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform ios
       - name: Install CocoaPods
         run: |
           cd ios
           pod install
       - name: Build iOS Simulator app
         run: |
-          xcodebuild -workspace ios/PlayVault.xcworkspace -scheme PlayVault -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          set -euo pipefail
+          WORKSPACE="$(find ios -maxdepth 1 -type d -name '*.xcworkspace' -print -quit)"
+          if [ -z "$WORKSPACE" ]; then
+            echo "::error::Expo prebuild and CocoaPods did not produce an iOS workspace."
+            find ios -maxdepth 2 -print
+            exit 1
+          fi
+          echo "Building workspace: $WORKSPACE"
+          XCODE_LIST="$(xcodebuild -list -json -workspace "$WORKSPACE")"
+          SCHEME="$(printf '%s' "$XCODE_LIST" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              const schemes=x.workspace?.schemes || [];
+              const selected=schemes.find(v=>v==="PlayVaultPreview") || schemes.find(v=>v==="PlayVault") || schemes[0];
+              if (!selected) process.exit(2);
+              process.stdout.write(selected);
+            });
+          ')"
+          if [ -z "$SCHEME" ]; then
+            echo "::error::No build scheme was found in the generated iOS workspace."
+            exit 1
+          fi
+          echo "Building scheme: $SCHEME"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package iOS simulator app and Xcode project
         run: |
+          set -euo pipefail
           mkdir -p output
           APP_PATH="$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
@@ -60,3 +92,55 @@ jobs:
             apps/mobile/output/PlayVault-iOS-Xcode-Project.zip
           if-no-files-found: error
           retention-days: 30
+
+  build-ios-production-ipa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-ios-simulator
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require Expo authentication
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN is required to build the signed iOS IPA."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm install
+      - name: Build signed iOS IPA with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest build --platform ios --profile production --non-interactive --wait
+      - name: Submit signed iOS build to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest submit --platform ios --latest --profile production --non-interactive
+      - name: Download and verify IPA
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          npx eas-cli@latest build:download --latest --platform ios --output output/PlayVault-iOS-1.2.6.ipa
+          test -s output/PlayVault-iOS-1.2.6.ipa
+          test "$(stat -f%z output/PlayVault-iOS-1.2.6.ipa)" -gt 1000000
+      - name: Publish signed iOS IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-latest
+          name: PlayVault iOS
+          body: Signed PlayVault iOS 1.2.6 IPA built with EAS production credentials.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/mobile/output/PlayVault-iOS-1.2.6.ipa
+          overwrite_files: true
+          fail_on_unmatched_files: true

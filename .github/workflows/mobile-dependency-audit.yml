@@ -1,0 +1,50 @@
+name: PlayVault Mobile Dependency Audit
+
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/mobile-dependency-audit.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/mobile-dependency-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-mobile-dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit resolved mobile dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Resolve temporary dependency lock
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Apply non-breaking high-severity dependency fixes
+        run: npm audit fix --audit-level=high
+        continue-on-error: true
+      - name: Report exact advisory paths and resolved package versions
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e 'const a=require("./npm-audit.json"); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({name:n,severity:v.severity,range:v.range,via:(v.via||[]).map(x=>typeof x==="string"?x:x.url||x.title),nodes:v.nodes,fixAvailable:v.fixAvailable}));'
+          npm ls postcss image-size tar minimatch glob || true
+      - name: Inspect Expo CLI tar extraction adapter for tar 8 compatibility
+        run: sed -n '175,205p' node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js
+      - name: Enforce high-severity dependency audit
+        run: npm audit --audit-level=high

@@ -7,7 +7,7 @@ on:
     paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -23,12 +23,110 @@ jobs:
           cache-dependency-path: apps/windows/package.json
       - name: Install dependencies
         run: npm install
+      - name: Apply non-breaking dependency security fixes
+        run: npm audit fix --audit-level=high || true
+      - name: Block release on unresolved high-severity vulnerabilities
+        run: npm audit --audit-level=high
+      - name: Validate Windows app version
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($package.version -ne "1.2.6") {
+            throw "Expected PlayVault Windows version 1.2.6, got $($package.version)"
+          }
       - name: Build Windows installer
         run: npm run dist
+      - name: Sign Windows installer when Authenticode credentials are configured
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer is missing before signing." }
+          if (-not $env:WINDOWS_CERTIFICATE_BASE64 -or -not $env:WINDOWS_CERTIFICATE_PASSWORD) {
+            Write-Warning "No Authenticode certificate configured; Windows installer will be publisher-unsigned."
+            exit 0
+          }
+          $certificatePath = Join-Path $env:RUNNER_TEMP "playvault-authenticode.pfx"
+          [System.IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
+          $signTool = (Get-Command signtool.exe -ErrorAction SilentlyContinue).Source
+          if (-not $signTool) {
+            $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin"
+            $signTool = (Get-ChildItem $sdkRoot -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match "\\x64\\signtool.exe$" } |
+              Select-Object -First 1).FullName
+          }
+          if (-not $signTool) { throw "Windows SDK signtool.exe was not found." }
+          & $signTool sign /f $certificatePath /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $installer.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed with exit code $LASTEXITCODE." }
+          $signature = Get-AuthenticodeSignature $installer.FullName
+          if ($signature.Status -ne "Valid") { throw "Authenticode signature verification failed: $($signature.Status)." }
+          Write-Host "Verified Authenticode signer: $($signature.SignerCertificate.Subject)"
+      - name: Verify Windows installer
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+        run: |
+          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+          if (-not $installer -or $installer.Length -le 1MB) {
+            throw "Windows installer is missing or unexpectedly small."
+          }
+          Get-FileHash $installer.FullName -Algorithm SHA256 | Format-List
+          $signature = Get-AuthenticodeSignature $installer.FullName
+          Write-Host "Authenticode status: $($signature.Status)"
+          if ($env:WINDOWS_CERTIFICATE_BASE64 -and $signature.Status -ne "Valid") {
+            throw "A configured Windows code-signing certificate did not produce a valid signature."
+          }
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: PlayVault-Windows-x64
+          name: PlayVault-Windows-x64-1.2.6
           path: apps/windows/dist/*.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Publish stable Windows installer
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: PlayVault Windows
+          body: PlayVault Windows x64 desktop installer, version 1.2.6.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/windows/dist/*.exe
+          overwrite_files: true
+          fail_on_unmatched_files: true
+      - name: Publish Windows update metadata
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer is missing." }
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $assetName = [uri]::EscapeDataString($installer.Name)
+          $data = @{
+            platform = "windows"
+            version = $package.version
+            architecture = "x64"
+            available = $true
+            authenticodeSigned = ((Get-AuthenticodeSignature $installer.FullName).Status -eq "Valid")
+            installerUrl = "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/$assetName"
+            sha256 = $hash
+            generatedAt = (Get-Date).ToUniversalTime().ToString("o")
+          } | ConvertTo-Json -Depth 4
+          $temp = Join-Path $env:RUNNER_TEMP "windows-update.json"
+          [System.IO.File]::WriteAllText($temp, $data + "`n", [System.Text.UTF8Encoding]::new($false))
+          git -C $env:GITHUB_WORKSPACE fetch origin main
+          git -C $env:GITHUB_WORKSPACE checkout -B main origin/main
+          Copy-Item $temp (Join-Path $env:GITHUB_WORKSPACE "windows-update.json") -Force
+          git -C $env:GITHUB_WORKSPACE config user.name "github-actions[bot]"
+          git -C $env:GITHUB_WORKSPACE config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C $env:GITHUB_WORKSPACE add windows-update.json
+          git -C $env:GITHUB_WORKSPACE diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git -C $env:GITHUB_WORKSPACE commit -m "Publish Windows v1.2.6 update metadata"
+            git -C $env:GITHUB_WORKSPACE push origin main
+          }

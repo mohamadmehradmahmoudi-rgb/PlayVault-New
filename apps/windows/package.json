@@ -1,6 +1,6 @@
 {
   "name": "playvault-windows",
-  "version": "1.2.0",
+  "version": "1.2.6",
   "private": true,
   "description": "PlayVault Windows desktop app",
   "main": "main.cjs",
@@ -9,8 +9,8 @@
     "dist": "electron-builder --win nsis"
   },
   "devDependencies": {
-    "electron": "^36.0.0",
-    "electron-builder": "^26.0.12"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.1"
   },
   "build": {
     "appId": "com.playvault.desktop",
@@ -42,5 +42,9 @@
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico"
     }
+  },
+  "overrides": {
+    "tar": "8.2.1",
+    "semver": "7.8.6"
   }
 }

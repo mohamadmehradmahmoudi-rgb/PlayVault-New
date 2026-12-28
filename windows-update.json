@@ -1,0 +1,10 @@
+{
+  "platform": "windows",
+  "version": "1.2.6",
+  "architecture": "x64",
+  "available": false,
+  "installerUrl": null,
+  "sha256": null,
+  "generatedAt": null,
+  "authenticodeSigned": false
+}
