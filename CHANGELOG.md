@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.7 (release candidate)
+- The website Android download card now shows an OTA indicator only when verified release metadata has Android versionCode 22 or newer. The current stable metadata (versionCode 18) does not claim OTA support; after the signed 1.2.5 release metadata is published, the site will show OTA.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.6 (release candidate)
 - Removed the Supabase signInWithPassword response from the local-profile persistence path. The profile bridge now accepts only a sanitized display-name string sourced from the login form/session-scoped pending profile name; session tokens remain in the encrypted Supabase storage adapter.
 - Restored the single existing Supabase auth-state bootstrap as the owner of the magic-link session UI; removed the redundant second UI bridge to avoid competing navigation transitions.
