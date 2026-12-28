@@ -1,5 +1,11 @@
 # PlayVault changelog
 
+## Mobile dependency security — 1.2.5 candidate / website V30.9.1.10
+- Mobile CI now reports unresolved dependency advisories without preventing a diagnostic APK build; the independent dependency-audit workflow remains the release gate and prints exact package paths/versions before failing on unresolved High/Critical findings.
+- No forced Expo SDK major upgrade is performed. Known unpatched build-tool advisories remain visible until a compatible upstream fix or verified compatible replacement is available.
+
+# PlayVault changelog
+
 ## Mobile dependency security — 1.2.5 candidate / website V30.9.1.9
 - Added a root npm override pinning PostCSS to patched 8.5.23, covering the source-map path traversal advisories while staying within the Metro-compatible PostCSS 8 line.
 - Mobile CI and the independent dependency-audit workflow now apply only non-breaking npm audit fixes and enforce zero high/critical advisories. The moderate minimatch advisory is not force-upgraded to Expo 58 because that would be a breaking SDK change; it remains visible for a compatible upstream fix.
