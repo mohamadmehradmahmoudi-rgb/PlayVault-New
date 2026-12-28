@@ -1,0 +1,84 @@
+name: PlayVault EAS Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Target EAS Update channel"
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+      message:
+        description: "Short description of this update"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-eas-update-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  publish-update:
+    runs-on: ubuntu-latest
+    env:
+      EAS_BUILD_PROFILE: ${{ inputs.channel == 'production' && 'production' || 'preview' }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Prevent production OTA from feature branches
+        env:
+          UPDATE_CHANNEL: ${{ inputs.channel }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$UPDATE_CHANNEL" = "production" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production OTA can only be published from the reviewed main branch. Use preview for feature branches."
+            exit 1
+          fi
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Missing EXPO_TOKEN repository secret. No update was published."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Validate OTA profile mapping
+        run: |
+          set -euo pipefail
+          for profile in preview production; do
+            EAS_BUILD_PROFILE="$profile" node -e 'const c=require("./app.config"); if(c.updates?.requestHeaders?.["expo-channel-name"]!==process.env.EAS_BUILD_PROFILE) process.exit(1); console.log("Validated OTA profile:", process.env.EAS_BUILD_PROFILE)'
+          done
+          if EAS_BUILD_PROFILE=invalid node -e 'require("./app.config")' >/dev/null 2>&1; then
+            echo "::error::Unsupported OTA profile was not rejected."
+            exit 1
+          fi
+          echo "Unsupported OTA profile is correctly rejected."
+      - name: Validate Android bundle
+        run: npx expo export --platform android --output-dir dist-ota-android
+      - name: Validate iOS bundle
+        run: npx expo export --platform ios --output-dir dist-ota-ios
+      - name: Publish selected channel
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          UPDATE_CHANNEL: ${{ inputs.channel }}
+          UPDATE_MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          npx eas-cli@latest update --channel "$UPDATE_CHANNEL" --message "$UPDATE_MESSAGE" --non-interactive
