@@ -1,6 +1,6 @@
 # PlayVault changelog
 
-## NEXT ERA website — V30.9.0.5 (release candidate)
+## NEXT ERA website — V30.9.0.6 (release candidate)
 - New personal dashboard experience and recent activity surfaces.
 - Gamer profile progression, XP, badges and leaderboard-related foundations.
 - Community rooms, follows and member interaction surfaces.
@@ -12,6 +12,9 @@
 - Added a website CI workflow that parses every inline JavaScript block and validates Android update metadata JSON.
 - Repaired the malformed Builder Studio preview helper and restored valid inline-script parsing; the full builder flow remains Coming Soon and is not activated by this release candidate.
 - Moved the NEXT ERA dashboard CSS and renderer into real top-level page assets so the dashboard is styled and its renderer runs on the main page.
+- Added compact Eitaa and Telegram icon links near the top of the home hero and removed the redundant Eitaa footer bar.
+- Fixed email magic-link sign-in so users without an existing Auth account can create one through the link flow; display name is captured when supplied.
+- Added a local 60-second resend cooldown and clear handling for Supabase email-send rate limits.
 
 ## Mobile — 1.3.1.1 (release candidate)
 - Added Expo Updates support and background checks/downloads for compatible OTA bundles.
