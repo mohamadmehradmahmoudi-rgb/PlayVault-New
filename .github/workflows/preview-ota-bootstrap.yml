@@ -7,6 +7,12 @@ on:
     paths:
       - "apps/mobile/**"
       - ".github/workflows/preview-ota-bootstrap.yml"
+  pull_request:
+    branches:
+      - "next-era/dashboard-v1"
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/preview-ota-bootstrap.yml"
 
 permissions:
   contents: read
