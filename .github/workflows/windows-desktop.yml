@@ -93,7 +93,7 @@ jobs:
         with:
           tag_name: windows-latest
           name: PlayVault Windows
-          body: PlayVault Windows x64 desktop installer, version 1.2.6.
+          body: PlayVault Windows x64 desktop installer, version 1.2.6-1.
           prerelease: true
           draft: false
           make_latest: false
@@ -108,7 +108,7 @@ jobs:
           $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
           if (-not $installer) { throw "Windows installer is missing." }
           $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          $assetName = [uri]::EscapeDataString($installer.Name)
+          $assetName = "PlayVault.Setup.$($package.version).exe"
           $data = @{
             platform = "windows"
             version = $package.version
