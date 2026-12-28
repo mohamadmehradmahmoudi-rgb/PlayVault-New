@@ -7,12 +7,14 @@ on:
       - "index.html"
       - "translations.js"
       - "android-update.json"
+      - "windows-update.json"
       - ".github/workflows/website-validation.yml"
   pull_request:
     paths:
       - "index.html"
       - "translations.js"
       - "android-update.json"
+      - "windows-update.json"
       - ".github/workflows/website-validation.yml"
 
 permissions:
@@ -73,6 +75,8 @@ jobs:
           PY
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
+      - name: Validate Windows update metadata JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('windows-update.json', 'utf8')); console.log('windows-update.json is valid JSON')"
 
       - name: Collect CodeQL annotations for safe triage
         if: github.event_name == 'pull_request'
