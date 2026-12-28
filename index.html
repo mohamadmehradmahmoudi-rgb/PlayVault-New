@@ -7170,7 +7170,7 @@ window.pvNextSearchPlayers=async function(){
    if(ach.error)throw ach.error;if(summary.error)throw summary.error;
    const stats=Array.isArray(summary.data)?summary.data[0]:summary.data;if(!stats)throw Error('آمار پیشرفت در دسترس نیست.');
    const achievements=ach.data||[],keys=new Set(achievements.map(x=>x.achievement_key));
-   const favorites=Number(stats.favorites_count||0),reviews=Number(stats.reviews_count||0),visits=Number(stats.visits_count||0),xp=Math.min(10000,Number(stats.xp_total||0)),streak=Number(stats.streak_days||0),groups=Number(stats.groups_count||0),following=Number(stats.following_count||0),weeklyVisits=Number(stats.weekly_visits_count||0),isPro=!!stats.is_pro,checked=!!stats.today_checked_in;
+   const favorites=Number(stats.favorites_count||0),reviews=Number(stats.reviews_count||0),visits=Number(stats.visits_count||0),xp=Math.min(10000,Number(stats.xp_total||0)),streak=Number(stats.streak_days||0),groups=Number(stats.groups_count||0),following=Number(stats.following_count||0),weeklyVisits=Number(stats.weekly_visits_count||0),joinedGroups=Number(stats.group_memberships_count||0),messagesToday=Number(stats.community_messages_today_count||0),isPro=!!stats.is_pro,checked=!!stats.today_checked_in;
    const ranks=[['Dirt',0],['Redstone',100],['Coal',300],['Iron',700],['Gold',1200],['Emerald',2000],['Diamond',3200],['Obsidian',5000],['Netherite',7500]];
    let rank=ranks[0];for(const item of ranks){if(xp>=item[1])rank=item;}
    const next=ranks.find(x=>x[1]>xp),level=ranks.indexOf(rank)+1,progress=next?Math.max(0,Math.min(100,(xp-rank[1])/(next[1]-rank[1])*100)):100;
@@ -7187,6 +7187,8 @@ window.pvNextSearchPlayers=async function(){
     ['regular_7_days','🔥 زنجیره هفت‌روزه','هفت روز متوالی حضورت را ثبت کن.',Math.min(streak,7),7,20,streak>=7],
     ['weekly_3_days','📅 چالش هفتگی','در سه روز متفاوت این هفته فعال باش.',Math.min(weeklyVisits,3),3,15,weeklyVisits>=3],
     ['follow_3_players','👥 اجتماعی','سه بازیکن را دنبال کن.',Math.min(following,3),3,15,following>=3],
+    ['join_3_groups','🤝 هم‌تیمی‌یاب','به سه گروه بازی بپیوند.',Math.min(joinedGroups,3),3,30,joinedGroups>=3],
+    ['community_message_daily','💬 مشارکت روزانه انجمن','امروز در یکی از اتاق‌های انجمن پیام بفرست.',messagesToday>0?1:0,1,2,messagesToday>0],
     ['create_group','🛡️ سازنده گروه','برای بازکردن ساخت گروه به ۱۰۰ XP برس.',Math.min(xp,100),100,25,groups>0]
    ];
    const html=tasks.map(t=>'<div class="pv-next-mission-row"><div><b>'+t[1]+'</b><small>'+(t[6]?'تکمیل‌شده ✓':fa(t[3])+' از '+fa(t[4]))+' · پاداش هدف '+fa(t[5])+' XP</small></div><small>'+t[2]+'</small><div class="pv-next-mission-progress"><i style="width:'+(t[6]?100:Math.min(100,t[3]/t[4]*100))+'%"></i></div></div>').join('');
