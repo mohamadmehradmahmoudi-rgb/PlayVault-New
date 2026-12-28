@@ -1,0 +1,79 @@
+name: PlayVault Preview OTA Publish
+
+on:
+  push:
+    branches:
+      - "ota-preview/**"
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/preview-eas-update.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-preview-ota-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-preview:
+    runs-on: ubuntu-latest
+    env:
+      EAS_BUILD_PROFILE: preview
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo "::error::EXPO_TOKEN is missing; no OTA update was published."; exit 1; }
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Expo dependency validation
+        run: npx expo install --check
+      - name: Validate preview-only identity, version and channel
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const { expo } = require("./app.json");
+          const config = require("./app.config");
+          const actual = {
+            version: expo.version,
+            androidVersionCode: expo.android?.versionCode,
+            androidPackage: config.android?.package,
+            iosBundleIdentifier: config.ios?.bundleIdentifier,
+            channel: config.updates?.requestHeaders?.["expo-channel-name"],
+          };
+          const expected = {
+            version: "1.2.5",
+            androidVersionCode: 22,
+            androidPackage: "com.playvault.mobile.preview",
+            iosBundleIdentifier: "com.playvault.mobile.preview",
+            channel: "preview",
+          };
+          console.log({ actual, expected });
+          if (Object.keys(expected).some((key) => actual[key] !== expected[key])) {
+            throw new Error("Refusing to publish: this workflow only accepts the isolated 1.2.5 preview build.");
+          }
+          NODE
+      - name: Export Android OTA bundle
+        run: npx expo export --platform android --output-dir dist-ota-android
+      - name: Export iOS OTA bundle
+        run: npx expo export --platform ios --output-dir dist-ota-ios
+      - name: Publish preview channel only
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx eas-cli@latest update --channel preview --message "PlayVault 1.2.5 OTA preview verification" --non-interactive
