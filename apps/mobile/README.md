@@ -26,7 +26,7 @@ npx eas-cli build --platform android --profile preview
 ```bash
 npx eas-cli build --platform ios --profile production
 ```
-An installable iOS IPA requires Apple Developer signing credentials and provisioning. The current CI simulator build is not an App Store/TestFlight IPA. Never commit signing secrets to GitHub.
+An installable iOS IPA requires Apple Developer signing credentials and provisioning. The main-branch CI attempts an EAS production-signed IPA build and TestFlight submission; Apple Developer and App Store Connect credentials must already be configured in the linked EAS project. The simulator artifact alone is not an installable iPhone app. Never commit signing secrets to GitHub.
 
 ## Required physical-device checks
 Email/password, magic link, Telegram OTP, account linking, MFA, upload, chat, notifications, Safe Mode, owner-only King panel, session persistence, app resume and offline recovery.
