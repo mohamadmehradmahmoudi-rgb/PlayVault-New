@@ -64,3 +64,34 @@ jobs:
           files: apps/windows/dist/*.exe
           overwrite_files: true
           fail_on_unmatched_files: true
+      - name: Publish Windows update metadata
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer is missing." }
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $assetName = [uri]::EscapeDataString($installer.Name)
+          $data = @{
+            platform = "windows"
+            version = $package.version
+            architecture = "x64"
+            available = $true
+            installerUrl = "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/$assetName"
+            sha256 = $hash
+            generatedAt = (Get-Date).ToUniversalTime().ToString("o")
+          } | ConvertTo-Json -Depth 4
+          $temp = Join-Path $env:RUNNER_TEMP "windows-update.json"
+          [System.IO.File]::WriteAllText($temp, $data + "`n", [System.Text.UTF8Encoding]::new($false))
+          git -C $env:GITHUB_WORKSPACE fetch origin main
+          git -C $env:GITHUB_WORKSPACE checkout -B main origin/main
+          Copy-Item $temp (Join-Path $env:GITHUB_WORKSPACE "windows-update.json") -Force
+          git -C $env:GITHUB_WORKSPACE config user.name "github-actions[bot]"
+          git -C $env:GITHUB_WORKSPACE config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C $env:GITHUB_WORKSPACE add windows-update.json
+          git -C $env:GITHUB_WORKSPACE diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git -C $env:GITHUB_WORKSPACE commit -m "Publish Windows v1.2.6 update metadata"
+            git -C $env:GITHUB_WORKSPACE push origin main
+          }
