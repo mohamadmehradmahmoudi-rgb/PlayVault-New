@@ -7462,7 +7462,18 @@ function previewDocument(source){
    }).catch(function(){paint('INSTALL',apk);});
   }else paint('INSTALL',apk);
  }
- window.__pvSetNativeAppInfo=function(info){nativeInfo=info||null;apply();};
+ window.__pvSetNativeAppInfo=function(info){
+  nativeInfo=info||null;
+  apply();
+  if(info&&info.version){
+   var appVersionLabel=document.querySelector('.pv-version-label');
+   if(appVersionLabel){
+    if(!appVersionLabel.dataset.siteVersion)appVersionLabel.dataset.siteVersion=appVersionLabel.textContent||'';
+    appVersionLabel.textContent='PlayVault App v'+String(info.version);
+    appVersionLabel.setAttribute('aria-label','نسخه اپلیکیشن PlayVault '+String(info.version));
+   }
+  }
+ };
  document.addEventListener('click',function(e){
   var card=e.target&&e.target.closest?e.target.closest('.pv-app-download-android'):null;
   if(!card)return;
