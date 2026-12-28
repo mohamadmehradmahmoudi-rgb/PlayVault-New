@@ -6999,7 +6999,11 @@ function previewDocument(source){
  const fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
  const catalog=[
   ['first_visit','👣 اولین حضور'],['first_favorite','❤️ اولین علاقه‌مندی'],['collector_5_favorites','🎯 مجموعه‌دار'],
-  ['first_review','⭐ اولین نقد'],['critic_3_reviews','📝 منتقد فعال'],['regular_7_days','🔥 بازیکن وفادار']
+  ['favorite_10','🧱 کلکسیون ده‌تایی'],['first_review','⭐ اولین نقد'],['critic_3_reviews','📝 منتقد فعال'],['review_10','✍️ منتقد حرفه‌ای'],
+  ['regular_7_days','🔥 بازیکن وفادار'],['streak_30','🔥 افسانه سی‌روزه'],['streak_100','💎 افسانه صدروزه'],
+  ['follow_3_players','👥 اجتماعی'],['follow_5_players','🧑‍🤝‍🧑 شبکه‌ساز'],['join_3_groups','🤝 هم‌تیمی‌یاب'],['join_5_groups','🎮 عضو پنج گروه'],
+  ['group_creator','🛡️ سازنده گروه'],['group_creator_5','👑 سازنده پنج گروه'],['community_message_daily','💬 صدای انجمن'],
+  ['weekly_3_days','📅 فعال هفتگی'],['pro_weekly_5_days','✦ Pro Elite']
  ];
  window.pvNextLoadGamerProfile=async function(){
    const badgeList=el('pvNextBadgeList'),status=el('pvNextGamerStatus');
