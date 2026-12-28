@@ -93,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           for profile in preview production; do
-            EAS_BUILD_PROFILE="$profile" node -e 'const c=require("./app.config"); if(c.updates?.requestHeaders?.["expo-channel-name"]!==process.env.EAS_BUILD_PROFILE) process.exit(1); console.log("Validated OTA profile:", process.env.EAS_BUILD_PROFILE)'
+            EAS_BUILD_PROFILE="$profile" node -e 'const c=require("./app.config"); if(c.updates?.requestHeaders?.["expo-channel-name"]!==process.env.EAS_BUILD_PROFILE) process.exit(1); if(typeof c.runtimeVersion!=="string"||!c.runtimeVersion.trim()) throw new Error("A stable explicit runtimeVersion string is required"); console.log("Validated OTA profile:", process.env.EAS_BUILD_PROFILE, "runtime:", c.runtimeVersion)'
           done
           if EAS_BUILD_PROFILE=invalid node -e 'require("./app.config")' >/dev/null 2>&1; then
             echo "::error::Unsupported OTA profile was not rejected."
