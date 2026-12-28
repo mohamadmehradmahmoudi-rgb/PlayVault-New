@@ -1,5 +1,12 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.1 (release candidate)
+- Removed the large Eitaa channel card from the About/contact section; the Eitaa channel remains available through the compact icon in the home hero.
+- Reduced the Eitaa and Telegram quick-link icons to a compact 28px control with an 18px logo.
+- Kept the Telegram icon linked to the official PlayVault Telegram channel.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.0 (release candidate)
 - Supabase Auth session values are now encrypted with AES-GCM using a non-extractable Web Crypto key stored in IndexedDB. Session, four-day and trusted-device modes store ciphertext only; unsupported browsers fall back to in-memory auth rather than plaintext persistence.
 - Telegram OAuth client_secret is held in page memory only. Only non-secret request metadata is kept in sessionStorage; a reload safely requires starting Telegram login again.
