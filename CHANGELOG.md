@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.8 (release candidate)
+- Added an independent npm dependency audit workflow for the mobile app. It creates a temporary lockfile in CI and fails the check for high/critical advisories, without modifying repository dependencies or cancelling the APK build.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.7 (release candidate)
 - The website Android download card now shows an OTA indicator only when verified release metadata has Android versionCode 22 or newer. The current stable metadata (versionCode 18) does not claim OTA support; after the signed 1.2.5 release metadata is published, the site will show OTA.
 
