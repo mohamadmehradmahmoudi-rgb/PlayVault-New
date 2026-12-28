@@ -1,7 +1,10 @@
 # PlayVault changelog
 
-## Mobile dependency security — 1.2.5 candidate / website V30.9.1.13
+## PlayVault cross-platform release candidate — 1.2.6 / website V30.9.1.13
 - Added a guarded, exact-match compatibility patch for Expo CLI 54's tar 7 stream-pipeline call so it uses tar 8's `input` API. The patch refuses unknown CLI source layouts and is verified by native prebuild and APK CI.
+- Android candidate uses versionCode 23 and a stable-keystore fingerprint check before the main-branch APK can publish; high-severity dependency audit is now a blocking release gate.
+- iOS CI discovers the generated Xcode workspace and scheme instead of assuming fixed names; main-branch release builds use EAS signing and attempt TestFlight submission before publishing the IPA artifact.
+- Windows desktop is aligned to 1.2.6; CI audits dependencies, builds the x64 installer, and publishes verified SHA-256 metadata that activates the Windows download card only after release.
 
 # PlayVault changelog
 
