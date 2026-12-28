@@ -10,9 +10,8 @@
 - Optimized leaderboard aggregation to calculate activity totals only for users who explicitly opted into public ranking, rather than aggregating every account's activity.
 - Fixed malformed quoting in the leaderboard profile button, which could stop the leaderboard script from parsing.
 - Added a website CI workflow that parses every inline JavaScript block and validates Android update metadata JSON.
-- Restored the Builder Studio preview script, which had been cut off by an embedded closing script tag; moved the NEXT ERA dashboard CSS and renderer into real top-level page assets.
-- Repaired the Builder Studio preview HTML template so its multiline content is a valid raw template literal, and removed a duplicate document-closing fragment.
-- Closed the Builder Studio helper's missing IIFE wrapper so the complete script parses cleanly.
+- Repaired the malformed Builder Studio preview helper and restored valid inline-script parsing; the full builder flow remains Coming Soon and is not activated by this release candidate.
+- Moved the NEXT ERA dashboard CSS and renderer into real top-level page assets so the dashboard is styled and its renderer runs on the main page.
 
 ## Mobile — 1.3.1.1 (release candidate)
 - Added Expo Updates support and background checks/downloads for compatible OTA bundles.
