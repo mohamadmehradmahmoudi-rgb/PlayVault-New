@@ -1,5 +1,12 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.0 (release candidate)
+- Supabase Auth session values are now encrypted with AES-GCM using a non-extractable Web Crypto key stored in IndexedDB. Session, four-day and trusted-device modes store ciphertext only; unsupported browsers fall back to in-memory auth rather than plaintext persistence.
+- Telegram OAuth client_secret is held in page memory only. Only non-secret request metadata is kept in sessionStorage; a reload safely requires starting Telegram login again.
+- Owner icon preview is generated from a rasterized PNG blob instead of the original user-selected file; temporary preview URLs are revoked when replaced or when the page is left.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.0.9 (release candidate)
 - Improved client runtime error telemetry to include the originating script URL, line/column and a bounded stack trace when available. This supports root-cause diagnosis without changing the user-facing site flow.
 
