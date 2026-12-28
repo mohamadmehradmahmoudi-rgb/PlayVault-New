@@ -16,11 +16,6 @@ const target = path.join(
   'npm.js'
 );
 
-if (!fs.existsSync(target)) {
-  throw new Error('Expected Expo CLI npm.js was not found; refusing an unverified patch.');
-}
-
-const source = fs.readFileSync(target, 'utf8');
 const oldBlock = `await pipeline(stream, transformStream, (0, _tar().extract)({
         cwd,
         filter,
@@ -36,15 +31,39 @@ const newBlock = `const tarExtractPromise = (0, _tar().extract)({
     }, fileList);
     await Promise.all([pipeline(stream, transformStream), tarExtractPromise]);`;
 
-if (source.includes(newBlock)) {
-  process.stdout.write('Expo CLI tar 8 compatibility patch already applied.\\n');
-  process.exit(0);
+function main() {
+  let fd;
+  try {
+    const noFollow = fs.constants.O_NOFOLLOW || 0;
+    fd = fs.openSync(target, fs.constants.O_RDWR | noFollow);
+    if (!fs.fstatSync(fd).isFile()) {
+      throw new Error('Expected Expo CLI npm.js to be a regular file.');
+    }
+
+    const source = fs.readFileSync(fd, 'utf8');
+    if (source.includes(newBlock)) {
+      process.stdout.write('Expo CLI tar 8 compatibility patch already applied.\\n');
+      return;
+    }
+
+    const matches = source.split(oldBlock).length - 1;
+    if (matches !== 1) {
+      throw new Error(`Expected exactly one legacy tar extraction call; found ${matches}. Refusing to patch an unknown Expo CLI build.`);
+    }
+
+    const output = Buffer.from(source.replace(oldBlock, newBlock), 'utf8');
+    fs.ftruncateSync(fd, 0);
+    let offset = 0;
+    while (offset < output.length) {
+      const written = fs.writeSync(fd, output, offset, output.length - offset, offset);
+      if (written <= 0) throw new Error('Could not complete the Expo CLI compatibility patch write.');
+      offset += written;
+    }
+    fs.fsyncSync(fd);
+    process.stdout.write('Patched Expo CLI tar extraction using a single verified file descriptor.\\n');
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
 }
 
-const matches = source.split(oldBlock).length - 1;
-if (matches !== 1) {
-  throw new Error(`Expected exactly one legacy tar extraction call; found ${matches}. Refusing to patch an unknown Expo CLI build.`);
-}
-
-fs.writeFileSync(target, source.replace(oldBlock, newBlock), 'utf8');
-process.stdout.write('Patched Expo CLI tar extraction to use tar 8 input-stream API.\\n');
+main();
