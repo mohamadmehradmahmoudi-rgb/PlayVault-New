@@ -182,12 +182,12 @@ jobs:
             exit 1
           fi
           mkdir -p dist-preview-apk
-          cp "$APK" dist-preview-apk/PlayVault-Preview-1.3.1.apk
-          sha256sum dist-preview-apk/PlayVault-Preview-1.3.1.apk
+          cp "$APK" dist-preview-apk/PlayVault-Preview-1.3.1.1.apk
+          sha256sum dist-preview-apk/PlayVault-Preview-1.3.1.1.apk
       - name: Upload signed preview APK
         uses: actions/upload-artifact@v4
         with:
           name: PlayVault-Preview-OTA-APK
-          path: apps/mobile/dist-preview-apk/PlayVault-Preview-1.3.1.apk
+          path: apps/mobile/dist-preview-apk/PlayVault-Preview-1.3.1.1.apk
           if-no-files-found: error
           retention-days: 14
