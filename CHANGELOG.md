@@ -1,5 +1,14 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.0.7 (release candidate)
+- Security hardening: keep the Telegram OAuth client secret in session-scoped storage only; omit it from persistent local storage.
+- Replaced insecure Math.random fallbacks for login-session and trusted-device identifiers with Web Crypto random identifiers; trusted-device registration fails closed if secure randomness is unavailable.
+- Corrected file MIME-type regex grouping without widening accepted file types.
+- Retained compact Eitaa and Telegram quick links near the top of the home hero and removed the redundant Eitaa footer bar.
+- Retained email magic-link account creation for new users and the local resend cooldown; no Supabase authentication settings were changed.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.0.6 (release candidate)
 - New personal dashboard experience and recent activity surfaces.
 - Gamer profile progression, XP, badges and leaderboard-related foundations.
