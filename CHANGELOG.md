@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.0.8 (release candidate)
+- Fixed the website-validation workflow so CodeQL annotations are collected only after the CodeQL check has completed and its annotation count is available. This prevents a false empty triage report caused by racing the scanner.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.0.7 (release candidate)
 - Security hardening: keep the Telegram OAuth client secret in session-scoped storage only; omit it from persistent local storage.
 - Replaced insecure Math.random fallbacks for login-session and trusted-device identifiers with Web Crypto random identifiers; trusted-device registration fails closed if secure randomness is unavailable.
