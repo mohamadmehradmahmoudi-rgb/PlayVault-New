@@ -30,12 +30,16 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Patch Expo CLI tar 8 extraction compatibility
+        run: node patch-expo-cli-tar8.js
       - name: TypeScript validation
         run: npm run typecheck
       - name: Validate standalone iOS JavaScript bundle
         run: npx expo export --platform ios --output-dir dist-ios
       - name: Generate iOS native project
-        run: npx expo prebuild --platform ios --non-interactive
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform ios
       - name: Install CocoaPods
         run: |
           cd ios
