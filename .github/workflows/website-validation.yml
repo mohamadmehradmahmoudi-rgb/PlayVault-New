@@ -102,3 +102,23 @@ jobs:
             sleep 5
           done
           echo "CodeQL did not finish before the annotation collection timeout."
+      - name: Collect PR 37 CodeQL annotations for safe triage
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: 8546e8c70b8a339a314ef06f3b83ae8a70808935
+        run: |
+          set -euo pipefail
+          check_data="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "CodeQL") | [.id, .status, (.output.annotations_count // 0)] | @tsv' | head -n 1 || true)"
+          if [ -z "$check_data" ]; then
+            echo "No CodeQL check run found for PR 37 head."
+            exit 0
+          fi
+          read -r check_id check_status annotation_count <<< "$check_data"
+          echo "PR 37 CodeQL check run: $check_id ($check_status; $annotation_count annotations)"
+          if [ "$check_status" != "completed" ] || [ "$annotation_count" -eq 0 ]; then
+            exit 0
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/check-runs/${check_id}/annotations?per_page=100" --jq '.[] | "(.path):(.start_line)-(.end_line) [(.annotation_level)] (.message)"'
+
