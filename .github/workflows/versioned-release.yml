@@ -41,12 +41,24 @@ jobs:
           fi
           MOBILE_JOBS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$MOBILE_ID/jobs?per_page=100")"
           WINDOWS_JOBS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WINDOWS_ID/jobs?per_page=100")"
-          jq -e '[.jobs[] | select(.name=="build-android-apk" and .conclusion=="success")] | length>0' <<< "$MOBILE_JOBS" >/dev/null
-          jq -e '[.jobs[] | select(.name=="build-windows" and .conclusion=="success")] | length>0' <<< "$WINDOWS_JOBS" >/dev/null
+          if ! jq -e '[.jobs[] | select(.name=="build-android-apk" and .conclusion=="success")] | length>0' <<< "$MOBILE_JOBS" >/dev/null; then
+            echo "::notice::Waiting for the signed Android 2.0.0 APK build."
+            exit 0
+          fi
+          if ! jq -e '[.jobs[] | select(.name=="build-windows" and .conclusion=="success")] | length>0' <<< "$WINDOWS_JOBS" >/dev/null; then
+            echo "::notice::Waiting for the Windows 2.0.0 installer build."
+            exit 0
+          fi
           ANDROID_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/android-update.json")"
           WINDOWS_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/windows-update.json")"
-          jq -e '.version=="2.0.0" and .versionCode==28 and .available==true' <<< "$ANDROID_META" >/dev/null
-          jq -e '.version=="2.0.0" and .available==true' <<< "$WINDOWS_META" >/dev/null
+          if ! jq -e '.version=="2.0.0" and .versionCode==28 and .available==true' <<< "$ANDROID_META" >/dev/null; then
+            echo "::notice::Waiting for verified Android 2.0.0 update metadata."
+            exit 0
+          fi
+          if ! jq -e '.version=="2.0.0" and .available==true' <<< "$WINDOWS_META" >/dev/null; then
+            echo "::notice::Waiting for verified Windows 2.0.0 update metadata."
+            exit 0
+          fi
           echo "Both platform builds and their versioned metadata are verified."
           MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           echo "sha=$MAIN_SHA" >> "$GITHUB_OUTPUT"
