@@ -1,0 +1,33 @@
+name: PlayVault Expo Token Verification
+
+on:
+  push:
+    branches:
+      - next-era/dashboard-v1
+    paths:
+      - ".github/workflows/expo-token-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-expo-token:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Verify Expo authentication (no publishing)
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN repository secret is missing."
+            exit 1
+          fi
+          npx --yes eas-cli@latest whoami
