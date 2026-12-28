@@ -1,0 +1,54 @@
+name: PlayVault Preview OTA Smoke Test
+
+on:
+  push:
+    branches:
+      - "ota-preview/bootstrap-1.3.1"
+    paths:
+      - "apps/mobile/App.tsx"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-preview-ota-smoke
+  cancel-in-progress: false
+
+jobs:
+  publish-preview:
+    name: Publish isolated preview OTA update
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EAS_BUILD_PROFILE: preview
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Missing EXPO_TOKEN. Preview OTA was not published."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Validate preview channel and Android bundle
+        run: |
+          set -euo pipefail
+          node -e 'const c=require("./app.config"); if(c.updates?.requestHeaders?.["expo-channel-name"]!=="preview" || c.android?.package!=="com.playvault.mobile.preview") process.exit(1); console.log("Preview channel and isolated package verified.")'
+          npx expo export --platform android --output-dir dist-preview-ota
+      - name: Publish preview OTA only
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest update --channel preview --message "Preview OTA smoke test PV-OTA-20261228" --non-interactive
