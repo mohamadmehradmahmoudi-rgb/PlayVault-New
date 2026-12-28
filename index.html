@@ -7089,9 +7089,30 @@ function previewDocument(source){
   catch(e){status(e?.message||'ساخت گروه انجام نشد.')}
  };
  window.pvNextSearchPlayers=async function(){
-  const q=String(el('pvNextPlayerQuery')?.value||'').trim();if(q.length<2){status('برای جست‌وجو حداقل دو حرف وارد کن.');return}searchTerm=q;
-  try{const u=await auth(),{data,error}=await pvSupabase.rpc('pv2645_search_players',{search_term:q});if(error)throw error;const rows=(data||[]).filter(x=>x.user_id!==u.id).slice(0,10);const follows=await pvSupabase.from('pv_next_follows').select('followed_id').eq('follower_id',u.id);if(follows.error)throw follows.error;following=new Set((follows.data||[]).map(x=>x.followed_id));el('pvNextPlayerResults').innerHTML=rows.map(x=>'<div class="pv-next-player-result"><div><b>'+esc(x.display_name||'بازیکن')+'</b><small>عضو جامعه PlayVault</small></div><div class="pv-next-player-actions"><button class="mini" type="button" onclick="pv2644OpenProfile(\''+x.user_id+'\')">پروفایل</button><button class="mini" type="button" onclick="pvNextToggleFollow(\''+x.user_id+'\')">'+(following.has(x.user_id)?'دنبال می‌کنی':'دنبال کردن')+'</button></div></div>').join('')||'<p class="muted">بازیکنی با این نام پیدا نشد.</p>';status('نتایج جست‌وجو آماده است.');}
-  catch(e){status((e?.message||'جست‌وجوی بازیکن ناموفق بود.')+' · در صورت خطای RPC، دسترسی تابع جست‌وجوی بازیکنان را بررسی کن.');}
+  const q=String(el('pvNextPlayerQuery')?.value||'').trim();
+  if(q.length<2){status('برای جست‌وجو حداقل دو حرف وارد کن.');return}
+  searchTerm=q;
+  const results=el('pvNextPlayerResults');
+  if(results)results.innerHTML='<p class="muted">در حال جست‌وجوی بازیکنان…</p>';
+  try{
+   const u=await auth();
+   const {data,error}=await pvSupabase.rpc('pv2645_search_players',{search_term:q});
+   if(error)throw error;
+   const rows=(data||[]).filter(x=>x.user_id!==u.id).slice(0,10);
+   let followWarning=false;
+   const follows=await pvSupabase.from('pv_next_follows').select('followed_id').eq('follower_id',u.id);
+   if(follows.error){followWarning=true;following=new Set();}
+   else following=new Set((follows.data||[]).map(x=>x.followed_id));
+   if(results)results.innerHTML=rows.map(x=>{
+    const id=String(x.user_id||'').replace(/[^a-f0-9-]/gi,'');
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))return '';
+    return '<div class="pv-next-player-result"><div><b>'+esc(x.display_name||'بازیکن')+'</b><small>عضو جامعه PlayVault</small></div><div class="pv-next-player-actions"><button class="mini" type="button" onclick="pv2644OpenProfile(\''+id+'\')">پروفایل</button><button class="mini" type="button" '+(followWarning?'disabled':'')+' onclick="pvNextToggleFollow(\''+id+'\')">'+(following.has(id)?'دنبال می‌کنی':'دنبال کردن')+'</button></div></div>';
+   }).join('')||'<p class="muted">بازیکنی با این نام پیدا نشد. فقط حساب‌هایی نمایش داده می‌شوند که در PlayVault ثبت‌نام کرده‌اند.</p>';
+   status(followWarning?'نتایج جست‌وجو نمایش داده شد، اما سرویس دنبال‌کردن موقتاً در دسترس نیست.':'نتایج جست‌وجو آماده است.');
+  }catch(e){
+   if(results)results.innerHTML='<p class="muted">جست‌وجو ناموفق بود: '+esc(e?.message||'خطای نامشخص')+'</p>';
+   status(e?.message||'جست‌وجوی بازیکن ناموفق بود.');
+  }
  };
  window.pvNextToggleFollow=async function(id){
   try{const u=await auth();if(id===u.id)throw Error('نمی‌توانی خودت را دنبال کنی.');const exists=following.has(id);const result=exists?await pvSupabase.from('pv_next_follows').delete().eq('follower_id',u.id).eq('followed_id',id):await pvSupabase.from('pv_next_follows').insert({follower_id:u.id,followed_id:id});if(result.error)throw result.error;await window.pvNextSearchPlayers();await window.pvNextLoadFollowSummary();}
