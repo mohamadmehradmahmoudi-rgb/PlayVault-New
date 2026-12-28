@@ -1,0 +1,51 @@
+name: PlayVault One-Time OTA Preview Test
+
+on:
+  push:
+    branches:
+      - ota-preview/bootstrap-1.3.1
+    paths:
+      - .github/workflows/preview-ota-one-shot.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-one-time-ota-preview-test
+  cancel-in-progress: false
+
+jobs:
+  publish-preview-ota:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Missing EXPO_TOKEN. No OTA was published."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Validate Android bundle
+        run: npx expo export --platform android --output-dir dist-ota-android
+      - name: Validate iOS bundle
+        run: npx expo export --platform ios --output-dir dist-ota-ios
+      - name: Publish preview OTA only
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx eas-cli@latest update --channel preview --message "PlayVault preview OTA connectivity test 1.3.1.1" --non-interactive
