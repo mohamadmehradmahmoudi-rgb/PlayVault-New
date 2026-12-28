@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 concurrency:
   group: playvault-website-validation-${{ github.ref }}
@@ -72,3 +73,22 @@ jobs:
           PY
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
+
+      - name: Collect CodeQL annotations for safe triage
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            check_id="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${PR_HEAD_SHA}/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "CodeQL") | .id' | head -n 1 || true)"
+            if [ -n "$check_id" ]; then
+              echo "CodeQL check run: $check_id"
+              gh api "repos/${GITHUB_REPOSITORY}/check-runs/${check_id}/annotations?per_page=100" --jq '.[] | "\(.path):\(.start_line)-\(.end_line) [\(.annotation_level)] \(.message)"'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "CodeQL annotations were not available during this run."
