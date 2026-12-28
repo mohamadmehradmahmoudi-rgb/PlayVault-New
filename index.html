@@ -7497,7 +7497,7 @@ function previewDocument(source){
     var small=card.querySelector('.pv-app-platform-copy small');
     var action=card.querySelector('.pv-app-coming');
     if(title)title.textContent='Windows · v'+data.version;
-    if(small)small.textContent='Desktop x64 · SHA-256 verified';
+    if(small)small.textContent=data.authenticodeSigned===true?'Desktop x64 · SHA-256 + publisher signature verified':'Desktop x64 · SHA-256 verified · publisher unsigned';
     if(action)action.textContent='DOWNLOAD EXE ↗';
    });
   }).catch(function(){/* Keep Windows disabled until a verified installer exists. */});
