@@ -24,6 +24,8 @@ concurrency:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    env:
+      EAS_BUILD_PROFILE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'production' || 'preview' }}
     defaults:
       run:
         working-directory: apps/mobile
@@ -41,6 +43,20 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm install
+      - name: Apply non-breaking high-severity dependency fixes
+        run: npm audit fix --audit-level=high
+        continue-on-error: true
+      - name: Verify high-severity dependency audit (reported separately)
+        run: npm audit --audit-level=high
+        continue-on-error: true
+      - name: Patch Expo CLI tar 8 stream extraction API
+        run: node patch-expo-cli-tar8.js
+      - name: Expo dependency compatibility
+        run: npx expo install --check
+      - name: Validate embedded EAS update channel
+        run: |
+          set -euo pipefail
+          node -e 'const c=require("./app.config"); const expected=process.env.EAS_BUILD_PROFILE; const actual=c.updates?.requestHeaders?.["expo-channel-name"]; console.log({expected,actual}); if(actual!==expected) process.exit(1)'
       - name: TypeScript validation
         run: npm run typecheck
       - name: Expo Android bundle validation
@@ -75,7 +91,7 @@ jobs:
           echo "::error::Could not install a valid Android NDK $NDK_VERSION after 3 clean attempts."
           exit 1
       - name: Configure stable Android release signing
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: .
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -224,7 +240,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish stable Android APK download
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
@@ -237,7 +253,7 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
       - name: Publish verified Android update metadata
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
