@@ -43,6 +43,10 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm install
+      - name: Apply non-breaking high-severity dependency fixes
+        run: npm audit fix --audit-level=high
+      - name: Verify high-severity dependency audit
+        run: npm audit --audit-level=high
       - name: Expo dependency compatibility
         run: npx expo install --check
       - name: Validate embedded EAS update channel
