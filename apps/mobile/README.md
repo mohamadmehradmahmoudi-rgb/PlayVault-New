@@ -1,5 +1,7 @@
 # PlayVault Android / iOS
 
+**Release candidate:** 1.2.5 (Android versionCode 22; iOS buildNumber 22). The first production binary with Expo Updates is required before production OTA can be received.
+
 Expo React Native application for PlayVault-New. The app preserves the full current PlayVault feature set by using the official site as its authenticated feature surface, with a native mobile shell and a dedicated native Sync Center.
 
 ## Shared identity and data
