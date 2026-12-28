@@ -42,14 +42,14 @@ jobs:
           from pathlib import Path
 
           html = Path("index.html").read_text(encoding="utf-8")
-          pattern = re.compile(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", re.IGNORECASE)
+          pattern = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", re.IGNORECASE)
           checked = 0
 
           for number, match in enumerate(pattern.finditer(html), start=1):
               attrs, source = match.groups()
-              if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE):
+              if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE):
                   continue
-              type_match = re.search(r"""\\btype\\s*=\\s*["']?([^"'\\s>]+)""", attrs, re.IGNORECASE)
+              type_match = re.search(r"""\btype\s*=\s*["']?([^"'\s>]+)""", attrs, re.IGNORECASE)
               script_type = type_match.group(1).lower() if type_match else "text/javascript"
               if script_type not in ("text/javascript", "application/javascript", "module"):
                   continue
