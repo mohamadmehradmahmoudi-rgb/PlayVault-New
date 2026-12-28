@@ -371,7 +371,7 @@ export default function App(){
     }catch(error){
      if(!updatePrompt.apkUrl)throw error;
     }
-    if(updatePrompt.apkUrl){await Linking.openURL(updatePrompt.apkUrl);return;}
+    if(updatePrompt.apkUrl){setUpdatePrompt(null);await Linking.openURL(updatePrompt.apkUrl);return;}
     setUpdatePrompt(null);
     setStatus("به‌روزرسانی OTA دریافت نشد؛ نسخه فعلی بدون تغییر باقی ماند.");
     return;
