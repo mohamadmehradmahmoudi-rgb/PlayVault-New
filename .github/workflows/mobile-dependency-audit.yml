@@ -44,5 +44,7 @@ jobs:
           npm audit --json > npm-audit.json || true
           node -e 'const a=require("./npm-audit.json"); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({name:n,severity:v.severity,range:v.range,via:(v.via||[]).map(x=>typeof x==="string"?x:x.url||x.title),nodes:v.nodes,fixAvailable:v.fixAvailable}));'
           npm ls postcss image-size tar minimatch glob || true
+      - name: Inspect Expo CLI tar extraction adapter for tar 8 compatibility
+        run: sed -n '175,205p' node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js
       - name: Enforce high-severity dependency audit
         run: npm audit --audit-level=high
