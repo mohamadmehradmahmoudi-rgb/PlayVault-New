@@ -40,6 +40,7 @@ jobs:
           import re
           import subprocess
           import sys
+          import tempfile
           from pathlib import Path
 
           html = Path("index.html").read_text(encoding="utf-8")
@@ -57,12 +58,14 @@ jobs:
               if not source.strip():
                   continue
 
-              command = ["node", "--check"]
-              if script_type == "module":
-                  command = ["node", "--input-type=module", "--check"]
-              result = subprocess.run(command, input=source, text=True, capture_output=True)
+              suffix = ".mjs" if script_type == "module" else ".js"
+              with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8") as script_file:
+                  script_file.write(source)
+                  script_file.flush()
+                  result = subprocess.run(["node", "--check", script_file.name], text=True, capture_output=True)
               if result.returncode:
-                  print(f"::error file=index.html,title=Inline script #{number} syntax error::JavaScript parser rejected inline script #{number}.")
+                  html_line = html.count("\\n", 0, match.start()) + 1
+                  print(f"::error file=index.html,line={html_line},title=Inline script #{number} syntax error::JavaScript parser rejected inline script #{number}.")
                   print(result.stderr)
                   sys.exit(result.returncode)
               checked += 1
