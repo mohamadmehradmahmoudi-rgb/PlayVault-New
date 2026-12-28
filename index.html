@@ -2877,9 +2877,9 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
   <div class="pv-app-download-options">
    <a class="pv-app-download-option pv-app-download-android" href="https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk" aria-label="دانلود یا به‌روزرسانی PlayVault برای اندروید"><span class="pv-app-platform-icon">🤖</span><span class="pv-app-platform-copy"><b id="pvAndroidTitle">Android · v1.0.4</b><small id="pvAndroidVersion">APK · نسخه ۵</small></span><span id="pvAndroidAction" class="pv-app-download-action">INSTALL ↗</span></a>
    <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon"></span><span class="pv-app-platform-copy"><b>iOS · v1.2.6</b><small>نیازمند انتشار TestFlight</small></span><span class="pv-app-coming">به‌زودی</span></div>
-   <div class="pv-app-download-option pv-app-download-soon pv-app-download-windows" aria-disabled="true"><span class="pv-app-platform-icon">▣</span><span class="pv-app-platform-copy"><b id="pvWindowsTitle">Windows · v1.2.6</b><small id="pvWindowsVersion">نسخه دسکتاپ x64</small></span><span class="pv-app-coming" id="pvWindowsAction">به‌زودی</span></div>
+   <a id="pvWindowsDownload" class="pv-app-download-option pv-app-download-windows pv-app-download-soon" href="#" target="_blank" rel="noopener noreferrer" aria-label="دانلود نسخه ویندوز PlayVault" aria-disabled="true"><span class="pv-app-platform-icon">▣</span><span class="pv-app-platform-copy"><b id="pvWindowsTitle">Windows · v2.0.0</b><small id="pvWindowsVersion">نسخه دسکتاپ x64</small></span><span class="pv-app-coming" id="pvWindowsAction">به‌زودی</span></a>
   </div>
-  <p class="pv-app-download-foot">دانلود اندروید از فایل رسمی انتشار PlayVault انجام می‌شود.</p>
+  <p class="pv-app-download-foot">دانلود اندروید و ویندوز از فایل‌های رسمی انتشار PlayVault انجام می‌شود.</p>
  </article>
  <article id="pv-device-services" class="panel" style="margin-top:16px" aria-labelledby="pv-device-services-title">
   <div class="pv-app-download-head"><div><p class="eyebrow">DEVICE SERVICES</p><h3 id="pv-device-services-title">Device Location &amp; Time</h3><p class="muted">Location is requested only when you press the button. It is shown on this device and is not uploaded.</p></div><span class="pv-app-download-icon" aria-hidden="true">⌖</span></div>
@@ -7498,7 +7498,7 @@ window.pvNextSearchPlayers=async function(){
  var scheme='playvault://open';
  var cards=Array.prototype.slice.call(document.querySelectorAll('.pv-app-download-android'));
  if(!cards.length)return;
- var metadata=null,nativeInfo=null;
+ var metadata=null,nativeInfo=null,windowsMetadata=null;
  function paint(action,url){
   cards.forEach(function(card){
    var label=card.querySelector('.pv-app-download-action');
@@ -7570,7 +7570,22 @@ window.pvNextSearchPlayers=async function(){
    apply();
   }).catch(function(){paint('INSTALL',apk);});
 
- // Windows installer downloads are intentionally disabled; the platform remains Coming Soon.
+ fetch('./windows-update.json?check='+Date.now(),{cache:'no-store'})
+  .then(function(r){if(!r.ok)throw Error('Windows metadata unavailable');return r.json();})
+  .then(function(data){
+   if(data.platform!=='windows'||data.available!==true||data.architecture!=='x64'||!/^https:\/\/github\.com\/mohamadmehradmahmoudi-rgb\/PlayVault-New\/releases\/download\/windows-latest\//.test(String(data.installerUrl||''))||! /^[a-f0-9]{64}$/i.test(String(data.sha256||'')))throw Error('Invalid Windows release metadata');
+   windowsMetadata=data;
+   var card=document.getElementById('pvWindowsDownload');
+   if(card){card.href=data.installerUrl;card.classList.remove('pv-app-download-soon');card.setAttribute('aria-disabled','false');card.setAttribute('aria-label','دانلود PlayVault Desktop نسخه '+data.version);}
+   var title=document.getElementById('pvWindowsTitle'),version=document.getElementById('pvWindowsVersion'),action=document.getElementById('pvWindowsAction');
+   if(title)title.textContent='Windows · v'+data.version;
+   if(version)version.textContent='Desktop x64 · SHA-256 verified';
+   if(action)action.textContent='DOWNLOAD ↗';
+  })
+  .catch(function(){
+   var card=document.getElementById('pvWindowsDownload');if(card){card.href='#';card.classList.add('pv-app-download-soon');card.setAttribute('aria-disabled','true');}
+   var action=document.getElementById('pvWindowsAction');if(action)action.textContent='به‌زودی';
+  });
 })();
 </script>
 </body></html>
