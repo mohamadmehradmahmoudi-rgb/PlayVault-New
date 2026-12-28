@@ -44,11 +44,9 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Apply non-breaking high-severity dependency fixes
-        run: npm audit fix --audit-level=high
-        continue-on-error: true
+        run: npm audit fix --audit-level=high || true
       - name: Verify high-severity dependency audit (reported separately)
         run: npm audit --audit-level=high
-        continue-on-error: true
       - name: Patch Expo CLI tar 8 stream extraction API
         run: node patch-expo-cli-tar8.js
       - name: Expo dependency compatibility
