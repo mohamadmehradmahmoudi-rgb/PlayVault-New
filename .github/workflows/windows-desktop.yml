@@ -7,7 +7,7 @@ on:
     paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -23,12 +23,40 @@ jobs:
           cache-dependency-path: apps/windows/package.json
       - name: Install dependencies
         run: npm install
+      - name: Validate Windows app version
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($package.version -ne "1.2.6") {
+            throw "Expected PlayVault Windows version 1.2.6, got $($package.version)"
+          }
       - name: Build Windows installer
         run: npm run dist
+      - name: Verify Windows installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+          if (-not $installer -or $installer.Length -le 1MB) {
+            throw "Windows installer is missing or unexpectedly small."
+          }
+          Get-FileHash $installer.FullName -Algorithm SHA256 | Format-List
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: PlayVault-Windows-x64
+          name: PlayVault-Windows-x64-1.2.6
           path: apps/windows/dist/*.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Publish stable Windows installer
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: PlayVault Windows
+          body: PlayVault Windows x64 desktop installer, version 1.2.6.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: apps/windows/dist/*.exe
+          overwrite_files: true
+          fail_on_unmatched_files: true
