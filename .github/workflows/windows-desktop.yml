@@ -31,9 +31,11 @@ jobs:
         shell: pwsh
         run: |
           $package = Get-Content package.json -Raw | ConvertFrom-Json
-          if ($package.version -ne "1.2.6.1") {
-            throw "Expected PlayVault Windows version 1.2.6.1, got $($package.version)"
+          if ($package.version -ne "1.2.6-1") {
+            throw "Expected PlayVault Windows version 1.2.6-1, got $($package.version)"
           }
+      - name: Validate Windows JavaScript syntax
+        run: node --check main.cjs && node --check preload.cjs
       - name: Build Windows installer
         run: npm run dist
       - name: Sign Windows installer when Authenticode credentials are configured
