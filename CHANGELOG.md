@@ -1,6 +1,6 @@
 # PlayVault changelog
 
-## NEXT ERA website — V30.9.0.1 (release candidate)
+## NEXT ERA website — V30.9.0.2 (release candidate)
 - New personal dashboard experience and recent activity surfaces.
 - Gamer profile progression, XP, badges and leaderboard-related foundations.
 - Community rooms, follows and member interaction surfaces.
@@ -8,6 +8,8 @@
 - Owner command-center experience.
 - Added Supabase migrations for community rooms/follows and player leaderboard/mission RPCs. These migrations are not deployed to production yet.
 - Optimized leaderboard aggregation to calculate activity totals only for users who explicitly opted into public ranking, rather than aggregating every account's activity.
+- Fixed malformed quoting in the leaderboard profile button, which could stop the leaderboard script from parsing.
+- Added a website CI workflow that parses every inline JavaScript block and validates Android update metadata JSON.
 
 ## Mobile — 1.3.1.1 (release candidate)
 - Added Expo Updates support and background checks/downloads for compatible OTA bundles.
