@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.0.9 (release candidate)
+- Improved client runtime error telemetry to include the originating script URL, line/column and a bounded stack trace when available. This supports root-cause diagnosis without changing the user-facing site flow.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.0.8 (release candidate)
 - Fixed the website-validation workflow so CodeQL annotations are collected only after the CodeQL check has completed and its annotation count is available. This prevents a false empty triage report caused by racing the scanner.
 
