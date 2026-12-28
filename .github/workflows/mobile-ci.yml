@@ -58,6 +58,40 @@ jobs:
                 ;;
             esac
           done < "$RUNNER_TEMP/pv-changed-files.txt"
+          NATIVE_CONTRACT_CHANGED="$(node - "$BASE_SHA" "$RUNNER_TEMP/pv-changed-files.txt" <<'NODE'
+          const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
+          const [base, listFile]=process.argv.slice(2);
+          const files=fs.readFileSync(listFile,'utf8').split(/\r?\n/).filter(Boolean);
+          const has=(p)=>files.includes(p);
+          const baseJson=JSON.parse(execFileSync('git',['show',base+':apps/mobile/app.json'],{encoding:'utf8'}));
+          const currentJson=JSON.parse(fs.readFileSync('apps/mobile/app.json','utf8'));
+          const nativeView=(root)=>{
+            const e=root.expo||{};
+            const android={...(e.android||{})}; delete android.versionCode;
+            const ios={...(e.ios||{})}; delete ios.buildNumber;
+            return JSON.stringify({plugins:e.plugins||[],android,ios,runtimeVersion:e.runtimeVersion,scheme:e.scheme,newArchEnabled:e.newArchEnabled,experiments:e.experiments});
+          };
+          let native=files.some(p=>/^apps\/mobile\/(app\.config\.js|android\/|ios\/|plugins\/)/.test(p));
+          if(has('apps/mobile/app.json')&&nativeView(baseJson)!==nativeView(currentJson)) native=true;
+          if(has('apps/mobile/package-lock.json')) native=true;
+          if(has('apps/mobile/package.json')){
+            const basePkg=JSON.parse(execFileSync('git',['show',base+':apps/mobile/package.json'],{encoding:'utf8'}));
+            const currentPkg=JSON.parse(fs.readFileSync('apps/mobile/package.json','utf8'));
+            if(JSON.stringify(basePkg.dependencies||{})!==JSON.stringify(currentPkg.dependencies||{})) native=true;
+          }
+          process.stdout.write(native?'true':'false');
+          NODE
+          )"
+          if [ "$NATIVE_CONTRACT_CHANGED" = "true" ]; then
+            BASE_RUNTIME="$(git show "$BASE_SHA:apps/mobile/app.json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const v=JSON.parse(s).expo.runtimeVersion;process.stdout.write(typeof v==="string"?v:JSON.stringify(v))})')"
+            CURRENT_RUNTIME="$(node -e 'const v=require("./apps/mobile/app.json").expo.runtimeVersion;process.stdout.write(typeof v==="string"?v:JSON.stringify(v))')"
+            if [ "$BASE_RUNTIME" = "$CURRENT_RUNTIME" ]; then
+              echo "::error::Native code/configuration changed but runtimeVersion did not. Increment the native shell runtime before publishing."
+              exit 1
+            fi
+            echo "Native runtime contract changed: $BASE_RUNTIME -> $CURRENT_RUNTIME"
+          fi
           echo "build_apk=$BUILD_APK" >> "$GITHUB_OUTPUT"
           if [ "$BUILD_APK" = "true" ]; then
             echo "Native/configuration or release metadata changed: build a signed APK."
