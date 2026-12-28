@@ -31,6 +31,11 @@ An installable iOS IPA requires Apple Developer signing credentials and provisio
 ## Required physical-device checks
 Email/password, magic link, Telegram OTP, account linking, MFA, upload, chat, notifications, Safe Mode, owner-only King panel, session persistence, app resume and offline recovery.
 
+## Preview build isolation
+
+- Preview and development builds use the separate Android package `com.playvault.mobile.preview` and iOS bundle identifier `com.playvault.mobile.preview`; they cannot overwrite the production app.
+- Production builds keep `com.playvault.mobile` on both platforms. The selected EAS profile controls both the app identity and OTA channel.
+
 ## Over-the-air updates
 
 - Release builds include `expo-updates` and use the Expo EAS Update service.
