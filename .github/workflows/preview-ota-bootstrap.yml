@@ -122,7 +122,7 @@ jobs:
           source = path.read_text()
 
           def find_block(text, pattern):
-              match = re.search(pattern + r"\\s*\\{", text)
+              match = re.search(pattern + r"\s*\{", text)
               if not match:
                   raise SystemExit("Missing Gradle block: " + pattern)
               opening = text.find("{", match.start())
@@ -134,7 +134,7 @@ jobs:
                   if quote:
                       if escaped:
                           escaped = False
-                      elif ch == "\\\\":
+                      elif ch == "\\":
                           escaped = True
                       elif ch == quote:
                           quote = None
@@ -154,8 +154,8 @@ jobs:
           r_open += b_open
           r_close += b_open
           release_body, count = re.subn(
-              r"(?m)^([ \\t]*)signingConfig\\s+signingConfigs\\.\\w+",
-              r"\\1signingConfig signingConfigs.release",
+              r"(?m)^([ \t]*)signingConfig\s+signingConfigs\.\w+",
+              r"\1signingConfig signingConfigs.release",
               source[r_open:r_close+1],
               count=1
           )
@@ -163,7 +163,7 @@ jobs:
               raise SystemExit("Could not safely select release signing config")
           source = source[:r_open] + release_body + source[r_close+1:]
           s_open, s_close = find_block(source, r"signingConfigs")
-          if re.search(r"(?m)^\\s*release\\s*\\{", source[s_open:s_close]):
+          if re.search(r"(?m)^\s*release\s*\{", source[s_open:s_close]):
               raise SystemExit("Release signing config already exists; refusing ambiguous patch")
           signing = """
               release {
@@ -195,17 +195,17 @@ jobs:
           test -n "$APK"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           SIGNATURE_REPORT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")"
-          printf '%s\\n' "$SIGNATURE_REPORT"
-          ACTUAL_CERT_SHA256="$(printf '%s\\n' "$SIGNATURE_REPORT" | awk -F': ' '/certificate SHA-256 digest/ {print tolower($NF); exit}' | tr -d ':')"
+          printf '%s\n' "$SIGNATURE_REPORT"
+          ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_REPORT" | awk -F': ' '/certificate SHA-256 digest/ {print tolower($NF); exit}' | tr -d ':')"
           test "$ACTUAL_CERT_SHA256" = "$PLAYVAULT_APPROVED_CERT_SHA256"
-          if printf '%s\\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
+          if printf '%s\n' "$SIGNATURE_REPORT" | grep -qi 'CN=Android Debug'; then
             echo "::error::Debug-signed APK is not accepted."
             exit 1
           fi
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
-          PACKAGE_NAME="$(printf '%s\\n' "$BADGING" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
-          VERSION_NAME="$(printf '%s\\n' "$BADGING" | sed -n "s/^package:.* versionName='\\([^']*\\)'.*/\\1/p")"
-          VERSION_CODE="$(printf '%s\\n' "$BADGING" | sed -n "s/^package:.* versionCode='\\([^']*\\)'.*/\\1/p")"
+          PACKAGE_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")"
+          VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p")"
           EXPECTED_VERSION="$(node -p "require('./app.json').expo.version")"
           EXPECTED_VERSION_CODE="$(node -p "require('./app.json').expo.android.versionCode")"
           test "$PACKAGE_NAME" = "com.playvault.mobile.preview"
