@@ -14,4 +14,4 @@ The installer is emitted under `dist/`. On a reviewed push to `main`, GitHub Act
 ## Security
 Context isolation, sandboxing, disabled Node integration, HTTPS-only external navigation and external-link handoff are enabled. All sensitive permissions remain enforced by the PlayVault backend.
 
-The current Windows installer workflow does not apply an Authenticode certificate. Do not treat the installer as publisher-signed until a Windows code-signing certificate is configured and the signature is verified.
+The Windows workflow signs the installer when the repository secrets `WINDOWS_CERTIFICATE_BASE64` and `WINDOWS_CERTIFICATE_PASSWORD` are configured, then verifies the Authenticode signature. Without those credentials the installer remains unsigned; the website download card labels that status clearly. SHA-256 metadata is still published for integrity checking.
