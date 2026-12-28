@@ -7003,7 +7003,7 @@ function previewDocument(source){
     const stats=Array.isArray(summary.data)?summary.data[0]:summary.data;if(!stats)throw Error('آمار پیشرفت حساب در دسترس نیست.');
     const achievements=ach.data||[],favorites=Number(stats.favorites_count||0),reviewsCount=Number(stats.reviews_count||0),visits=Number(stats.visits_count||0);
     const xp=Math.min(10000,Number(stats.xp_total||0));
-    const ranks=[['Dirt',0],['Redstone',100],['Coal',300],['Iron',700],['Gold',1200],['Emerald',2000],['Diamond',3200],['Obsidian',5000],['Netherite',7500]];let rank=ranks[0];for(const item of ranks){if(xp>=item[1])rank=item;}const next=ranks.find(x=>x[1]>xp),level=ranks.indexOf(rank)+1,progress=next?Math.max(0,Math.min(100,(xp-rank[1])/(next[1]-rank[1])*100)):100;
+    const ranks=[['Dirt',0],['Coal',100],['Copper',300],['Iron',700],['Gold',1200],['Redstone',1800],['Lapis',2500],['Emerald',3500],['Diamond',5000],['Obsidian',7000],['Netherite',9000]];let rank=ranks[0];for(const item of ranks){if(xp>=item[1])rank=item;}const next=ranks.find(x=>x[1]>xp),level=ranks.indexOf(rank)+1,progress=next?Math.max(0,Math.min(100,(xp-rank[1])/(next[1]-rank[1])*100)):100;
     el('pvNextLevel').textContent=fa(level);el('pvNextXp').textContent=fa(xp)+' / ۱۰٬۰۰۰ XP';el('pvNextXpProgress').textContent=rank[0]+(next?' · '+fa(next[1]-xp)+' XP تا رتبه بعد':' · حداکثر رتبه');el('pvNextXpBar').style.width=progress+'%';if(el('pvNextXpRank'))el('pvNextXpRank').textContent=rank[0];
     el('pvNextGamerFavorites').textContent=fa(favorites);el('pvNextGamerReviews').textContent=fa(reviewsCount);el('pvNextGamerVisits').textContent=fa(visits);el('pvNextGamerBadges').textContent=fa(achievements.length);
     const unlocked=new Set(achievements.map(x=>x.achievement_key));
@@ -7171,7 +7171,7 @@ window.pvNextSearchPlayers=async function(){
    const stats=Array.isArray(summary.data)?summary.data[0]:summary.data;if(!stats)throw Error('آمار پیشرفت در دسترس نیست.');
    const achievements=ach.data||[],keys=new Set(achievements.map(x=>x.achievement_key));
    const favorites=Number(stats.favorites_count||0),reviews=Number(stats.reviews_count||0),visits=Number(stats.visits_count||0),xp=Math.min(10000,Number(stats.xp_total||0)),streak=Number(stats.streak_days||0),groups=Number(stats.groups_count||0),following=Number(stats.following_count||0),weeklyVisits=Number(stats.weekly_visits_count||0),joinedGroups=Number(stats.group_memberships_count||0),messagesToday=Number(stats.community_messages_today_count||0),isPro=!!stats.is_pro,checked=!!stats.today_checked_in;
-   const ranks=[['Dirt',0],['Redstone',100],['Coal',300],['Iron',700],['Gold',1200],['Emerald',2000],['Diamond',3200],['Obsidian',5000],['Netherite',7500]];
+   const ranks=[['Dirt',0],['Coal',100],['Copper',300],['Iron',700],['Gold',1200],['Redstone',1800],['Lapis',2500],['Emerald',3500],['Diamond',5000],['Obsidian',7000],['Netherite',9000]];
    let rank=ranks[0];for(const item of ranks){if(xp>=item[1])rank=item;}
    const next=ranks.find(x=>x[1]>xp),level=ranks.indexOf(rank)+1,progress=next?Math.max(0,Math.min(100,(xp-rank[1])/(next[1]-rank[1])*100)):100;
    el('pvNextMissionLevel').textContent=fa(level);el('pvNextMissionXp').textContent=fa(xp)+' / ۱۰٬۰۰۰ XP';el('pvNextMissionBadges').textContent=fa(achievements.length);el('pvNextMissionVisits').textContent=fa(visits);
