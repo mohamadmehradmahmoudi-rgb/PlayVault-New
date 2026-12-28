@@ -14,6 +14,7 @@
 - OTA status is hidden from the main screen and opens from the OTA control beside CLOUD.
 - Users can apply a ready OTA update from the status panel.
 - Kept the full APK installer path for native-code, SDK, permission and native dependency updates.
+- WebView now reports the actual installed app version in its user-agent instead of a stale hard-coded version.
 - Aligned OTA channel configuration with the selected EAS update channel.
 - Added a workflow guard so production OTA cannot be published from a feature branch.
 - Added CI assertions to verify the embedded EAS channel on every mobile build and validate preview/production profile mapping; unsupported profiles are rejected.
