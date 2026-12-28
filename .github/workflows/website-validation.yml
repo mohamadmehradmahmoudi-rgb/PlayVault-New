@@ -1,0 +1,101 @@
+name: PlayVault Website Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "translations.js"
+      - "android-update.json"
+      - ".github/workflows/website-validation.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "translations.js"
+      - "android-update.json"
+      - ".github/workflows/website-validation.yml"
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: playvault-website-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-website:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate inline JavaScript syntax
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          pattern = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", re.IGNORECASE)
+          checked = 0
+
+          for number, match in enumerate(pattern.finditer(html), start=1):
+              attrs, source = match.groups()
+              if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE):
+                  continue
+              type_match = re.search(r"""\btype\s*=\s*["']?([^"'\s>]+)""", attrs, re.IGNORECASE)
+              script_type = type_match.group(1).lower() if type_match else "text/javascript"
+              if script_type not in ("text/javascript", "application/javascript", "module"):
+                  continue
+              if not source.strip():
+                  continue
+
+              command = ["node", "--check"]
+              if script_type == "module":
+                  command = ["node", "--input-type=module", "--check"]
+              result = subprocess.run(command, input=source, text=True, capture_output=True)
+              if result.returncode:
+                  print(f"::error file=index.html,title=Inline script #{number} syntax error::JavaScript parser rejected inline script #{number}.")
+                  print(result.stderr)
+                  sys.exit(result.returncode)
+              checked += 1
+
+          if checked == 0:
+              raise SystemExit("No inline JavaScript blocks were validated.")
+          print(f"Validated {checked} inline JavaScript blocks.")
+          PY
+      - name: Validate Android update metadata JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
+
+      - name: Collect CodeQL annotations for safe triage
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            check_data="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${PR_HEAD_SHA}/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "CodeQL") | [.id, .status, (.output.annotations_count // 0)] | @tsv' | head -n 1 || true)"
+            if [ -n "$check_data" ]; then
+              read -r check_id check_status annotation_count <<< "$check_data"
+              echo "CodeQL check run: $check_id ($check_status; $annotation_count annotations)"
+              if [ "$check_status" = "completed" ]; then
+                if [ "$annotation_count" -gt 0 ]; then
+                  gh api "repos/${GITHUB_REPOSITORY}/check-runs/${check_id}/annotations?per_page=100" --jq '.[] | "\(.path):\(.start_line)-\(.end_line) [\(.annotation_level)] \(.message)"'
+                else
+                  echo "CodeQL completed with no annotations."
+                fi
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo "CodeQL did not finish before the annotation collection timeout."
