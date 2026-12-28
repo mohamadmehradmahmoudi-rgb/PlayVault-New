@@ -45,3 +45,10 @@ Email/password, magic link, Telegram OTP, account linking, MFA, upload, chat, no
 - The first build containing `expo-updates` is required. Existing installed binaries without the native updates module cannot receive OTA updates.
 
 
+
+## 1.2.5 OTA preview verification
+
+- This branch is an isolated preview build; it must install beside, never over, the production app.
+- Confirm package/bundle ID `com.playvault.mobile.preview`, OTA channel `preview`, version `1.2.5`, and Android versionCode `22` before testing.
+- Verify OTA check, compatible update download, user-triggered apply/relaunch, and fallback to the installed bundle after a failed update.
+- Do not publish production OTA or stable release metadata from this branch.
