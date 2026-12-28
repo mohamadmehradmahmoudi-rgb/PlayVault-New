@@ -1,0 +1,74 @@
+name: PlayVault Website Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "translations.js"
+      - "android-update.json"
+      - ".github/workflows/website-validation.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "translations.js"
+      - "android-update.json"
+      - ".github/workflows/website-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-website-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-website:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate inline JavaScript syntax
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          pattern = re.compile(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", re.IGNORECASE)
+          checked = 0
+
+          for number, match in enumerate(pattern.finditer(html), start=1):
+              attrs, source = match.groups()
+              if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE):
+                  continue
+              type_match = re.search(r"""\\btype\\s*=\\s*["']?([^"'\\s>]+)""", attrs, re.IGNORECASE)
+              script_type = type_match.group(1).lower() if type_match else "text/javascript"
+              if script_type not in ("text/javascript", "application/javascript", "module"):
+                  continue
+              if not source.strip():
+                  continue
+
+              command = ["node", "--check"]
+              if script_type == "module":
+                  command = ["node", "--input-type=module", "--check"]
+              result = subprocess.run(command, input=source, text=True, capture_output=True)
+              if result.returncode:
+                  print(f"::error file=index.html,title=Inline script #{number} syntax error::JavaScript parser rejected inline script #{number}.")
+                  print(result.stderr)
+                  sys.exit(result.returncode)
+              checked += 1
+
+          if checked == 0:
+              raise SystemExit("No inline JavaScript blocks were validated.")
+          print(f"Validated {checked} inline JavaScript blocks.")
+          PY
+      - name: Validate Android update metadata JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
