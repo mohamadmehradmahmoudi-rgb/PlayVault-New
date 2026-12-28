@@ -1,7 +1,3 @@
--- Expand authentication security monitoring.
--- Alerts are sent only for admin sign-ins, repeated sign-ups, signup bursts,
--- and sensitive account/MFA events. Ordinary user sign-ins do not notify admins.
-
 CREATE OR REPLACE FUNCTION public.pv_watch_auth_security_events()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -23,6 +19,7 @@ BEGIN
     NEW.payload #>> '{traits,user_id}'
   );
 
+  -- Notify only when an administrator signs in; ordinary user logins do not spam admins.
   IF v_action = 'login' AND EXISTS (
     SELECT 1 FROM public.pv22_admins a WHERE a.user_id::text = v_actor_id
   ) THEN
@@ -36,6 +33,7 @@ BEGIN
     v_event_key := 'auth-repeat-signup:' || NEW.id::text;
 
   ELSIF v_action = 'user_signedup' THEN
+    -- Alert only on a burst, not on every normal registration.
     SELECT count(*)::integer INTO v_signup_count
     FROM auth.audit_log_entries e
     WHERE e.payload->>'action' = 'user_signedup'

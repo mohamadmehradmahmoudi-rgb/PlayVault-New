@@ -1,0 +1,19 @@
+
+CREATE INDEX IF NOT EXISTS favorites_game_id_idx ON public.favorites (game_id);
+CREATE INDEX IF NOT EXISTS games_created_by_idx ON public.games (created_by);
+CREATE INDEX IF NOT EXISTS pv22_account_controls_changed_by_idx ON public.pv22_account_controls (changed_by);
+CREATE INDEX IF NOT EXISTS pv22_admin_audit_log_admin_id_idx ON public.pv22_admin_audit_log (admin_id);
+CREATE INDEX IF NOT EXISTS pv22_admin_logs_admin_id_idx ON public.pv22_admin_logs (admin_id);
+CREATE INDEX IF NOT EXISTS pv22_admin_logs_target_user_id_idx ON public.pv22_admin_logs (target_user_id);
+CREATE INDEX IF NOT EXISTS pv22_blocks_blocked_id_idx ON public.pv22_blocks (blocked_id);
+CREATE INDEX IF NOT EXISTS pv22_community_messages_user_id_idx ON public.pv22_community_messages (user_id);
+CREATE INDEX IF NOT EXISTS pv22_messages_user_id_idx ON public.pv22_messages (user_id);
+CREATE INDEX IF NOT EXISTS pv22_moderation_queue_reviewed_by_idx ON public.pv22_moderation_queue (reviewed_by);
+CREATE INDEX IF NOT EXISTS pv22_participants_user_id_idx ON public.pv22_participants (user_id);
+CREATE INDEX IF NOT EXISTS pv22_reports_reporter_id_idx ON public.pv22_reports (reporter_id);
+CREATE INDEX IF NOT EXISTS pv22_reports_reviewed_by_idx ON public.pv22_reports (reviewed_by);
+CREATE INDEX IF NOT EXISTS pv22_reports_target_user_id_idx ON public.pv22_reports (target_user_id);
+CREATE INDEX IF NOT EXISTS pv22_user_blocks_blocked_id_idx ON public.pv22_user_blocks (blocked_id);
+CREATE INDEX IF NOT EXISTS pv22_user_sanctions_created_by_idx ON public.pv22_user_sanctions (created_by);
+CREATE INDEX IF NOT EXISTS pv22_user_sanctions_user_id_idx ON public.pv22_user_sanctions (user_id);
+CREATE INDEX IF NOT EXISTS reviews_game_id_idx ON public.reviews (game_id);

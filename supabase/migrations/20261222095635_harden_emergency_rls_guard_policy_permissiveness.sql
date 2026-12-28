@@ -42,6 +42,7 @@ begin
 end
 $migration$;
 
+-- Runtime invariant: all emergency gates must now be restrictive.
 do $verify$
 declare
   v_bad integer;

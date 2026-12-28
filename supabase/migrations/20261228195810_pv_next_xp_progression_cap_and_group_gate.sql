@@ -35,14 +35,20 @@ revoke all on function private.pv_next_award_xp(uuid,text,text,integer) from pub
 
 create or replace function private.pv_next_xp_after_favorite()
 returns trigger language plpgsql security definer set search_path='' as $function$
-begin perform private.pv_next_award_xp(new.user_id,'favorite:'||new.game_id::text,'ذخیره بازی',10); return new; end;$function$;
+begin
+ perform private.pv_next_award_xp(new.user_id,'favorite:'||new.game_id::text,'ذخیره بازی',10);
+ return new;
+end;$function$;
 revoke all on function private.pv_next_xp_after_favorite() from public,anon,authenticated;
 drop trigger if exists pv_next_xp_favorite_insert on public.pv19_favorites;
 create trigger pv_next_xp_favorite_insert after insert on public.pv19_favorites for each row execute function private.pv_next_xp_after_favorite();
 
 create or replace function private.pv_next_xp_after_review()
 returns trigger language plpgsql security definer set search_path='' as $function$
-begin perform private.pv_next_award_xp(new.user_id,'review:'||new.game_id::text,'ثبت نقد بازی',25); return new; end;$function$;
+begin
+ perform private.pv_next_award_xp(new.user_id,'review:'||new.game_id::text,'ثبت نقد بازی',25);
+ return new;
+end;$function$;
 revoke all on function private.pv_next_xp_after_review() from public,anon,authenticated;
 drop trigger if exists pv_next_xp_review_insert on public.pv19_reviews;
 create trigger pv_next_xp_review_insert after insert on public.pv19_reviews for each row execute function private.pv_next_xp_after_review();
@@ -52,7 +58,9 @@ returns trigger language plpgsql security definer set search_path='' as $functio
 declare v_streak integer:=0; v_day date:=new.visit_day; v_pro boolean:=false;
 begin
  perform private.pv_next_award_xp(new.user_id,'visit:'||new.visit_day::text,'حضور روزانه',10);
- while v_streak<365 and exists(select 1 from public.pv2633_daily_visits where user_id=new.user_id and visit_day=v_day-v_streak) loop v_streak:=v_streak+1; end loop;
+ while v_streak<365 and exists(select 1 from public.pv2633_daily_visits where user_id=new.user_id and visit_day=v_day-v_streak) loop
+   v_streak:=v_streak+1;
+ end loop;
  if v_streak>0 and v_streak%7=0 then
    perform private.pv_next_award_xp(new.user_id,'streak7:'||new.visit_day::text,'پاداش زنجیره هفت‌روزه',20);
    select exists(select 1 from public.pv21_subscriptions s where s.user_id=new.user_id and lower(s.plan)='pro' and lower(s.status) in ('active','trialing') and (s.ends_at is null or s.ends_at>now())) into v_pro;
@@ -64,6 +72,7 @@ revoke all on function private.pv_next_xp_after_visit() from public,anon,authent
 drop trigger if exists pv_next_xp_visit_insert on public.pv2633_daily_visits;
 create trigger pv_next_xp_visit_insert after insert on public.pv2633_daily_visits for each row execute function private.pv_next_xp_after_visit();
 
+-- Replace the previous four-column summary with a scoped summary that includes XP and progression.
 drop function if exists public.pv_next_mission_summary();
 drop function if exists private.pv_next_mission_summary_core();
 create function private.pv_next_mission_summary_core()
@@ -89,10 +98,13 @@ grant usage on schema private to authenticated;
 grant execute on function private.pv_next_mission_summary_core() to authenticated;
 create function public.pv_next_mission_summary()
 returns table(favorites_count bigint,reviews_count bigint,visits_count bigint,today_checked_in boolean,xp_total integer,streak_days integer,groups_count bigint,following_count bigint,is_pro boolean)
-language sql security invoker set search_path='' as $function$ select * from private.pv_next_mission_summary_core(); $function$;
+language sql security invoker set search_path='' as $function$
+ select * from private.pv_next_mission_summary_core();
+$function$;
 revoke all on function public.pv_next_mission_summary() from public,anon;
 grant execute on function public.pv_next_mission_summary() to authenticated;
 
+-- One trusted server-side path for group creation; the direct INSERT path is closed.
 drop policy if exists pv_next_rooms_create_own_group on public.pv_next_community_rooms;
 revoke insert on table public.pv_next_community_rooms from public,anon,authenticated;
 create or replace function private.pv_next_create_group_core(p_title text,p_description text)
@@ -115,15 +127,24 @@ end;$function$;
 revoke all on function private.pv_next_create_group_core(text,text) from public,anon,authenticated;
 grant execute on function private.pv_next_create_group_core(text,text) to authenticated;
 create or replace function public.pv_next_create_group(p_title text,p_description text default '')
-returns uuid language sql security invoker set search_path='' as $function$ select private.pv_next_create_group_core(p_title,p_description); $function$;
+returns uuid language sql security invoker set search_path='' as $function$
+ select private.pv_next_create_group_core(p_title,p_description);
+$function$;
 revoke all on function public.pv_next_create_group(text,text) from public,anon;
 grant execute on function public.pv_next_create_group(text,text) to authenticated;
 
+-- Historical activity is imported once, bounded by the same lifetime cap.
 do $function$
 declare r record;
 begin
- for r in select user_id,game_id from public.pv19_favorites loop perform private.pv_next_award_xp(r.user_id,'favorite:'||r.game_id::text,'ذخیره بازی',10); end loop;
- for r in select user_id,game_id from public.pv19_reviews loop perform private.pv_next_award_xp(r.user_id,'review:'||r.game_id::text,'ثبت نقد بازی',25); end loop;
- for r in select user_id,visit_day from public.pv2633_daily_visits loop perform private.pv_next_award_xp(r.user_id,'visit:'||r.visit_day::text,'حضور روزانه',10); end loop;
+ for r in select user_id,game_id from public.pv19_favorites loop
+  perform private.pv_next_award_xp(r.user_id,'favorite:'||r.game_id::text,'ذخیره بازی',10);
+ end loop;
+ for r in select user_id,game_id from public.pv19_reviews loop
+  perform private.pv_next_award_xp(r.user_id,'review:'||r.game_id::text,'ثبت نقد بازی',25);
+ end loop;
+ for r in select user_id,visit_day from public.pv2633_daily_visits loop
+  perform private.pv_next_award_xp(r.user_id,'visit:'||r.visit_day::text,'حضور روزانه',10);
+ end loop;
 end;$function$;
 notify pgrst,'reload schema';

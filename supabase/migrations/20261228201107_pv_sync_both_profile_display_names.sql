@@ -13,9 +13,11 @@ begin
  return new;
 end;$function$;
 revoke all on function private.pv_sync_profile_display_name() from public,anon,authenticated;
+
 update public.profiles p
 set display_name=left(btrim(coalesce(nullif(u.raw_user_meta_data->>'display_name',''),nullif(u.raw_user_meta_data->>'username',''),nullif(u.raw_user_meta_data->>'name',''),nullif(split_part(coalesce(u.email,''),'@',1),''),'کاربر')),32)
 from auth.users u where u.id=p.id;
+
 insert into public.pv21_profiles(user_id,display_name)
 select u.id,left(btrim(coalesce(nullif(u.raw_user_meta_data->>'display_name',''),nullif(u.raw_user_meta_data->>'username',''),nullif(u.raw_user_meta_data->>'name',''),nullif(split_part(coalesce(u.email,''),'@',1),''),'کاربر')),32)
 from auth.users u

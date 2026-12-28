@@ -1,5 +1,3 @@
--- Scoped mission summary endpoint used by the gamer profile and mission views.
--- The private SECURITY DEFINER core requires auth.uid() and returns only that user's aggregates.
 create or replace function private.pv_next_mission_summary_core()
 returns table (
   favorites_count bigint,
