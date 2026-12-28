@@ -384,7 +384,7 @@ export default function App(){
  },[updatePrompt,updateActionBusy]);
  
 
- const sendNativeAppInfo=useCallback(()=>{const info={version:installedVersion,versionCode:installedCode};[0,250,700,1400,2600].forEach(delay=>setTimeout(()=>ref.current?.injectJavaScript("window.__pvSetNativeAppInfo&&window.__pvSetNativeAppInfo("+JSON.stringify(info)+");true;"),delay))},[installedVersion,installedCode]);
+ const sendNativeAppInfo=useCallback(()=>{const info={version:installedVersion,versionCode:installedCode,platform:Platform.OS};[0,250,700,1400,2600,5000,9000].forEach(delay=>setTimeout(()=>ref.current?.injectJavaScript("window.__pvSetNativeAppInfo&&window.__pvSetNativeAppInfo("+JSON.stringify(info)+");true;"),delay))},[installedVersion,installedCode]);
 
  const reload=useCallback(()=>{setFailed(false);setLoading(true);ref.current?.reload()},[]);
  const check=useCallback(()=>ref.current?.injectJavaScript("window.__pvReadAuth&&window.__pvReadAuth();true;"),[]);

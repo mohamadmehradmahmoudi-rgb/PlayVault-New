@@ -3870,7 +3870,7 @@ async function pvRenderIdentityLinks(){
  }
  pvRestoreTelegramPending();
 }
-async function pvSendEmailOtp(){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);const email=(document.getElementById('pvEmail')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)){pvMsg('ابتدا ایمیل را در کادر اصلی وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}const captchaToken=pvTurnstileTokenForAuth();const redirectTo=window.location.origin+window.location.pathname;const lastSent=Number(localStorage.getItem('pv_email_otp_last_sent')||0);const waitMs=60000-(Date.now()-lastSent);if(lastSent&&waitMs>0){pvMsg('برای جلوگیری از محدودیت ارسال ایمیل، '+Math.ceil(waitMs/1000)+' ثانیه صبر کن و دوباره تلاش کن.');return;}const displayName=(document.getElementById('pvDisplay')?.value||'').trim();try{sessionStorage.setItem('pv_auth_pending_display_name',displayName||email.split('@')[0]||'Player');}catch(_){}const {error}=await pvSupabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:redirectTo,data:displayName?{display_name:displayName,username:displayName}:{},...(captchaToken?{captchaToken}:{})}});pvTurnstileReset();if(error)throw error;try{localStorage.setItem('pv_email_otp_last_sent',String(Date.now()));}catch(_){}pvToggleAltPanel('pvEmailOtpPanel');pvMsg('لینک ورود به ایمیلت ارسال شد. اگر حسابی نداشته باشی، حساب اولیه هم ساخته می‌شود؛ لینک را باز کن تا مستقیم وارد PlayVault شوی.');}catch(e){const code=e?.code||e?.error_code;if(code==='over_email_send_rate_limit'||e?.status===429){try{localStorage.setItem('pv_email_otp_last_sent',String(Date.now()));}catch(_){}pvMsg('ارسال ایمیل پشت‌سرهم مجاز نیست؛ حدود ۶۰ ثانیه صبر کن و سپس دوباره تلاش کن.');return;}pvMsg('ارسال لینک ورود ناموفق بود: '+(e.message||'خطا'));}}
+async function pvSendEmailOtp(){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);const email=(document.getElementById('pvEmail')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)){pvMsg('ابتدا ایمیل را در کادر اصلی وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}const captchaToken=pvTurnstileTokenForAuth();const redirectTo=window.location.origin+window.location.pathname;const lastSent=Number(localStorage.getItem('pv_email_otp_last_sent')||0);const waitMs=60000-(Date.now()-lastSent);if(lastSent&&waitMs>0){pvMsg('برای جلوگیری از محدودیت ارسال ایمیل، '+Math.ceil(waitMs/1000)+' ثانیه صبر کن و دوباره تلاش کن.');return;}const displayName=(document.getElementById('pvDisplay')?.value||'').trim();try{sessionStorage.setItem('pv_auth_pending_display_name',displayName||email.split('@')[0]||'کاربر');}catch(_){}const {error}=await pvSupabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:redirectTo,data:displayName?{display_name:displayName,username:displayName}:{},...(captchaToken?{captchaToken}:{})}});pvTurnstileReset();if(error)throw error;try{localStorage.setItem('pv_email_otp_last_sent',String(Date.now()));}catch(_){}pvToggleAltPanel('pvEmailOtpPanel');pvMsg('لینک ورود به ایمیلت ارسال شد. اگر حسابی نداشته باشی، حساب اولیه هم ساخته می‌شود؛ لینک را باز کن تا مستقیم وارد PlayVault شوی.');}catch(e){const code=e?.code||e?.error_code;if(code==='over_email_send_rate_limit'||e?.status===429){try{localStorage.setItem('pv_email_otp_last_sent',String(Date.now()));}catch(_){}pvMsg('ارسال ایمیل پشت‌سرهم مجاز نیست؛ حدود ۶۰ ثانیه صبر کن و سپس دوباره تلاش کن.');return;}pvMsg('ارسال لینک ورود ناموفق بود: '+(e.message||'خطا'));}}
 async function pvVerifyEmailOtp(){try{pvInit();if(!pvSupabase)throw Error('اتصال Supabase در دسترس نیست.');const email=(document.getElementById('pvEmail')?.value||'').trim(),token=(document.getElementById('pvEmailOtpCode')?.value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)||!/^[0-9]{6}$/.test(token)){pvMsg('ایمیل و کد ۶ رقمی معتبر را وارد کن.');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}const {data,error}=await pvSupabase.auth.verifyOtp({email,token,type:'email'});if(error)throw error;pv20PostAuth(data,'email_otp');pvMsg('ورود با ایمیل انجام شد.');setTimeout(()=>pvCloudSync(),500);}catch(e){pvMsg('تأیید کد ایمیل ناموفق بود: '+(e.message||'خطا'));}}
 function pvShowPhoneLogin(){pvSetLoginMode('phone');document.getElementById('pvPhone')?.focus();}
 async function pvSendPhoneOtp(){try{pvInit();await pvSetRememberChoice(!!document.getElementById('pvRememberLogin')?.checked,false);const phone=(document.getElementById('pvPhone')?.value||'').trim();if(!/^\+[1-9]\d{7,14}$/.test(phone)){pvMsg('شماره را با کد کشور وارد کن؛ نمونه: ‎+98912xxxxxxx');return;}if(!pvBotHumanCheck()){pvMsg('کمی صبر کن و دوباره تلاش کن.');return;}if(!pvSupabase){pvMsg('اتصال Supabase در دسترس نیست.');return;}const captchaToken=pvTurnstileTokenForAuth();const {error}=await pvSupabase.auth.signInWithOtp({phone,options:{shouldCreateUser:false,...(captchaToken?{captchaToken}:{})}});pvTurnstileReset();if(error)throw error;const panel=document.getElementById('pvPhoneCodePanel');if(panel)panel.hidden=false;pvMsg('اگر ورود تلفنی و سرویس پیامک در Supabase فعال باشد، کد برای همین شماره ارسال می‌شود.');}catch(e){pvMsg('ارسال پیامک انجام نشد: '+(e.message||'ابتدا Phone و سرویس SMS را در Supabase تنظیم کن.'));}}
@@ -4022,7 +4022,23 @@ async function pvWaitForAccountReady(transitionToken=null){
  return true;
 }
 async function pv20PostAuth(data,kind){
- pv20OnlineUser=data?.user||data?.session?.user||null;document.body.classList.add('pv-authenticated');pvBridgeUser(pvGetLocalDisplayName(pv20OnlineUser));if(pv20OnlineUser?.id&&pvSupabase&&!pv20OnlineUser.user_metadata?.display_name&&!pv20OnlineUser.user_metadata?.username){pvSupabase.from('pv21_profiles').select('display_name').eq('user_id',pv20OnlineUser.id).maybeSingle().then(({data:profile,error})=>{if(!error&&profile?.display_name)pvBridgeUser(profile.display_name)}).catch(()=>{});}closeAuth();showView('profile',true);
+ pv20OnlineUser=data?.user||data?.session?.user||null;
+ document.body.classList.add('pv-authenticated');
+ let canonicalName=pvGetLocalDisplayName(pv20OnlineUser);
+ if(pv20OnlineUser?.id&&pvSupabase){
+  try{
+   const {data:profile,error}=await pvSupabase.from('pv21_profiles').select('display_name').eq('user_id',pv20OnlineUser.id).maybeSingle();
+   if(error)throw error;
+   const metadataName=String(pv20OnlineUser.user_metadata?.display_name||pv20OnlineUser.user_metadata?.username||pv20OnlineUser.user_metadata?.name||'').trim();
+   canonicalName=(metadataName||String(profile?.display_name||'').trim()||String(pv20OnlineUser.email||'').split('@')[0]||'کاربر').slice(0,32);
+   if(canonicalName&&!metadataName&&profile?.display_name){
+    const {data:updated,error:updateError}=await pvSupabase.auth.updateUser({data:{display_name:canonicalName,username:canonicalName}});
+    if(!updateError&&updated?.user)pv20OnlineUser=updated.user;
+   }
+  }catch(e){console.warn('Server display-name lookup:',e?.message||e);}
+ }
+ pvBridgeUser(canonicalName);
+ closeAuth();showView('profile',true);
  const transitionToken=window.__pvTransitionToken;
  pv20AddNotif(kind==='signup'?'ثبت‌نام موفق':'ورود موفق','حساب آنلاین PlayVault متصل شد.','account');pv20RenderNotifications();
  await pvWaitForAccountReady(transitionToken);
@@ -7177,7 +7193,7 @@ window.pvNextSearchPlayers=async function(){
    el('pvNextMissionLevel').textContent=fa(level);el('pvNextMissionXp').textContent=fa(xp)+' / ۱۰٬۰۰۰ XP';el('pvNextMissionBadges').textContent=fa(achievements.length);el('pvNextMissionVisits').textContent=fa(visits);
    const rankEl=el('pvNextMissionRank');if(rankEl)rankEl.textContent=rank[0]+' · '+fa(progress.toFixed(0))+'٪ تا رتبه بعد';
    el('pvNextCheckinStatus').textContent=checked?'حضور امروز ثبت شده است. زنجیره: '+fa(streak)+' روز.':'هنوز حضور امروز ثبت نشده است. زنجیره فعلی: '+fa(streak)+' روز.';
-   const groupGate=el('pvNextGroupGate'),groupButton=el('pvNextCreateGroupButton');if(groupGate)groupGate.textContent=xp>=100?'قفل ساخت گروه باز است؛ ساخت گروه ۲۵ XP پاداش دارد.':'برای ساخت گروه '+fa(100-xp)+' XP دیگر لازم داری.';if(groupButton)groupButton.disabled=xp<100;
+   const groupGate=el('pvNextGroupGate'),groupButton=el('pvNextCreateGroupButton'),groupLimit=isPro?5:1;if(groupGate)groupGate.textContent=groups>=groupLimit?(isPro?'سقف پنج گروه Pro تکمیل شده است.':'برای ساخت گروه‌های بیشتر عضویت Pro لازم است.'):(xp<100?'برای ساخت گروه '+fa(100-xp)+' XP دیگر لازم داری.':(isPro?'ساخت گروه باز است · '+fa(groups)+' از ۵ گروه Pro · پاداش ۲۵ XP':'ساخت یک گروه باز است · '+fa(groups)+' از ۱ گروه · برای گروه‌های بیشتر Pro لازم است · پاداش ۲۵ XP'));if(groupButton)groupButton.disabled=xp<100||groups>=groupLimit;
    const tasks=[
     ['daily_visit','☀️ حضور روزانه','هر روز یک بار حضورت را ثبت کن.',checked?1:0,1,10,checked],
     ['first_favorite','❤️ اولین علاقه‌مندی','یک بازی را به علاقه‌مندی‌ها اضافه کن.',Math.min(favorites,1),1,10,keys.has('first_favorite')],
@@ -7189,10 +7205,16 @@ window.pvNextSearchPlayers=async function(){
     ['follow_3_players','👥 اجتماعی','سه بازیکن را دنبال کن.',Math.min(following,3),3,15,following>=3],
     ['join_3_groups','🤝 هم‌تیمی‌یاب','به سه گروه بازی بپیوند.',Math.min(joinedGroups,3),3,30,joinedGroups>=3],
     ['community_message_daily','💬 مشارکت روزانه انجمن','امروز در یکی از اتاق‌های انجمن پیام بفرست.',messagesToday>0?1:0,1,2,messagesToday>0],
-    ['create_group','🛡️ سازنده گروه','برای بازکردن ساخت گروه به ۱۰۰ XP برس.',Math.min(xp,100),100,25,groups>0]
+    ['create_group','🛡️ سازنده گروه','برای بازکردن ساخت گروه به ۱۰۰ XP برس.',Math.min(xp,100),100,25,groups>0],
+    ['favorite_10','🧱 کلکسیون ده‌تایی','ده بازی متفاوت را به علاقه‌مندی‌ها اضافه کن.',Math.min(favorites,10),10,50,favorites>=10],
+    ['review_10','✍️ منتقد حرفه‌ای','برای ده بازی نقد ثبت کن.',Math.min(reviews,10),10,75,reviews>=10],
+    ['follow_5','🧑‍🤝‍🧑 شبکه‌ساز','پنج بازیکن را دنبال کن.',Math.min(following,5),5,30,following>=5],
+    ['join_5_groups','🎮 عضو پنج گروه','به پنج گروه بازی بپیوند.',Math.min(joinedGroups,5),5,50,joinedGroups>=5],
+    ['streak_30','🔥 افسانه سی‌روزه','۳۰ روز متوالی حضورت را ثبت کن.',Math.min(streak,30),30,100,streak>=30],
+    ['streak_100','💎 افسانه صدروزه','۱۰۰ روز متوالی فعال بمان.',Math.min(streak,100),100,300,streak>=100]
    ];
    const html=tasks.map(t=>'<div class="pv-next-mission-row"><div><b>'+t[1]+'</b><small>'+(t[6]?'تکمیل‌شده ✓':fa(t[3])+' از '+fa(t[4]))+' · پاداش هدف '+fa(t[5])+' XP</small></div><small>'+t[2]+'</small><div class="pv-next-mission-progress"><i style="width:'+(t[6]?100:Math.min(100,t[3]/t[4]*100))+'%"></i></div></div>').join('');
-   const proTask='<div class="pv-next-mission-row"><div><b>✦ چالش اختصاصی Pro</b><small>'+(isPro?'ویژه اعضای Pro · پاداش زنجیره ۷روزه: ۳۰ XP':'فقط برای اعضای Pro فعال می‌شود')+'</small></div><small>'+(isPro?'زنجیره فعلی: '+fa(streak)+' روز':'قفل · Pro')+'</small><div class="pv-next-mission-progress"><i style="width:'+(isPro?Math.min(100,streak/7*100):0)+'%"></i></div></div>';
+   const proTask='<div class="pv-next-mission-row"><div><b>✦ چالش هفتگی اختصاصی Pro</b><small>'+(isPro?'در پنج روز متفاوت این هفته فعال باش؛ پاداش ۳۵ XP':'فقط برای اعضای Pro فعال می‌شود')+'</small></div><small>'+(isPro?fa(Math.min(weeklyVisits,5))+' از ۵ روز':'قفل · Pro')+'</small><div class="pv-next-mission-progress"><i style="width:'+(isPro?Math.min(100,weeklyVisits/5*100):0)+'%"></i></div></div><div class="pv-next-mission-row"><div><b>✦ پاداش زنجیره Pro</b><small>'+(isPro?'هر هفت روز متوالی، ۳۰ XP اضافه':'فقط برای اعضای Pro فعال می‌شود')+'</small></div><small>'+(isPro?fa(streak)+' روز':'قفل · Pro')+'</small><div class="pv-next-mission-progress"><i style="width:'+(isPro?Math.min(100,streak/7*100):0)+'%'></i></div></div>';
    el('pvNextMissionList').innerHTML=html+proTask;
    if(el('pvNextLeaderboardOptIn'))el('pvNextLeaderboardOptIn').checked=String(userData.user.user_metadata?.leaderboard_public||'false').toLowerCase()==='true';
    if(status)status.textContent='XP از سرور محاسبه می‌شود؛ سقف کل ۱۰٬۰۰۰ است. رتبه فعلی: '+rank[0]+'.';
@@ -7477,7 +7499,7 @@ window.pvNextSearchPlayers=async function(){
  }
  function apply(){
   if(!metadata)return;
-  if(nativeInfo){
+  if(nativeInfo&&nativeInfo.platform==='android'){
    var installed=Number(nativeInfo.versionCode||0),latest=Number(metadata.versionCode||0);
    if(installed>0&&latest>installed)paint('UPDATE',apk);
    else if(installed>0)paint('OPEN',scheme);
@@ -7492,16 +7514,26 @@ window.pvNextSearchPlayers=async function(){
    }).catch(function(){paint('INSTALL',apk);});
   }else paint('INSTALL',apk);
  }
+ function paintNativeVersionLabel(){
+  if(!nativeInfo||!nativeInfo.version)return;
+  var platform=nativeInfo.platform||'android';
+  var platformLabel=platform==='windows'?'Desktop':platform==='ios'?'iOS App':'Android App';
+  document.querySelectorAll('.pv-version-label').forEach(function(label){
+   var next='PlayVault '+platformLabel+' v'+String(nativeInfo.version);
+   if(label.textContent!==next){
+    if(!label.dataset.siteVersion)label.dataset.siteVersion=label.textContent||'';
+    label.textContent=next;
+    label.setAttribute('aria-label','نسخه برنامه PlayVault '+platformLabel+' '+String(nativeInfo.version));
+   }
+  });
+ }
  window.__pvSetNativeAppInfo=function(info){
   nativeInfo=info||null;
   apply();
-  if(info&&info.version){
-   var appVersionLabel=document.querySelector('.pv-version-label');
-   if(appVersionLabel){
-    if(!appVersionLabel.dataset.siteVersion)appVersionLabel.dataset.siteVersion=appVersionLabel.textContent||'';
-    appVersionLabel.textContent='PlayVault App v'+String(info.version);
-    appVersionLabel.setAttribute('aria-label','نسخه اپلیکیشن PlayVault '+String(info.version));
-   }
+  paintNativeVersionLabel();
+  if(!window.__pvNativeVersionObserver&&document.documentElement&&window.MutationObserver){
+   window.__pvNativeVersionObserver=new MutationObserver(paintNativeVersionLabel);
+   window.__pvNativeVersionObserver.observe(document.documentElement,{childList:true,subtree:true});
   }
  };
  document.addEventListener('click',function(e){
