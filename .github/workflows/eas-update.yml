@@ -22,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: playvault-eas-update-${{ inputs.channel }}
+  group: playvault-eas-update-${{ github.event_name == 'workflow_run' && 'production' || inputs.channel }}
   cancel-in-progress: false
 
 jobs:
   publish-update:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     env:
       UPDATE_CHANNEL: ${{ github.event_name == 'workflow_run' && 'production' || inputs.channel }}
