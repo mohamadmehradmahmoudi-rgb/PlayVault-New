@@ -14,6 +14,9 @@ on:
         description: "Short description of this update"
         required: true
         type: string
+  workflow_run:
+    workflows: ["PlayVault Mobile CI"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -24,26 +27,33 @@ concurrency:
 
 jobs:
   publish-update:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     env:
-      EAS_BUILD_PROFILE: ${{ inputs.channel == 'production' && 'production' || 'preview' }}
+      UPDATE_CHANNEL: ${{ github.event_name == 'workflow_run' && 'production' || inputs.channel }}
+      EAS_BUILD_PROFILE: ${{ github.event_name == 'workflow_run' && 'production' || (inputs.channel == 'production' && 'production' || 'preview') }}
+      SOURCE_BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      UPDATE_MESSAGE: ${{ github.event_name == 'workflow_run' && 'Automatic production OTA after successful Mobile CI' || inputs.message }}
     defaults:
       run:
         working-directory: apps/mobile
     steps:
-      - name: Checkout selected branch
+      - name: Checkout exact successful build commit
         uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SOURCE_REF }}
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Prevent production OTA from feature branches
         env:
-          UPDATE_CHANNEL: ${{ inputs.channel }}
-          GITHUB_REF: ${{ github.ref }}
+          UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
+          SOURCE_BRANCH: ${{ env.SOURCE_BRANCH }}
         run: |
           set -euo pipefail
-          if [ "$UPDATE_CHANNEL" = "production" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+          if [ "$UPDATE_CHANNEL" = "production" ] && [ "$SOURCE_BRANCH" != "main" ]; then
             echo "::error::Production OTA can only be published from the reviewed main branch. Use preview for feature branches."
             exit 1
           fi
@@ -57,6 +67,26 @@ jobs:
           fi
       - name: Install dependencies
         run: npm install
+      - name: Ensure EAS channel and matching branch exist
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
+        run: |
+          set -euo pipefail
+          if ! npx eas-cli@latest channel:view "$UPDATE_CHANNEL" --json >/tmp/eas-channel.json 2>/dev/null; then
+            echo "Creating missing EAS channel: $UPDATE_CHANNEL"
+            npx eas-cli@latest channel:create "$UPDATE_CHANNEL" --non-interactive
+          else
+            echo "EAS channel exists: $UPDATE_CHANNEL"
+          fi
+          if ! npx eas-cli@latest branch:view "$UPDATE_CHANNEL" --json >/tmp/eas-branch.json 2>/dev/null; then
+            echo "Creating missing EAS branch: $UPDATE_CHANNEL"
+            npx eas-cli@latest branch:create "$UPDATE_CHANNEL" --non-interactive
+          else
+            echo "EAS branch exists: $UPDATE_CHANNEL"
+          fi
+          npx eas-cli@latest channel:edit "$UPDATE_CHANNEL" --branch "$UPDATE_CHANNEL" --non-interactive
+          echo "Verified $UPDATE_CHANNEL channel -> $UPDATE_CHANNEL branch mapping."
       - name: TypeScript validation
         run: npm run typecheck
       - name: Validate OTA profile mapping
@@ -77,8 +107,8 @@ jobs:
       - name: Publish selected channel
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          UPDATE_CHANNEL: ${{ inputs.channel }}
-          UPDATE_MESSAGE: ${{ inputs.message }}
+          UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
+          UPDATE_MESSAGE: ${{ env.UPDATE_MESSAGE }}
         run: |
           set -euo pipefail
           npx eas-cli@latest update --channel "$UPDATE_CHANNEL" --message "$UPDATE_MESSAGE" --non-interactive
