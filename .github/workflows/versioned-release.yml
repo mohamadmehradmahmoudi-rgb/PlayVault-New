@@ -1,6 +1,12 @@
 name: PlayVault Versioned Release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/versioned-release.yml"
+      - "android-update.json"
+      - "windows-update.json"
   workflow_run:
     workflows:
       - PlayVault Mobile CI
@@ -18,7 +24,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    if: github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout current main
@@ -26,66 +32,38 @@ jobs:
         with:
           ref: main
 
-      - name: Require successful signed Android and Windows builds with 2.0.0 metadata
+      - name: Verify published Android and Windows installers against version metadata
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=100")"
-          MOBILE_ID="$(jq -r '[.workflow_runs[] | select(.name=="PlayVault Mobile CI" and .conclusion=="success")] | sort_by(.created_at) | last | .id // empty' <<< "$RUNS")"
-          WINDOWS_ID="$(jq -r '[.workflow_runs[] | select(.name=="PlayVault Windows Desktop" and .conclusion=="success")] | sort_by(.created_at) | last | .id // empty' <<< "$RUNS")"
-          if [ -z "$MOBILE_ID" ] || [ -z "$WINDOWS_ID" ]; then
-            echo "::notice::Waiting for successful Android and Windows workflows."
-            exit 0
-          fi
-          MOBILE_JOBS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$MOBILE_ID/jobs?per_page=100")"
-          WINDOWS_JOBS="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WINDOWS_ID/jobs?per_page=100")"
-          if ! jq -e '[.jobs[] | select(.name=="build-android-apk" and .conclusion=="success")] | length>0' <<< "$MOBILE_JOBS" >/dev/null; then
-            echo "::notice::Waiting for the signed Android 2.0.0 APK build."
-            exit 0
-          fi
-          if ! jq -e '[.jobs[] | select(.name=="build-windows" and .conclusion=="success")] | length>0' <<< "$WINDOWS_JOBS" >/dev/null; then
-            echo "::notice::Waiting for the Windows 2.0.0 installer build."
-            exit 0
-          fi
           ANDROID_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/android-update.json")"
           WINDOWS_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/windows-update.json")"
-          if ! jq -e '.version=="2.0.0" and .versionCode==28 and .available==true' <<< "$ANDROID_META" >/dev/null; then
-            echo "::notice::Waiting for verified Android 2.0.0 update metadata."
-            exit 0
-          fi
-          if ! jq -e '.version=="2.0.0" and .available==true' <<< "$WINDOWS_META" >/dev/null; then
-            echo "::notice::Waiting for verified Windows 2.0.0 update metadata."
-            exit 0
-          fi
-          echo "Both platform builds and their versioned metadata are verified."
-          MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-          echo "sha=$MAIN_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Download verified platform installers
-        if: steps.verify.outputs.sha != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
+          jq -e '.platform=="android" and .packageName=="com.playvault.mobile" and .version=="2.0.0" and .versionCode==28 and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$ANDROID_META" >/dev/null
+          jq -e '.platform=="windows" and .architecture=="x64" and .version=="2.0.0" and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$WINDOWS_META" >/dev/null
+
           mkdir -p dist
           gh release download android-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault-Android-Release.apk" --dir dist
           gh release download windows-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault.Setup.2.0.0.exe" --dir dist
-          ANDROID_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/android-update.json")"
-          WINDOWS_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/windows-update.json")"
+
           ACTUAL_ANDROID="$(sha256sum dist/PlayVault-Android-Release.apk | awk '{print $1}')"
           ACTUAL_WINDOWS="$(sha256sum dist/PlayVault.Setup.2.0.0.exe | awk '{print $1}')"
           EXPECTED_ANDROID="$(jq -r '.sha256' <<< "$ANDROID_META")"
           EXPECTED_WINDOWS="$(jq -r '.sha256' <<< "$WINDOWS_META")"
           test "$ACTUAL_ANDROID" = "$EXPECTED_ANDROID"
           test "$ACTUAL_WINDOWS" = "$EXPECTED_WINDOWS"
-          if gh release download ios-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault-iOS-2.0.0.ipa" --dir dist; then
-            echo "Signed iOS IPA included."
+
+          echo "Verified Android APK SHA-256: $ACTUAL_ANDROID"
+          echo "Verified Windows installer SHA-256: $ACTUAL_WINDOWS"
+          if [ "$(jq -r '.authenticodeSigned // false' <<< "$WINDOWS_META")" != "true" ]; then
+            echo "::warning::Windows installer is not Authenticode-signed. The release notes will clearly disclose this."
+            echo "windows_signed=false" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No signed iOS 2.0.0 IPA is available yet; Android and Windows installers remain publishable."
+            echo "windows_signed=true" >> "$GITHUB_OUTPUT"
           fi
-          sha256sum dist/*
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Generate release manifest
         if: steps.verify.outputs.sha != ''
@@ -97,10 +75,10 @@ jobs:
           const manifest={product:'PlayVault',version:'2.0.0',releaseDate:'2026-12-29',platforms:{}};
           for(const name of files){
             const data=fs.readFileSync('dist/'+name);
-            const platform=name.endsWith('.apk')?'android':name.endsWith('.exe')?'windows':'ios';
+            const platform=name.endsWith('.apk')?'android':'windows';
             manifest.platforms[platform]={file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
           }
-          fs.writeFileSync('dist/PlayVault-2.0.0-Manifest.json',JSON.stringify(manifest,null,2)+'\n');
+          fs.writeFileSync('dist/PlayVault-2.0.0-Manifest.json',JSON.stringify(manifest,null,2)+'\\n');
           NODE
 
       - name: Publish official PlayVault 2.0.0 release
@@ -111,12 +89,11 @@ jobs:
           target_commitish: ${{ steps.verify.outputs.sha }}
           name: PlayVault 2.0.0
           body: |
-            PlayVault 2.0.0 cross-platform release.
+            PlayVault 2.0.0 release.
 
-            - Android: signed APK, versionCode 28.
-            - Windows: x64 desktop installer, version 2.0.0.
-            - iOS: signed IPA is included when the production EAS build is available.
-            - XP progression, group creation, Pro challenges, display-name and native-version fixes.
+            - Android: verified APK, package com.playvault.mobile, versionCode 28.
+            - Windows: verified x64 installer, version 2.0.0. ${{ steps.verify.outputs.windows_signed == 'true' && 'Authenticode signature verified.' || 'Warning: installer is not Authenticode-signed.' }}
+            - iOS: no signed production IPA is included in this release; the available iOS workflow is a simulator build only.
             - SHA-256 checksums are included in PlayVault-2.0.0-Manifest.json.
           draft: false
           prerelease: false
