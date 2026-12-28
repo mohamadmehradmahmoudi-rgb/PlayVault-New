@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## Mobile dependency security — 1.2.5 candidate / website V30.9.1.13
+- Added a guarded, exact-match compatibility patch for Expo CLI 54's tar 7 stream-pipeline call so it uses tar 8's `input` API. The patch refuses unknown CLI source layouts and is verified by native prebuild and APK CI.
+
+# PlayVault changelog
+
 ## Mobile dependency security — 1.2.5 candidate / website V30.9.1.12
 - Added a CI diagnostic that prints the exact Expo CLI tar extraction call before selecting a tar 8 compatibility patch. This avoids shipping a security override that breaks native project generation.
 
