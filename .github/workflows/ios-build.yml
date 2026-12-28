@@ -46,9 +46,33 @@ jobs:
           pod install
       - name: Build iOS Simulator app
         run: |
-          xcodebuild -workspace ios/PlayVault.xcworkspace -scheme PlayVault -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          set -euo pipefail
+          WORKSPACE="$(find ios -maxdepth 1 -type d -name '*.xcworkspace' -print -quit)"
+          if [ -z "$WORKSPACE" ]; then
+            echo "::error::Expo prebuild and CocoaPods did not produce an iOS workspace."
+            find ios -maxdepth 2 -print
+            exit 1
+          fi
+          echo "Building workspace: $WORKSPACE"
+          XCODE_LIST="$(xcodebuild -list -json -workspace "$WORKSPACE")"
+          SCHEME="$(printf '%s' "$XCODE_LIST" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              const schemes=x.workspace?.schemes || [];
+              const selected=schemes.find(v=>v==="PlayVaultPreview") || schemes.find(v=>v==="PlayVault") || schemes[0];
+              if (!selected) process.exit(2);
+              process.stdout.write(selected);
+            });
+          ')"
+          if [ -z "$SCHEME" ]; then
+            echo "::error::No build scheme was found in the generated iOS workspace."
+            exit 1
+          fi
+          echo "Building scheme: $SCHEME"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package iOS simulator app and Xcode project
         run: |
+          set -euo pipefail
           mkdir -p output
           APP_PATH="$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
