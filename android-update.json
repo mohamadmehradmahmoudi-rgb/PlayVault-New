@@ -7,7 +7,7 @@
   "minimumSupportedVersion": "1.0.5",
   "available": true,
   "apkUrl": "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
-  "sha256": "cd86239c8f47fb843dbdf2c7be97611e5f848397657368a9bffff231978be753",
-  "generatedAt": "2026-12-28T18:31:30.388Z",
+  "sha256": "6a454340c5ecd07615846fe445243b2631ea001e90895cf03a3dd7a9660e5e43",
+  "generatedAt": "2026-12-28T18:48:00.738Z",
   "installPolicy": "android-package-installer"
 }
