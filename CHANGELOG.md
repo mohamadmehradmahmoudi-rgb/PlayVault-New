@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.4 (release candidate)
+- Added a narrow Gitleaks allowlist for the Supabase publishable browser-key format in index.html only. This key class is designed for client-side use; secret-key formats remain detectable and are not allowlisted.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.3 (release candidate)
 - Fixed the magic-link return path: when Supabase confirms a `SIGNED_IN` event from the email link, or restores an existing session on page load, the website now bridges the authenticated profile and updates the UI instead of leaving the user on the logged-out screen.
 - Existing password and six-digit email-code flows remain idempotent because the listener skips the bridge when the login UI has already been authenticated.
