@@ -2876,8 +2876,8 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
   <div class="pv-app-download-head"><div><p class="eyebrow">PLAYVAULT APP</p><h3 id="pv-home-app-download-title">دانلود اپلیکیشن PlayVault</h3><p class="muted">نسخه مناسب دستگاهت را انتخاب کن.</p></div><span class="pv-app-download-icon" aria-hidden="true">⬇</span></div>
   <div class="pv-app-download-options">
    <a class="pv-app-download-option pv-app-download-android" href="https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk" aria-label="دانلود یا به‌روزرسانی PlayVault برای اندروید"><span class="pv-app-platform-icon">🤖</span><span class="pv-app-platform-copy"><b id="pvAndroidTitle">Android · v1.0.4</b><small id="pvAndroidVersion">APK · نسخه ۵</small></span><span id="pvAndroidAction" class="pv-app-download-action">INSTALL ↗</span></a>
-   <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon"></span><span class="pv-app-platform-copy"><b>iOS</b><small>iPhone و iPad</small></span><span class="pv-app-coming">به‌زودی</span></div>
-   <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon">▣</span><span class="pv-app-platform-copy"><b>Windows</b><small>نسخه دسکتاپ</small></span><span class="pv-app-coming">به‌زودی</span></div>
+   <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon"></span><span class="pv-app-platform-copy"><b>iOS · v1.2.6</b><small>نیازمند انتشار TestFlight</small></span><span class="pv-app-coming">به‌زودی</span></div>
+   <a class="pv-app-download-option pv-app-download-soon pv-app-download-windows" href="#" aria-disabled="true"><span class="pv-app-platform-icon">▣</span><span class="pv-app-platform-copy"><b id="pvWindowsTitle">Windows · v1.2.6</b><small id="pvWindowsVersion">نسخه دسکتاپ x64</small></span><span class="pv-app-coming" id="pvWindowsAction">به‌زودی</span></a>
   </div>
   <p class="pv-app-download-foot">دانلود اندروید از فایل رسمی انتشار PlayVault انجام می‌شود.</p>
  </article>
@@ -2927,8 +2927,8 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
   <div class="pv-app-download-head"><div><p class="eyebrow">PLAYVAULT APP</p><h3 id="pv-app-download-title">Download PlayVault</h3><p class="muted">Choose your platform. Android is available now.</p></div><span class="pv-app-download-icon" aria-hidden="true">⬇</span></div>
   <div class="pv-app-download-options">
     <a class="pv-app-download-option pv-app-download-android" href="https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk" aria-label="Download or update PlayVault for Android"><span class="pv-app-platform-icon">🤖</span><span class="pv-app-platform-copy"><b id="pvAndroidTitleEn">Android · v1.0.4</b><small id="pvAndroidVersionEn">APK · versionCode 5</small></span><span id="pvAndroidActionEn" class="pv-app-download-action">INSTALL ↗</span></a>
-    <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon"></span><span class="pv-app-platform-copy"><b>iOS · v1.0.1</b><small>Build 2 · Simulator only</small></span><span class="pv-app-coming">Coming Soon</span></div>
-    <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon">▣</span><span class="pv-app-platform-copy"><b>Windows · v1.0.1</b><small>Desktop · Build pending</small></span><span class="pv-app-coming">Coming Soon</span></div>
+    <div class="pv-app-download-option pv-app-download-soon" aria-disabled="true"><span class="pv-app-platform-icon"></span><span class="pv-app-platform-copy"><b>iOS · v1.2.6</b><small>TestFlight distribution pending</small></span><span class="pv-app-coming">Coming Soon</span></div>
+    <a class="pv-app-download-option pv-app-download-soon pv-app-download-windows" href="#" aria-disabled="true"><span class="pv-app-platform-icon">▣</span><span class="pv-app-platform-copy"><b id="pvWindowsTitleEn">Windows · v1.2.6</b><small id="pvWindowsVersionEn">Desktop x64</small></span><span class="pv-app-coming" id="pvWindowsActionEn">Coming Soon</span></a>
   </div>
   <p class="pv-app-download-foot">The Android download is served directly from PlayVault’s official GitHub release.</p>
 </article>
@@ -7480,6 +7480,27 @@ function previewDocument(source){
    [['pvAndroidTitle','Android · v'+data.version],['pvAndroidTitleEn','Android · v'+data.version],['pvAndroidVersion','APK · versionCode '+data.versionCode+otaLabel],['pvAndroidVersionEn','APK · versionCode '+data.versionCode+otaLabel]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el)el.textContent=pair[1];});
    apply();
   }).catch(function(){paint('INSTALL',apk);});
+
+ // Windows desktop is enabled only after a verified release workflow publishes its metadata.
+ fetch('./windows-update.json?check='+Date.now(),{cache:'no-store'})
+  .then(function(r){if(!r.ok)throw Error('Windows metadata unavailable');return r.json();})
+  .then(function(data){
+   if(data.platform!=='windows'||data.available!==true||data.architecture!=='x64'||!/^([a-f0-9]{64})$/i.test(String(data.sha256||'')))throw Error('Windows release is not verified');
+   var url=new URL(String(data.installerUrl||''));
+   if(url.origin!=='https://github.com'||!url.pathname.startsWith('/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/'))throw Error('Invalid Windows installer URL');
+   document.querySelectorAll('.pv-app-download-windows').forEach(function(card){
+    card.href=url.href;
+    card.classList.remove('pv-app-download-soon');
+    card.setAttribute('aria-disabled','false');
+    card.setAttribute('download','');
+    var title=card.querySelector('.pv-app-platform-copy b');
+    var small=card.querySelector('.pv-app-platform-copy small');
+    var action=card.querySelector('.pv-app-coming');
+    if(title)title.textContent='Windows · v'+data.version;
+    if(small)small.textContent='Desktop x64 · SHA-256 verified';
+    if(action)action.textContent='DOWNLOAD EXE ↗';
+   });
+  }).catch(function(){/* Keep Windows disabled until a verified installer exists. */});
 })();
 </script>
 </body></html>
