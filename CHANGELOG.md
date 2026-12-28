@@ -11,7 +11,7 @@
 ### Changed
 - Lifetime XP is capped at 10,000 and all awards are calculated on the server with idempotent event keys.
 - Android and iOS app version identity is 2.0.0 with native build number 28; Windows desktop version is 2.0.0.
-- OTA-compatible JavaScript changes remain on the stable pv-shell-1 runtime; native changes require a signed native build.
+- OTA-compatible JavaScript changes remain on the stable pv-shell-2 runtime; native changes require a signed native build.
 
 ### Fixed
 - Player display names resolve from authenticated account metadata and server profile records instead of the generic Player fallback.
