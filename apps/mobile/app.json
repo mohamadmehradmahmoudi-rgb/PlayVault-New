@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "1.3.1",
+    "version": "1.3.1.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "20",
+      "buildNumber": "21",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically."
       }
@@ -28,7 +28,7 @@
         "INTERNET"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 20,
+      "versionCode": 21,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
