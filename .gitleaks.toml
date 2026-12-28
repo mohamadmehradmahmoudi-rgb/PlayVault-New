@@ -1,0 +1,9 @@
+# Supabase publishable keys are intended for browser/client use.
+# Only allow the publishable-key prefix in the public site bootstrap file.
+# Supabase secret keys (sb_secret_*) and unrelated API keys remain scanned.
+[[allowlists]]
+description = "Public Supabase publishable key in the browser bootstrap"
+regexTarget = "match"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']
+paths = ['''(^|/)index\.html$''']
+ruleIDs = ["generic-api-key"]
