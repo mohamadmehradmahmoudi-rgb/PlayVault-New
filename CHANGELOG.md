@@ -1,5 +1,11 @@
 # PlayVault changelog
 
+## Mobile dependency security — 1.2.5 candidate / website V30.9.1.9
+- Added a root npm override pinning PostCSS to patched 8.5.23, covering the source-map path traversal advisories while staying within the Metro-compatible PostCSS 8 line.
+- Mobile CI and the independent dependency-audit workflow now apply only non-breaking npm audit fixes and enforce zero high/critical advisories. The moderate minimatch advisory is not force-upgraded to Expo 58 because that would be a breaking SDK change; it remains visible for a compatible upstream fix.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.8 (release candidate)
 - Added an independent npm dependency audit workflow for the mobile app. It creates a temporary lockfile in CI and fails the check for high/critical advisories, without modifying repository dependencies or cancelling the APK build.
 
