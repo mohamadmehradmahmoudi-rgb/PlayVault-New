@@ -1,10 +1,10 @@
 {
-  "platform": "windows",
+  "available": true,
   "version": "1.2.6",
   "architecture": "x64",
-  "available": false,
-  "installerUrl": null,
-  "sha256": null,
-  "generatedAt": null,
-  "authenticodeSigned": false
+  "authenticodeSigned": false,
+  "generatedAt": "2026-12-28T14:48:08.8853409Z",
+  "sha256": "fbef7777ce8fdbbade515ad62565c4389ddb342b38f2c892c8f53b65d2e33258",
+  "installerUrl": "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/PlayVault%20Setup%201.2.6.exe",
+  "platform": "windows"
 }
