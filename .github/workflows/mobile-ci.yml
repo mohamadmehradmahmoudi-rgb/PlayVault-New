@@ -228,6 +228,31 @@ jobs:
               exit 1
             fi
           fi
+          # Preserve Android update compatibility: a new signing key must match the published APK signer.
+          BUILD_TOOLS_FOR_CONTINUITY="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          PREVIOUS_APK="$RUNNER_TEMP/playvault-previous-stable.apk"
+          PREVIOUS_URL="https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk"
+          if curl --fail --location --silent --show-error "$PREVIOUS_URL" --output "$PREVIOUS_APK"; then
+            PREVIOUS_REPORT="$("$BUILD_TOOLS_FOR_CONTINUITY/apksigner" verify --verbose --print-certs "$PREVIOUS_APK" 2>&1 || true)"
+            PREVIOUS_CERT_SHA256="$(printf '%s\n' "$PREVIOUS_REPORT" | awk -F': ' '/certificate SHA-256 digest/ {print tolower($NF); exit}' | tr -d ':')"
+            if printf '%s' "$PREVIOUS_CERT_SHA256" | awk 'length($0) == 64 && $0 ~ /^[0-9a-f]+$/ {ok=1} END {exit !ok}'; then
+              echo "Previously published APK signer SHA-256: $PREVIOUS_CERT_SHA256"
+              if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$PREVIOUS_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+                echo "::error::The configured stable keystore does not match the currently published APK signer. Publishing would break in-place updates; restore the original signing key."
+                exit 1
+              fi
+            elif [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+              echo "::error::Could not verify the signer of the currently published APK; refusing to risk an incompatible update."
+              exit 1
+            else
+              echo "::warning::Could not extract the previous APK signer during PR validation."
+            fi
+          elif [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            echo "::error::Could not download the current stable APK to verify signing continuity."
+            exit 1
+          else
+            echo "::warning::Current stable APK unavailable for signer inspection during PR validation."
+          fi
           mkdir -p dist-release
           cp "$APK" dist-release/PlayVault-Android-Release.apk
       - name: Upload Android APK
