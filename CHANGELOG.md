@@ -1,6 +1,6 @@
 # PlayVault changelog
 
-## NEXT ERA website — V30.9.0.4 (release candidate)
+## NEXT ERA website — V30.9.0.5 (release candidate)
 - New personal dashboard experience and recent activity surfaces.
 - Gamer profile progression, XP, badges and leaderboard-related foundations.
 - Community rooms, follows and member interaction surfaces.
@@ -12,6 +12,7 @@
 - Added a website CI workflow that parses every inline JavaScript block and validates Android update metadata JSON.
 - Restored the Builder Studio preview script, which had been cut off by an embedded closing script tag; moved the NEXT ERA dashboard CSS and renderer into real top-level page assets.
 - Repaired the Builder Studio preview HTML template so its multiline content is a valid raw template literal, and removed a duplicate document-closing fragment.
+- Closed the Builder Studio helper's missing IIFE wrapper so the complete script parses cleanly.
 
 ## Mobile — 1.3.1.1 (release candidate)
 - Added Expo Updates support and background checks/downloads for compatible OTA bundles.
