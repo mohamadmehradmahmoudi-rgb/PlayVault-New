@@ -49,6 +49,8 @@ jobs:
       - name: Verify high-severity dependency audit (reported separately)
         run: npm audit --audit-level=high
         continue-on-error: true
+      - name: Patch Expo CLI tar 8 stream extraction API
+        run: node patch-expo-cli-tar8.js
       - name: Expo dependency compatibility
         run: npx expo install --check
       - name: Validate embedded EAS update channel
