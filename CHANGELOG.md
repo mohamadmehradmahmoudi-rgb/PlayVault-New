@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## Mobile dependency security — 1.2.5 candidate / website V30.9.1.11
+- Added compatibility-tested candidate overrides for Metro's image-size dependency (2.0.4) and Expo CLI's tar dependency (8.2.1), alongside PostCSS 8.5.23. CI must verify Expo compatibility, bundle generation, and APK build before these overrides are accepted.
+
+# PlayVault changelog
+
 ## Mobile dependency security — 1.2.5 candidate / website V30.9.1.10
 - Mobile CI now reports unresolved dependency advisories without preventing a diagnostic APK build; the independent dependency-audit workflow remains the release gate and prints exact package paths/versions before failing on unresolved High/Critical findings.
 - No forced Expo SDK major upgrade is performed. Known unpatched build-tool advisories remain visible until a compatible upstream fix or verified compatible replacement is available.
