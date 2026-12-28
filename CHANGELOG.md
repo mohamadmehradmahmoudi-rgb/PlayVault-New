@@ -1,5 +1,10 @@
 # PlayVault changelog
 
+## Mobile dependency security — 1.2.5 candidate / website V30.9.1.12
+- Added a CI diagnostic that prints the exact Expo CLI tar extraction call before selecting a tar 8 compatibility patch. This avoids shipping a security override that breaks native project generation.
+
+# PlayVault changelog
+
 ## Mobile dependency security — 1.2.5 candidate / website V30.9.1.11
 - Added compatibility-tested candidate overrides for Metro's image-size dependency (2.0.4) and Expo CLI's tar dependency (8.2.1), alongside PostCSS 8.5.23. CI must verify Expo compatibility, bundle generation, and APK build before these overrides are accepted.
 
