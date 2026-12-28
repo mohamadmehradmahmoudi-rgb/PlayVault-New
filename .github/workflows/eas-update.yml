@@ -59,6 +59,17 @@ jobs:
         run: npm install
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Validate OTA profile mapping
+        run: |
+          set -euo pipefail
+          for profile in preview production; do
+            EAS_BUILD_PROFILE="$profile" node -e 'const c=require("./app.config"); if(c.updates?.requestHeaders?.["expo-channel-name"]!==process.env.EAS_BUILD_PROFILE) process.exit(1); console.log("Validated OTA profile:", process.env.EAS_BUILD_PROFILE)'
+          done
+          if EAS_BUILD_PROFILE=invalid node -e 'require("./app.config")' >/dev/null 2>&1; then
+            echo "::error::Unsupported OTA profile was not rejected."
+            exit 1
+          fi
+          echo "Unsupported OTA profile is correctly rejected."
       - name: Validate Android bundle
         run: npx expo export --platform android --output-dir dist-ota-android
       - name: Validate iOS bundle
