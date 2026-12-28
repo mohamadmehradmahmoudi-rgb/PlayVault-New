@@ -22,7 +22,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  classify-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      build_apk: ${{ steps.detect.outputs.build_apk }}
+    steps:
+      - name: Checkout full history for safe change classification
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Detect OTA-only versus native changes
+        id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "build_apk=true" >> "$GITHUB_OUTPUT"
+            echo "Manual and PR runs retain full native build validation."
+            exit 0
+          fi
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse "$HEAD_SHA^")"
+          fi
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/pv-changed-files.txt"
+          cat "$RUNNER_TEMP/pv-changed-files.txt"
+          BUILD_APK=false
+          while IFS= read -r file; do
+            case "$file" in
+              apps/mobile/app.json|apps/mobile/app.config.js|apps/mobile/package.json|apps/mobile/package-lock.json|apps/mobile/patch-expo-cli-tar8.js|apps/mobile/android/*|apps/mobile/ios/*|apps/mobile/plugins/*)
+                BUILD_APK=true
+                ;;
+            esac
+          done < "$RUNNER_TEMP/pv-changed-files.txt"
+          echo "build_apk=$BUILD_APK" >> "$GITHUB_OUTPUT"
+          if [ "$BUILD_APK" = "true" ]; then
+            echo "Native/configuration or release metadata changed: build a signed APK."
+          else
+            echo "Only OTA-capable JavaScript/UI/assets changed: skip APK and publish OTA after validation."
+          fi
+
   build-android-apk:
+    needs: classify-changes
+    if: ${{ needs.classify-changes.outputs.build_apk == 'true' }}
     runs-on: ubuntu-latest
     env:
       EAS_BUILD_PROFILE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'production' || 'preview' }}
