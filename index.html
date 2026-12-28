@@ -7214,7 +7214,18 @@ window.pvNextSearchPlayers=async function(){
     ['streak_100','💎 افسانه صدروزه','۱۰۰ روز متوالی فعال بمان.',Math.min(streak,100),100,300,streak>=100]
    ];
    const html=tasks.map(t=>'<div class="pv-next-mission-row"><div><b>'+t[1]+'</b><small>'+(t[6]?'تکمیل‌شده ✓':fa(t[3])+' از '+fa(t[4]))+' · پاداش هدف '+fa(t[5])+' XP</small></div><small>'+t[2]+'</small><div class="pv-next-mission-progress"><i style="width:'+(t[6]?100:Math.min(100,t[3]/t[4]*100))+'%"></i></div></div>').join('');
-   const proTask=[
+   const proTask = `
+    <div class="pv-next-mission-row">
+     <div><b>✦ چالش هفتگی اختصاصی Pro</b><small>${isPro?'در پنج روز متفاوت این هفته فعال باش؛ پاداش ۳۵ XP':'فقط برای اعضای Pro فعال می‌شود'}</small></div>
+     <small>${isPro?fa(Math.min(weeklyVisits,5))+' از ۵ روز':'قفل · Pro'}</small>
+     <div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,weeklyVisits/5*100):0}%"></i></div>
+    </div>
+    <div class="pv-next-mission-row">
+     <div><b>✦ پاداش زنجیره Pro</b><small>${isPro?'هر هفت روز متوالی، ۳۰ XP اضافه':'فقط برای اعضای Pro فعال می‌شود'}</small></div>
+     <small>${isPro?fa(streak)+' روز':'قفل · Pro'}</small>
+     <div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,streak/7*100):0}%"></i></div>
+    </div>
+   `;
     `<div class="pv-next-mission-row"><div><b>✦ چالش هفتگی اختصاصی Pro</b><small>${isPro?'در پنج روز متفاوت این هفته فعال باش؛ پاداش ۳۵ XP':'فقط برای اعضای Pro فعال می‌شود'}</small></div><small>${isPro?fa(Math.min(weeklyVisits,5))+' از ۵ روز':'قفل · Pro'}</small><div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,weeklyVisits/5*100):0}%"></i></div></div>`,
     `<div class="pv-next-mission-row"><div><b>✦ پاداش زنجیره Pro</b><small>${isPro?'هر هفت روز متوالی، ۳۰ XP اضافه':'فقط برای اعضای Pro فعال می‌شود'}</small></div><small>${isPro?fa(streak)+' روز':'قفل · Pro'}</small><div class="pv-next-mission-progress"><i style="width:${isPro?Math.min(100,streak/7*100):0}%"></i></div></div>`
    ].join('');
