@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: playvault-ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-ios-simulator:
     runs-on: macos-15-intel
