@@ -1,5 +1,11 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.3 (release candidate)
+- Fixed the magic-link return path: when Supabase confirms a `SIGNED_IN` event from the email link, or restores an existing session on page load, the website now bridges the authenticated profile and updates the UI instead of leaving the user on the logged-out screen.
+- Existing password and six-digit email-code flows remain idempotent because the listener skips the bridge when the login UI has already been authenticated.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.2 (release candidate)
 - Removed the Supabase Auth user UUID from locally persisted PlayVault profile records. The website stores only the local display profile; authentication tokens remain managed by the encrypted Supabase storage adapter.
 - This addresses the final CodeQL cleartext-storage dataflow from signInWithPassword into the generic localStorage profile writer without persisting an auth identifier.
