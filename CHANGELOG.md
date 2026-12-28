@@ -1,0 +1,25 @@
+# PlayVault changelog
+
+## NEXT ERA website — V30.9.0 (release candidate)
+- New personal dashboard experience and recent activity surfaces.
+- Gamer profile progression, XP, badges and leaderboard-related foundations.
+- Community rooms, follows and member interaction surfaces.
+- PlayVault-aware assistant, missions and achievements, and smarter game-library experience.
+- Owner command-center experience.
+- Added Supabase migrations for community rooms/follows and player leaderboard/mission RPCs. These migrations are not deployed to production yet.
+
+## Mobile — 1.3.1.1 (release candidate)
+- Added Expo Updates support and background checks/downloads for compatible OTA bundles.
+- OTA status is hidden from the main screen and opens from the OTA control beside CLOUD.
+- Users can apply a ready OTA update from the status panel.
+- Kept the full APK installer path for native-code, SDK, permission and native dependency updates.
+- Aligned OTA channel configuration with the selected EAS update channel.
+- Added a workflow guard so production OTA cannot be published from a feature branch.
+- Android versionCode: 21.
+- iOS buildNumber: 21.
+
+## Security and validation notes
+- Community message edits now require membership in the destination room.
+- Latest static VibeRaven scan: 0 critical, 0 high, 0 warning findings; 36 items still require runtime security/RLS validation.
+- Preview OTA connectivity was confirmed previously, but applying a changed JS bundle on a physical device remains a release gate.
+- No production website deployment, Supabase production migration, or production OTA publication has been performed by this release candidate.
