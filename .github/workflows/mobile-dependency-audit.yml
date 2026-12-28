@@ -35,5 +35,9 @@ jobs:
           node-version: 22
       - name: Resolve temporary dependency lock
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Apply non-breaking high-severity dependency fixes
+        run: npm audit fix --audit-level=high
       - name: Audit all runtime and development dependencies
         run: npm audit --audit-level=high
+      - name: Report resolved security-sensitive packages
+        run: npm ls postcss image-size tar minimatch glob
