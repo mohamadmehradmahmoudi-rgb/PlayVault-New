@@ -1,5 +1,11 @@
 # PlayVault changelog
 
+## NEXT ERA website — V30.9.1.2 (release candidate)
+- Removed the Supabase Auth user UUID from locally persisted PlayVault profile records. The website stores only the local display profile; authentication tokens remain managed by the encrypted Supabase storage adapter.
+- This addresses the final CodeQL cleartext-storage dataflow from signInWithPassword into the generic localStorage profile writer without persisting an auth identifier.
+
+# PlayVault changelog
+
 ## NEXT ERA website — V30.9.1.1 (release candidate)
 - Removed the large Eitaa channel card from the About/contact section; the Eitaa channel remains available through the compact icon in the home hero.
 - Reduced the Eitaa and Telegram quick-link icons to a compact 28px control with an 18px logo.
