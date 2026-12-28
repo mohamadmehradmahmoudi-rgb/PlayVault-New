@@ -43,6 +43,8 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm install
+      - name: Patch Expo CLI tar 8 extraction compatibility
+        run: node patch-expo-cli-tar8.js
       - name: Check Expo dependencies
         run: npx expo install --check
       - name: Validate isolated preview identity and channel
