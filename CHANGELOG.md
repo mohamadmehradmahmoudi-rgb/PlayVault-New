@@ -1,5 +1,29 @@
 # PlayVault changelog
 
+## [2.0.0] - 2026-12-29
+
+### Added
+- Server-backed XP quest board with daily attendance, weekly activity, social, community, collection, review, and streak challenges.
+- Minecraft-inspired player ranks: Dirt, Coal, Copper, Iron, Gold, Redstone, Lapis, Emerald, Diamond, Obsidian, and Netherite.
+- Group creation unlocked at 100 XP; standard accounts may create one group and active Pro accounts may create up to five.
+- Pro-only weekly challenges and streak rewards.
+
+### Changed
+- Lifetime XP is capped at 10,000 and all awards are calculated on the server with idempotent event keys.
+- Android and iOS app version identity is 2.0.0 with native build number 28; Windows desktop version is 2.0.0.
+- OTA-compatible JavaScript changes remain on the stable pv-shell-1 runtime; native changes require a signed native build.
+
+### Fixed
+- Player display names resolve from authenticated account metadata and server profile records instead of the generic Player fallback.
+- Embedded app version labels report the installed native app version rather than the website version.
+- Windows desktop native bridge reports the actual desktop package version.
+
+### Security
+- Group eligibility and Pro entitlements are enforced server-side.
+- Follow, group membership, room, and message actions use authenticated RLS-protected database paths.
+
+---
+
 ## PlayVault cross-platform release candidate — 1.2.6 / website V30.9.1.13
 - Added a guarded, exact-match compatibility patch for Expo CLI 54's tar 7 stream-pipeline call so it uses tar 8's `input` API. The patch refuses unknown CLI source layouts and is verified by native prebuild and APK CI.
 - Android candidate uses versionCode 23 and a stable-keystore fingerprint check before the main-branch APK can publish; high-severity dependency audit is now a blocking release gate.
