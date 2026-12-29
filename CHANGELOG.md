@@ -7,6 +7,7 @@
 - Image, video, audio and document attachments with pre-send previews; private storage remains behind the existing malware-scan approval gate.
 - Voice-note recording and round-video recording from supported browsers and mobile WebViews.
 - One-to-one WebRTC voice and video call signaling, incoming-call controls, camera/microphone controls, and call status lifecycle.
+- Contact-scoped online and last-seen status for private conversations.
 - Android camera/microphone permissions and iOS camera/microphone usage prompts for calls and media recording.
 
 ### Changed
