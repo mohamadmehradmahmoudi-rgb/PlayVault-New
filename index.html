@@ -2863,7 +2863,7 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
 .pv-dm-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .pv-dm-actions button{font-size:10px;padding:5px 7px}
 .pv-dm-edited{font-size:10px;color:var(--muted)}
-.pv-dm-call-overlay{position:fixed;inset:0;z-index:10020;background:#000e;display:grid;place-items:center;padding:16px}
+.pv-dm-call-overlay[hidden]{display:none!important}.pv-dm-pinned[hidden],.pv-dm-search[hidden],.pv-dm-gallery[hidden],.pv-dm-recording[hidden],.pv-dm-media-preview[hidden]{display:none!important}.pv-dm-call-overlay{position:fixed;inset:0;z-index:10020;background:#000e;display:grid;place-items:center;padding:16px}
 .pv-dm-call-card{width:min(560px,100%);padding:18px;border:1px solid #555;border-radius:22px;background:#101010;color:#fff;box-shadow:0 20px 70px #000b}
 .pv-dm-call-title{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .pv-dm-call-title span,.pv-dm-call-card small{color:#aaa;font-size:11px}
