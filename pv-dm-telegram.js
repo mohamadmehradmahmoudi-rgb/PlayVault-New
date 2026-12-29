@@ -388,7 +388,6 @@
  };
  const baseBackToInbox=window.pv23BackToInbox;
  window.pv23BackToInbox=async function(){
-  if(window.__pvDmPresenceTimer){clearInterval(window.__pvDmPresenceTimer);window.__pvDmPresenceTimer=null;}
   window.__pvDmPresencePeer=null;
   return baseBackToInbox.apply(this,arguments);
  };
