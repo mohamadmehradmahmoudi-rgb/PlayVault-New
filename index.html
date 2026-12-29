@@ -6262,7 +6262,10 @@ async function pvOwnerLoadAdmins(){
  try{
   const data=await pvOwnerAdminApi('list_admins',{});
   const admins=Array.isArray(data.admins)?data.admins:[];
-  if(list)list.innerHTML=admins.map(a=>'<div class="download-item" style="gap:12px"><div style="min-width:0;flex:1"><b>'+pv22Esc(a.email||'ایمیل نامشخص')+'</b><small class="muted" style="display:block">مدیر · '+pv22Esc(a.created_at?new Date(a.created_at).toLocaleDateString('fa-IR'):'')+'</small></div>'+(a.is_owner?'<span class="tag">مالک</span>':'<button class="mini" type="button" onclick="pvOwnerRevokeAdmin(\''+pv22Esc(a.user_id)+'\',\''+pv22Esc(a.email||'')+'\')">حذف دسترسی</button>')+'</div>').join('')||'<p class="muted">مدیری ثبت نشده است.</p>';
+  if(list){
+   list.innerHTML=admins.map(a=>'<div class="download-item" style="gap:12px"><div style="min-width:0;flex:1"><b>'+pv22Esc(a.email||'ایمیل نامشخص')+'</b><small class="muted" style="display:block">مدیر · '+pv22Esc(a.created_at?new Date(a.created_at).toLocaleDateString('fa-IR'):'')+'</small></div>'+(a.is_owner?'<span class="tag">مالک</span>':'<button class="mini pv-owner-revoke-admin" type="button" data-user-id="'+pv22Esc(a.user_id)+'">حذف دسترسی</button>')+'</div>').join('')||'<p class="muted">مدیری ثبت نشده است.</p>';
+   list.querySelectorAll('.pv-owner-revoke-admin').forEach(button=>button.addEventListener('click',()=>pvOwnerRevokeAdmin(button.dataset.userId)));
+  }
   if(status)status.textContent='فهرست به‌روز شد.';
  }catch(e){if(status)status.textContent='دریافت فهرست ناموفق بود: '+(e.message||'خطا');}
 }
