@@ -3,7 +3,7 @@
 ## [2.1.0.0] - 2026-12-29
 
 ### Added
-- Telegram-inspired private messaging controls: edit messages, delete for both sides or hide locally, reply, forward, emoji reactions, text formatting, pinned messages, search, archive, mute, and a per-chat media gallery.
+- Telegram-inspired private messaging controls: edit messages, delete for both sides or hide locally, reply, forward, emoji reactions, text formatting, pinned messages, search, archive, mute, pinned chats, timed auto-delete, and a per-chat media gallery.
 - Image, video, audio and document attachments with pre-send previews; private storage remains behind the existing malware-scan approval gate.
 - Voice-note recording and round-video recording from supported browsers and mobile WebViews.
 - One-to-one WebRTC voice and video call signaling, incoming-call controls, camera/microphone controls, and call status lifecycle.
