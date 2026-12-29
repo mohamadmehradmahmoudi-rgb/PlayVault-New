@@ -4251,7 +4251,7 @@ async function pv22JumpToMessage(id){
  let node=document.getElementById('pv22-message-'+id);
  if(!node){try{
   const u=await pv22Auth(),target=document.getElementById('pv22DmTarget')?.value.trim();if(!u||!target)throw Error('ابتدا گفت‌وگوی مربوط را باز کن.');
-  const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,attachments,reply_to_message_id').eq('id',id).or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').maybeSingle();
+  const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,attachments,reply_to_message_id,is_silent').eq('id',id).or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').maybeSingle();
   if(error)throw error;if(!data)throw Error('پیام اصلی دیگر در این گفتگو در دسترس نیست.');
   const html=await pv22RenderDmRows([data]),temp=document.createElement('div');temp.innerHTML=html;node=temp.firstElementChild;if(!node)throw Error('نمایش پیام اصلی انجام نشد.');
   const placeholder=box.querySelector(':scope > p.muted');if(placeholder)placeholder.remove();box.insertAdjacentElement('afterbegin',node);
