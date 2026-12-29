@@ -278,6 +278,26 @@ window.pvDmToggleReaction=async function(messageId,emoji){
   }catch(e){alert('تنظیم حذف خودکار ناموفق بود: '+(e.message||'خطا'));}
  };
  window.pvDmToggleArchive=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('archive',!data?.is_archived);await pv23BackToInbox();}catch(e){alert('آرشیو انجام نشد: '+(e.message||'خطا'));}};
+ window.pvDmClearHistoryForMe=async function(){
+  const target=$('pv22DmTarget')?.value,u=await pv22Auth();
+  if(!u||!target){alert('ابتدا یک گفتگو را باز کن.');return;}
+  if(!confirm('تمام پیام‌های این گفتگو فقط از حساب تو مخفی شوند؟ برای طرف مقابل حذف نمی‌شوند. این کار قابل بازگردانی نیست.'))return;
+  const button=document.querySelector('[onclick="pvDmClearHistoryForMe()"]');if(button)button.disabled=true;
+  try{
+   let offset=0,ids=[];
+   while(true){
+    const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:true}).range(offset,offset+499);
+    if(error)throw error;
+    const batch=data||[];ids.push(...batch.map(x=>x.id));if(batch.length<500)break;offset+=batch.length;
+   }
+   for(let i=0;i<ids.length;i+=8){
+    const results=await Promise.all(ids.slice(i,i+8).map(messageId=>pvSupabase.rpc('pv2647_delete_dm_message',{p_message_id:messageId,p_for_everyone:false})));
+    const failed=results.find(x=>x.error);if(failed)throw failed.error;
+   }
+   await pv22LoadDm(false);alert('تاریخچه برای حساب تو پاک شد. پیام‌ها برای طرف مقابل باقی می‌مانند.');
+  }catch(e){alert('پاک‌کردن تاریخچه کامل نشد: '+(e.message||'خطا'));}
+  finally{if(button)button.disabled=false;}
+ };
  window.pvDmToggleMute=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_muted').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('mute',!data?.is_muted);alert(data?.is_muted?'اعلان‌های گفتگو دوباره فعال شد.':'گفتگو بی‌صدا شد.');}catch(e){alert('تغییر اعلان انجام نشد: '+(e.message||'خطا'));}};
  window.pvDmToggleArchivedInbox=function(){window.__pvDmShowArchived=!window.__pvDmShowArchived;pv23LoadInbox();};
  const baseInbox=window.pv23LoadInbox;
