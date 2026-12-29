@@ -421,7 +421,7 @@ create or replace function public.pv2647_create_dm_call(p_receiver_id uuid,p_cal
 returns uuid language plpgsql security definer
 set search_path to 'pg_catalog','public','private'
 as $$
-declare v_user uuid:=auth.uid(); v_conversation uuid; v_call uuid;
+declare v_user uuid:=auth.uid(); v_conversation uuid; v_call uuid; v_recent integer;
 begin
   if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
   if not private.pv_emergency_access_allowed() then raise exception 'safe_mode_active' using errcode='42501'; end if;
@@ -453,6 +453,9 @@ begin
     insert into public.pv22_participants(conversation_id,user_id)
       values(v_conversation,v_user),(v_conversation,p_receiver_id);
   end if;
+  select count(*) into v_recent from public.pv22_dm_calls
+    where caller_id=v_user and created_at>now()-interval '10 minutes';
+  if v_recent>=8 then raise exception 'call_rate_limited' using errcode='P0001'; end if;
   if exists(select 1 from public.pv22_dm_calls c
     where (c.status='accepted' or (c.status='ringing' and c.expires_at>now()))
       and c.created_at>now()-interval '30 minutes'
