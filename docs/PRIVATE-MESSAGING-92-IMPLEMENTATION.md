@@ -67,7 +67,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 46 | Toggle camera during call | existing |
 | 47 | Group calls | missing |
 | 48 | Screen sharing in call | missing |
-| 49 | Call history and missed calls | missing |
+| 49 | Call history and missed calls | partial — participant-scoped recent call history panel (50 records) added; staging/RLS and device regression tests pending |
 | 50 | Search inbox | existing |
 | 51 | Pinned chats at top | existing |
 | 52 | Archive chat | existing |
@@ -80,7 +80,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 59 | Last seen | existing |
 | 60 | Typing indicator | existing |
 | 61 | Delivered/read receipts | existing |
-| 62 | Presence privacy controls | missing |
+| 62 | Presence privacy controls | partial — per-user online/last-seen visibility toggle and RLS-aware migration added; staging policy tests pending |
 | 63 | Block user | existing |
 | 64 | Report user/message | existing |
 | 65 | Auto-delete after duration | existing |
@@ -139,3 +139,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 - Scheduled messages must be claimed and sent atomically by a trusted server worker, never by trusting client status updates.
 - Stories must use the existing malware scanning pipeline and a private storage policy.
 - Device records alone do not establish secure cross-device key synchronization.
+
+- Added participant-scoped call history UI using the existing RLS-protected call records; only the signed-in caller/callee can read their own call entries.
+- Added a per-user presence visibility preference. The new migration lets users hide online/last-seen data from contacts while preserving access to their own settings; the RPC checks Safe Mode.
+- These changes are on the PR branch only. The new presence migration has not been applied to production and needs staging database tests.
