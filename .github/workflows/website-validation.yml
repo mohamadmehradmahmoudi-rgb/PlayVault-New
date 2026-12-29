@@ -16,6 +16,8 @@ on:
     paths:
       - "index.html"
       - "pv-dm-telegram.js"
+      - "supabase/migrations/**"
+      - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
       - "android-update.json"
       - "windows-update.json"
@@ -95,7 +97,15 @@ jobs:
           ]) assert.ok(dm.includes(token), `Missing private-chat UI contract: ${token}`);
           assert.ok(html.includes("select('user_id,display_name,avatar')"), 'Inbox profile query must include avatars');
           assert.ok(html.includes('pv2644AvatarMarkup(p.avatar||\'🎮\')'), 'Inbox must render the safe profile avatar or fallback');
-          console.log('Private-chat full-screen and avatar contracts verified.');
+          assert.ok(html.includes('id="pvDmFolderFilter"'), 'Inbox folder filter control missing');
+          assert.ok(html.includes('id="pvDmInboxSort"'), 'Inbox sort control missing');
+          assert.ok(html.includes('id="pvDmFolderAssign"'), 'Current-chat folder assignment control missing');
+          for (const token of ['pvDmLoadFolders','pvDmCreateFolder','pvDmAssignCurrentFolder','pvDmApplyInboxSort','data-pv-conversation']) {
+            assert.ok(dm.includes(token) || html.includes(token), `Missing folder/sorting implementation: ${token}`);
+          }
+          assert.equal((dm.match(/const baseInbox=window\\.pv23LoadInbox/g)||[]).length, 1, 'Inbox wrapper must be declared once');
+          assert.ok(html.includes("select('user_id,display_name,avatar').in('user_id',ids)"), 'Inbox profile query must retrieve avatar data');
+          console.log('Private-chat full-screen, avatar, folder and sorting contracts verified.');
           NODE
       - name: Validate advanced private messaging migration security contracts
         run: |
