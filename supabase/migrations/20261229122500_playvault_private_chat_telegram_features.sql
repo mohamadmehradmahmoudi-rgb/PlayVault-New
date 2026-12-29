@@ -13,6 +13,38 @@ create index if not exists pv22_dm_messages_forwarded_idx
   on public.pv22_dm_messages(forwarded_from_message_id)
   where forwarded_from_message_id is not null;
 
+create or replace function private.pv_dm_is_participant(p_conversation_id uuid,p_user_id uuid)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select exists(select 1 from public.pv22_participants p
+    where p.conversation_id=p_conversation_id and p.user_id=p_user_id);
+$$;
+create or replace function private.pv_dm_users_share_conversation(p_user_id uuid,p_peer_id uuid)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select p_user_id=p_peer_id or exists(
+    select 1 from public.pv22_participants mine
+    join public.pv22_participants theirs on theirs.conversation_id=mine.conversation_id
+    where mine.user_id=p_user_id and theirs.user_id=p_peer_id
+  );
+$$;
+create or replace function private.pv_dm_message_in_conversation(p_message_id uuid,p_conversation_id uuid)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select exists(select 1 from public.pv22_dm_messages m
+    where m.id=p_message_id and m.conversation_id=p_conversation_id
+      and m.deleted_for_everyone_at is null);
+$$;
+revoke all on function private.pv_dm_is_participant(uuid,uuid) from public,anon;
+revoke all on function private.pv_dm_users_share_conversation(uuid,uuid) from public,anon;
+revoke all on function private.pv_dm_message_in_conversation(uuid,uuid) from public,anon;
+grant execute on function private.pv_dm_is_participant(uuid,uuid) to authenticated;
+grant execute on function private.pv_dm_users_share_conversation(uuid,uuid) to authenticated;
+grant execute on function private.pv_dm_message_in_conversation(uuid,uuid) to authenticated;
+
 create table if not exists public.pv22_dm_auto_delete (
   conversation_id uuid primary key references public.pv22_conversations(id) on delete cascade,
   seconds integer not null default 0 check(seconds in (0,86400,604800,2592000)),
@@ -87,38 +119,6 @@ create policy pv22_dm_presence_contacts_read on public.pv22_dm_presence
 for select to authenticated using (
   private.pv_dm_users_share_conversation((select auth.uid()),user_id)
 );
-
-create or replace function private.pv_dm_is_participant(p_conversation_id uuid,p_user_id uuid)
-returns boolean language sql stable security definer
-set search_path to 'pg_catalog','public','private'
-as $$
-  select exists(select 1 from public.pv22_participants p
-    where p.conversation_id=p_conversation_id and p.user_id=p_user_id);
-$$;
-create or replace function private.pv_dm_users_share_conversation(p_user_id uuid,p_peer_id uuid)
-returns boolean language sql stable security definer
-set search_path to 'pg_catalog','public','private'
-as $$
-  select p_user_id=p_peer_id or exists(
-    select 1 from public.pv22_participants mine
-    join public.pv22_participants theirs on theirs.conversation_id=mine.conversation_id
-    where mine.user_id=p_user_id and theirs.user_id=p_peer_id
-  );
-$$;
-create or replace function private.pv_dm_message_in_conversation(p_message_id uuid,p_conversation_id uuid)
-returns boolean language sql stable security definer
-set search_path to 'pg_catalog','public','private'
-as $$
-  select exists(select 1 from public.pv22_dm_messages m
-    where m.id=p_message_id and m.conversation_id=p_conversation_id
-      and m.deleted_for_everyone_at is null);
-$$;
-revoke all on function private.pv_dm_is_participant(uuid,uuid) from public,anon;
-revoke all on function private.pv_dm_users_share_conversation(uuid,uuid) from public,anon;
-revoke all on function private.pv_dm_message_in_conversation(uuid,uuid) from public,anon;
-grant execute on function private.pv_dm_is_participant(uuid,uuid) to authenticated;
-grant execute on function private.pv_dm_users_share_conversation(uuid,uuid) to authenticated;
-grant execute on function private.pv_dm_message_in_conversation(uuid,uuid) to authenticated;
 
 create table if not exists public.pv22_dm_message_reactions (
   message_id uuid not null references public.pv22_dm_messages(id) on delete cascade,
