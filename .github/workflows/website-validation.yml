@@ -222,6 +222,17 @@ jobs:
           assert.ok(html.includes('این کار فقط یک‌بار انجام می‌شود'), 'No live tracking must be communicated');
           console.log('Explicit one-time location sharing contract verified.');
           NODE
+      - name: Verify reaction animation effect
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(dm.includes('pvDmReactionBurst'), 'Reaction burst animation missing');
+          assert.ok(dm.includes('pv-dm-reaction-burst'), 'Reaction effect element missing');
+          assert.ok(dm.includes('setTimeout(()=>burst.remove(),900)'), 'Reaction effect must clean itself up');
+          console.log('Reaction effect contract verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
