@@ -257,7 +257,7 @@
  function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
  function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
  async function cleanupCall(){
-  clearTimeout(window.__pvDmIncomingTimeout);
+  clearTimeout(window.__pvDmIncomingTimeout);clearTimeout(window.__pvDmCallTimeout);
   try{if(pc){pc.onicecandidate=null;pc.close();pc=null;}}catch(_){}
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
   if(remoteStream){remoteStream.getTracks().forEach(t=>t.stop());remoteStream=null;}
