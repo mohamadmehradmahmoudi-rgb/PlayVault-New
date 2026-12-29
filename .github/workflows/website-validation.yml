@@ -130,6 +130,22 @@ jobs:
           assert.ok(sql.includes('not an end-to-end encryption implementation'), 'Device registration must not be misrepresented as E2EE');
           console.log('Advanced private messaging schema and security contracts verified.');
           NODE
+      - name: Verify fixed private-chat composer and responsive scroll contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(html.includes('id="pvDmComposer" class="pv-dm-composer"'), 'Composer wrapper missing');
+          for (const id of ['pv22DmText','pv22DmFiles','pv22DmSendButton','pv22DmMsg']) {
+            assert.ok(html.includes('id="' + id + '"'), 'Composer control missing: ' + id);
+          }
+          assert.ok(dm.includes('#pvDmComposer{position:sticky;bottom:0'), 'Composer must stay anchored at bottom');
+          assert.ok(dm.includes('.pv23-chat-messages{flex:1 1 auto;min-height:120px'), 'Message history must scroll independently');
+          assert.ok(dm.includes('env(safe-area-inset-bottom)'), 'Mobile safe-area inset missing');
+          console.log('Fixed composer and responsive scroll contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
