@@ -31,8 +31,8 @@ jobs:
         shell: pwsh
         run: |
           $package = Get-Content package.json -Raw | ConvertFrom-Json
-          if ($package.version -ne "2.1.0.0") {
-            throw "Expected PlayVault Windows version 2.1.0.0, got $($package.version)"
+          if ($package.version -ne "2.1.0" -or $package.pvReleaseVersion -ne "2.1.0.0") {
+            throw "Expected package version 2.1.0 and product release version 2.1.0.0, got $($package.version)"
           }
       - name: Validate Windows JavaScript syntax
         run: node --check main.cjs && node --check preload.cjs
@@ -108,10 +108,10 @@ jobs:
           $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
           if (-not $installer) { throw "Windows installer is missing." }
           $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          $assetName = "PlayVault.Setup.$($package.version).exe"
+          $assetName = "PlayVault.Setup.$($package.pvReleaseVersion).exe"
           $data = @{
             platform = "windows"
-            version = $package.version
+            version = $package.pvReleaseVersion
             architecture = "x64"
             available = $true
             authenticodeSigned = ((Get-AuthenticodeSignature $installer.FullName).Status -eq "Valid")
