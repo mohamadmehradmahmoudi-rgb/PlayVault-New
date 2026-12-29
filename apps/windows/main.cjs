@@ -214,7 +214,7 @@ function create(){win=new BrowserWindow({width:1440,height:920,minWidth:980,minH
   const mediaTypes=Array.isArray(details?.mediaTypes)?details.mediaTypes:[];
   if(mediaTypes.length&&!mediaTypes.some(type=>type==="audio"||type==="video")){callback(false);return;}
   const requested=mediaTypes.map(type=>type==="video"?"camera":type==="audio"?"microphone":type).join(" and ")||"camera and microphone";
-  dialog.showMessageBox(win,{type:"question",buttons:["Allow once","Deny"],defaultId:1,cancelId:1,title:"PlayVault camera and microphone",message:"Allow PlayVault to use the "+requested+"?",detail:"Used only for private voice/video calls and voice or round-video messages on the official PlayVault website."}).then(({response})=>{const allow=response===0;if(allow)mediaPermissionGrants.add(contents.id);callback(allow);}).catch(()=>callback(false));
+  dialog.showMessageBox(win,{type:"question",buttons:["Allow for this session","Deny"],defaultId:1,cancelId:1,title:"PlayVault camera and microphone",message:"Allow PlayVault to use the "+requested+"?",detail:"Used only for private voice/video calls and voice or round-video messages on the official PlayVault website."}).then(({response})=>{const allow=response===0;if(allow)mediaPermissionGrants.add(contents.id);callback(allow);}).catch(()=>callback(false));
   return;
  }
  if(permission!=="geolocation"){callback(false);return;}
