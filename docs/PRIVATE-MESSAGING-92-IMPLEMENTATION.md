@@ -116,6 +116,8 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 
 - Added a dedicated private-chat composer wrapper with sticky bottom positioning, safe-area padding, and independent message-history scrolling.
 - Added inbox folder creation/filtering and current-conversation assignment against the user-scoped RLS folder tables; added recent/unread/name sorting and integrated folder filtering with pinned/search/archive behavior.
+- Added a persisted call-history panel backed by the existing participant-scoped call table, plus a per-user presence visibility setting protected by a new RLS policy and Safe Mode-guarded RPC.
+- Added a current-chat clear-history action that hides messages only for the signed-in user via the existing server-validated delete RPC; it does not delete the other participant's messages.
 - Fixed the inbox profile query to actually select avatar data, and attached conversation metadata needed for folder filtering and sort order.
 - Folder UI is intentionally staged behind the new migration; it must be tested against a staging database before production migration.
 - Added CI assertions for composer controls, sticky positioning, independent scroll behavior, and mobile safe-area handling.
