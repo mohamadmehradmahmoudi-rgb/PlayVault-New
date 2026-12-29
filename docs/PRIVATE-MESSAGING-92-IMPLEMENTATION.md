@@ -146,6 +146,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 - Added bounded three-attempt attachment upload retry, offline/online recovery waiting, per-file progress status, and aligned client validation with the server's 25 MB file limit. This is retry/reconnect recovery, not byte-range resumable upload; true resumable chunks and per-byte progress remain outstanding.
 - Added one-time approximate location sharing with an explicit confirmation before requesting browser geolocation; it is not live tracking and the user must approve each send.
 - Added a lightweight, self-cleaning reaction burst animation after a reaction is saved.
+- Added one-to-one video-call screen sharing using the browser display-capture API, WebRTC track replacement, user-controlled stop, camera restoration, and cleanup when the call ends. Group screen sharing is still not implemented.
 - Added silent-message delivery: the client sends a server-validated flag, the transaction-local setting suppresses the notification before the atomic insert trigger runs, and the message retains its silent marker in the chat.
 - Added a per-user presence visibility preference. The new migration lets users hide online/last-seen data from contacts while preserving access to their own settings; the RPC checks Safe Mode.
 - These changes are on the PR branch only. The new presence migration has not been applied to production and needs staging database tests.
