@@ -51,7 +51,7 @@ jobs:
           gh release download windows-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault.Setup.2.1.0.0.exe" --dir dist
 
           ACTUAL_ANDROID="$(sha256sum dist/PlayVault-Android-Release.apk | awk '{print $1}')"
-          ACTUAL_WINDOWS="$(sha256sum dist/PlayVault.Setup.2.0.0.exe | awk '{print $1}')"
+          ACTUAL_WINDOWS="$(sha256sum dist/PlayVault.Setup.2.1.0.0.exe | awk '{print $1}')"
           EXPECTED_ANDROID="$(jq -r '.sha256' <<< "$ANDROID_META")"
           EXPECTED_WINDOWS="$(jq -r '.sha256' <<< "$WINDOWS_META")"
           test "$ACTUAL_ANDROID" = "$EXPECTED_ANDROID"
