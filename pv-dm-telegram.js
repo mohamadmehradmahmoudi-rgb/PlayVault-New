@@ -502,6 +502,32 @@ window.pvDmToggleReaction=async function(messageId,emoji){
   await pollIncomingCall(userId);
   if(!incomingReady)setIncomingPolling(userId,true);
  };
+ window.pvDmHideCallHistory=function(){const panel=$('pvDmCallHistory');if(panel)panel.hidden=true;};
+ window.pvDmShowCallHistory=async function(){
+  const panel=$('pvDmCallHistory'),items=$('pvDmCallHistoryItems'),status=$('pvDmCallHistoryStatus');
+  if(!panel||!items||!status)return;panel.hidden=false;items.replaceChildren();status.textContent='در حال بارگذاری…';
+  try{
+   const u=await pv22Auth();if(!u)throw Error('برای دیدن تاریخچه وارد حساب شو.');
+   const {data:calls,error}=await pvSupabase.from('pv22_dm_calls').select('id,caller_id,callee_id,call_type,status,created_at,answered_at,ended_at').or('caller_id.eq.'+u.id+',callee_id.eq.'+u.id).order('created_at',{ascending:false}).limit(50);
+   if(error)throw error;
+   if(!calls?.length){status.textContent='هنوز تماسی ثبت نشده است.';return;}
+   const peerIds=[...new Set(calls.map(c=>c.caller_id===u.id?c.callee_id:c.caller_id))];
+   const {data:profiles,error:profileError}=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',peerIds);
+   if(profileError)console.warn('Call history profile lookup:',profileError.message||profileError);
+   const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name||'بازیکن']));
+   const statusText={ringing:'بی‌پاسخ',accepted:'پاسخ داده‌شده',rejected:'ردشده',ended:'پایان‌یافته',missed:'از دست‌رفته'};
+   for(const call of calls){
+    const peer=call.caller_id===u.id?call.callee_id:call.caller_id;
+    const row=document.createElement('div');row.className='panel';row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px';
+    const copy=document.createElement('div');copy.style.cssText='display:grid;gap:4px;min-width:0';
+    const title=document.createElement('b');title.textContent=names.get(peer)||'بازیکن';
+    const detail=document.createElement('small');detail.textContent=(call.call_type==='video'?'تماس تصویری':'تماس صوتی')+' · '+(statusText[call.status]||'نامشخص');
+    const date=document.createElement('small');date.textContent=new Date(call.created_at).toLocaleString();
+    copy.append(title,detail,date);const direction=document.createElement('span');direction.textContent=call.caller_id===u.id?'↗ خروجی':'↙ ورودی';row.append(copy,direction);items.appendChild(row);
+   }
+   status.textContent='آخرین '+calls.length+' تماس';
+  }catch(e){status.textContent='بارگذاری تاریخچه ناموفق بود: '+(e.message||'خطا');}
+ };
  window.pvDmStartCall=async function(type){
   let createdCallId=null;
   try{const u=await pv22Auth(),target=$('pv22DmTarget')?.value;if(!u||!target)throw Error('ابتدا یک گفت‌وگو باز کن.');if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('تماس در این مرورگر پشتیبانی نمی‌شود.');
