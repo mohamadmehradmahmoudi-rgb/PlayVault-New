@@ -275,15 +275,29 @@ window.pvDmToggleReaction=async function(messageId,emoji){
  window.pvDmToggleMute=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_muted').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('mute',!data?.is_muted);alert(data?.is_muted?'اعلان‌های گفتگو دوباره فعال شد.':'گفتگو بی‌صدا شد.');}catch(e){alert('تغییر اعلان انجام نشد: '+(e.message||'خطا'));}};
  window.pvDmToggleArchivedInbox=function(){window.__pvDmShowArchived=!window.__pvDmShowArchived;pv23LoadInbox();};
  const baseInbox=window.pv23LoadInbox;
+ window.__pvDmInboxFilter='all';
+ window.pvDmSetInboxFilter=function(filter,button){
+  window.__pvDmInboxFilter=filter==='pinned'?'pinned':'all';
+  document.querySelectorAll('.pv-dm-inbox-tabs [data-filter]').forEach(x=>x.classList.toggle('active',x===button));
+  window.pvDmFilterInbox();
+ };
+ window.pvDmFilterInbox=function(){
+  const box=$('pv23Inbox'),query=String($('pvDmInboxSearch')?.value||'').trim().toLocaleLowerCase();
+  if(!box)return;
+  box.querySelectorAll('button[onclick*="pv23OpenConversation"]').forEach(button=>{
+   const text=String(button.textContent||'').toLocaleLowerCase(),isPinned=button.dataset.pvPinned==='1',archiveHidden=button.dataset.pvArchivedHidden==='1';
+   button.hidden=archiveHidden||!(!query||text.includes(query))||(window.__pvDmInboxFilter==='pinned'&&!isPinned);
+  });
+ };
  window.pv23LoadInbox=async function(){
   const result=await baseInbox();const box=$('pv23Inbox');if(!box)return result;try{
    const u=await pv22Auth();if(!u)return result;await pvDmInitCalls(u.id);
    const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('peer_id,is_archived,is_pinned').eq('user_id',u.id);if(error)throw error;
    const archived=new Set((data||[]).filter(x=>x.is_archived).map(x=>x.peer_id)),pinned=new Set((data||[]).filter(x=>x.is_pinned).map(x=>x.peer_id));
    const buttons=[...box.querySelectorAll('button[onclick*="pv23OpenConversation"]')];
-   buttons.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m){b.hidden=window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]);b.dataset.pvPinned=pinned.has(m[1])?'1':'0';b.classList.toggle('pv-dm-pinned-chat',pinned.has(m[1]));}});
+   buttons.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m){b.dataset.pvArchivedHidden=(window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]))?'1':'0';b.dataset.pvPinned=pinned.has(m[1])?'1':'0';b.classList.toggle('pv-dm-pinned-chat',pinned.has(m[1]));}});
    buttons.sort((a,b)=>Number(b.dataset.pvPinned)-Number(a.dataset.pvPinned)).forEach(b=>box.appendChild(b));
-   const toggle=document.querySelector('[onclick="pvDmToggleArchivedInbox()"]');if(toggle)toggle.textContent=window.__pvDmShowArchived?'بازگشت به گفتگوها':'نمایش آرشیو';
+   const toggle=document.querySelector('[onclick="pvDmToggleArchivedInbox()"]');if(toggle)toggle.textContent=window.__pvDmShowArchived?'بازگشت به گفتگوها':'نمایش آرشیو';window.pvDmFilterInbox();
   }catch(e){console.warn('DM archive filter',e.message||e);}return result;
  };
  window.pvDmRecordVoice=async function(){
