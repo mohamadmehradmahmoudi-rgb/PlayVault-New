@@ -391,7 +391,7 @@ export default function App(){
    if(!info.exists||info.size!==updatePrompt.apkSizeBytes)throw new Error("Downloaded APK size does not match release metadata");
    if(!info.md5||info.md5.toLowerCase()!==updatePrompt.apkMd5)throw new Error("Downloaded APK checksum does not match release metadata");
    const contentUri=await FileSystem.getContentUriAsync(downloaded.uri);
-   await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.INSTALL_PACKAGE,{data:contentUri,type:"application/vnd.android.package-archive",flags:1});
+   await IntentLauncher.startActivityAsync("android.intent.action.INSTALL_PACKAGE",{data:contentUri,type:"application/vnd.android.package-archive",flags:1});
    setStatus("فایل نصب دانلود و بررسی شد؛ پنجره رسمی نصب اندروید باز شد. نصب را در همان پنجره تأیید کن. اگر اندروید اجازه خواست، اجازه نصب برای PlayVault را فعال کن.");
    setUpdatePrompt(null);
   }catch(error){
