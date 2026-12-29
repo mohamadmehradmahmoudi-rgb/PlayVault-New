@@ -156,6 +156,25 @@ jobs:
           assert.ok(dm.includes('env(safe-area-inset-bottom)'), 'Mobile safe-area inset missing');
           console.log('Fixed composer and responsive scroll contracts verified.');
           NODE
+      - name: Verify call history and presence privacy contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261229131000_dm_presence_privacy.sql', 'utf8');
+          assert.ok(html.includes('onclick="pvDmShowCallHistory()"'), 'Call history entry point missing');
+          assert.ok(html.includes('id="pvDmCallHistoryItems"'), 'Call history panel missing');
+          assert.ok(dm.includes("from('pv22_dm_calls').select('id,caller_id,callee_id,call_type,status,created_at,answered_at,ended_at')"), 'Call history must read the persisted call log');
+          assert.ok(dm.includes('pvDmShowCallHistory'), 'Call history loader missing');
+          assert.ok(html.includes('id="pvDmPresencePrivacyButton"'), 'Presence privacy control missing');
+          assert.ok(dm.includes('pv2647_set_dm_presence_visibility'), 'Presence visibility RPC missing');
+          assert.ok(sql.includes('add column if not exists show_presence boolean not null default true'), 'Presence visibility column missing');
+          assert.ok(sql.includes('show_presence=true'), 'Hidden presence must not be readable by contacts');
+          assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Presence privacy mutation must respect Safe Mode');
+          console.log('Call history and presence privacy contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
