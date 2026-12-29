@@ -380,7 +380,9 @@ export default function App(){
    }
    if(Platform.OS!=="android"||!updatePrompt.apkUrl||!updatePrompt.apkMd5||!updatePrompt.apkSizeBytes)throw new Error("APK update metadata is incomplete");
    setStatus("در حال دانلود فایل نصب PlayVault؛ برنامه را نبند…");
-   const targetUri=(FileSystem.cacheDirectory||FileSystem.documentDirectory||"")+"playvault-update-"+updatePrompt.versionCode+".apk";
+   const baseDirectory=FileSystem.cacheDirectory||FileSystem.documentDirectory;
+   if(!baseDirectory)throw new Error("No writable app directory is available");
+   const targetUri=baseDirectory+"playvault-update-"+updatePrompt.versionCode+".apk";
    const previous=await FileSystem.getInfoAsync(targetUri);
    if(previous.exists)await FileSystem.deleteAsync(targetUri,{idempotent:true});
    const downloaded=await FileSystem.downloadAsync(updatePrompt.apkUrl,targetUri,{headers:{"Cache-Control":"no-cache"}});
