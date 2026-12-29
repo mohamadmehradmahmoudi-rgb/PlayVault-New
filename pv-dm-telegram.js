@@ -54,15 +54,17 @@
    const u=await pv22Auth();if(!u)throw Error('ابتدا وارد شو.');if(!target)throw Error('ابتدا یک بازیکن را انتخاب کن.');
    if(!older){window.__pvDmOffset=0;window.__pvDmLoadedRows=new Map();}
    const offset=Number(window.__pvDmOffset||0),beforeHeight=box.scrollHeight,beforeTop=box.scrollTop;
-   if(!older){const read=await pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target});if(read.error)console.warn(read.error.message);}
-   const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,edited_at,attachments,reply_to_message_id,deleted_for_everyone_at,forwarded_from_message_id').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49);
-   if(error)throw error;
-   const messageIds=(data||[]).map(x=>x.id);
-   const hidden=messageIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',messageIds):{data:[],error:null};
-   const hiddenSet=new Set((hidden.data||[]).map(x=>x.message_id));
-   const visible=(data||[]).filter(x=>!hiddenSet.has(x.id));
-   const ids=[...new Set([u.id,target])],pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);
-   if(pr.error)throw pr.error;
+   const queryPromise=pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,edited_at,attachments,reply_to_message_id,deleted_for_everyone_at,forwarded_from_message_id').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49);
+   const readPromise=!older?pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target}):Promise.resolve({error:null});
+   const [{data,error},read]=await Promise.all([queryPromise,readPromise]);
+   if(error)throw error;if(read.error)console.warn(read.error.message);
+   const messageIds=(data||[]).map(x=>x.id),ids=[...new Set([u.id,target])];
+   const [hidden,pr]=await Promise.all([
+    messageIds.length?pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',messageIds):Promise.resolve({data:[],error:null}),
+    pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids)
+   ]);
+   if(hidden.error)throw hidden.error;if(pr.error)throw pr.error;
+   const hiddenSet=new Set((hidden.data||[]).map(x=>x.message_id)),visible=(data||[]).filter(x=>!hiddenSet.has(x.id));
    const people=new Map((pr.data||[]).map(p=>[p.user_id,p]));
    window.__pvDmUserId=u.id;window.__pvDmOtherName=(people.get(target)||{}).display_name||$('pv23ChatTitle')?.textContent||'بازیکن';
    const html=await window.pv22RenderDmRows([...visible].reverse());
@@ -100,6 +102,9 @@
   }
  };
  window.pv22SendDm=async function(){
+  if(window.__pvDmSending)return;
+  window.__pvDmSending=true;
+  const sendButton=$('pv22DmSendButton');if(sendButton){sendButton.disabled=true;sendButton.setAttribute('aria-busy','true');sendButton.textContent='در حال ارسال…';}
   const msg=$('pv22DmMsg'),text=$('pv22DmText'),input=$('pv22DmFiles'),body=(text?.value||'').trim(),target=$('pv22DmTarget')?.value.trim(),files=[...(input?.files||[])],uploaded=[];
   try{
    const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب آنلاین شو.');
@@ -125,6 +130,7 @@
    window.__pvDmNextAttachmentKind=null;msg.textContent=files.length?'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.':'پیام ارسال شد.';
    window.__pvDmOffset=0;await Promise.all([pv22LoadDm(false),pv23LoadInbox()]);await pv23SetupDmTyping(target);
   }catch(e){if(uploaded.length)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});window.__pvDmNextAttachmentKind=null;if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');}
+  finally{window.__pvDmSending=false;if(sendButton){sendButton.disabled=false;sendButton.removeAttribute('aria-busy');sendButton.textContent='ارسال پیام';}}
  };
  window.pvDmWrapSelection=function(before,after){
   const t=$('pv22DmText');if(!t)return;const start=t.selectionStart,end=t.selectionEnd,selected=t.value.slice(start,end);
