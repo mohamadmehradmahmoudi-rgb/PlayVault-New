@@ -4275,7 +4275,57 @@ async function pv23BackToInbox(){
 async function pv22LoadDm(older=false){const box=document.getElementById('pv22DmMessages'),msg=document.getElementById('pv22DmMsg'),target=document.getElementById('pv22DmTarget')?.value.trim(),olderButton=document.getElementById('pv22OlderMessages');try{const u=await pv22Auth();if(!u){msg.textContent='ابتدا وارد شو.';return;}if(!target){msg.textContent='ابتدا یک بازیکن از نتایج جست‌وجو انتخاب کن.';return;}if(!older){window.__pvDmOffset=0;window.__pvDmLoadedRows=new Map();}const beforeHeight=box.scrollHeight,beforeTop=box.scrollTop,offset=Number(window.__pvDmOffset||0);if(!older){const read=await pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target});if(read.error)console.warn('Read receipt update:',read.error.message);}const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,attachments,reply_to_message_id').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')') .order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49);if(error)throw error;const ids=[...new Set([u.id,target])],pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);if(pr.error)throw pr.error;const people=new Map((pr.data||[]).map(p=>[p.user_id,p]));window.__pvDmUserId=u.id;window.__pvDmOtherName=(people.get(target)||{}).display_name||document.getElementById('pv23ChatTitle')?.textContent||'بازیکن';const chronological=[...(data||[])].reverse(),rendered=await pv22RenderDmRows(chronological);if(older){box.insertAdjacentHTML('afterbegin',rendered);box.scrollTop=box.scrollHeight-beforeHeight+beforeTop;}else{box.innerHTML=rendered||'<p class="muted">هنوز پیامی در این گفتگو نیست.</p>';box.scrollTop=box.scrollHeight;}window.__pvDmOffset=offset+(data||[]).length;if(olderButton)olderButton.hidden=(data||[]).length<50;msg.textContent='گفتگو بارگذاری شد.';window.pvRefreshThreeStepScroll?.(box);pv21LoadCloudNotifications();await pv23LoadInbox();}catch(e){msg.textContent='گفتگو بارگذاری نشد: '+(e.message||'خطا');}}
 async function pv22LoadOlderDm(){const b=document.getElementById('pv22OlderMessages');if(b){b.disabled=true;b.textContent='در حال بارگذاری…';}try{await pv22LoadDm(true);}finally{if(b){b.disabled=false;b.textContent='بارگذاری پیام‌های قدیمی‌تر';}}}
 function pv22ShowSelectedFiles(){const input=document.getElementById('pv22DmFiles'),out=document.getElementById('pv22DmFileInfo'),files=[...(input?.files||[])];if(out)out.textContent=files.length?files.map(f=>f.name+' ('+(f.size/1048576).toFixed(1)+' MB)').join(' · '):'حداکثر ۵ فایل، هرکدام تا ۱۰ مگابایت';}
-async function pv22SendDm(){const msg=document.getElementById('pv22DmMsg'),text=document.getElementById('pv22DmText'),input=document.getElementById('pv22DmFiles'),body=(text?.value||'').trim(),target=document.getElementById('pv22DmTarget')?.value.trim(),files=[...(input?.files||[])],uploaded=[];const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','application/zip','application/x-7z-compressed','application/vnd.rar']);try{const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب آنلاین شو.');if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===u.id)throw Error('ابتدا یک گیرنده معتبر انتخاب کن.');if(!body&&!files.length)throw Error('متن یا فایل پیوست انتخاب کن.');if(body.length>2000)throw Error('متن پیام حداکثر ۲۰۰۰ نویسه است.');if(files.length>5)throw Error('حداکثر ۵ فایل در هر پیام مجاز است.');for(const file of files){if(!allowed.has(file.type))throw Error('نوع فایل پشتیبانی نمی‌شود: '+file.name);if(file.size>10485760||file.size===0)throw Error('هر فایل باید کمتر از ۱۰ مگابایت و غیرخالی باشد: '+file.name);}msg.textContent='در حال بارگذاری پیوست‌ها…';const attachments=[];for(const file of files){const safeName=file.name.replace(/[^\\w.\\-\\u0600-\\u06FF]/g,'_').slice(-100),path=u.id+'/'+target+'/'+crypto.randomUUID()+'_'+safeName;const up=await pvSupabase.storage.from('pv-dm-attachments').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;uploaded.push(path);attachments.push({path,name:file.name.slice(0,160),mime:file.type,size:file.size});}const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:target,p_message:body,p_attachments:attachments,p_reply_to_message_id:window.__pvDmReplyToId||null});if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');if(text)text.value='';if(input)input.value='';pv22ShowSelectedFiles();pv22ClearDmReply();await pv23SetDmTyping(false);msg.textContent=files.length?'پیام ارسال شد؛ پیوست‌ها پس از اسکن امنیتی قابل دریافت خواهند بود.':'پیام ارسال شد.';window.__pvDmOffset=0;await pv22LoadDm();await pv23SetupDmTyping(target);await pv23LoadInbox();}catch(e){if(uploaded.length&&pvSupabase)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');}}
+function pv22WaitForNetwork(timeoutMs=60000){
+ return new Promise((resolve,reject)=>{
+  if(navigator.onLine){resolve();return;}
+  const timer=setTimeout(()=>{window.removeEventListener('online',online);reject(Error('اتصال اینترنت در زمان انتظار برنگشت.'));},timeoutMs);
+  function online(){clearTimeout(timer);window.removeEventListener('online',online);resolve();}
+  window.addEventListener('online',online,{once:true});
+ });
+}
+async function pv22UploadWithRetry(path,file,onStatus){
+ let lastError;
+ for(let attempt=1;attempt<=3;attempt++){
+  if(!navigator.onLine){onStatus('اتصال قطع است؛ منتظر وصل‌شدن اینترنت…');await pv22WaitForNetwork();}
+  onStatus('بارگذاری '+file.name+' · تلاش '+attempt+' از ۳');
+  const result=await pvSupabase.storage.from('pv-dm-attachments').upload(path,file,{contentType:file.type,upsert:false});
+  if(!result.error)return result;
+  lastError=result.error;
+  if(attempt<3){onStatus('بارگذاری ناموفق بود؛ تلاش دوباره…');await new Promise(resolve=>setTimeout(resolve,700*attempt));}
+ }
+ throw lastError||Error('بارگذاری فایل ناموفق بود.');
+}
+async function pv22SendDm(){
+ const msg=document.getElementById('pv22DmMsg'),text=document.getElementById('pv22DmText'),input=document.getElementById('pv22DmFiles'),button=document.getElementById('pv22DmSendButton');
+ const body=(text?.value||'').trim(),target=document.getElementById('pv22DmTarget')?.value.trim(),files=[...(input?.files||[])],uploaded=[];
+ const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif','video/mp4','video/webm','video/quicktime','video/x-matroska','video/3gpp','audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/aac','audio/x-m4a','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain','application/zip','application/x-zip-compressed','application/x-7z-compressed','application/vnd.rar','application/x-rar-compressed']);
+ if(button?.disabled)return;
+ try{
+  const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب آنلاین شو.');
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===u.id)throw Error('ابتدا یک گیرنده معتبر انتخاب کن.');
+  if(!body&&!files.length)throw Error('متن یا فایل پیوست انتخاب کن.');
+  if(body.length>2000)throw Error('متن پیام حداکثر ۲۰۰۰ نویسه است.');
+  if(files.length>5)throw Error('حداکثر ۵ فایل در هر پیام مجاز است.');
+  for(const file of files){if(!allowed.has(file.type))throw Error('نوع فایل پشتیبانی نمی‌شود: '+file.name);if(file.size>26214400||file.size===0)throw Error('هر فایل باید حداکثر ۲۵ مگابایت و غیرخالی باشد: '+file.name);}
+  if(button)button.disabled=true;
+  const attachments=[];
+  for(let index=0;index<files.length;index++){
+   const file=files[index],safeName=file.name.replace(/[^\\w.\\-\\u0600-\\u06FF]/g,'_').slice(-100),path=u.id+'/'+target+'/'+crypto.randomUUID()+'_'+safeName;
+   msg.textContent='فایل '+(index+1)+' از '+files.length+' · '+file.name;
+   await pv22UploadWithRetry(path,file,status=>{msg.textContent='فایل '+(index+1)+' از '+files.length+' · '+status;});
+   uploaded.push(path);attachments.push({path,name:file.name.slice(0,160),mime:file.type,size:file.size});
+  }
+  msg.textContent='در حال ثبت امن پیام…';
+  const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:target,p_message:body,p_attachments:attachments,p_reply_to_message_id:window.__pvDmReplyToId||null});
+  if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');
+  if(text)text.value='';if(input)input.value='';pv22ShowSelectedFiles();pv22ClearDmReply();await pv23SetDmTyping(false);
+  msg.textContent=files.length?'پیام ارسال شد؛ پیوست‌ها پس از اسکن امنیتی قابل دریافت خواهند بود.':'پیام ارسال شد.';
+  window.__pvDmOffset=0;await pv22LoadDm();await pv23SetupDmTyping(target);await pv23LoadInbox();
+ }catch(e){
+  if(uploaded.length&&pvSupabase)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});
+  msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');
+ }finally{if(button)button.disabled=false;}
+}
 
 // Private-message notifications are delivered through pv21_notifications by a database trigger.
 // V27.4.2: target_id is TEXT so both BIGINT community IDs and UUID DM IDs are valid.
