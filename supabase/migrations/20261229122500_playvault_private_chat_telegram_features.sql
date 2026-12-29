@@ -12,6 +12,25 @@ create index if not exists pv22_dm_messages_forwarded_idx
   on public.pv22_dm_messages(forwarded_from_message_id)
   where forwarded_from_message_id is not null;
 
+create table if not exists public.pv22_dm_presence (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  last_seen_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.pv22_dm_presence enable row level security;
+revoke all on public.pv22_dm_presence from anon,authenticated;
+grant select on public.pv22_dm_presence to authenticated;
+drop policy if exists pv22_dm_presence_contacts_read on public.pv22_dm_presence;
+create policy pv22_dm_presence_contacts_read on public.pv22_dm_presence
+for select to authenticated using (
+  user_id=(select auth.uid()) or exists(
+    select 1 from public.pv22_participants mine
+    join public.pv22_participants theirs on theirs.conversation_id=mine.conversation_id
+    where mine.user_id=(select auth.uid())
+      and theirs.user_id=public.pv22_dm_presence.user_id
+  )
+);
+
 create table if not exists public.pv22_dm_message_reactions (
   message_id uuid not null references public.pv22_dm_messages(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -195,7 +214,7 @@ begin
   foreach v_table in array array[
     'pv22_dm_message_reactions','pv22_dm_hidden_messages',
     'pv22_dm_user_preferences','pv22_dm_pins',
-    'pv22_dm_calls','pv22_dm_call_signals'
+    'pv22_dm_calls','pv22_dm_call_signals','pv22_dm_presence'
   ] loop
     execute format('drop policy if exists pv_emergency_guard on public.%I',v_table);
     execute format(
@@ -204,6 +223,23 @@ begin
     );
   end loop;
 end $$;
+
+create or replace function public.pv2647_set_dm_presence()
+returns boolean language plpgsql security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+declare v_user uuid:=auth.uid();
+begin
+  if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
+  if not private.pv_emergency_access_allowed() then raise exception 'safe_mode_active' using errcode='42501'; end if;
+  insert into public.pv22_dm_presence(user_id,last_seen_at,updated_at)
+    values(v_user,now(),now())
+  on conflict(user_id) do update set last_seen_at=excluded.last_seen_at,updated_at=now();
+  return true;
+end;
+$$;
+revoke all on function public.pv2647_set_dm_presence() from public,anon;
+grant execute on function public.pv2647_set_dm_presence() to authenticated;
 
 create or replace function public.pv2647_edit_dm_message(p_message_id uuid,p_message text)
 returns boolean language plpgsql security definer
