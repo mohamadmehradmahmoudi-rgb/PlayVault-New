@@ -153,11 +153,11 @@
     'نمادها':['✅','❌','⚠️','❓','❗','💬','🆒','🆗','🔔','🔒','🔑','📌','💡','♻️','☑️']
    };
    const all=[...new Set(Object.values(groups).flat())];let active='همه';
-   const render=()=>{const q=search.value.trim();const list=active==='همه'?all:(groups[active]||all);grid.replaceChildren();list.filter(e=>!q||e.includes(q)).forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','واکنش '+e);b.onclick=()=>{modal.hidden=true;window.pvDmToggleReaction(messageId,e);};grid.append(b);});if(!grid.childElementCount){const p=document.createElement('p');p.className='muted';p.textContent='ایموجی پیدا نشد.';grid.append(p);}};
+   const render=()=>{const q=search.value.trim();const list=active==='همه'?all:(groups[active]||all);grid.replaceChildren();list.filter(e=>!q||e.includes(q)).forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','واکنش '+e);b.onclick=()=>{modal.hidden=true;window.pvDmToggleReaction(modal.dataset.messageId,e);};grid.append(b);});if(!grid.childElementCount){const p=document.createElement('p');p.className='muted';p.textContent='ایموجی پیدا نشد.';grid.append(p);}};
    [['همه','🌟'],['احساسات','😀'],['دست‌ها','👍'],['قلب‌ها','❤️'],['جشن','🎉'],['بازی','🎮'],['نمادها','✅']].forEach(([name,icon])=>{const b=document.createElement('button');b.type='button';b.className='mini';b.textContent=icon+' '+name;b.onclick=()=>{active=name;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};if(name==='همه')b.classList.add('active');tabs.append(b);});
    search.addEventListener('input',render);render();
   }
-  modal.hidden=false;
+  modal.dataset.messageId=messageId;modal.hidden=false;
  };
 window.pvDmToggleReaction=async function(messageId,emoji){
   try{const u=await pv22Auth();if(!u)throw Error('ابتدا وارد شو.');const {data:existing,error}=await pvSupabase.from('pv22_dm_message_reactions').select('emoji').eq('message_id',messageId).eq('user_id',u.id).maybeSingle();if(error)throw error;
