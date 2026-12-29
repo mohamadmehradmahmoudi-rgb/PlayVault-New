@@ -614,8 +614,10 @@ update storage.buckets set
     'image/jpeg','image/png','image/webp','image/gif',
     'video/mp4','video/webm','video/quicktime',
     'audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav',
-    'application/pdf','text/plain','application/zip',
-    'application/x-7z-compressed','application/vnd.rar'
+    'application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'text/plain','application/zip','application/x-7z-compressed','application/vnd.rar'
   ]
 where id='pv-dm-attachments';
 
@@ -629,6 +631,9 @@ begin
          ''text/plain'',''application/zip'',''application/x-7z-compressed'',''application/vnd.rar''',
       '''image/jpeg'',''image/png'',''image/webp'',''image/gif'',''video/mp4'',''video/webm'',''video/quicktime'',
          ''audio/webm'',''audio/mpeg'',''audio/mp4'',''audio/ogg'',''audio/wav'',''application/pdf'',
+         ''application/msword'',''application/vnd.openxmlformats-officedocument.wordprocessingml.document'',
+         ''application/vnd.ms-excel'',''application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'',
+         ''application/vnd.ms-powerpoint'',''application/vnd.openxmlformats-officedocument.presentationml.presentation'',
          ''text/plain'',''application/zip'',''application/x-7z-compressed'',''application/vnd.rar''');
     v_def:=replace(v_def,'>10485760','>26214400');
     if position('video/mp4' in v_def)=0 or position('26214400' in v_def)=0 then
