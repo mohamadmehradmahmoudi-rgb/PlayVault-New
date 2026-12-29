@@ -298,6 +298,18 @@ window.pvDmToggleReaction=async function(messageId,emoji){
  window.pv23LoadInbox=async function(){
   const result=await baseInbox();const box=$('pv23Inbox');if(!box)return result;try{
    const u=await pv22Auth();if(!u)return result;await pvDmInitCalls(u.id);
+   const avatarButtons=[...box.querySelectorAll('button[data-conversation-id]')],avatarIds=avatarButtons.map(b=>b.dataset.conversationId).filter(Boolean);
+   if(avatarIds.length){
+    const profiles=await pvSupabase.from('pv21_profiles').select('user_id,avatar').in('user_id',avatarIds);
+    if(profiles.error)throw profiles.error;
+    const avatarById=new Map((profiles.data||[]).map(p=>[p.user_id,p.avatar]));
+    for(const button of avatarButtons){
+     let avatar=button.querySelector('.pv-dm-chat-avatar');
+     if(!avatar){avatar=document.createElement('span');avatar.className='pv-dm-chat-avatar';avatar.setAttribute('aria-hidden','true');button.insertBefore(avatar,button.firstChild);}
+     avatar.replaceChildren();const raw=String(avatarById.get(button.dataset.conversationId)||'').trim();
+     if(/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+=*$/i.test(raw)){const img=document.createElement('img');img.src=raw;img.alt='';img.loading='lazy';img.decoding='async';avatar.appendChild(img);}else avatar.textContent='🎮';
+    }
+   }
    const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('peer_id,is_archived,is_pinned').eq('user_id',u.id);if(error)throw error;
    const archived=new Set((data||[]).filter(x=>x.is_archived).map(x=>x.peer_id)),pinned=new Set((data||[]).filter(x=>x.is_pinned).map(x=>x.peer_id));
    const buttons=[...box.querySelectorAll('button[onclick*="pv23OpenConversation"]')];
@@ -502,11 +514,28 @@ window.pvDmToggleReaction=async function(messageId,emoji){
   document.getElementById('dm')?.classList.remove('pv-dm-chat-open');
   return baseBackToInbox.apply(this,arguments);
  };
- const baseOpenConversation=window.pv23OpenConversation;
+  function pvDmSetPeerAvatar(profile){
+  const head=document.querySelector('#dm .pv23-chat-head');if(!head)return;
+  let avatar=document.getElementById('pvDmPeerAvatar');
+  if(!avatar){avatar=document.createElement('span');avatar.id='pvDmPeerAvatar';avatar.className='pv-dm-peer-avatar';avatar.setAttribute('aria-hidden','true');head.insertBefore(avatar,head.firstChild);}
+  avatar.replaceChildren();
+  const raw=String(profile?.avatar||'').trim();
+  if(/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+=*$/i.test(raw)){
+   const img=document.createElement('img');img.src=raw;img.alt='';img.loading='lazy';img.decoding='async';avatar.appendChild(img);
+  }else avatar.textContent='🎮';
+ }
+const baseOpenConversation=window.pv23OpenConversation;
  window.pv23OpenConversation=async function(uid){
   const result=await baseOpenConversation.apply(this,arguments);
   document.getElementById('dm')?.classList.add('pv-dm-chat-open');
   window.__pvDmPresencePeer=uid;await pvDmRefreshPresence(uid);await pvDmRefreshAutoDelete(uid);
+  try{
+   const {data:profile,error}=await pvSupabase.from('pv21_profiles').select('display_name,avatar').eq('user_id',uid).maybeSingle();
+   if(error)throw error;
+   if(profile?.display_name)window.__pvDmOtherName=profile.display_name;
+   pvDmSetPeerAvatar(profile||{});
+  }catch(error){console.warn('DM peer avatar lookup:',error?.message||error);pvDmSetPeerAvatar({});}
+
   if(window.__pvDmPresenceTimer)clearInterval(window.__pvDmPresenceTimer);
   window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible'){pvDmSetPresence();pvDmRefreshPresence(window.__pvDmPresencePeer);pvDmRefreshAutoDelete(window.__pvDmPresencePeer);}},45000);
   return result;
@@ -594,4 +623,30 @@ window.pvDmToggleReaction=async function(messageId,emoji){
   if(typeof openOriginal==='function'&&!openOriginal.__pvDmPageWrapped){const wrapped=async function(){window.pvDmShowChatPage(true);return openOriginal.apply(this,arguments);};wrapped.__pvDmPageWrapped=true;window.pv23OpenConversation=wrapped;}
   const backOriginal=window.pv23BackToInbox;
   if(typeof backOriginal==='function'&&!backOriginal.__pvDmPageWrapped){const wrapped=async function(){window.pvDmShowChatPage(false);return backOriginal.apply(this,arguments);};wrapped.__pvDmPageWrapped=true;window.pv23BackToInbox=wrapped;}
+  if(!document.getElementById('pv-dm-fullscreen-and-avatar-v1')){
+   const style=document.createElement('style');style.id='pv-dm-fullscreen-and-avatar-v1';style.textContent=`
+    #dm .pv23-dm-layout{display:block!important;min-height:0}
+    #dm .pv23-dm-layout>aside{display:block;width:100%;max-width:none;min-height:calc(100dvh - 190px);height:auto;max-height:none;overflow:auto}
+    #dm:not(.pv-dm-chat-open) .pv23-dm-layout>.panel:last-child{display:none!important}
+    #dm.pv-dm-chat-open .pv23-dm-layout>aside{display:none!important}
+    #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{display:flex!important;flex-direction:column;width:100%;max-width:none;min-width:0;height:calc(100dvh - 110px);min-height:calc(100dvh - 110px);max-height:none;overflow:hidden;border-radius:18px}
+    #dm.pv-dm-chat-open .pv23-chat-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px}
+    #dm .pv-dm-peer-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;overflow:hidden;border:1px solid #555;border-radius:50%;background:#242424;color:#fff;font-size:23px}
+    #dm .pv-dm-peer-avatar img,#dm .pv-dm-chat-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+    #dm .pv23-chat-head #pv23ChatTitle{min-width:0;flex:1}
+    #dm.pv-dm-chat-open .pv23-chat-messages{display:flex;flex:1 1 auto;min-height:160px;max-height:none!important;overflow:auto;overscroll-behavior:contain}
+    #dm.pv-dm-chat-open .pv-dm-top-tools{flex:0 0 auto;max-height:24vh;overflow:auto}
+    #dm.pv-dm-chat-open .pv-dm-format-tools{flex:0 0 auto}
+    #dm .pv23-inbox button{display:flex;align-items:center;gap:11px;min-height:72px;text-align:start}
+    #dm .pv23-inbox button .pv-dm-chat-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#252525;border:1px solid #444;font-size:22px}
+    #dm .pv23-inbox button b{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:760px){
+     #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{height:calc(100dvh - 86px);min-height:calc(100dvh - 86px);padding:10px;border-radius:0}
+     #dm.pv-dm-chat-open .pv-dm-top-tools{grid-template-columns:repeat(2,minmax(0,1fr));max-height:22vh}
+     #dm.pv-dm-chat-open .pv23-chat-head{border-radius:0}
+    }
+    @media(prefers-reduced-motion:reduce){#dm .pv23-inbox button{transition:none!important}}
+   `;document.head.appendChild(style);
+  }
+
 })();
