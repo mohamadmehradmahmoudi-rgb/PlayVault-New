@@ -43,7 +43,7 @@
    const reactionRows=byMessage.get(x.id)||[];
    const reactionEmojiList=[...new Set(reactionRows.map(r=>r.emoji))];
    const reactionHtml=reactionEmojiList.length?'<div class="pv-dm-reactions">'+reactionEmojiList.map(e=>{const n=reactionRows.filter(r=>r.emoji===e).length;const own=reactionRows.some(r=>r.emoji===e&&r.user_id===window.__pvDmUserId);return '<button class="'+(own?'mine':'')+'" type="button" aria-label="واکنش '+esc(e)+'، '+n+'" onclick="pvDmToggleReaction(\''+esc(x.id)+'\',\''+esc(e)+'\')">'+esc(e)+' '+n+'</button>';}).join('')+'</div>':'';
-   const actions=deleted?'':'<div class="pv-dm-action-wrap"><button class="pv-dm-more" type="button" aria-label="گزینه‌های پیام" aria-expanded="false" onclick="pvDmToggleMessageMenu(\''+esc(x.id)+'\',this)">⋮</button><div class="pv-dm-actions" hidden><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد همین پیام</button><button class="mini" type="button" onclick="pvDmPinMessage(\''+esc(x.id)+'\')">سنجاق پیام</button>'+'<button class="mini" type="button" onclick="pvDmOpenReactionPicker(\''+esc(x.id)+'\')">😊 انتخاب واکنش</button>'+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div></div>';
+   const actions=deleted?'':'<div class="pv-dm-action-wrap"><button class="pv-dm-more" type="button" aria-label="گزینه‌های پیام" aria-expanded="false" onclick="pvDmToggleMessageMenu(\''+esc(x.id)+'\',this)">⋮</button><div class="pv-dm-actions" hidden><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد همین پیام</button>'+'<button class="mini" type="button" onclick="pvDmOpenReactionPicker(\''+esc(x.id)+'\')">😊 انتخاب واکنش</button>'+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div></div>';
    out.push('<article id="pv22-message-'+esc(x.id)+'" class="pv23-message '+(mine?'mine':'theirs')+'"><b>'+esc(name)+'</b>'+forwarded+reply+'<div class="pv-dm-message-body">'+body+'</div>'+(media?'<div class="pv-dm-message-media">'+media+'</div>':'')+reactionHtml+'<small>'+new Date(x.created_at).toLocaleString('fa-IR')+' '+(x.edited_at&&!deleted?'<span class="pv-dm-edited">· ویرایش‌شده</span>':'')+(receipt?' · '+receipt:'')+'</small>'+actions+'</article>');
   }
   return out.join('');
@@ -493,11 +493,13 @@ window.pvDmToggleReaction=async function(messageId,emoji){
  const baseBackToInbox=window.pv23BackToInbox;
  window.pv23BackToInbox=async function(){
   window.__pvDmPresencePeer=null;pvDmRefreshAutoDelete(null);
+  document.getElementById('dm')?.classList.remove('pv-dm-chat-open');
   return baseBackToInbox.apply(this,arguments);
  };
  const baseOpenConversation=window.pv23OpenConversation;
  window.pv23OpenConversation=async function(uid){
   const result=await baseOpenConversation.apply(this,arguments);
+  document.getElementById('dm')?.classList.add('pv-dm-chat-open');
   window.__pvDmPresencePeer=uid;await pvDmRefreshPresence(uid);await pvDmRefreshAutoDelete(uid);
   if(window.__pvDmPresenceTimer)clearInterval(window.__pvDmPresenceTimer);
   window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible'){pvDmSetPresence();pvDmRefreshPresence(window.__pvDmPresencePeer);pvDmRefreshAutoDelete(window.__pvDmPresencePeer);}},45000);
