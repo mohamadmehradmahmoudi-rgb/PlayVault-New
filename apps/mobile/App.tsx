@@ -2,6 +2,8 @@ import React,{useCallback,useEffect,useRef,useState}from"react";
 import * as Application from "expo-application";
 import * as Updates from "expo-updates";
 import * as Location from "expo-location";
+import * as FileSystem from "expo-file-system/legacy";
+import * as IntentLauncher from "expo-intent-launcher";
 import{ActivityIndicator,BackHandler,Keyboard,Linking,Modal,Platform,Pressable,StatusBar,StyleSheet,Text,View}from"react-native";
 import{SafeAreaProvider,SafeAreaView}from"react-native-safe-area-context";
 import{StatusBar as ExpoStatusBar}from"expo-status-bar";
@@ -330,29 +332,33 @@ const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add
 
 const BRIDGE=`(function(){if(window.__pvBridge)return true;window.__pvBridge=true;var send=function(x){try{window.ReactNativeWebView.postMessage(JSON.stringify(x))}catch(e){}};var read=function(){try{var c=eval("pvSupabase");c.auth.getSession().then(function(r){var s=r.data&&r.data.session;send({type:"auth",ok:!!s,email:s&&s.user.email||"",uid:s&&s.user.id||""})}).catch(function(e){send({type:"auth",ok:false,error:String(e.message||e)})})}catch(e){send({type:"auth",ok:false,error:String(e.message||e)})}};try{var authClient=eval("pvSupabase");authClient.auth.onAuthStateChange(function(_event,session){var user=session&&session.user;send({type:"auth",ok:!!session,email:user&&user.email||"",uid:user&&user.id||""})})}catch(e){}document.addEventListener("click",function(e){var el=e.target;var card=el&&el.closest?el.closest(".pv-app-download-android"):null;if(!card||card.getAttribute("data-pv-app-action")!=="UPDATE")return;e.preventDefault();e.stopImmediatePropagation();send({type:"ota-open"});},true);window.__pvReadAuth=read;setTimeout(read,900);return true})();true;`;
 export default function App(){
- const ref=useRef<WebView>(null);const[tab,setTab]=useState<"site"|"sync">("site");const[loading,setLoading]=useState(true);const[progress,setProgress]=useState(0);const[failed,setFailed]=useState(false);const[back,setBack]=useState(false);const[account,setAccount]=useState<{ok:boolean,email:string,uid:string}>({ok:false,email:"",uid:""});const[status,setStatus]=useState("برای بررسی، ابتدا در سایت وارد حساب خود شو.");const[busy,setBusy]=useState(false);type UpdatePrompt={kind:"ota"|"apk";version:string;apkUrl:string|null;versionCode:number|null};const[updatePrompt,setUpdatePrompt]=useState<UpdatePrompt|null>(null);const[updateActionBusy,setUpdateActionBusy]=useState(false);const installedVersion=Application.nativeApplicationVersion||"0.0.0";const installedCode=Number(Application.nativeBuildVersion||0);
+ const ref=useRef<WebView>(null);const[tab,setTab]=useState<"site"|"sync">("site");const[loading,setLoading]=useState(true);const[progress,setProgress]=useState(0);const[failed,setFailed]=useState(false);const[back,setBack]=useState(false);const[account,setAccount]=useState<{ok:boolean,email:string,uid:string}>({ok:false,email:"",uid:""});const[status,setStatus]=useState("برای بررسی، ابتدا در سایت وارد حساب خود شو.");const[busy,setBusy]=useState(false);type UpdatePrompt={kind:"ota"|"apk";version:string;apkUrl:string|null;versionCode:number|null;apkMd5:string|null;apkSizeBytes:number|null};const[updatePrompt,setUpdatePrompt]=useState<UpdatePrompt|null>(null);const[updateActionBusy,setUpdateActionBusy]=useState(false);const installedVersion=Application.nativeApplicationVersion||"0.0.0";const installedCode=Number(Application.nativeBuildVersion||0);
  const[otaState,setOtaState]=useState<"checking"|"current"|"downloading"|"ready"|"unavailable">("checking");const[otaMessage,setOtaMessage]=useState("در حال بررسی به‌روزرسانی کم‌حجم…");const[otaBusy,setOtaBusy]=useState(false);const[otaReady,setOtaReady]=useState(false);const otaReadyRef=useRef(false);const[otaPanelOpen,setOtaPanelOpen]=useState(false);
  const checkOtaUpdate=useCallback(async(autoApply=false)=>{if(!Updates.isEnabled||__DEV__){setOtaState("unavailable");setOtaMessage("OTA در این نسخه فعال نیست؛ برای تغییرات native باید APK کامل نصب شود.");return;}setOtaBusy(true);setOtaState("checking");setOtaMessage("در حال بررسی نسخه کم‌حجم…");try{if(autoApply&&otaReadyRef.current){setOtaState("ready");setOtaMessage("آپدیت کم‌حجم از قبل دریافت شده؛ در حال اعمال خودکار…");await Updates.reloadAsync();return;}const result=await Updates.checkForUpdateAsync();if(!result.isAvailable){otaReadyRef.current=false;setOtaReady(false);setOtaState("current");setOtaMessage("نسخه سازگار OTA موجود نیست؛ اگر نسخه native جدید باشد، APK کامل لازم است.");return;}setOtaState("downloading");setOtaMessage("آپدیت کم‌حجم پیدا شد؛ فقط فایل‌های لازم دریافت می‌شوند…");const fetched=await Updates.fetchUpdateAsync();if(fetched.isNew){otaReadyRef.current=true;setOtaReady(true);setOtaState("ready");setOtaMessage(autoApply?"آپدیت دریافت شد؛ در حال اعمال خودکار…":"آپدیت کم‌حجم آماده است؛ برای اعمال، دکمه را بزن.");if(autoApply)await Updates.reloadAsync();}else{otaReadyRef.current=false;setOtaReady(false);setOtaState("current");setOtaMessage("نسخه جدیدی برای دریافت باقی نمانده است.");}}catch(error){otaReadyRef.current=false;setOtaState("unavailable");setOtaReady(false);setOtaMessage("OTA در دسترس نبود یا با نسخه native سازگار نبود؛ برای این نسخه از APK کامل استفاده کن.");}finally{setOtaBusy(false);}},[]);
 
  const applyOtaUpdate=useCallback(()=>{if(!otaReady)return;setOtaBusy(true);void Updates.reloadAsync().catch(()=>{setOtaBusy(false);setOtaMessage("اعمال OTA ناموفق بود؛ برنامه را ببند و دوباره باز کن یا بعداً تلاش کن.");})},[otaReady]);
  const checkAvailableUpdate=useCallback(async()=>{
   if(!account.ok||Platform.OS==="web")return;
-  let apk:{version:string;versionCode:number;apkUrl:string}|null=null;
+  let apk:{version:string;versionCode:number;apkUrl:string;md5:string;sizeBytes:number}|null=null;
   if(Platform.OS==="android"){
    try{
     const response=await fetch(SITE+"android-update.json?check="+Date.now(),{cache:"no-store"});
     if(response.ok){
      const data=await response.json();
-     const valid=data.platform==="android"&&data.packageName==="com.playvault.mobile"&&data.apkUrl===APK_URL&&data.available===true&&typeof data.sha256==="string"&&/^[a-f0-9]{64}$/i.test(data.sha256);
-     if(valid&&Number(data.versionCode)>installedCode)apk={version:String(data.version||"نسخه جدید"),versionCode:Number(data.versionCode),apkUrl:data.apkUrl};
+     const valid=data.platform==="android"&&data.packageName==="com.playvault.mobile"&&data.apkUrl===APK_URL&&data.available===true&&typeof data.sha256==="string"&&/^[a-f0-9]{64}$/i.test(data.sha256)&&typeof data.md5==="string"&&/^[a-f0-9]{32}$/i.test(data.md5)&&Number.isSafeInteger(data.sizeBytes)&&Number(data.sizeBytes)>1024*1024;
+     if(valid&&Number(data.versionCode)>installedCode)apk={version:String(data.version||"نسخه جدید"),versionCode:Number(data.versionCode),apkUrl:data.apkUrl,md5:data.md5.toLowerCase(),sizeBytes:Number(data.sizeBytes)};
     }
    }catch{}
   }
+  // Native APK updates take priority: OTA cannot replace native code.
+  if(apk){
+   setUpdatePrompt({kind:"apk",version:apk.version,apkUrl:apk.apkUrl,versionCode:apk.versionCode,apkMd5:apk.md5,apkSizeBytes:apk.sizeBytes});
+   return;
+  }
   let otaAvailable=false;
   if(Updates.isEnabled&&!__DEV__){try{const result=await Updates.checkForUpdateAsync();otaAvailable=!!result.isAvailable;}catch{}}
-  if(otaAvailable||apk){
-   setUpdatePrompt({kind:otaAvailable?"ota":"apk",version:apk?.version||"به‌روزرسانی جدید",apkUrl:apk?.apkUrl||null,versionCode:apk?.versionCode??null});
-  }
+  if(otaAvailable)setUpdatePrompt({kind:"ota",version:"به‌روزرسانی کم‌حجم",apkUrl:null,versionCode:null,apkMd5:null,apkSizeBytes:null});
+  else setUpdatePrompt(null);
  },[account.ok,installedCode]);
  useEffect(()=>{
   if(!account.ok){setUpdatePrompt(null);return;}
@@ -364,22 +370,32 @@ export default function App(){
   if(!updatePrompt||updateActionBusy)return;
   setUpdateActionBusy(true);
   try{
-   if(updatePrompt.kind==="ota"&&Updates.isEnabled&&!__DEV__){
-    try{
-     const fetched=await Updates.fetchUpdateAsync();
-     if(fetched.isNew){await Updates.reloadAsync();return;}
-    }catch(error){
-     if(!updatePrompt.apkUrl)throw error;
-    }
-    if(updatePrompt.apkUrl){setUpdatePrompt(null);await Linking.openURL(updatePrompt.apkUrl);return;}
+   if(updatePrompt.kind==="ota"){
+    if(!Updates.isEnabled||__DEV__)throw new Error("OTA is not enabled");
+    const fetched=await Updates.fetchUpdateAsync();
+    if(fetched.isNew){await Updates.reloadAsync();return;}
+    setStatus("به‌روزرسانی کم‌حجم جدیدی دریافت نشد؛ نسخه فعلی بدون تغییر ماند.");
     setUpdatePrompt(null);
-    setStatus("به‌روزرسانی OTA دریافت نشد؛ نسخه فعلی بدون تغییر باقی ماند.");
     return;
    }
-   if(updatePrompt.apkUrl){await Linking.openURL(updatePrompt.apkUrl);return;}
-   setStatus("برای این به‌روزرسانی مسیر نصب سازگار پیدا نشد.");
+   if(Platform.OS!=="android"||!updatePrompt.apkUrl||!updatePrompt.apkMd5||!updatePrompt.apkSizeBytes)throw new Error("APK update metadata is incomplete");
+   setStatus("در حال دانلود فایل نصب PlayVault؛ برنامه را نبند…");
+   const baseDirectory=FileSystem.cacheDirectory||FileSystem.documentDirectory;
+   if(!baseDirectory)throw new Error("No writable app directory is available");
+   const targetUri=baseDirectory+"playvault-update-"+updatePrompt.versionCode+".apk";
+   const previous=await FileSystem.getInfoAsync(targetUri);
+   if(previous.exists)await FileSystem.deleteAsync(targetUri,{idempotent:true});
+   const downloaded=await FileSystem.downloadAsync(updatePrompt.apkUrl,targetUri,{headers:{"Cache-Control":"no-cache"}});
+   if(downloaded.status!==200)throw new Error("APK download returned HTTP "+downloaded.status);
+   const info=await FileSystem.getInfoAsync(downloaded.uri,{md5:true});
+   if(!info.exists||info.size!==updatePrompt.apkSizeBytes)throw new Error("Downloaded APK size does not match release metadata");
+   if(!info.md5||info.md5.toLowerCase()!==updatePrompt.apkMd5)throw new Error("Downloaded APK checksum does not match release metadata");
+   const contentUri=await FileSystem.getContentUriAsync(downloaded.uri);
+   await IntentLauncher.startActivityAsync("android.intent.action.INSTALL_PACKAGE",{data:contentUri,type:"application/vnd.android.package-archive",flags:1});
+   setStatus("فایل نصب دانلود و بررسی شد؛ پنجره رسمی نصب اندروید باز شد. نصب را در همان پنجره تأیید کن. اگر اندروید اجازه خواست، اجازه نصب برای PlayVault را فعال کن.");
+   setUpdatePrompt(null);
   }catch(error){
-   setStatus("به‌روزرسانی انجام نشد؛ نسخه فعلی حفظ شد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.");
+   setStatus("به‌روزرسانی نصب نشد و نسخه فعلی و اطلاعاتت حفظ شد. اتصال را بررسی کن؛ اگر پیام اجازه نصب دیدی، اجازه نصب از PlayVault را در تنظیمات اندروید فعال کن و دوباره تلاش کن.");
   }finally{setUpdateActionBusy(false);}
  },[updatePrompt,updateActionBusy]);
  
@@ -410,8 +426,8 @@ export default function App(){
   <View style={s.updateOverlay}><View style={s.updateModal}>
    <View style={s.updateMark}><Text style={s.updateMarkText}>↻</Text></View>
    <Text style={s.updateModalTitle}>نسخه جدید PlayVault در دسترس است</Text>
-   <Text style={s.updateModalText}>{updatePrompt?.kind==="ota"?"یک به‌روزرسانی سازگار و کم‌حجم آماده دریافت است. ابتدا OTA امتحان می‌شود و در صورت نیاز به فایل نصب، مسیر APK پیشنهاد خواهد شد.":"نسخه اپلیکیشن "+(updatePrompt?.version||"جدید")+" آماده نصب است و به تغییرات Native نیاز دارد."}</Text>
-   <Pressable disabled={updateActionBusy} onPress={()=>{void acceptUpdatePrompt()}} style={[s.updatePrimary,updateActionBusy&&s.dim]}>{updateActionBusy?<ActivityIndicator color="#000"/>:<Text style={s.updatePrimaryText}>به‌روزرسانی</Text>}</Pressable>
+   <Text style={s.updateModalText}>{updatePrompt?.kind==="ota"?"یک به‌روزرسانی کم‌حجم سازگار آماده اعمال است.":"نسخه "+(updatePrompt?.version||"جدید")+" آماده است؛ فایل APK داخل برنامه دانلود و بررسی می‌شود، سپس پنجره رسمی نصب اندروید باز خواهد شد."}</Text>
+   <Pressable disabled={updateActionBusy} onPress={()=>{void acceptUpdatePrompt()}} style={[s.updatePrimary,updateActionBusy&&s.dim]}>{updateActionBusy?<ActivityIndicator color="#000"/>:<Text style={s.updatePrimaryText}>{updatePrompt?.kind==="apk"?"دانلود و نصب":"اعمال به‌روزرسانی"}</Text>}</Pressable>
    <Pressable disabled={updateActionBusy} onPress={()=>setUpdatePrompt(null)} style={s.updateSkip}><Text style={s.updateSkipText}>رد کردن و ادامه با نسخه فعلی</Text></Pressable>
    <Text style={s.updateFoot}>این پیام پس از ورود و سپس هر ۱۰ دقیقه دوباره بررسی می‌شود.</Text>
   </View></View>

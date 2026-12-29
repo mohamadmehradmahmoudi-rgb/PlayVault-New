@@ -277,6 +277,13 @@ jobs:
           set -euo pipefail
           APK=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
           test -n "$APK"
+          BUILD_TOOLS_FOR_BADGING="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          BADGING="$("$BUILD_TOOLS_FOR_BADGING/aapt" dump badging "$APK")"
+          EXPECTED_PACKAGE="com.playvault.mobile"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then EXPECTED_PACKAGE="com.playvault.mobile.preview"; fi
+          printf '%s\n' "$BADGING" | grep -F "package: name='$EXPECTED_PACKAGE' versionCode='29' versionName='2.0.0.1'"
+          printf '%s\n' "$BADGING" | grep -F "sdkVersion:'24'"
+          printf '%s\n' "$BADGING" | grep -F "targetSdkVersion:'36'"
           unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
           if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
             BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
@@ -365,9 +372,11 @@ jobs:
           VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
           APK="apps/mobile/dist-release/PlayVault-Android-Release.apk"
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
-          node - "$VERSION" "$VERSION_CODE" "$SHA256" <<'NODE'
+          MD5="$(md5sum "$APK" | awk '{print $1}')"
+          SIZE_BYTES="$(stat -c %s "$APK")"
+          node - "$VERSION" "$VERSION_CODE" "$SHA256" "$MD5" "$SIZE_BYTES" <<'NODE'
           const fs=require('node:fs');
-          const [version,versionCode,sha256]=process.argv.slice(2);
+          const [version,versionCode,sha256,md5,sizeBytes]=process.argv.slice(2);
           const data={
             platform:"android",
             packageName:"com.playvault.mobile",
@@ -378,6 +387,8 @@ jobs:
             available:true,
             apkUrl:"https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk",
             sha256,
+            md5,
+            sizeBytes:Number(sizeBytes),
             generatedAt:new Date().toISOString(),
             installPolicy:"android-package-installer"
           };

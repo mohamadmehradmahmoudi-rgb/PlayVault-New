@@ -41,7 +41,9 @@ jobs:
           ANDROID_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/android-update.json")"
           WINDOWS_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/windows-update.json")"
 
-          jq -e '.platform=="android" and .packageName=="com.playvault.mobile" and .version=="2.0.0" and .versionCode==28 and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$ANDROID_META" >/dev/null
+          ANDROID_VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          ANDROID_VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
+          jq -e --arg version "$ANDROID_VERSION" --argjson versionCode "$ANDROID_VERSION_CODE" '.platform=="android" and .packageName=="com.playvault.mobile" and .version==$version and .versionCode==$versionCode and .available==true and (.sha256|test("^[0-9a-f]{64}$")) and (.md5|test("^[0-9a-f]{32}$")) and (.sizeBytes>1048576)' <<< "$ANDROID_META" >/dev/null
           jq -e '.platform=="windows" and .architecture=="x64" and .version=="2.0.0" and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$WINDOWS_META" >/dev/null
 
           mkdir -p dist
@@ -63,38 +65,40 @@ jobs:
           else
             echo "windows_signed=true" >> "$GITHUB_OUTPUT"
           fi
+          echo "android_version=$ANDROID_VERSION" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Generate release manifest
         if: steps.verify.outputs.sha != ''
         run: |
-          node <<'NODE'
+          ANDROID_VERSION="${{ steps.verify.outputs.android_version }}" node <<'NODE'
           const fs=require('node:fs');
           const crypto=require('node:crypto');
-          const files=fs.readdirSync('dist').filter(x=>x!=='PlayVault-2.0.0-Manifest.json');
-          const manifest={product:'PlayVault',version:'2.0.0',releaseDate:'2026-12-29',platforms:{}};
+          const files=fs.readdirSync('dist').filter(x=>!x.endsWith('-Manifest.json'));
+          const androidVersion=process.env.ANDROID_VERSION;
+          const manifest={product:'PlayVault',version:androidVersion,releaseDate:new Date().toISOString().slice(0,10),platforms:{}};
           for(const name of files){
             const data=fs.readFileSync('dist/'+name);
             const platform=name.endsWith('.apk')?'android':'windows';
-            manifest.platforms[platform]={file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
+            manifest.platforms[platform]={version:platform==='android'?androidVersion:'2.0.0',file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
           }
-          fs.writeFileSync('dist/PlayVault-2.0.0-Manifest.json',JSON.stringify(manifest,null,2)+'\\n');
+          fs.writeFileSync('dist/PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json',JSON.stringify(manifest,null,2)+'\\n');
           NODE
 
       - name: Publish official PlayVault 2.0.0 release
         if: steps.verify.outputs.sha != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 2.0.0
+          tag_name: ${{ steps.verify.outputs.android_version }}
           target_commitish: ${{ steps.verify.outputs.sha }}
-          name: PlayVault 2.0.0
+          name: PlayVault ${{ steps.verify.outputs.android_version }}
           body: |
-            PlayVault 2.0.0 release.
+            PlayVault ${{ steps.verify.outputs.android_version }} Android release.
 
-            - Android: verified APK, package com.playvault.mobile, versionCode 28.
+            - Android: verified APK, package com.playvault.mobile, version ${{ steps.verify.outputs.android_version }}, versionCode 29.
             - Windows: verified x64 installer, version 2.0.0. ${{ steps.verify.outputs.windows_signed == 'true' && 'Authenticode signature verified.' || 'Warning: installer is not Authenticode-signed.' }}
             - iOS: no signed production IPA is included in this release; the available iOS workflow is a simulator build only.
-            - SHA-256 checksums are included in PlayVault-2.0.0-Manifest.json.
+            - SHA-256 checksums are included in PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json.
           draft: false
           prerelease: false
           make_latest: true
