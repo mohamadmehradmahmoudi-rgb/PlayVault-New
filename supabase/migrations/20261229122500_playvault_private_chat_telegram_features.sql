@@ -4,13 +4,77 @@
 alter table public.pv22_dm_messages
   add column if not exists deleted_for_everyone_at timestamptz,
   add column if not exists deleted_by uuid references auth.users(id) on delete set null,
-  add column if not exists forwarded_from_message_id uuid references public.pv22_dm_messages(id) on delete set null;
+  add column if not exists forwarded_from_message_id uuid references public.pv22_dm_messages(id) on delete set null,
+  add column if not exists delete_after timestamptz;
 
 create index if not exists pv22_dm_messages_conversation_created_idx
   on public.pv22_dm_messages(conversation_id, created_at desc, id desc);
 create index if not exists pv22_dm_messages_forwarded_idx
   on public.pv22_dm_messages(forwarded_from_message_id)
   where forwarded_from_message_id is not null;
+
+create table if not exists public.pv22_dm_auto_delete (
+  conversation_id uuid primary key references public.pv22_conversations(id) on delete cascade,
+  seconds integer not null default 0 check(seconds in (0,86400,604800,2592000)),
+  set_by uuid not null references auth.users(id) on delete cascade,
+  updated_at timestamptz not null default now()
+);
+alter table public.pv22_dm_auto_delete enable row level security;
+revoke all on public.pv22_dm_auto_delete from anon,authenticated;
+grant select on public.pv22_dm_auto_delete to authenticated;
+drop policy if exists pv22_dm_auto_delete_participants on public.pv22_dm_auto_delete;
+create policy pv22_dm_auto_delete_participants on public.pv22_dm_auto_delete
+for select to authenticated using (
+  exists(select 1 from public.pv22_participants p
+    where p.conversation_id=public.pv22_dm_auto_delete.conversation_id
+      and p.user_id=(select auth.uid()))
+);
+
+create or replace function private.pv22_dm_apply_auto_delete()
+returns trigger language plpgsql security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+declare v_seconds integer;
+begin
+  select seconds into v_seconds from public.pv22_dm_auto_delete
+    where conversation_id=new.conversation_id;
+  if coalesce(v_seconds,0)>0 and new.deleted_for_everyone_at is null then
+    new.delete_after:=coalesce(new.delete_after,now()+make_interval(secs=>v_seconds));
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists pv22_dm_auto_delete_before_insert on public.pv22_dm_messages;
+create trigger pv22_dm_auto_delete_before_insert
+before insert on public.pv22_dm_messages
+for each row execute function private.pv22_dm_apply_auto_delete();
+
+create or replace function public.pv2647_set_dm_auto_delete(p_other_user_id uuid,p_seconds integer)
+returns boolean language plpgsql security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+declare v_user uuid:=auth.uid(); v_conversation uuid;
+begin
+  if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
+  if not private.pv_emergency_access_allowed() then raise exception 'safe_mode_active' using errcode='42501'; end if;
+  if p_other_user_id is null or p_other_user_id=v_user
+     or p_seconds not in (0,86400,604800,2592000) then
+    raise exception 'invalid_auto_delete_setting' using errcode='22023';
+  end if;
+  select c.id into v_conversation from public.pv22_conversations c
+  where exists(select 1 from public.pv22_participants p where p.conversation_id=c.id and p.user_id=v_user)
+    and exists(select 1 from public.pv22_participants p where p.conversation_id=c.id and p.user_id=p_other_user_id)
+    and (select count(*) from public.pv22_participants p where p.conversation_id=c.id)=2
+  order by c.created_at asc limit 1;
+  if v_conversation is null then raise exception 'conversation_not_found' using errcode='42501'; end if;
+  insert into public.pv22_dm_auto_delete(conversation_id,seconds,set_by,updated_at)
+    values(v_conversation,p_seconds,v_user,now())
+  on conflict(conversation_id) do update set seconds=excluded.seconds,set_by=v_user,updated_at=now();
+  return true;
+end;
+$$;
+revoke all on function public.pv2647_set_dm_auto_delete(uuid,integer) from public,anon;
+grant execute on function public.pv2647_set_dm_auto_delete(uuid,integer) to authenticated;
 
 create table if not exists public.pv22_dm_presence (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -108,6 +172,7 @@ create table if not exists public.pv22_dm_user_preferences (
   peer_id uuid not null references auth.users(id) on delete cascade,
   is_archived boolean not null default false,
   is_muted boolean not null default false,
+  is_pinned boolean not null default false,
   updated_at timestamptz not null default now(),
   primary key(user_id,peer_id),
   check(user_id<>peer_id)
@@ -214,7 +279,7 @@ begin
   foreach v_table in array array[
     'pv22_dm_message_reactions','pv22_dm_hidden_messages',
     'pv22_dm_user_preferences','pv22_dm_pins',
-    'pv22_dm_calls','pv22_dm_call_signals','pv22_dm_presence'
+    'pv22_dm_calls','pv22_dm_call_signals','pv22_dm_presence','pv22_dm_auto_delete'
   ] loop
     execute format('drop policy if exists pv_emergency_guard on public.%I',v_table);
     execute format(
@@ -511,6 +576,29 @@ begin
     end if;
     execute v_def;
   end if;
+end $$;
+
+do $$
+declare v_job_id bigint;
+begin
+  for v_job_id in select jobid from cron.job where jobname='pv22-dm-auto-delete' loop
+    perform cron.unschedule(v_job_id);
+  end loop;
+  perform cron.schedule(
+    'pv22-dm-auto-delete',
+    '*/5 * * * *',
+    $job$
+      update public.pv22_dm_messages
+      set body='این پیام به‌صورت خودکار حذف شد',
+          content='این پیام به‌صورت خودکار حذف شد',
+          attachments='[]'::jsonb,
+          deleted_for_everyone_at=now(),
+          deleted_by=null
+      where delete_after is not null
+        and delete_after<=now()
+        and deleted_for_everyone_at is null;
+    $job$
+  );
 end $$;
 
 revoke all on function public.pv2647_edit_dm_message(uuid,text) from public,anon;
