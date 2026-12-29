@@ -214,14 +214,12 @@
  window.pvDmTogglePinChat=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_pinned').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('pin',!data?.is_pinned);await pv23LoadInbox();alert(data?.is_pinned?'گفتگو از سنجاق برداشته شد.':'گفتگو در بالای فهرست سنجاق شد.');}catch(e){alert('سنجاق گفتگو ناموفق بود: '+(e.message||'خطا'));}};
  window.pvDmSetAutoDelete=async function(){
   try{
-   const peer=$('pv22DmTarget')?.value,u=await pv22Auth();if(!u||!peer)throw Error('گفتگو انتخاب نشده است.');
+   const peer=$('pv22DmTarget')?.value,u=await pv22Auth(),select=$('pvDmAutoDeleteSelect');if(!u||!peer)throw Error('گفتگو انتخاب نشده است.');
    const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error)throw error;if(!conv)throw Error('ابتدا یک پیام در این گفتگو ارسال کن.');
-   const {data:setting}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();
-   const current=setting?.seconds===86400?'1':setting?.seconds===604800?'7':setting?.seconds===2592000?'30':'0';
-   const answer=prompt('حذف خودکار پیام‌های جدید این گفتگو:\n0 = خاموش\n1 = یک روز\n7 = یک هفته\n30 = یک ماه',current);if(answer===null)return;
-   const map={'0':0,'1':86400,'7':604800,'30':2592000};if(!(answer in map))throw Error('فقط ۰، ۱، ۷ یا ۳۰ مجاز است.');
-   const {error:save}=await pvSupabase.rpc('pv2647_set_dm_auto_delete',{p_other_user_id:peer,p_seconds:map[answer]});if(save)throw save;
-   await pvDmRefreshAutoDelete(peer);alert(map[answer]===0?'حذف خودکار خاموش شد.':'پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.');
+   const seconds=Number(select?.value||0);if(![0,86400,604800,2592000].includes(seconds))throw Error('زمان حذف خودکار معتبر نیست.');
+   const {error:save}=await pvSupabase.rpc('pv2647_set_dm_auto_delete',{p_other_user_id:peer,p_seconds:seconds});if(save)throw save;
+   await pvDmRefreshAutoDelete(peer);
+   alert(seconds===0?'حذف خودکار خاموش شد.':'پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.');
   }catch(e){alert('تنظیم حذف خودکار ناموفق بود: '+(e.message||'خطا'));}
  };
  window.pvDmToggleArchive=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('archive',!data?.is_archived);await pv23BackToInbox();}catch(e){alert('آرشیو انجام نشد: '+(e.message||'خطا'));}};
@@ -412,10 +410,10 @@
  window.pvDmRefreshAutoDelete=async function(peer){
   const el=$('pvDmAutoDeleteStatus');if(!el)return;
   try{
-   if(!peer){el.textContent='';return;}
+   if(!peer){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';return;}
    const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error||!conv){el.textContent='';return;}
    const {data,error:readError}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();if(readError)throw readError;
-   const seconds=data?.seconds||0;
+   const seconds=data?.seconds||0;const select=$('pvDmAutoDeleteSelect');if(select)select.value=String(seconds);
    el.textContent=seconds===86400?'⏳ حذف خودکار پیام‌های جدید: ۱ روز':seconds===604800?'⏳ حذف خودکار پیام‌های جدید: ۷ روز':seconds===2592000?'⏳ حذف خودکار پیام‌های جدید: ۳۰ روز':'';
   }catch(_){el.textContent='';}
  };
