@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "pv-dm-telegram.js"
       - "translations.js"
       - "android-update.json"
       - "windows-update.json"
@@ -73,6 +74,8 @@ jobs:
               raise SystemExit("No inline JavaScript blocks were validated.")
           print(f"Validated {checked} inline JavaScript blocks.")
           PY
+      - name: Validate private chat JavaScript syntax
+        run: node --check pv-dm-telegram.js
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
