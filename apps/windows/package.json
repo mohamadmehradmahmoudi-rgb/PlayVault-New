@@ -32,9 +32,7 @@
           ]
         }
       ],
-      "icon": "assets/icon.ico",
-      "fileVersion": "2.1.0.0",
-      "artifactName": "PlayVault.Setup.2.1.0.0.exe"
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -43,7 +41,8 @@
       "createStartMenuShortcut": true,
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico"
-    }
+    },
+    "artifactName": "PlayVault.Setup.2.1.0.0.exe"
   },
   "overrides": {
     "tar": "8.2.1",
