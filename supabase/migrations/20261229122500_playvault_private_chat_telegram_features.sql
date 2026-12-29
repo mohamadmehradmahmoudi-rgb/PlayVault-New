@@ -231,7 +231,7 @@ $$;
 create or replace function public.pv2647_mark_dm_forwarded(p_message_id uuid,p_source_message_id uuid)
 returns boolean language plpgsql security definer
 set search_path to 'pg_catalog','public','private'
-as $
+as $$
 declare v_user uuid:=auth.uid();
 begin
   if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
@@ -248,7 +248,7 @@ begin
     where id=p_message_id and sender_id=v_user;
   return true;
 end; 
-$;
+$$;
 create or replace function public.pv2647_create_dm_call(p_receiver_id uuid,p_call_type text)
 returns uuid language plpgsql security definer
 set search_path to 'pg_catalog','public','private'
@@ -366,7 +366,7 @@ $$;
 create or replace function private.pv22_notify_dm_receiver()
 returns trigger language plpgsql security definer
 set search_path to 'pg_catalog','public','private'
-as $
+as $$
 declare v_sender_name text; v_preview text; v_key text;
 begin
   if new.receiver_id is null or new.sender_id is null then return new; end if;
@@ -385,7 +385,7 @@ begin
   on conflict(idempotency_key) do nothing;
   return new;
 end; 
-$;
+$$;
 -- Extend the existing private attachment bucket; every upload still enters the existing malware scan queue.
 update storage.buckets set
   public=false,
