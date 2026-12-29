@@ -320,6 +320,28 @@
  window.pvDmEndCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'ended'});}finally{clearTimeout(window.__pvDmCallTimeout);await cleanupCall();}};
  window.pvDmToggleCamera=function(){if(!localStream)return;const track=localStream.getVideoTracks()[0];if(track)track.enabled=!track.enabled;};
  window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
+
+ window.pvDmSetPresence=async function(){try{if(!pvSupabase)return;await pvSupabase.rpc('pv2647_set_dm_presence');}catch(_){}};
+ window.pvDmRefreshPresence=async function(peer){
+  const title=$('pv23ChatTitle');if(!title||!peer)return;
+  try{
+   const {data,error}=await pvSupabase.from('pv22_dm_presence').select('last_seen_at').eq('user_id',peer).maybeSingle();if(error)throw error;
+   const name=window.__pvDmOtherName||title.textContent||'بازیکن';
+   if(!data?.last_seen_at){title.textContent=name+' · وضعیت نامشخص';return;}
+   const seen=new Date(data.last_seen_at),online=Date.now()-seen.getTime()<90000;
+   title.textContent=name+(online?' · آنلاین':' · آخرین بازدید '+seen.toLocaleString('fa-IR'));
+  }catch(_){}
+ };
+ const baseOpenConversation=window.pv23OpenConversation;
+ window.pv23OpenConversation=async function(uid){
+  const result=await baseOpenConversation.apply(this,arguments);
+  window.__pvDmPresencePeer=uid;await pvDmRefreshPresence(uid);
+  if(window.__pvDmPresenceTimer)clearInterval(window.__pvDmPresenceTimer);
+  window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible'){pvDmSetPresence();pvDmRefreshPresence(window.__pvDmPresencePeer);}},45000);
+  return result;
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pvDmSetPresence();});
+
  async function bootCalls(){
   try{
    if(!pvSupabase)pvInit();
@@ -331,7 +353,7 @@
      else{if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;incomingUserId=null;}await cleanupCall();}
     });
    }
-   const user=await pv22Auth();if(user)await pvDmInitCalls(user.id);
+   const user=await pv22Auth();if(user){await pvDmInitCalls(user.id);await pvDmSetPresence();}
   }catch(_){}
  }
  window.addEventListener('pv:supabase-ready',bootCalls);
