@@ -33,14 +33,14 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 12 | Delete for everyone | existing |
 | 13 | Reply to message | existing |
 | 14 | Forward message | existing |
-| 15 | Forward only selected message | missing |
+| 15 | Forward only selected message | existing |
 | 16 | Text formatting | existing |
 | 17 | Emoji reactions | existing |
 | 18 | Categorized searchable emoji picker | existing |
-| 19 | Multiple reactions per message | missing |
+| 19 | Multiple reactions per message | existing |
 | 20 | Search messages in conversation | existing |
 | 21 | Pin conversation | existing |
-| 22 | Pin message | missing |
+| 22 | Pin message | existing |
 | 23 | Send image from gallery | existing |
 | 24 | Image preview before sending | missing |
 | 25 | Send video | existing |
@@ -74,7 +74,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 53 | Mute chat notifications | existing |
 | 54 | Chat folders | missing |
 | 55 | Unread count | existing |
-| 56 | Last message and timestamp in inbox | missing |
+| 56 | Last message and timestamp in inbox | existing |
 | 57 | Sort/filter chats | missing |
 | 58 | Online/offline presence | existing |
 | 59 | Last seen | existing |
