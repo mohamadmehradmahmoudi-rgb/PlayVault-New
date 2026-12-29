@@ -144,5 +144,6 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 
 - Added participant-scoped call history UI using the existing RLS-protected call records; only the signed-in caller/callee can read their own call entries.
 - Added bounded three-attempt attachment upload retry, offline/online recovery waiting, per-file progress status, and aligned client validation with the server's 25 MB file limit. This is retry/reconnect recovery, not byte-range resumable upload; true resumable chunks and per-byte progress remain outstanding.
+- Added silent-message delivery: the client sends a server-validated flag, the transaction-local setting suppresses the notification before the atomic insert trigger runs, and the message retains its silent marker in the chat.
 - Added a per-user presence visibility preference. The new migration lets users hide online/last-seen data from contacts while preserving access to their own settings; the RPC checks Safe Mode.
 - These changes are on the PR branch only. The new presence migration has not been applied to production and needs staging database tests.
