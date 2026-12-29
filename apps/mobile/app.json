@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "2.0.0.4",
+    "version": "2.1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,9 +13,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "32",
+      "buildNumber": "33",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically."
+        "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically.",
+        "NSCameraUsageDescription": "PlayVault needs camera access only when you start a private video call or record a round video.",
+        "NSMicrophoneUsageDescription": "PlayVault needs microphone access only when you start a private voice or video call or record a voice message."
       }
     },
     "android": {
@@ -26,10 +28,13 @@
       },
       "permissions": [
         "INTERNET",
-        "REQUEST_INSTALL_PACKAGES"
+        "REQUEST_INSTALL_PACKAGES",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 32,
+      "versionCode": 33,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
@@ -55,6 +60,6 @@
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault 2.0.0.4 mobile app with stable OTA shell runtime pv-shell-4"
+    "description": "PlayVault 2.1.0.0 mobile app with Telegram-style private messaging, media and calling"
   }
 }
