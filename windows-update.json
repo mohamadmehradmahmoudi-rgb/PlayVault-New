@@ -1,10 +1,10 @@
 {
-  "authenticodeSigned": false,
+  "version": "2.1.0.0",
+  "generatedAt": "2026-12-29T14:58:36.2501041Z",
   "architecture": "x64",
-  "available": true,
+  "authenticodeSigned": false,
+  "installerUrl": "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/PlayVault.Setup.2.1.0.0.exe",
+  "sha256": "cecf9caf77db3e56c5b068fc3b286b3697e3ee48aa5575f6b705fa8c548fe913",
   "platform": "windows",
-  "installerUrl": "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/PlayVault.Setup.2.0.0.exe",
-  "sha256": "a2abeca43329ef0199a5b25be72cd3a5cdaea1510d576caf3f6e23f5662e7d3f",
-  "version": "2.0.0",
-  "generatedAt": "2026-12-28T20:37:44.6889907Z"
+  "available": true
 }
