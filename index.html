@@ -6283,11 +6283,11 @@ async function pvOwnerGrantAdmin(){
  }catch(e){if(status)status.textContent='افزودن مدیر ناموفق بود: '+(e.message||'خطا');}
  finally{if(button)button.disabled=false;}
 }
-async function pvOwnerRevokeAdmin(userId,email){
+async function pvOwnerRevokeAdmin(userId){
  const status=document.getElementById('pvOwnerAdminManagerStatus');
  if(pvServerRole!=='owner'||!(/^[0-9a-f-]{36}$/i.test(userId))){if(status)status.textContent='درخواست نامعتبر است یا دسترسی مالک وجود ندارد.';return;}
  if(!await pvEnsureSensitiveStepup()){if(status)status.textContent='تأیید دومرحله‌ای مالک لازم است.';return;}
- if(!confirm('دسترسی مدیر از '+email+' گرفته شود؟'))return;
+ if(!confirm('دسترسی مدیر از این حساب گرفته شود؟'))return;
  if(status)status.textContent='در حال لغو دسترسی…';
  try{
   await pvOwnerAdminApi('revoke_admin',{user_id:userId});
