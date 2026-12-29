@@ -568,6 +568,37 @@ begin
   return new;
 end; 
 $$;
+create or replace function public.pv_dm_attachment_is_clean(p_object_name text)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select auth.uid() is not null
+     and private.pv_emergency_access_allowed()
+     and (
+       split_part(coalesce(p_object_name,''),'/',1)=auth.uid()::text
+       or split_part(coalesce(p_object_name,''),'/',2)=auth.uid()::text
+     )
+     and exists (
+       select 1 from private.pv_storage_scan_queue q
+       where q.bucket_id='pv-dm-attachments'
+         and q.object_name=p_object_name
+         and q.status='clean'
+     )
+     and exists (
+       select 1 from public.pv22_dm_messages m
+       where m.deleted_for_everyone_at is null
+         and (m.sender_id=auth.uid() or m.receiver_id=auth.uid())
+         and not exists (
+           select 1 from public.pv22_dm_hidden_messages h
+           where h.message_id=m.id and h.user_id=auth.uid()
+         )
+         and exists (
+           select 1 from jsonb_array_elements(coalesce(m.attachments,'[]'::jsonb)) as a(item)
+           where a.item->>'path'=p_object_name
+         )
+     );
+$$;
+
 -- Extend the existing private attachment bucket; every upload still enters the existing malware scan queue.
 update storage.buckets set
   public=false,
