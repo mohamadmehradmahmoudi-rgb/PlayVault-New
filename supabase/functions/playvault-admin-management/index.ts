@@ -452,6 +452,73 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true, status: "pending" }, 202);
     }
 
+    if (["list_admins", "grant_admin", "revoke_admin"].includes(action)) {
+      const { data: ownerMembership, error: ownerError } = await adminDb
+        .from("pv22_owners").select("user_id").eq("user_id", manager.id).maybeSingle();
+      if (ownerError) throw new Error("owner_check_failed");
+      if (!ownerMembership) return reply({ error: "owner_only" }, 403);
+
+      if (action === "list_admins") {
+        const { data: memberships, error } = await adminDb
+          .from("pv22_admins").select("user_id,created_at").order("created_at", { ascending: true }).limit(200);
+        if (error) throw new Error("admin_list_failed");
+        const admins = await Promise.all((memberships ?? []).map(async (row: any) => {
+          const [{ data: authData }, { data: ownerRow }] = await Promise.all([
+            adminDb.auth.admin.getUserById(row.user_id),
+            adminDb.from("pv22_owners").select("user_id").eq("user_id", row.user_id).maybeSingle(),
+          ]);
+          return { user_id: row.user_id, email: authData?.user?.email ?? null, created_at: row.created_at, is_owner: Boolean(ownerRow) };
+        }));
+        return reply({ admins });
+      }
+
+      if (action === "grant_admin") {
+        const email = cleanText(body.email, 254).toLowerCase();
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "invalid_email" }, 400);
+        let target: any = null;
+        for (let page = 1; page <= 100 && !target; page++) {
+          const { data, error } = await adminDb.auth.admin.listUsers({ page, perPage: 1000 });
+          if (error) throw new Error("account_lookup_failed");
+          target = (data.users ?? []).find((user: any) => String(user.email ?? "").toLowerCase() === email) ?? null;
+          if (!target || (data.users ?? []).length < 1000) break;
+        }
+        if (!target) return reply({ error: "account_not_found" }, 404);
+        const { data: ownerTarget, error: ownerTargetError } = await adminDb
+          .from("pv22_owners").select("user_id").eq("user_id", target.id).maybeSingle();
+        if (ownerTargetError) throw new Error("target_role_check_failed");
+        if (ownerTarget) return reply({ error: "owner_cannot_be_added_as_admin" }, 409);
+        const { data: existing, error: existingError } = await adminDb
+          .from("pv22_admins").select("user_id").eq("user_id", target.id).maybeSingle();
+        if (existingError) throw new Error("admin_membership_read_failed");
+        if (existing) return reply({ success: true, already_admin: true });
+        const { error: insertError } = await adminDb.from("pv22_admins").insert({ user_id: target.id });
+        if (insertError) throw new Error("admin_grant_failed");
+        const { error: profileError } = await adminDb.from("profiles").update({ role: "admin" }).eq("id", target.id);
+        if (profileError) throw new Error("legacy_profile_role_update_failed");
+        const { error: legacyError } = await adminDb.from("pv21_admins").upsert({ user_id: target.id, role: "admin" }, { onConflict: "user_id" });
+        if (legacyError) throw new Error("legacy_admin_membership_update_failed");
+        await writeAudit(manager.id, "grant_admin", { user_id: target.id, details: { email, role: "admin" } });
+        return reply({ success: true, already_admin: false, user_id: target.id });
+      }
+
+      if (!isUuid(body.user_id)) return reply({ error: "invalid_user_id" }, 400);
+      const targetId = body.user_id;
+      const { data: protectedOwner, error: protectedOwnerError } = await adminDb
+        .from("pv22_owners").select("user_id").eq("user_id", targetId).maybeSingle();
+      if (protectedOwnerError) throw new Error("target_role_check_failed");
+      if (protectedOwner) return reply({ error: "owner_target_protected" }, 403);
+      const { data: removed, error: removeError } = await adminDb
+        .from("pv22_admins").delete().eq("user_id", targetId).select("user_id").maybeSingle();
+      if (removeError) throw new Error("admin_revoke_failed");
+      if (!removed) return reply({ error: "admin_not_found" }, 404);
+      const { error: profileError } = await adminDb.from("profiles").update({ role: "user" }).eq("id", targetId);
+      if (profileError) throw new Error("legacy_profile_role_update_failed");
+      const { error: legacyError } = await adminDb.from("pv21_admins").delete().eq("user_id", targetId);
+      if (legacyError) throw new Error("legacy_admin_membership_update_failed");
+      await writeAudit(manager.id, "revoke_admin", { user_id: targetId, details: { role: "user" } });
+      return reply({ success: true });
+    }
+
     if (action === "list_accounts") {
       const page = Math.max(1, Math.min(1000, Number(body.page) || 1));
       const perPage = 100;

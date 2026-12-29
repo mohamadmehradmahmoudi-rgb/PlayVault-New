@@ -3063,7 +3063,17 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
  </div>
 <label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
 <label for="pvOwnerTargetId">شناسه حساب انتخاب‌شده</label><input id="pvOwnerTargetId" type="text" readonly placeholder="از نتایج جستجو انتخاب کن">
-<p class="muted" role="note">تغییر نقش مدیر از داخل سایت غیرفعال است؛ مدیریت نقش‌ها فقط از مسیر امن خارج از سایت انجام می‌شود.</p>
+<section class="panel" id="pvOwnerAdminManager" style="margin:16px 0">
+<h3>🛡️ مدیریت مدیران سامانه</h3>
+<p class="muted">این بخش فقط برای مالک و پس از تأیید دومرحله‌ای فعال است. افزودن مدیر فقط برای حسابی ممکن است که قبلاً در PlayVault ثبت‌نام کرده باشد.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+<label style="flex:1;min-width:220px">ایمیل حساب<input id="pvOwnerAdminEmail" type="email" autocomplete="off" maxlength="254" placeholder="name@example.com"></label>
+<button class="mini" id="pvOwnerGrantAdmin" type="button" onclick="pvOwnerGrantAdmin()">➕ افزودن مدیر</button>
+<button class="mini" type="button" onclick="pvOwnerLoadAdmins()">↻ بارگذاری مدیران</button>
+</div>
+<p id="pvOwnerAdminManagerStatus" class="muted" role="status" aria-live="polite">برای مشاهده فهرست، بارگذاری مدیران را بزن.</p>
+<div id="pvOwnerAdminList" aria-live="polite"></div>
+</section>
 <label for="pvOwnerReason">توضیح (اختیاری)</label><input id="pvOwnerReason" type="text" maxlength="500" placeholder="اختیاری">
 <label for="pvOwnerDuration">مدت محرومیت به ساعت (خالی = دائمی)</label><input id="pvOwnerDuration" type="number" min="1" max="8760" placeholder="مثلاً 24">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerBan()">محروم‌سازی</button><button class="mini" type="button" onclick="pvOwnerUnban()">رفع محرومیت</button><button class="mini" type="button" onclick="pvOwnerWarn()">اخطار</button></div>
@@ -6243,6 +6253,52 @@ async function pvOwnerSanction(action){
 function pvOwnerBan(){return pvOwnerSanction('ban')}
 function pvOwnerUnban(){return pvOwnerSanction('unban')}
 function pvOwnerWarn(){return pvOwnerSanction('warning')}
+async function pvOwnerLoadAdmins(){
+ const status=document.getElementById('pvOwnerAdminManagerStatus'),list=document.getElementById('pvOwnerAdminList');
+ if(pvServerRole!=='owner'){if(status)status.textContent='فقط مالک اجازه دارد.';return;}
+ if(!await pvEnsureSensitiveStepup()){if(status)status.textContent='تأیید دومرحله‌ای مالک لازم است.';return;}
+ if(status)status.textContent='در حال دریافت فهرست مدیران…';
+ if(list)list.textContent='';
+ try{
+  const data=await pvOwnerAdminApi('list_admins',{});
+  const admins=Array.isArray(data.admins)?data.admins:[];
+  if(list){
+   list.innerHTML=admins.map(a=>'<div class="download-item" style="gap:12px"><div style="min-width:0;flex:1"><b>'+pv22Esc(a.email||'ایمیل نامشخص')+'</b><small class="muted" style="display:block">مدیر · '+pv22Esc(a.created_at?new Date(a.created_at).toLocaleDateString('fa-IR'):'')+'</small></div>'+(a.is_owner?'<span class="tag">مالک</span>':'<button class="mini pv-owner-revoke-admin" type="button" data-user-id="'+pv22Esc(a.user_id)+'">حذف دسترسی</button>')+'</div>').join('')||'<p class="muted">مدیری ثبت نشده است.</p>';
+   list.querySelectorAll('.pv-owner-revoke-admin').forEach(button=>button.addEventListener('click',()=>pvOwnerRevokeAdmin(button.dataset.userId)));
+  }
+  if(status)status.textContent='فهرست به‌روز شد.';
+ }catch(e){if(status)status.textContent='دریافت فهرست ناموفق بود: '+(e.message||'خطا');}
+}
+async function pvOwnerGrantAdmin(){
+ const status=document.getElementById('pvOwnerAdminManagerStatus'),input=document.getElementById('pvOwnerAdminEmail'),button=document.getElementById('pvOwnerGrantAdmin'),email=(input?.value||'').trim().toLowerCase();
+ if(pvServerRole!=='owner'){if(status)status.textContent='فقط مالک اجازه دارد.';return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(status)status.textContent='ایمیل معتبر وارد کن.';return;}
+ if(!await pvEnsureSensitiveStepup()){if(status)status.textContent='تأیید دومرحله‌ای مالک لازم است.';return;}
+ if(!confirm('دسترسی مدیر برای حساب '+email+' فعال شود؟ این حساب به ابزارهای مدیریتی دسترسی می‌گیرد.'))return;
+ if(button)button.disabled=true;
+ if(status)status.textContent='در حال بررسی حساب و اعطای دسترسی…';
+ try{
+  const data=await pvOwnerAdminApi('grant_admin',{email});
+  if(status)status.textContent=data.already_admin?'این حساب از قبل مدیر بود.':'دسترسی مدیر با موفقیت فعال شد.';
+  if(input)input.value='';
+  await pvOwnerLoadAdmins();
+  if(typeof pv24AdminLoadAudit==='function')await pv24AdminLoadAudit();
+ }catch(e){if(status)status.textContent='افزودن مدیر ناموفق بود: '+(e.message||'خطا');}
+ finally{if(button)button.disabled=false;}
+}
+async function pvOwnerRevokeAdmin(userId){
+ const status=document.getElementById('pvOwnerAdminManagerStatus');
+ if(pvServerRole!=='owner'||!(/^[0-9a-f-]{36}$/i.test(userId))){if(status)status.textContent='درخواست نامعتبر است یا دسترسی مالک وجود ندارد.';return;}
+ if(!await pvEnsureSensitiveStepup()){if(status)status.textContent='تأیید دومرحله‌ای مالک لازم است.';return;}
+ if(!confirm('دسترسی مدیر از این حساب گرفته شود؟'))return;
+ if(status)status.textContent='در حال لغو دسترسی…';
+ try{
+  await pvOwnerAdminApi('revoke_admin',{user_id:userId});
+  if(status)status.textContent='دسترسی مدیر لغو شد.';
+  await pvOwnerLoadAdmins();
+  if(typeof pv24AdminLoadAudit==='function')await pv24AdminLoadAudit();
+ }catch(e){if(status)status.textContent='لغو دسترسی ناموفق بود: '+(e.message||'خطا');}
+}
 </script><script id="pv-v2910-remember-checkbox-sync">document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('pvRememberLogin');if(el&&typeof pvRememberEnabled==='function')el.checked=pvRememberEnabled();});</script>
 <div id="pvTrustedWarning" hidden role="dialog" aria-modal="true" aria-labelledby="pvTrustedWarningTitle"><div class="pv-trusted-card"><div class="pv-trusted-icon" aria-hidden="true">⚠</div><h3 id="pvTrustedWarningTitle">هشدار امنیتی ورود دائمی</h3><p>با فعال‌کردن این گزینه، پس از ورود اولیه، این مرورگر نشست حسابت را بدون درخواست دوبارهٔ رمز نگه می‌دارد. هرکس به این دستگاه و حساب سیستم‌عامل دسترسی داشته باشد ممکن است بتواند وارد PlayVault شود.</p><p>روی دستگاه عمومی یا مشترک فعالش نکن. با خروج از حساب، لغو نشست از سمت سرور، مسدودشدن حساب یا پاک‌شدن داده‌های مرورگر، ورود دائمی متوقف می‌شود. دستگاه‌های جدید و نشست‌های متعدد برای مالک ثبت و هشدار می‌شوند؛ این نظارت تضمین کشف همهٔ تهدیدها نیست.</p><div class="pv-trusted-actions"><button class="btn primary" type="button" onclick="pvConfirmTrustedLogin(true)">بله، فعال کن</button><button class="btn ghost" type="button" onclick="pvConfirmTrustedLogin(false)">نه، فقط چهارروزه</button></div></div></div>
 <script id="pv-v2911-security-and-badges">
