@@ -72,10 +72,10 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 51 | Pinned chats at top | existing |
 | 52 | Archive chat | existing |
 | 53 | Mute chat notifications | existing |
-| 54 | Chat folders | missing |
+| 54 | Chat folders | partial — synced folder tables, create/filter controls, current-chat assignment and per-folder filtering implemented on the PR branch; requires staging migration and account-level tests |
 | 55 | Unread count | existing |
 | 56 | Last message and timestamp in inbox | existing |
-| 57 | Sort/filter chats | missing |
+| 57 | Sort/filter chats | partial — recent/unread/name sorting and folder/pinned/search filters implemented; requires inbox regression tests |
 | 58 | Online/offline presence | existing |
 | 59 | Last seen | existing |
 | 60 | Typing indicator | existing |
@@ -115,6 +115,9 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 ## Latest implementation update
 
 - Added a dedicated private-chat composer wrapper with sticky bottom positioning, safe-area padding, and independent message-history scrolling.
+- Added inbox folder creation/filtering and current-conversation assignment against the user-scoped RLS folder tables; added recent/unread/name sorting and integrated folder filtering with pinned/search/archive behavior.
+- Fixed the inbox profile query to actually select avatar data, and attached conversation metadata needed for folder filtering and sort order.
+- Folder UI is intentionally staged behind the new migration; it must be tested against a staging database before production migration.
 - Added CI assertions for composer controls, sticky positioning, independent scroll behavior, and mobile safe-area handling.
 - Confirmed the existing attachment picker already supports multi-select (up to five files), image/video local previews, and selected-file name/size display; ledger statuses above now reflect this code evidence rather than marking those features missing.
 - The composer and responsive layout remain partial until desktop/tablet/mobile browser and physical-device regression tests pass.
