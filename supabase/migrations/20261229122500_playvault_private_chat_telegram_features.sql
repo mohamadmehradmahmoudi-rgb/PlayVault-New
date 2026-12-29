@@ -35,7 +35,7 @@ for insert to authenticated with check (
   user_id=(select auth.uid()) and exists(
     select 1 from public.pv22_dm_messages m
     join public.pv22_participants p on p.conversation_id=m.conversation_id
-    where m.id=message_id and p.user_id=(select auth.uid())
+    where m.id=public.pv22_dm_hidden_messages.message_id and p.user_id=(select auth.uid())
       and m.deleted_for_everyone_at is null
   )
 );
@@ -62,13 +62,13 @@ for all to authenticated using (
   user_id=(select auth.uid()) and exists(
     select 1 from public.pv22_dm_messages m
     join public.pv22_participants p on p.conversation_id=m.conversation_id
-    where m.id=message_id and p.user_id=(select auth.uid())
+    where m.id=public.pv22_dm_hidden_messages.message_id and p.user_id=(select auth.uid())
   )
 ) with check (
   user_id=(select auth.uid()) and exists(
     select 1 from public.pv22_dm_messages m
     join public.pv22_participants p on p.conversation_id=m.conversation_id
-    where m.id=message_id and p.user_id=(select auth.uid())
+    where m.id=public.pv22_dm_hidden_messages.message_id and p.user_id=(select auth.uid())
   )
 );
 
@@ -106,7 +106,7 @@ for all to authenticated using (
 ) with check (
   pinned_by=(select auth.uid()) and exists(
     select 1 from public.pv22_participants p
-    where p.conversation_id=conversation_id and p.user_id=(select auth.uid())
+    where p.conversation_id=public.pv22_dm_pins.conversation_id and p.user_id=(select auth.uid())
   ) and exists(
     select 1 from public.pv22_dm_messages m
     where m.id=public.pv22_dm_pins.message_id and m.conversation_id=public.pv22_dm_pins.conversation_id
@@ -247,9 +247,8 @@ begin
   update public.pv22_dm_messages set forwarded_from_message_id=p_source_message_id
     where id=p_message_id and sender_id=v_user;
   return true;
-end;
+end; 
 $;
-
 create or replace function public.pv2647_create_dm_call(p_receiver_id uuid,p_call_type text)
 returns uuid language plpgsql security definer
 set search_path to 'pg_catalog','public','private'
@@ -385,9 +384,8 @@ begin
   values(new.receiver_id,'پیام خصوصی جدید',coalesce(v_sender_name,'بازیکن')||': '||v_preview,v_key)
   on conflict(idempotency_key) do nothing;
   return new;
-end;
+end; 
 $;
-
 -- Extend the existing private attachment bucket; every upload still enters the existing malware scan queue.
 update storage.buckets set
   public=false,
