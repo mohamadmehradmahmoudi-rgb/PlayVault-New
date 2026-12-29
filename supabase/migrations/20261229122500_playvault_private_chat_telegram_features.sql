@@ -25,9 +25,7 @@ grant select on public.pv22_dm_auto_delete to authenticated;
 drop policy if exists pv22_dm_auto_delete_participants on public.pv22_dm_auto_delete;
 create policy pv22_dm_auto_delete_participants on public.pv22_dm_auto_delete
 for select to authenticated using (
-  exists(select 1 from public.pv22_participants p
-    where p.conversation_id=public.pv22_dm_auto_delete.conversation_id
-      and p.user_id=(select auth.uid()))
+  private.pv_dm_is_participant(conversation_id,(select auth.uid()))
 );
 
 create or replace function private.pv22_dm_apply_auto_delete()
@@ -87,13 +85,40 @@ grant select on public.pv22_dm_presence to authenticated;
 drop policy if exists pv22_dm_presence_contacts_read on public.pv22_dm_presence;
 create policy pv22_dm_presence_contacts_read on public.pv22_dm_presence
 for select to authenticated using (
-  user_id=(select auth.uid()) or exists(
+  private.pv_dm_users_share_conversation((select auth.uid()),user_id)
+);
+
+create or replace function private.pv_dm_is_participant(p_conversation_id uuid,p_user_id uuid)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select exists(select 1 from public.pv22_participants p
+    where p.conversation_id=p_conversation_id and p.user_id=p_user_id);
+$$;
+create or replace function private.pv_dm_users_share_conversation(p_user_id uuid,p_peer_id uuid)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select p_user_id=p_peer_id or exists(
     select 1 from public.pv22_participants mine
     join public.pv22_participants theirs on theirs.conversation_id=mine.conversation_id
-    where mine.user_id=(select auth.uid())
-      and theirs.user_id=public.pv22_dm_presence.user_id
-  )
-);
+    where mine.user_id=p_user_id and theirs.user_id=p_peer_id
+  );
+$$;
+create or replace function private.pv_dm_message_in_conversation(p_message_id uuid,p_conversation_id uuid)
+returns boolean language sql stable security definer
+set search_path to 'pg_catalog','public','private'
+as $$
+  select exists(select 1 from public.pv22_dm_messages m
+    where m.id=p_message_id and m.conversation_id=p_conversation_id
+      and m.deleted_for_everyone_at is null);
+$$;
+revoke all on function private.pv_dm_is_participant(uuid,uuid) from public,anon;
+revoke all on function private.pv_dm_users_share_conversation(uuid,uuid) from public,anon;
+revoke all on function private.pv_dm_message_in_conversation(uuid,uuid) from public,anon;
+grant execute on function private.pv_dm_is_participant(uuid,uuid) to authenticated;
+grant execute on function private.pv_dm_users_share_conversation(uuid,uuid) to authenticated;
+grant execute on function private.pv_dm_message_in_conversation(uuid,uuid) to authenticated;
 
 create table if not exists public.pv22_dm_message_reactions (
   message_id uuid not null references public.pv22_dm_messages(id) on delete cascade,
@@ -110,7 +135,7 @@ create policy pv22_dm_reactions_read_participants on public.pv22_dm_message_reac
 for select to authenticated using (
   exists(select 1 from public.pv22_dm_messages m
     join public.pv22_participants p on p.conversation_id=m.conversation_id
-    where m.id=public.pv22_dm_hidden_messages.message_id and p.user_id=(select auth.uid()))
+    where m.id=message_id and p.user_id=(select auth.uid()))
 );
 drop policy if exists pv22_dm_reactions_insert_self on public.pv22_dm_message_reactions;
 create policy pv22_dm_reactions_insert_self on public.pv22_dm_message_reactions
@@ -212,17 +237,11 @@ grant select,insert,update,delete on public.pv22_dm_pins to authenticated;
 drop policy if exists pv22_dm_pins_participants on public.pv22_dm_pins;
 create policy pv22_dm_pins_participants on public.pv22_dm_pins
 for all to authenticated using (
-  exists(select 1 from public.pv22_participants p
-    where p.conversation_id=public.pv22_dm_pins.conversation_id and p.user_id=(select auth.uid()))
+  private.pv_dm_is_participant(conversation_id,(select auth.uid()))
 ) with check (
-  pinned_by=(select auth.uid()) and exists(
-    select 1 from public.pv22_participants p
-    where p.conversation_id=public.pv22_dm_pins.conversation_id and p.user_id=(select auth.uid())
-  ) and exists(
-    select 1 from public.pv22_dm_messages m
-    where m.id=public.pv22_dm_pins.message_id and m.conversation_id=public.pv22_dm_pins.conversation_id
-      and m.deleted_for_everyone_at is null
-  )
+  pinned_by=(select auth.uid())
+  and private.pv_dm_is_participant(conversation_id,(select auth.uid()))
+  and private.pv_dm_message_in_conversation(message_id,conversation_id)
 );
 
 create table if not exists public.pv22_dm_calls (
