@@ -178,6 +178,22 @@ jobs:
           assert.ok(dm.includes("p_for_everyone:false"), 'Clear-history must only hide messages for current user');
           console.log('Call history, presence privacy and per-user clear-history contracts verified.');
           NODE
+      - name: Verify attachment retry, reconnect and size contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261229122500_playvault_private_chat_telegram_features.sql', 'utf8');
+          assert.ok(html.includes('function pv22WaitForNetwork'), 'Network recovery helper missing');
+          assert.ok(html.includes('async function pv22UploadWithRetry'), 'Upload retry helper missing');
+          assert.ok(html.includes('window.addEventListener(\'online\''), 'Reconnect listener missing');
+          assert.ok(html.includes('attempt<=3'), 'Upload must use bounded retries');
+          assert.ok(html.includes('file.size>26214400'), 'Client must enforce the 25 MB server limit');
+          assert.ok(sql.includes('26214400'), 'Server attachment limit must match client');
+          assert.ok(html.includes('فایل '+ '(index+1)'), 'Per-file progress/status missing');
+          console.log('Attachment retry, reconnect and size contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
