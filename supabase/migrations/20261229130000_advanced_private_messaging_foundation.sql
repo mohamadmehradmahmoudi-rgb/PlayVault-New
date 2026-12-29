@@ -128,7 +128,7 @@ from anon, authenticated;
 grant select, insert, update, delete on public.pv22_dm_folders to authenticated;
 grant select, insert, delete on public.pv22_dm_folder_conversations to authenticated;
 grant select, insert, update, delete on public.pv22_dm_saved_messages to authenticated;
-grant select, insert, update, delete on public.pv22_dm_scheduled_messages to authenticated;
+grant select, insert, delete on public.pv22_dm_scheduled_messages to authenticated;
 grant select, insert, delete on public.pv22_dm_stories to authenticated;
 grant select, insert on public.pv22_dm_story_views to authenticated;
 grant select, insert on public.pv22_dm_view_once_receipts to authenticated;
@@ -165,6 +165,11 @@ using (
     select 1 from public.pv22_dm_messages m
     join public.pv22_participants p on p.conversation_id = m.conversation_id
     where m.id = message_id and p.user_id = (select auth.uid())
+      and m.deleted_for_everyone_at is null
+      and not exists (
+        select 1 from public.pv22_dm_hidden_messages h
+        where h.message_id = m.id and h.user_id = (select auth.uid())
+      )
   )
 )
 with check (
@@ -186,7 +191,8 @@ with check (
   and private.pv_dm_is_participant(conversation_id, (select auth.uid()))
   and exists (
     select 1 from public.pv22_participants p
-    where p.conversation_id = conversation_id and p.user_id = receiver_id
+    where p.conversation_id = pv22_dm_scheduled_messages.conversation_id
+      and p.user_id = pv22_dm_scheduled_messages.receiver_id
   )
   and not exists (
     select 1 from public.pv22_user_blocks b
