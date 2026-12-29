@@ -103,7 +103,7 @@ jobs:
           for (const token of ['pvDmLoadFolders','pvDmCreateFolder','pvDmAssignCurrentFolder','pvDmApplyInboxSort','data-pv-conversation']) {
             assert.ok(dm.includes(token) || html.includes(token), `Missing folder/sorting implementation: ${token}`);
           }
-          assert.equal((dm.match(/const baseInbox=window\\.pv23LoadInbox/g)||[]).length, 1, 'Inbox wrapper must be declared once');
+          assert.equal((dm.match(/const baseInbox=window\.pv23LoadInbox/g)||[]).length, 1, 'Inbox wrapper must be declared once');
           assert.ok(html.includes("select('user_id,display_name,avatar').in('user_id',ids)"), 'Inbox profile query must retrieve avatar data');
           console.log('Private-chat full-screen, avatar, folder and sorting contracts verified.');
           NODE
