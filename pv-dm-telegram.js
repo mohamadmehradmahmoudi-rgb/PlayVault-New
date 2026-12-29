@@ -146,7 +146,7 @@
    }
    const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:receiver,p_message:row.body||row.content||'پیام فورواردشده',p_attachments:attachments,p_reply_to_message_id:null});if(error)throw error;
    const {data:sent}=await pvSupabase.from('pv22_dm_messages').select('id').eq('sender_id',u.id).eq('receiver_id',receiver).order('created_at',{ascending:false}).limit(1).maybeSingle();
-   if(sent?.id)await pvSupabase.from('pv22_dm_messages').update({forwarded_from_message_id:id}).eq('id',sent.id).eq('sender_id',u.id);
+   if(sent?.id){const mark=await pvSupabase.rpc('pv2647_mark_dm_forwarded',{p_message_id:sent.id,p_source_message_id:id});if(mark.error)throw mark.error;}
    alert('پیام برای بازیکن مقصد ارسال شد.');
   }catch(e){alert('فوروارد انجام نشد: '+(e.message||'خطا'));}
  };
