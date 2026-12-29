@@ -68,8 +68,12 @@ declare v_seconds integer;
 begin
   select seconds into v_seconds from public.pv22_dm_auto_delete
     where conversation_id=new.conversation_id;
-  if coalesce(v_seconds,0)>0 and new.deleted_for_everyone_at is null then
-    new.delete_after:=coalesce(new.delete_after,now()+make_interval(secs=>v_seconds));
+  new.deleted_by:=null;
+  new.deleted_for_everyone_at:=null;
+  if coalesce(v_seconds,0)>0 then
+    new.delete_after:=now()+make_interval(secs=>v_seconds);
+  else
+    new.delete_after:=null;
   end if;
   return new;
 end;
@@ -87,7 +91,7 @@ declare v_user uuid:=auth.uid(); v_conversation uuid;
 begin
   if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
   if not private.pv_emergency_access_allowed() then raise exception 'safe_mode_active' using errcode='42501'; end if;
-  if p_other_user_id is null or p_other_user_id=v_user
+  if p_other_user_id is null or p_other_user_id=v_user or p_seconds is null
      or p_seconds not in (0,86400,604800,2592000) then
     raise exception 'invalid_auto_delete_setting' using errcode='22023';
   end if;
