@@ -474,7 +474,7 @@ Deno.serve(async (req: Request) => {
 
       if (action === "grant_admin") {
         const email = cleanText(body.email, 254).toLowerCase();
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "invalid_email" }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "invalid_email" }, 400);
         let target: any = null;
         for (let page = 1; page <= 100 && !target; page++) {
           const { data, error } = await adminDb.auth.admin.listUsers({ page, perPage: 1000 });
