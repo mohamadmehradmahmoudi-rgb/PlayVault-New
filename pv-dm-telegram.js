@@ -400,13 +400,14 @@ window.pvDmToggleReaction=async function(messageId,emoji){
    recorder.start();
   }catch(e){status.hidden=true;alert('دسترسی دوربین یا میکروفون ممکن نشد: '+(e.message||'خطا'));}
  };
- let incomingChannel=null,incomingUserId=null,incomingStateChannel=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null,authListenerBound=false;
+ let incomingChannel=null,incomingUserId=null,incomingStateChannel=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,screenStream=null,cameraTrack=null,currentCall=null,callMode=null,authListenerBound=false;
  const iceServers=()=>Array.isArray(window.PV_CALL_ICE_SERVERS)&&window.PV_CALL_ICE_SERVERS.length?window.PV_CALL_ICE_SERVERS:[{urls:'stun:stun.l.google.com:19302'}];
  function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
  function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
  async function cleanupCall(){
   clearTimeout(window.__pvDmIncomingTimeout);clearTimeout(window.__pvDmCallTimeout);
   try{if(pc){pc.onicecandidate=null;pc.close();pc=null;}}catch(_){}
+  if(screenStream){screenStream.getTracks().forEach(t=>t.stop());screenStream=null;}cameraTrack=null;
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
   if(remoteStream){remoteStream.getTracks().forEach(t=>t.stop());remoteStream=null;}
   ['pvDmLocalVideo','pvDmRemoteVideo','pvDmRemoteAudio'].forEach(id=>{const el=$(id);if(el){el.srcObject=null;el.pause?.();}});
@@ -569,6 +570,24 @@ window.pvDmToggleReaction=async function(messageId,emoji){
  };
  window.pvDmRejectCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'rejected'});}finally{await cleanupCall();}};
  window.pvDmEndCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'ended'});}finally{clearTimeout(window.__pvDmCallTimeout);await cleanupCall();}};
+ window.pvDmToggleScreenShare=async function(){
+  try{
+   if(!currentCall||!pc)throw Error('تماس فعالی وجود ندارد.');
+   if(!navigator.mediaDevices?.getDisplayMedia)throw Error('اشتراک صفحه در این مرورگر یا دستگاه پشتیبانی نمی‌شود.');
+   const sender=pc.getSenders().find(x=>x.track?.kind==='video');
+   if(!sender)throw Error('برای اشتراک صفحه، ابتدا تماس تصویری برقرار کن.');
+   if(screenStream){
+    const screenTrack=screenStream.getVideoTracks()[0];if(screenTrack)screenTrack.stop();
+    await sender.replaceTrack(cameraTrack||null);screenStream.getTracks().forEach(t=>t.stop());screenStream=null;
+    callStatus('اشتراک صفحه متوقف شد.');return;
+   }
+   const display=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:12,max:20}},audio:false});
+   const track=display.getVideoTracks()[0];if(!track)throw Error('جریان تصویر صفحه دریافت نشد.');
+   cameraTrack=sender.track;await sender.replaceTrack(track);screenStream=display;
+   track.onended=async()=>{try{if(pc&&sender)await sender.replaceTrack(cameraTrack||null);}catch(_){}display.getTracks().forEach(t=>t.stop());screenStream=null;callStatus('اشتراک صفحه پایان یافت.');};
+   callStatus('اشتراک صفحه فعال است؛ برای توقف دوباره دکمه را بزن.');
+  }catch(e){callStatus('اشتراک صفحه انجام نشد: '+(e.message||'خطا'));}
+ };
  window.pvDmToggleCamera=function(){if(!localStream)return;const track=localStream.getVideoTracks()[0];if(track)track.enabled=!track.enabled;};
  window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
 
