@@ -8,7 +8,7 @@
 - Voice-note recording and round-video recording from supported browsers and mobile WebViews.
 - One-to-one WebRTC voice and video call signaling, incoming-call controls, camera/microphone controls, and call status lifecycle.
 - Contact-scoped online and last-seen status for private conversations.
-- Android camera/microphone permissions and iOS camera/microphone usage prompts for calls and media recording.
+- Android camera/microphone permissions, iOS camera/microphone usage prompts, and Windows Electron session-scoped media permission prompts for calls and media recording.
 
 ### Changed
 - Android versionCode and iOS buildNumber advance to 33; app version is 2.1.0.0 and native runtime is pv-shell-5.
