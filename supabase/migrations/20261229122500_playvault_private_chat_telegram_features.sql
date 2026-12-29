@@ -479,6 +479,9 @@ begin
     answered_at=case when p_status='accepted' then now() else answered_at end,
     ended_at=case when p_status in ('rejected','ended','missed') then now() else ended_at end
   where id=p_call_id;
+  if p_status in ('rejected','ended','missed') then
+    delete from public.pv22_dm_call_signals where call_id=p_call_id;
+  end if;
   return true;
 end;
 $$;
