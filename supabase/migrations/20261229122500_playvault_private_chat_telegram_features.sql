@@ -611,13 +611,13 @@ update storage.buckets set
   public=false,
   file_size_limit=26214400,
   allowed_mime_types=array[
-    'image/jpeg','image/png','image/webp','image/gif',
-    'video/mp4','video/webm','video/quicktime',
-    'audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav',
+    'image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif',
+    'video/mp4','video/webm','video/quicktime','video/x-matroska','video/3gpp',
+    'audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/aac','audio/x-m4a',
     'application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    'text/plain','application/zip','application/x-7z-compressed','application/vnd.rar'
+    'text/plain','application/zip','application/x-zip-compressed','application/x-7z-compressed','application/vnd.rar','application/x-rar-compressed'
   ]
 where id='pv-dm-attachments';
 
@@ -628,9 +628,9 @@ begin
   if position('video/mp4' in v_def)=0 then
     v_def:=replace(v_def,
       '''image/jpeg'',''image/png'',''image/webp'',''image/gif'',''application/pdf'',
-         ''text/plain'',''application/zip'',''application/x-7z-compressed'',''application/vnd.rar''',
-      '''image/jpeg'',''image/png'',''image/webp'',''image/gif'',''video/mp4'',''video/webm'',''video/quicktime'',
-         ''audio/webm'',''audio/mpeg'',''audio/mp4'',''audio/ogg'',''audio/wav'',''application/pdf'',
+         ''text/plain'',''application/zip'',''application/x-zip-compressed'',''application/x-7z-compressed'',''application/vnd.rar'',''application/x-rar-compressed''',
+      '''image/jpeg'',''image/png'',''image/webp'',''image/gif'',''image/avif'',''image/heic'',''image/heif'',''video/mp4'',''video/webm'',''video/quicktime'',''video/x-matroska'',''video/3gpp'',
+         ''audio/webm'',''audio/mpeg'',''audio/mp4'',''audio/ogg'',''audio/wav'',''audio/aac'',''audio/x-m4a'',''application/pdf'',
          ''application/msword'',''application/vnd.openxmlformats-officedocument.wordprocessingml.document'',
          ''application/vnd.ms-excel'',''application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'',
          ''application/vnd.ms-powerpoint'',''application/vnd.openxmlformats-officedocument.presentationml.presentation'',
