@@ -1,5 +1,22 @@
 # PlayVault changelog
 
+## [2.1.1.0] - 2026-12-29
+
+### Added
+- Expanded private-chat reactions with a categorized emoji picker, category tabs, emoji search, and rendering for every reaction used on a message.
+- Refined Telegram-inspired private-chat surfaces: conversation list, message bubbles, sticky chat header, compact tool panels, media gallery, search, call overlay, and full-screen mobile conversation navigation.
+- Added a dedicated reaction-selection flow to the per-message action menu.
+
+### Changed
+- Android app version is 2.1.1.0 with versionCode 34; iOS buildNumber advances to 34.
+- Windows desktop package and installer target version 2.1.1.0.
+- Versioned release verification reads the Windows installer version from package metadata instead of hard-coding an old installer filename.
+
+### Validation
+- This release candidate requires CI checks and real-device verification of private-chat screens, reaction selection, single-message forwarding, and attachment sending before public release.
+
+---
+
 ## [2.1.0.0] - 2026-12-29
 
 ### Added
