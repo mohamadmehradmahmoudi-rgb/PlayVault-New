@@ -233,6 +233,20 @@ jobs:
           assert.ok(dm.includes('setTimeout(()=>burst.remove(),900)'), 'Reaction effect must clean itself up');
           console.log('Reaction effect contract verified.');
           NODE
+      - name: Verify one-to-one screen sharing lifecycle
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(html.includes('onclick="pvDmToggleScreenShare()"'), 'Screen-share control missing');
+          assert.ok(dm.includes('navigator.mediaDevices.getDisplayMedia'), 'Screen capture API missing');
+          assert.ok(dm.includes('sender.replaceTrack(track)'), 'Screen track is not attached to WebRTC sender');
+          assert.ok(dm.includes('sender.replaceTrack(cameraTrack||null)'), 'Camera restoration missing');
+          assert.ok(dm.includes('screenStream.getTracks().forEach'), 'Screen stream cleanup missing');
+          console.log('One-to-one screen sharing lifecycle contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
