@@ -349,11 +349,11 @@
     authListenerBound=true;
     pvSupabase.auth.onAuthStateChange(async(_event,session)=>{
      const uid=session?.user?.id;
-     if(uid)await pvDmInitCalls(uid);
-     else{if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;incomingUserId=null;}await cleanupCall();}
+     if(uid){await pvDmInitCalls(uid);await pvDmSetPresence();if(!window.__pvDmPresenceTimer)window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible')pvDmSetPresence();},45000);}
+     else{if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;incomingUserId=null;}if(window.__pvDmPresenceTimer){clearInterval(window.__pvDmPresenceTimer);window.__pvDmPresenceTimer=null;}await cleanupCall();}
     });
    }
-   const user=await pv22Auth();if(user){await pvDmInitCalls(user.id);await pvDmSetPresence();}
+   const user=await pv22Auth();if(user){await pvDmInitCalls(user.id);await pvDmSetPresence();if(!window.__pvDmPresenceTimer)window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible')pvDmSetPresence();},45000);}
   }catch(_){}
  }
  window.addEventListener('pv:supabase-ready',bootCalls);
