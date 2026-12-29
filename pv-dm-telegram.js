@@ -76,11 +76,19 @@
   const input=$('pv22DmFiles'),out=$('pv22DmFileInfo'),preview=$('pvDmMediaPreview'),files=[...(input?.files||[])];
   if(out)out.textContent=files.length?files.length+' فایل انتخاب شده · '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(1)+' MB)').join(' · '):'حداکثر ۵ فایل، هرکدام تا ۲۵ مگابایت';
   if(!preview)return;(window.__pvDmPreviewUrls||[]).forEach(URL.revokeObjectURL);window.__pvDmPreviewUrls=[];preview.replaceChildren();preview.hidden=!files.length;
-  for(const file of files){const item=document.createElement('div'),url=URL.createObjectURL(file);window.__pvDmPreviewUrls.push(url);let media='';
-   if(file.type.startsWith('image/'))media='<img src="'+url+'" alt="">';
-   else if(file.type.startsWith('video/'))media='<video src="'+url+'" muted playsinline></video>';
-   else media='<div style="height:68px;display:grid;place-items:center;font-size:25px">'+(file.type.startsWith('audio/')?'🎵':'📎')+'</div>';
-   item.innerHTML=media+'<small>'+esc(file.name)+'</small><small>'+((file.size/1048576).toFixed(1))+' MB</small>';preview.appendChild(item);
+  for(const file of files){
+   const item=document.createElement('div'),url=URL.createObjectURL(file);
+   window.__pvDmPreviewUrls.push(url);
+   if(file.type.startsWith('image/')){
+    const media=document.createElement('img');media.src=url;media.alt='';item.appendChild(media);
+   }else if(file.type.startsWith('video/')){
+    const media=document.createElement('video');media.src=url;media.muted=true;media.playsInline=true;item.appendChild(media);
+   }else{
+    const media=document.createElement('div');media.style.height='68px';media.style.display='grid';media.style.placeItems='center';media.style.fontSize='25px';media.textContent=file.type.startsWith('audio/')?'🎵':'📎';item.appendChild(media);
+   }
+   const name=document.createElement('small');name.textContent=file.name;item.appendChild(name);
+   const size=document.createElement('small');size.textContent=((file.size/1048576).toFixed(1))+' MB';item.appendChild(size);
+   preview.appendChild(item);
   }
  };
  window.pv22SendDm=async function(){
