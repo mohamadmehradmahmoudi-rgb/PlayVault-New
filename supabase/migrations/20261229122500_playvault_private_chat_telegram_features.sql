@@ -27,7 +27,7 @@ create policy pv22_dm_reactions_read_participants on public.pv22_dm_message_reac
 for select to authenticated using (
   exists(select 1 from public.pv22_dm_messages m
     join public.pv22_participants p on p.conversation_id=m.conversation_id
-    where m.id=message_id and p.user_id=(select auth.uid()))
+    where m.id=public.pv22_dm_hidden_messages.message_id and p.user_id=(select auth.uid()))
 );
 drop policy if exists pv22_dm_reactions_insert_self on public.pv22_dm_message_reactions;
 create policy pv22_dm_reactions_insert_self on public.pv22_dm_message_reactions
@@ -102,14 +102,14 @@ drop policy if exists pv22_dm_pins_participants on public.pv22_dm_pins;
 create policy pv22_dm_pins_participants on public.pv22_dm_pins
 for all to authenticated using (
   exists(select 1 from public.pv22_participants p
-    where p.conversation_id=conversation_id and p.user_id=(select auth.uid()))
+    where p.conversation_id=public.pv22_dm_pins.conversation_id and p.user_id=(select auth.uid()))
 ) with check (
   pinned_by=(select auth.uid()) and exists(
     select 1 from public.pv22_participants p
     where p.conversation_id=conversation_id and p.user_id=(select auth.uid())
   ) and exists(
     select 1 from public.pv22_dm_messages m
-    where m.id=message_id and m.conversation_id=conversation_id
+    where m.id=public.pv22_dm_pins.message_id and m.conversation_id=public.pv22_dm_pins.conversation_id
   )
 );
 
