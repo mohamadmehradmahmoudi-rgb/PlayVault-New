@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "2.0.0.1",
+    "version": "2.0.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "29",
+      "buildNumber": "30",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically."
       }
@@ -29,7 +29,7 @@
         "REQUEST_INSTALL_PACKAGES"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 29,
+      "versionCode": 30,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
@@ -48,13 +48,13 @@
       ]
     ],
     "owner": "mohamadmehradmahmoudis-team",
-    "runtimeVersion": "pv-shell-3",
+    "runtimeVersion": "pv-shell-4",
     "updates": {
       "url": "https://u.expo.dev/01416618-2c25-411d-a80c-a8762eeacce7",
       "enabled": true,
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault mobile app with stable OTA shell runtime pv-shell-2"
+    "description": "PlayVault mobile app with stable OTA shell runtime pv-shell-4"
   }
 }
