@@ -133,7 +133,7 @@
   }catch(e){alert('حذف پیام انجام نشد: '+(e.message||'خطا'));}
  };
  window.pvDmForwardMessage=async function(id){
-  const search=prompt('نام نمایشی یا شناسه بازیکن مقصد را وارد کن:');if(!search)return;
+  let copiedPaths=[];const search=prompt('نام نمایشی یا شناسه بازیکن مقصد را وارد کن:');if(!search)return;
   try{
    const u=await pv22Auth(),row=window.__pvDmLoadedRows?.get(id);if(!u||!row)throw Error('پیام در دسترس نیست.');
    const isUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(search.trim());
@@ -145,7 +145,7 @@
    let receiver=candidates[0].user_id;
    if(candidates.length>1){const choices=candidates.map((p,i)=>(i+1)+') '+(p.display_name||'بازیکن')).join('\n');const pick=Number(prompt('مقصد فوروارد را انتخاب کن:\n'+choices,'1'));if(!Number.isInteger(pick)||pick<1||pick>candidates.length)return;receiver=candidates[pick-1].user_id;}
    if(receiver===u.id)throw Error('نمی‌توانی پیام را برای خودت فوروارد کنی.');
-   const attachments=[],copiedPaths=[];
+   const attachments=[];
    for(const item of row.attachments||[]){
     const signed=await pvSupabase.storage.from('pv-dm-attachments').createSignedUrl(item.path,300);if(signed.error)throw signed.error;
     const response=await fetch(signed.data.signedUrl);if(!response.ok)throw Error('دریافت رسانه برای فوروارد ناموفق بود.');
@@ -157,7 +157,7 @@
    const {data:sent}=await pvSupabase.from('pv22_dm_messages').select('id').eq('sender_id',u.id).eq('receiver_id',receiver).order('created_at',{ascending:false}).limit(1).maybeSingle();
    if(sent?.id){const mark=await pvSupabase.rpc('pv2647_mark_dm_forwarded',{p_message_id:sent.id,p_source_message_id:id});if(mark.error)throw mark.error;}
    alert('پیام برای بازیکن مقصد ارسال شد.');
-  }catch(e){if(typeof copiedPaths!=='undefined'&&copiedPaths.length)await pvSupabase.storage.from('pv-dm-attachments').remove(copiedPaths);alert('فوروارد انجام نشد: '+(e.message||'خطا'));}
+  }catch(e){if(copiedPaths.length)await pvSupabase.storage.from('pv-dm-attachments').remove(copiedPaths);alert('فوروارد انجام نشد: '+(e.message||'خطا'));}
  };
  window.pvDmPinMessage=async function(id){
   try{const target=$('pv22DmTarget')?.value,u=await pv22Auth();if(!u||!target)throw Error('گفتگو انتخاب نشده است.');
@@ -236,7 +236,7 @@
    recorder.start();
   }catch(e){status.hidden=true;alert('دسترسی دوربین یا میکروفون ممکن نشد: '+(e.message||'خطا'));}
  };
- let incomingChannel=null,incomingUserId=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null;
+ let incomingChannel=null,incomingUserId=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null,authListenerBound=false;
  const iceServers=()=>Array.isArray(window.PV_CALL_ICE_SERVERS)&&window.PV_CALL_ICE_SERVERS.length?window.PV_CALL_ICE_SERVERS:[{urls:'stun:stun.l.google.com:19302'}];
  function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
  function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
@@ -289,7 +289,7 @@
  window.pvDmInitCalls=async function(userId){
   if(!userId)return;
   if(incomingChannel&&incomingUserId===userId)return;
-  if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;}
+  if(incomingChannel){await cleanupCall();await incomingChannel.unsubscribe();incomingChannel=null;}
   incomingUserId=userId;
   incomingChannel=pvSupabase.channel('pv-dm-incoming-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_calls',filter:'callee_id=eq.'+userId},payload=>{
    const call=payload.new;if(call.status!=='ringing'||new Date(call.expires_at).getTime()<Date.now())return;
@@ -320,7 +320,20 @@
  window.pvDmEndCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'ended'});}finally{clearTimeout(window.__pvDmCallTimeout);await cleanupCall();}};
  window.pvDmToggleCamera=function(){if(!localStream)return;const track=localStream.getVideoTracks()[0];if(track)track.enabled=!track.enabled;};
  window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
- async function bootCalls(){try{if(!pvSupabase)pvInit();const user=await pv22Auth();if(user)await pvDmInitCalls(user.id);}catch(_){}}
+ async function bootCalls(){
+  try{
+   if(!pvSupabase)pvInit();
+   if(!authListenerBound&&pvSupabase?.auth?.onAuthStateChange){
+    authListenerBound=true;
+    pvSupabase.auth.onAuthStateChange(async(_event,session)=>{
+     const uid=session?.user?.id;
+     if(uid)await pvDmInitCalls(uid);
+     else{if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;incomingUserId=null;}await cleanupCall();}
+    });
+   }
+   const user=await pv22Auth();if(user)await pvDmInitCalls(user.id);
+  }catch(_){}
+ }
  window.addEventListener('pv:supabase-ready',bootCalls);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(bootCalls,500),{once:true});else setTimeout(bootCalls,500);
  window.addEventListener('beforeunload',()=>{try{localStream?.getTracks().forEach(t=>t.stop());pc?.close();}catch(_){}});
