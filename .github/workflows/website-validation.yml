@@ -77,6 +77,24 @@ jobs:
           PY
       - name: Validate private chat JavaScript syntax
         run: node --check pv-dm-telegram.js
+      - name: Verify private chat full-screen and avatar source contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const html = fs.readFileSync('index.html', 'utf8');
+          for (const token of [
+            'pv-dm-fullscreen-and-avatar-v1',
+            'pvDmSetPeerAvatar',
+            '.pv-dm-peer-avatar',
+            '#dm.pv-dm-chat-open .pv23-dm-layout>aside',
+            '#dm:not(.pv-dm-chat-open) .pv23-dm-layout>.panel:last-child'
+          ]) assert.ok(dm.includes(token), `Missing private-chat UI contract: ${token}`);
+          assert.ok(html.includes("select('user_id,display_name,avatar')"), 'Inbox profile query must include avatars');
+          assert.ok(html.includes('pv2644AvatarMarkup(p.avatar||\'🎮\')'), 'Inbox must render the safe profile avatar or fallback');
+          console.log('Private-chat full-screen and avatar contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
