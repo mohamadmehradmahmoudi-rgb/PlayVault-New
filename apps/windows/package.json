@@ -1,6 +1,6 @@
 {
   "name": "playvault-windows",
-  "version": "2.1.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "PlayVault Windows desktop app",
   "main": "main.cjs",
@@ -32,7 +32,9 @@
           ]
         }
       ],
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.ico",
+      "fileVersion": "2.1.0.0",
+      "artifactName": "PlayVault.Setup.2.1.0.0.exe"
     },
     "nsis": {
       "oneClick": false,
@@ -46,5 +48,6 @@
   "overrides": {
     "tar": "8.2.1",
     "semver": "7.8.6"
-  }
+  },
+  "pvReleaseVersion": "2.1.0.0"
 }
