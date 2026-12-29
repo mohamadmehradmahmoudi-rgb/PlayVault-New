@@ -29,8 +29,8 @@
     if(!url){media+='<small class="muted">پیوست پس از اسکن امنیتی آماده دریافت می‌شود یا در دسترس نیست.</small>';continue;}
     const safeUrl=esc(url),mime=String(item.mime||'').toLowerCase(),nameSafe=esc(item.name||'پیوست');
     if(mime.startsWith('image/'))media+='<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><img src="'+safeUrl+'" alt="'+nameSafe+'" loading="lazy"></a>';
-    else if(mime.startsWith('video/'))media+='<video controls playsinline preload="metadata" src="'+safeUrl+'"></video>';
-    else if(mime.startsWith('audio/'))media+='<audio controls preload="metadata" src="'+safeUrl+'"></audio>';
+    else if(mime.startsWith('video/'))media+=item.kind==='round_video'?'<video class="pv-dm-round-video" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<video controls playsinline preload="metadata" src="'+safeUrl+'"></video>';
+    else if(mime.startsWith('audio/'))media+='<small class="muted">'+(item.kind==='voice_note'?'🎙️ پیام صوتی':'فایل صوتی')+'</small><audio controls preload="metadata" src="'+safeUrl+'"></audio>';
     else media+='<a class="mini" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer" download="'+nameSafe+'">📎 '+nameSafe+' · دریافت فایل</a>';
    }
    let reply='';
@@ -94,13 +94,13 @@
     const file=files[i],mime=file.type.split(';')[0],safeName=file.name.replace(/[^\w.\-\u0600-\u06FF]/g,'_').slice(-100),path=u.id+'/'+target+'/'+crypto.randomUUID()+'_'+safeName;
     msg.textContent='در حال بارگذاری فایل '+(i+1)+' از '+files.length+' · '+file.name;
     const up=await pvSupabase.storage.from('pv-dm-attachments').upload(path,file,{contentType:mime,upsert:false});if(up.error)throw up.error;
-    uploaded.push(path);attachments.push({path,name:file.name.slice(0,160),mime,size:file.size});
+    uploaded.push(path);attachments.push({path,name:file.name.slice(0,160),mime,size:file.size,kind:window.__pvDmNextAttachmentKind||'file'});
    }
    msg.textContent='در حال ثبت پیام امن…';
    const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:target,p_message:body,p_attachments:attachments,p_reply_to_message_id:window.__pvDmReplyToId||null});
    if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');
    if(text)text.value='';if(input)input.value='';pv22ShowSelectedFiles();pv22ClearDmReply();await pv23SetDmTyping(false);
-   msg.textContent=files.length?'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.':'پیام ارسال شد.';
+   window.__pvDmNextAttachmentKind=null;msg.textContent=files.length?'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.':'پیام ارسال شد.';
    window.__pvDmOffset=0;await pv22LoadDm(false);await pv23SetupDmTyping(target);
   }catch(e){if(uploaded.length)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');}
  };
@@ -209,7 +209,7 @@
    const stop=document.createElement('button');stop.className='mini';stop.textContent='پایان ضبط و ارسال';stop.onclick=()=>{if(recorder.state!=='inactive')recorder.stop();};status.appendChild(stop);
    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
    recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const mime=(recorder.mimeType||'audio/webm').split(';')[0],blob=new Blob(chunks,{type:mime}),file=new File([blob],'voice-note-'+Date.now()+(mime==='audio/mp4'?'.m4a':'.webm'),{type:mime});
-    const input=$('pv22DmFiles'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;pv22ShowSelectedFiles();status.textContent='پیام صوتی آماده ارسال است.';await pv22SendDm();status.hidden=true;};
+    const input=$('pv22DmFiles'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;pv22ShowSelectedFiles();status.textContent='پیام صوتی آماده ارسال است.';window.__pvDmNextAttachmentKind='voice_note';await pv22SendDm();status.hidden=true;};
    recorder.start();
   }catch(e){status.hidden=true;alert('دسترسی میکروفون یا ضبط صوت ممکن نشد: '+(e.message||'خطا'));}
  };
@@ -222,11 +222,11 @@
    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
    const limit=setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();},60000);
    recorder.onstop=async()=>{clearTimeout(limit);stream.getTracks().forEach(t=>t.stop());const mime=(recorder.mimeType||'video/webm').split(';')[0],blob=new Blob(chunks,{type:mime}),file=new File([blob],'round-video-'+Date.now()+(mime==='video/mp4'?'.mp4':'.webm'),{type:mime});
-    const input=$('pv22DmFiles'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;pv22ShowSelectedFiles();status.textContent='ویدئوی گرد آماده ارسال است.';await pv22SendDm();status.hidden=true;};
+    const input=$('pv22DmFiles'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;pv22ShowSelectedFiles();status.textContent='ویدئوی گرد آماده ارسال است.';window.__pvDmNextAttachmentKind='round_video';await pv22SendDm();status.hidden=true;};
    recorder.start();
   }catch(e){status.hidden=true;alert('دسترسی دوربین یا میکروفون ممکن نشد: '+(e.message||'خطا'));}
  };
- let incomingChannel=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null;
+ let incomingChannel=null,incomingUserId=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null;
  const iceServers=()=>Array.isArray(window.PV_CALL_ICE_SERVERS)&&window.PV_CALL_ICE_SERVERS.length?window.PV_CALL_ICE_SERVERS:[{urls:'stun:stun.l.google.com:19302'}];
  function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
  function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
@@ -263,7 +263,8 @@
   remoteStream=new MediaStream();const remoteVideoEl=$('pvDmRemoteVideo'),remoteAudio=$('pvDmRemoteAudio');
   pc=new RTCPeerConnection({iceServers:iceServers()});
   localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-  pc.ontrack=e=>{e.streams?.[0]?.getTracks().forEach(t=>{if(!remoteStream.getTracks().some(x=>x.id===t.id))remoteStream.addTrack(t);});if(remoteVideoEl){remoteVideoEl.srcObject=remoteStream;remoteVideoEl.hidden=!video;}if(remoteAudio)remoteAudio.srcObject=remoteStream;};
+  pc.onconnectionstatechange=()=>{if(pc?.connectionState==='connected'){clearTimeout(window.__pvDmCallTimeout);callStatus('تماس برقرار است.');}};
+  pc.ontrack=e=>{e.streams?.[0]?.getTracks().forEach(t=>{if(!remoteStream.getTracks().some(x=>x.id===t.id))remoteStream.addTrack(t);});if(remoteVideoEl){remoteVideoEl.srcObject=video?remoteStream:null;remoteVideoEl.hidden=!video;}if(remoteAudio)remoteAudio.srcObject=video?null:remoteStream;};
   pc.onicecandidate=e=>{if(e.candidate&&currentCall)callSignal(currentCall.id,'ice',e.candidate.toJSON()).then(r=>{if(r.error)console.warn(r.error.message);});};
   window.__pvDmPendingIce=[];
   signalChannel=pvSupabase.channel('pv-dm-call-signal-'+call.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_call_signals',filter:'call_id=eq.'+call.id},payload=>processSignal(payload.new)).subscribe();
@@ -275,7 +276,10 @@
   if(mode==='outgoing'){const offer=await pc.createOffer();await pc.setLocalDescription(offer);const sent=await callSignal(call.id,'offer',pc.localDescription.toJSON());if(sent.error)throw sent.error;}
  }
  window.pvDmInitCalls=async function(userId){
-  if(incomingChannel||!userId)return;
+  if(!userId)return;
+  if(incomingChannel&&incomingUserId===userId)return;
+  if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;}
+  incomingUserId=userId;
   incomingChannel=pvSupabase.channel('pv-dm-incoming-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_calls',filter:'callee_id=eq.'+userId},payload=>{
    const call=payload.new;if(call.status!=='ringing'||new Date(call.expires_at).getTime()<Date.now())return;
    if(currentCall)return;
@@ -298,5 +302,9 @@
  window.pvDmRejectCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'rejected'});}finally{await cleanupCall();}};
  window.pvDmEndCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'ended'});}finally{clearTimeout(window.__pvDmCallTimeout);await cleanupCall();}};
  window.pvDmToggleCamera=function(){if(!localStream)return;const track=localStream.getVideoTracks()[0];if(track)track.enabled=!track.enabled;};
+ window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
+ async function bootCalls(){try{if(!pvSupabase)pvInit();const user=await pv22Auth();if(user)await pvDmInitCalls(user.id);}catch(_){}}
+ window.addEventListener('pv:supabase-ready',bootCalls);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(bootCalls,500),{once:true});else setTimeout(bootCalls,500);
  window.addEventListener('beforeunload',()=>{try{localStream?.getTracks().forEach(t=>t.stop());pc?.close();}catch(_){}});
 })();
