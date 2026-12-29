@@ -14,7 +14,9 @@ declare
   v_preview text;
   v_key text;
 begin
-  if new.receiver_id is null or new.sender_id is null or coalesce(new.is_silent,false) then
+  if new.receiver_id is null or new.sender_id is null
+     or coalesce(new.is_silent,false)
+     or coalesce(current_setting('pv.dm.silent',true),'false')='true' then
     return new;
   end if;
   v_key := 'dm:' || new.sender_id::text || ':' || new.id::text;
@@ -95,6 +97,7 @@ begin
     if not found then raise exception 'reply_target_not_in_conversation' using errcode='42501'; end if;
   end if;
 
+  perform set_config('pv.dm.silent',case when coalesce(p_silent,false) then 'true' else 'false' end,true);
   select c.message_id,c.conversation_id into v_new_id,v_conversation_id
   from private.pv2647_send_dm_core(
     p_receiver_id,
