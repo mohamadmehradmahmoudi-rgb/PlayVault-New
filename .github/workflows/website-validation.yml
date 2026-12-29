@@ -6,6 +6,8 @@ on:
     paths:
       - "index.html"
       - "pv-dm-telegram.js"
+      - "supabase/migrations/**"
+      - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
       - "android-update.json"
       - "windows-update.json"
@@ -94,6 +96,40 @@ jobs:
           assert.ok(html.includes("select('user_id,display_name,avatar')"), 'Inbox profile query must include avatars');
           assert.ok(html.includes('pv2644AvatarMarkup(p.avatar||\'🎮\')'), 'Inbox must render the safe profile avatar or fallback');
           console.log('Private-chat full-screen and avatar contracts verified.');
+          NODE
+      - name: Validate advanced private messaging migration security contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const sql = fs.readFileSync('supabase/migrations/20261229130000_advanced_private_messaging_foundation.sql', 'utf8');
+          const requiredTables = [
+            'pv22_dm_folders',
+            'pv22_dm_folder_conversations',
+            'pv22_dm_saved_messages',
+            'pv22_dm_scheduled_messages',
+            'pv22_dm_stories',
+            'pv22_dm_story_views',
+            'pv22_dm_view_once_receipts',
+            'pv22_dm_devices'
+          ];
+          for (const table of requiredTables) {
+            assert.match(sql, new RegExp('create table if not exists public\\.' + table + '\\b', 'i'), 'Missing table: ' + table);
+            assert.match(sql, new RegExp('alter table public\\.' + table + ' enable row level security', 'i'), 'RLS is not enabled: ' + table);
+            assert.match(sql, new RegExp('create policy [^;]+ on public\\.' + table + '\\b', 'i'), 'Missing policy: ' + table);
+          }
+          assert.match(sql, /grant select, insert, delete on public\\.pv22_dm_scheduled_messages to authenticated/i,
+            'Scheduled messages must not allow clients to update delivery status');
+          assert.doesNotMatch(sql, /grant [^;]*update[^;]* on public\\.pv22_dm_scheduled_messages to authenticated/i,
+            'Clients must not be able to mark scheduled messages as sent');
+          assert.match(sql, /private\\.pv_dm_is_participant\\(conversation_id, \\(select auth\\.uid\\(\\)\\)\\)/i,
+            'Conversation membership must be checked for scheduled messages');
+          assert.match(sql, /private\\.pv_emergency_access_allowed\\(\\)/i, 'Safe Mode guard is required');
+          assert.match(sql, /single-use media delivery requires a server-minted one-time URL/i,
+            'View-once limitation must be documented');
+          assert.match(sql, /not an end-to-end encryption implementation/i,
+            'Device registration must not be misrepresented as E2EE');
+          console.log('Advanced private messaging schema and security contracts verified.');
           NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
