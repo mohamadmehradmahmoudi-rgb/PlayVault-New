@@ -230,7 +230,7 @@
    const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('peer_id,is_archived,is_pinned').eq('user_id',u.id);if(error)throw error;
    const archived=new Set((data||[]).filter(x=>x.is_archived).map(x=>x.peer_id)),pinned=new Set((data||[]).filter(x=>x.is_pinned).map(x=>x.peer_id));
    const buttons=[...box.querySelectorAll('button[onclick*="pv23OpenConversation"]')];
-   buttons.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m){b.hidden=window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]);b.dataset.pvPinned=pinned.has(m[1])?'1':'0';}});
+   buttons.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m){b.hidden=window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]);b.dataset.pvPinned=pinned.has(m[1])?'1':'0';b.classList.toggle('pv-dm-pinned-chat',pinned.has(m[1]));}});
    buttons.sort((a,b)=>Number(b.dataset.pvPinned)-Number(a.dataset.pvPinned)).forEach(b=>box.appendChild(b));
    const toggle=document.querySelector('[onclick="pvDmToggleArchivedInbox()"]');if(toggle)toggle.textContent=window.__pvDmShowArchived?'بازگشت به گفتگوها':'نمایش آرشیو';
   }catch(e){console.warn('DM archive filter',e.message||e);}return result;
