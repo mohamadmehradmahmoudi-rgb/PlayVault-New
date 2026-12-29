@@ -41,8 +41,20 @@ for insert to authenticated with check (
 );
 drop policy if exists pv22_dm_reactions_update_self on public.pv22_dm_message_reactions;
 create policy pv22_dm_reactions_update_self on public.pv22_dm_message_reactions
-for update to authenticated using (user_id=(select auth.uid()))
-with check (user_id=(select auth.uid()));
+for update to authenticated using (
+  user_id=(select auth.uid()) and exists(
+    select 1 from public.pv22_dm_messages m
+    join public.pv22_participants p on p.conversation_id=m.conversation_id
+    where m.id=message_id and p.user_id=(select auth.uid())
+  )
+) with check (
+  user_id=(select auth.uid()) and exists(
+    select 1 from public.pv22_dm_messages m
+    join public.pv22_participants p on p.conversation_id=m.conversation_id
+    where m.id=message_id and p.user_id=(select auth.uid())
+      and m.deleted_for_everyone_at is null
+  )
+);
 drop policy if exists pv22_dm_reactions_delete_self on public.pv22_dm_message_reactions;
 create policy pv22_dm_reactions_delete_self on public.pv22_dm_message_reactions
 for delete to authenticated using (user_id=(select auth.uid()));
@@ -86,8 +98,23 @@ revoke all on public.pv22_dm_user_preferences from anon,authenticated;
 grant select,insert,update,delete on public.pv22_dm_user_preferences to authenticated;
 drop policy if exists pv22_dm_preferences_self on public.pv22_dm_user_preferences;
 create policy pv22_dm_preferences_self on public.pv22_dm_user_preferences
-for all to authenticated using(user_id=(select auth.uid()))
-with check(user_id=(select auth.uid()));
+for all to authenticated using(
+  user_id=(select auth.uid()) and exists(
+    select 1 from public.pv22_participants p
+    where p.user_id=(select auth.uid()) and exists(
+      select 1 from public.pv22_participants other
+      where other.conversation_id=p.conversation_id and other.user_id=peer_id
+    )
+  )
+) with check(
+  user_id=(select auth.uid()) and exists(
+    select 1 from public.pv22_participants p
+    where p.user_id=(select auth.uid()) and exists(
+      select 1 from public.pv22_participants other
+      where other.conversation_id=p.conversation_id and other.user_id=peer_id
+    )
+  )
+);
 
 create table if not exists public.pv22_dm_pins (
   conversation_id uuid primary key references public.pv22_conversations(id) on delete cascade,
@@ -286,7 +313,8 @@ begin
       values(v_conversation,v_user),(v_conversation,p_receiver_id);
   end if;
   if exists(select 1 from public.pv22_dm_calls c
-    where c.status in ('ringing','accepted') and c.created_at>now()-interval '30 minutes'
+    where (c.status='accepted' or (c.status='ringing' and c.expires_at>now()))
+      and c.created_at>now()-interval '30 minutes'
       and (c.caller_id in (v_user,p_receiver_id) or c.callee_id in (v_user,p_receiver_id))) then
     raise exception 'call_already_active' using errcode='55000';
   end if;
@@ -341,8 +369,9 @@ begin
   if p_signal_type not in ('offer','answer','ice') or p_payload is null
      or octet_length(p_payload::text)>20000 then raise exception 'invalid_call_signal' using errcode='22023'; end if;
   select * into v_call from public.pv22_dm_calls where id=p_call_id
-    and v_user in (caller_id,callee_id) and status in ('ringing','accepted')
-    and expires_at>now()-interval '30 minutes';
+    and v_user in (caller_id,callee_id)
+    and (status='accepted' or (status='ringing' and expires_at>now()))
+    and created_at>now()-interval '30 minutes';
 
   if not found then raise exception 'call_not_active' using errcode='42501'; end if;
   if (p_signal_type='offer' and v_user<>v_call.caller_id)
@@ -350,6 +379,9 @@ begin
     raise exception 'invalid_call_signal_role' using errcode='42501';
   end if;
   if exists(select 1 from public.pv22_user_blocks b
+    where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
+       or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id))
+    or exists(select 1 from public.pv22_blocks b
     where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
        or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id)) then
     raise exception 'messaging_blocked' using errcode='42501';
