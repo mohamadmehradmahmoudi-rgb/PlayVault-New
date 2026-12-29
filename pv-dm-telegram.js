@@ -300,6 +300,16 @@
   const pending=await pvSupabase.from('pv22_dm_calls').select('*').eq('callee_id',userId).eq('status','ringing').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
   if(!pending.error&&pending.data?.[0])showIncomingCall(pending.data[0]);
  }
+ function setCallSignalPolling(call,enabled){
+  if(enabled&&!window.__pvDmSignalPoll)window.__pvDmSignalPoll=setInterval(async()=>{
+   if(!currentCall||!pc)return;
+   const polled=await pvSupabase.from('pv22_dm_call_signals').select('id,signal_type,payload,sender_id').eq('call_id',call.id).order('id',{ascending:true}).limit(100);
+   if(!polled.error)for(const signal of polled.data||[])receiveCallSignal(signal);
+   const state=await pvSupabase.from('pv22_dm_calls').select('status').eq('id',call.id).maybeSingle();
+   if(!state.error&&['ended','rejected','missed'].includes(state.data?.status)){callStatus('تماس پایان یافت.');await cleanupCall();}
+  },2000);
+  if(!enabled&&window.__pvDmSignalPoll){clearInterval(window.__pvDmSignalPoll);window.__pvDmSignalPoll=null;}
+ }
  function subscribeRealtime(channel,onStatus){
   return new Promise(resolve=>{
    let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;resolve(false);}},5000);
@@ -349,17 +359,13 @@
   window.__pvDmPendingIce=[];
   window.__pvDmSeenSignals=new Set();
   signalChannel=pvSupabase.channel('pv-dm-call-signal-'+call.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_call_signals',filter:'call_id=eq.'+call.id},payload=>receiveCallSignal(payload.new));
-  const signalReady=await subscribeRealtime(signalChannel);
+  let signalReady=false,stateReady=false;
+  const syncSignalFallback=()=>setCallSignalPolling(call,!(signalReady&&stateReady));
+  const signalInitial=await subscribeRealtime(signalChannel,status=>{signalReady=status==='SUBSCRIBED';syncSignalFallback();});signalReady=signalInitial;
   stateChannel=pvSupabase.channel('pv-dm-call-state-'+call.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pv22_dm_calls',filter:'id=eq.'+call.id},payload=>{if(['ended','rejected','missed'].includes(payload.new.status)){callStatus('تماس پایان یافت.');setTimeout(cleanupCall,500);}});
-  const stateReady=await subscribeRealtime(stateChannel);
+  const stateInitial=await subscribeRealtime(stateChannel,status=>{stateReady=status==='SUBSCRIBED';syncSignalFallback();});stateReady=stateInitial;
+  syncSignalFallback();
   if(!signalReady||!stateReady)callStatus('اتصال زنده ناپایدار است؛ تلاش پشتیبان فعال شد.');
-  window.__pvDmSignalPoll=setInterval(async()=>{
-   if(!currentCall||!pc)return;
-   const polled=await pvSupabase.from('pv22_dm_call_signals').select('id,signal_type,payload,sender_id').eq('call_id',call.id).order('id',{ascending:true}).limit(100);
-   if(!polled.error)for(const signal of polled.data||[])receiveCallSignal(signal);
-   const state=await pvSupabase.from('pv22_dm_calls').select('status').eq('id',call.id).maybeSingle();
-   if(!state.error&&['ended','rejected','missed'].includes(state.data?.status)){callStatus('تماس پایان یافت.');await cleanupCall();}
-  },2000);
   $('pvDmIncomingActions').hidden=true;$('pvDmActiveActions').hidden=false;callUi();
   callStatus(video?'در حال برقراری تماس تصویری…':'در حال برقراری تماس صوتی…');
   const history=await pvSupabase.from('pv22_dm_call_signals').select('id,signal_type,payload,sender_id').eq('call_id',call.id).order('id',{ascending:true});
