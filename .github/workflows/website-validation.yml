@@ -191,7 +191,7 @@ jobs:
           assert.ok(html.includes('attempt<=3'), 'Upload must use bounded retries');
           assert.ok(html.includes('file.size>26214400'), 'Client must enforce the 25 MB server limit');
           assert.ok(sql.includes('26214400'), 'Server attachment limit must match client');
-          assert.ok(html.includes('فایل '+ '(index+1)'), 'Per-file progress/status missing');
+          assert.ok(html.includes("msg.textContent='فایل '+(index+1)"), 'Per-file progress/status missing');
           console.log('Attachment retry, reconnect and size contracts verified.');
           NODE
       - name: Validate Android update metadata JSON
