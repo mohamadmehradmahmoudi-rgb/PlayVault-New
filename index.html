@@ -3100,7 +3100,7 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
  <button class="mini" type="button" onclick="pvDmWrapSelection('~~','~~')" title="خط‌خورده">S̶</button>
  <button class="mini" type="button" onclick="pvDmToggleEmojiPicker()">😀 ایموجی</button>
  <button class="mini" type="button" onclick="pvDmRecordVoice()">🎙️ پیام صوتی</button>
- <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button>
+ <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button>
 </div>
 <div id="pvDmEmojiPicker" class="pv-dm-emoji" hidden></div>
 <div id="pvDmRecordingPreview" class="pv-dm-recording" hidden></div>
@@ -4327,6 +4327,22 @@ async function pv22SendDm(){
  }finally{if(button)button.disabled=false;}
 }
 
+async function pvDmShareApproxLocation(){
+ const status=document.getElementById('pv22DmMsg');
+ try{
+  if(!navigator.geolocation)throw Error('موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.');
+  const target=document.getElementById('pv22DmTarget')?.value.trim();
+  if(!target)throw Error('ابتدا گفتگوی موردنظر را باز کن.');
+  if(!confirm('با اجازهٔ موقعیت‌یابی مرورگر، موقعیت تقریبی فعلی تو (حدود ۱۰۰ متر) برای گیرندهٔ همین گفتگو ارسال شود؟ این کار فقط یک‌بار انجام می‌شود و ردیابی زنده نیست.'))return;
+  if(status)status.textContent='در حال دریافت موقعیت تقریبی…';
+  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
+  const lat=Number(position.coords.latitude).toFixed(3),lon=Number(position.coords.longitude).toFixed(3);
+  const input=document.getElementById('pv22DmText');
+  if(!input)throw Error('کادر پیام در دسترس نیست.');
+  input.value='📍 موقعیت تقریبی من: https://maps.google.com/?q='+lat+','+lon;
+  await pv22SendDm();
+ }catch(e){if(status)status.textContent='ارسال موقعیت انجام نشد: '+(e.message||'خطا');}
+}
 // Private-message notifications are delivered through pv21_notifications by a database trigger.
 // V27.4.2: target_id is TEXT so both BIGINT community IDs and UUID DM IDs are valid.
 async function pv22Report(kind,id){if(!id||!['user','dm','community'].includes(kind)){alert('مورد گزارش معتبر نیست.');return;}let reason=prompt(kind==='user'?'دلیل گزارش این کاربر را کوتاه بنویس:':'دلیل گزارش این محتوا را کوتاه بنویس:');if(!reason||reason.trim().length<5||reason.trim().length>500){alert('دلیل گزارش باید بین ۵ تا ۵۰۰ نویسه باشد.');return;}let u=await pv22Auth();if(!u){alert('ابتدا وارد حساب آنلاین شو.');return;}const payload={reporter_id:u.id,target_type:kind,target_id:String(id),reason:reason.trim().slice(0,500)};if(kind==='user')payload.target_user_id=String(id);const {error}=await pvSupabase.from('pv22_reports').insert(payload);alert(error?'گزارش ارسال نشد: '+error.message:'گزارش ثبت شد و برای بررسی مدیران ارسال شد.');}
