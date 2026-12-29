@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: playvault-versioned-release-2-0-0
+  group: playvault-versioned-release-2-1-0-0
   cancel-in-progress: false
 
 jobs:
@@ -44,11 +44,11 @@ jobs:
           ANDROID_VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
           ANDROID_VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
           jq -e --arg version "$ANDROID_VERSION" --argjson versionCode "$ANDROID_VERSION_CODE" '.platform=="android" and .packageName=="com.playvault.mobile" and .version==$version and .versionCode==$versionCode and .available==true and (.sha256|test("^[0-9a-f]{64}$")) and (.md5|test("^[0-9a-f]{32}$")) and (.sizeBytes>1048576)' <<< "$ANDROID_META" >/dev/null
-          jq -e '.platform=="windows" and .architecture=="x64" and .version=="2.0.0" and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$WINDOWS_META" >/dev/null
+          jq -e '.platform=="windows" and .architecture=="x64" and .version=="2.1.0.0" and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$WINDOWS_META" >/dev/null
 
           mkdir -p dist
           gh release download android-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault-Android-Release.apk" --dir dist
-          gh release download windows-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault.Setup.2.0.0.exe" --dir dist
+          gh release download windows-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault.Setup.2.1.0.0.exe" --dir dist
 
           ACTUAL_ANDROID="$(sha256sum dist/PlayVault-Android-Release.apk | awk '{print $1}')"
           ACTUAL_WINDOWS="$(sha256sum dist/PlayVault.Setup.2.0.0.exe | awk '{print $1}')"
@@ -81,12 +81,12 @@ jobs:
           for(const name of files){
             const data=fs.readFileSync('dist/'+name);
             const platform=name.endsWith('.apk')?'android':'windows';
-            manifest.platforms[platform]={version:platform==='android'?androidVersion:'2.0.0',file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
+            manifest.platforms[platform]={version:androidVersion,file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
           }
           fs.writeFileSync('dist/PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json',JSON.stringify(manifest,null,2)+'\\n');
           NODE
 
-      - name: Publish official PlayVault 2.0.0 release
+      - name: Publish official PlayVault 2.1.0.0 release
         if: steps.verify.outputs.sha != ''
         uses: softprops/action-gh-release@v2
         with:
@@ -97,7 +97,7 @@ jobs:
             PlayVault ${{ steps.verify.outputs.android_version }} Android release.
 
             - Android: verified APK, package com.playvault.mobile, version ${{ steps.verify.outputs.android_version }}, versionCode ${{ steps.verify.outputs.android_version_code }}.
-            - Windows: verified x64 installer, version 2.0.0. ${{ steps.verify.outputs.windows_signed == 'true' && 'Authenticode signature verified.' || 'Warning: installer is not Authenticode-signed.' }}
+            - Windows: verified x64 installer, version 2.1.0.0. ${{ steps.verify.outputs.windows_signed == 'true' && 'Authenticode signature verified.' || 'Warning: installer is not Authenticode-signed.' }}
             - iOS: no signed production IPA is included in this release; the available iOS workflow is a simulator build only.
             - SHA-256 checksums are included in PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json.
           draft: false

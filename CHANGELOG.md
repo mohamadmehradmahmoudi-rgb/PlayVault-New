@@ -1,5 +1,27 @@
 # PlayVault changelog
 
+## [2.1.0.0] - 2026-12-29
+
+### Added
+- Telegram-inspired private messaging controls: edit messages, delete for both sides or hide locally, reply, forward, emoji reactions, text formatting, pinned messages, search, archive, mute, pinned chats, timed auto-delete, and a per-chat media gallery.
+- Image, video, audio and document attachments with pre-send previews; private storage remains behind the existing malware-scan approval gate.
+- Voice-note recording and round-video recording from supported browsers and mobile WebViews.
+- One-to-one WebRTC voice and video call signaling, incoming-call controls, camera/microphone controls, and call status lifecycle.
+- Contact-scoped online and last-seen status for private conversations.
+- Android camera/microphone permissions, iOS camera/microphone usage prompts, and Windows Electron session-scoped media permission prompts for calls and media recording.
+
+### Changed
+- Android versionCode and iOS buildNumber advance to 33; app version is 2.1.0.0 and native runtime is pv-shell-5.
+- Private attachment storage accepts supported audio/video MIME types and up to 25 MB per file, while keeping the bucket private and using the existing ClamAV scan gate.
+- Muted private conversations no longer create new in-app message notifications.
+
+### Security and limitations
+- Message, reaction, call and preference access is enforced through authenticated Supabase RLS and server-side RPC validation; blocked/restricted accounts cannot initiate calls.
+- WebRTC currently uses STUN by default. A TURN relay must be configured before calls can be considered reliable across restrictive mobile networks.
+- Private message content remains server-stored and is not end-to-end encrypted in this release.
+
+---
+
 ## [2.0.0] - 2026-12-29
 
 ### Added

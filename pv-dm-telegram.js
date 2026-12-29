@@ -1,0 +1,477 @@
+/* PlayVault 2.1.0.0 — Telegram-style private messaging enhancements.
+   Uses the existing Supabase DM tables, RLS, private attachment bucket and malware scan gate. */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=s=>typeof pv22Esc==='function'?pv22Esc(String(s??'')):String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif','video/mp4','video/webm','video/quicktime','video/x-matroska','video/3gpp','audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/aac','audio/x-m4a','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain','application/zip','application/x-zip-compressed','application/x-7z-compressed','application/vnd.rar','application/x-rar-compressed']);
+ const emojis=['👍','❤️','😂','😮','😢','🔥','👏','🎮','💯','😀','😎','🥳','🙏','✨'];
+ window.pvDmRenderBody=function(body){
+  let s=esc(body||'');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/_([^_\n]+)_/g,'<em>$1</em>').replace(/\n/g,'<br>');
+  return s;
+ };
+ window.pv22RenderDmRows=async function(rows){
+  const list=rows||[],ids=list.map(x=>x.id).filter(Boolean);
+  window.__pvDmLoadedRows=window.__pvDmLoadedRows||new Map();
+  list.forEach(x=>window.__pvDmLoadedRows.set(x.id,x));
+  let reactions=[];
+  if(ids.length){const rr=await pvSupabase.from('pv22_dm_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(!rr.error)reactions=rr.data||[];}
+  const byMessage=new Map();for(const r of reactions){const a=byMessage.get(r.message_id)||[];a.push(r);byMessage.set(r.message_id,a);}
+  const paths=[...new Set(list.flatMap(x=>(Array.isArray(x.attachments)?x.attachments:[]).map(a=>a?.path).filter(Boolean)))];
+  const signedBatch=paths.length?await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,600):{data:[],error:null};
+  const urlByPath=new Map((signedBatch.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
+  const out=[];
+  for(const x of list){
+   const mine=x.sender_id===window.__pvDmUserId,deleted=!!x.deleted_for_everyone_at;
+   const name=mine?'من':(window.__pvDmOtherName||'بازیکن');
+   let media='';
+   for(const item of Array.isArray(x.attachments)?x.attachments:[]){
+    const url=urlByPath.get(item.path);
+    if(!url){media+='<small class="muted">پیوست پس از اسکن امنیتی آماده دریافت می‌شود یا در دسترس نیست.</small>';continue;}
+    const safeUrl=esc(url),mime=String(item.mime||'').toLowerCase(),nameSafe=esc(item.name||'پیوست');
+    if(mime.startsWith('image/'))media+='<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><img src="'+safeUrl+'" alt="'+nameSafe+'" loading="lazy"></a>';
+    else if(mime.startsWith('video/'))media+=item.kind==='round_video'?'<video class="pv-dm-round-video" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<video controls playsinline preload="metadata" src="'+safeUrl+'"></video>';
+    else if(mime.startsWith('audio/'))media+='<small class="muted">'+(item.kind==='voice_note'?'🎙️ پیام صوتی':'فایل صوتی')+'</small><audio controls preload="metadata" src="'+safeUrl+'"></audio>';
+    else media+='<a class="mini" href="'+safeUrl+'" target="_blank" rel="noopener noreferrer" download="'+nameSafe+'">📎 '+nameSafe+' · دریافت فایل</a>';
+   }
+   let reply='';
+   if(x.reply_to_message_id){const p=window.__pvDmLoadedRows.get(x.reply_to_message_id);reply='<div class="pv-dm-reply"><small>↪ '+esc((p?.body||p?.content||'پیام قبلی').slice(0,100))+'</small><button class="mini" type="button" onclick="pv22JumpToMessage(\''+esc(x.reply_to_message_id)+'\')">مشاهده پیام اصلی</button></div>';}
+   const forwarded=x.forwarded_from_message_id?'<small class="muted">↪ پیام فورواردشده</small>':'';
+   const body=deleted?'<i>این پیام حذف شد</i>':window.pvDmRenderBody(x.body||x.content||'');
+   const receipt=mine?(x.read_at?'✓✓ خوانده‌شده':'✓ ارسال‌شده'):'';
+   const reactionRows=byMessage.get(x.id)||[];
+   const reactionHtml=reactionRows.length?'<div class="pv-dm-reactions">'+emojis.slice(0,9).map(e=>{const n=reactionRows.filter(r=>r.emoji===e).length;if(!n)return '';const own=reactionRows.some(r=>r.emoji===e&&r.user_id===window.__pvDmUserId);return '<button class="'+(own?'mine':'')+'" type="button" onclick="pvDmToggleReaction(\''+esc(x.id)+'\',\''+e+'\')">'+e+' '+n+'</button>';}).join('')+'</div>':'';
+   const actions=deleted?'':'<div class="pv-dm-actions"><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد</button><button class="mini" type="button" onclick="pvDmPinMessage(\''+esc(x.id)+'\')">سنجاق</button>'+emojis.slice(0,6).map(e=>'<button class="mini" type="button" onclick="pvDmToggleReaction(\''+esc(x.id)+'\',\''+e+'\')">'+e+'</button>').join('')+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div>';
+   out.push('<article id="pv22-message-'+esc(x.id)+'" class="pv23-message '+(mine?'mine':'theirs')+'"><b>'+esc(name)+'</b>'+forwarded+reply+'<div class="pv-dm-message-body">'+body+'</div>'+(media?'<div class="pv-dm-message-media">'+media+'</div>':'')+reactionHtml+'<small>'+new Date(x.created_at).toLocaleString('fa-IR')+' '+(x.edited_at&&!deleted?'<span class="pv-dm-edited">· ویرایش‌شده</span>':'')+(receipt?' · '+receipt:'')+'</small>'+actions+'</article>');
+  }
+  return out.join('');
+ };
+ window.pv22LoadDm=async function(older){
+  older=!!older;const box=$('pv22DmMessages'),msg=$('pv22DmMsg'),target=$('pv22DmTarget')?.value.trim(),olderButton=$('pv22OlderMessages');
+  try{
+   const u=await pv22Auth();if(!u)throw Error('ابتدا وارد شو.');if(!target)throw Error('ابتدا یک بازیکن را انتخاب کن.');
+   if(!older){window.__pvDmOffset=0;window.__pvDmLoadedRows=new Map();}
+   const offset=Number(window.__pvDmOffset||0),beforeHeight=box.scrollHeight,beforeTop=box.scrollTop;
+   if(!older){const read=await pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target});if(read.error)console.warn(read.error.message);}
+   const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,edited_at,attachments,reply_to_message_id,deleted_for_everyone_at,forwarded_from_message_id').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49);
+   if(error)throw error;
+   const messageIds=(data||[]).map(x=>x.id);
+   const hidden=messageIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',messageIds):{data:[],error:null};
+   const hiddenSet=new Set((hidden.data||[]).map(x=>x.message_id));
+   const visible=(data||[]).filter(x=>!hiddenSet.has(x.id));
+   const ids=[...new Set([u.id,target])],pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);
+   if(pr.error)throw pr.error;
+   const people=new Map((pr.data||[]).map(p=>[p.user_id,p]));
+   window.__pvDmUserId=u.id;window.__pvDmOtherName=(people.get(target)||{}).display_name||$('pv23ChatTitle')?.textContent||'بازیکن';
+   const html=await window.pv22RenderDmRows([...visible].reverse());
+   if(older){box.insertAdjacentHTML('afterbegin',html);box.scrollTop=box.scrollHeight-beforeHeight+beforeTop;}
+   else{box.innerHTML=html||'<p class="muted">هنوز پیامی در این گفتگو نیست.</p>';box.scrollTop=box.scrollHeight;}
+   window.__pvDmOffset=offset+(data||[]).length;if(olderButton)olderButton.hidden=(data||[]).length<50;
+   msg.textContent='گفتگو بارگذاری شد.';window.pvRefreshThreeStepScroll?.(box);
+   await pv23LoadInbox();await pvDmLoadPinned();await pvDmInitCalls(u.id);
+  }catch(e){if(msg)msg.textContent='گفتگو بارگذاری نشد: '+(e.message||'خطا');}
+ };
+ window.pv22ShowSelectedFiles=function(){
+  const input=$('pv22DmFiles'),out=$('pv22DmFileInfo'),preview=$('pvDmMediaPreview'),files=[...(input?.files||[])];
+  if(out)out.textContent=files.length?files.length+' فایل انتخاب شده · '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(1)+' MB)').join(' · '):'حداکثر ۵ فایل، هرکدام تا ۲۵ مگابایت';
+  if(!preview)return;(window.__pvDmPreviewUrls||[]).forEach(URL.revokeObjectURL);window.__pvDmPreviewUrls=[];preview.replaceChildren();preview.hidden=!files.length;
+  for(const file of files){
+   const item=document.createElement('div');
+   const url=URL.createObjectURL(file);
+   let previewUrl;
+   try{
+    const parsedUrl=new URL(url,window.location.href);
+    if(parsedUrl.protocol!=='blob:'||parsedUrl.origin!==window.location.origin)throw new Error('آدرس پیش‌نمایش فایل معتبر نیست.');
+    previewUrl=parsedUrl.href;
+   }catch(error){URL.revokeObjectURL(url);throw error;}
+   window.__pvDmPreviewUrls.push(url);
+   if(file.type.startsWith('image/')){
+    const media=document.createElement('img');media.setAttribute('src',previewUrl);media.alt='';item.appendChild(media);
+   }else if(file.type.startsWith('video/')){
+    const media=document.createElement('video');media.setAttribute('src',previewUrl);media.muted=true;media.playsInline=true;item.appendChild(media);
+   }else{
+    const media=document.createElement('div');media.style.height='68px';media.style.display='grid';media.style.placeItems='center';media.style.fontSize='25px';media.textContent=file.type.startsWith('audio/')?'🎵':'📎';item.appendChild(media);
+   }
+   const name=document.createElement('small');name.textContent=file.name;item.appendChild(name);
+   const size=document.createElement('small');size.textContent=((file.size/1048576).toFixed(1))+' MB';item.appendChild(size);
+   preview.appendChild(item);
+  }
+ };
+ window.pv22SendDm=async function(){
+  const msg=$('pv22DmMsg'),text=$('pv22DmText'),input=$('pv22DmFiles'),body=(text?.value||'').trim(),target=$('pv22DmTarget')?.value.trim(),files=[...(input?.files||[])],uploaded=[];
+  try{
+   const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب آنلاین شو.');
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===u.id)throw Error('گیرنده معتبر نیست.');
+   if(!body&&!files.length)throw Error('متن یا فایل پیوست انتخاب کن.');
+   if(body.length>2000)throw Error('متن پیام حداکثر ۲۰۰۰ نویسه است.');
+   if(files.length>5)throw Error('حداکثر ۵ فایل در هر پیام مجاز است.');
+   for(const file of files){const mime=file.type.split(';')[0];if(!allowed.has(mime))throw Error('نوع فایل پشتیبانی نمی‌شود: '+file.name);if(!file.size||file.size>26214400)throw Error('هر فایل باید حداکثر ۲۵ مگابایت باشد: '+file.name);}
+   const attachments=[];
+   for(let i=0;i<files.length;i++){
+    const file=files[i],mime=file.type.split(';')[0],safeName=file.name.replace(/[^\w.\-\u0600-\u06FF]/g,'_').slice(-100),path=u.id+'/'+target+'/'+crypto.randomUUID()+'_'+safeName;
+    msg.textContent='در حال بارگذاری فایل '+(i+1)+' از '+files.length+' · '+file.name;
+    const up=await pvSupabase.storage.from('pv-dm-attachments').upload(path,file,{contentType:mime,upsert:false});if(up.error)throw up.error;
+    uploaded.push(path);attachments.push({path,name:file.name.slice(0,160),mime,size:file.size,kind:window.__pvDmNextAttachmentKind||'file'});
+   }
+   msg.textContent='در حال ثبت پیام امن…';
+   const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:target,p_message:body,p_attachments:attachments,p_reply_to_message_id:window.__pvDmReplyToId||null});
+   if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');
+   if(text)text.value='';if(input)input.value='';pv22ShowSelectedFiles();pv22ClearDmReply();await pv23SetDmTyping(false);
+   window.__pvDmNextAttachmentKind=null;msg.textContent=files.length?'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.':'پیام ارسال شد.';
+   window.__pvDmOffset=0;await pv22LoadDm(false);await pv23SetupDmTyping(target);
+  }catch(e){if(uploaded.length)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});window.__pvDmNextAttachmentKind=null;if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');}
+ };
+ window.pvDmWrapSelection=function(before,after){
+  const t=$('pv22DmText');if(!t)return;const start=t.selectionStart,end=t.selectionEnd,selected=t.value.slice(start,end);
+  t.setRangeText(before+selected+after,start,end,'select');t.focus();pv23SetDmTyping(!!t.value.trim());
+ };
+ window.pvDmToggleEmojiPicker=function(){
+  const box=$('pvDmEmojiPicker');if(!box)return;box.hidden=!box.hidden;
+  if(!box.dataset.ready){box.innerHTML=emojis.map(e=>'<button type="button" onclick="pvDmInsertEmoji(\''+e+'\')">'+e+'</button>').join('');box.dataset.ready='1';}
+ };
+ window.pvDmInsertEmoji=function(e){const t=$('pv22DmText');if(t){t.setRangeText(e,t.selectionStart,t.selectionEnd,'end');t.focus();}if($('pvDmEmojiPicker'))$('pvDmEmojiPicker').hidden=true;};
+ window.pvDmToggleReaction=async function(messageId,emoji){
+  try{const u=await pv22Auth();if(!u)throw Error('ابتدا وارد شو.');const {data:existing,error}=await pvSupabase.from('pv22_dm_message_reactions').select('emoji').eq('message_id',messageId).eq('user_id',u.id).maybeSingle();if(error)throw error;
+   const result=existing?.emoji===emoji?await pvSupabase.from('pv22_dm_message_reactions').delete().eq('message_id',messageId).eq('user_id',u.id):await pvSupabase.from('pv22_dm_message_reactions').upsert({message_id:messageId,user_id:u.id,emoji},{onConflict:'message_id,user_id'});
+   if(result.error)throw result.error;await pv22LoadDm(false);
+  }catch(e){if($('pv22DmMsg'))$('pv22DmMsg').textContent='ثبت واکنش ناموفق بود: '+(e.message||'خطا');}
+ };
+ window.pvDmEditMessage=async function(id){
+  try{const row=window.__pvDmLoadedRows?.get(id);if(!row)throw Error('پیام در دسترس نیست.');const next=prompt('ویرایش پیام (تا ۴۸ ساعت پس از ارسال):',row.body||row.content||'');if(next===null)return;
+   const {error}=await pvSupabase.rpc('pv2647_edit_dm_message',{p_message_id:id,p_message:next});if(error)throw error;await pv22LoadDm(false);
+  }catch(e){alert('ویرایش پیام انجام نشد: '+(e.message||'خطا'));}
+ };
+ window.pvDmDeleteMessage=async function(id,all){
+  if(!confirm(all?'این پیام برای هر دو طرف حذف شود؟':'این پیام فقط از فهرست شما حذف شود؟'))return;
+  try{const row=window.__pvDmLoadedRows?.get(id),paths=all?(row?.attachments||[]).map(x=>x.path).filter(Boolean):[];
+   const {error}=await pvSupabase.rpc('pv2647_delete_dm_message',{p_message_id:id,p_for_everyone:!!all});if(error)throw error;
+   if(paths.length)await pvSupabase.storage.from('pv-dm-attachments').remove(paths);
+   await pv22LoadDm(false);
+  }catch(e){alert('حذف پیام انجام نشد: '+(e.message||'خطا'));}
+ };
+ window.pvDmForwardMessage=async function(id){
+  let copiedPaths=[],messageSent=false;const search=prompt('نام نمایشی یا شناسه بازیکن مقصد را وارد کن:');if(!search)return;
+  try{
+   const u=await pv22Auth(),row=window.__pvDmLoadedRows?.get(id);if(!u||!row)throw Error('پیام در دسترس نیست.');
+   const isUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(search.trim());
+   let targetQuery=pvSupabase.from('pv21_profiles').select('user_id,display_name').limit(12);
+   targetQuery=isUuid?targetQuery.eq('user_id',search.trim()):targetQuery.ilike('display_name','%'+search.trim().replace(/[,%()]/g,' ')+'%');
+   const found=await targetQuery;if(found.error)throw found.error;
+   const candidates=(found.data||[]).filter(p=>p.user_id!==u.id);
+   if(!candidates.length)throw Error('بازیکنی با این نام یا شناسه پیدا نشد.');
+   let receiver=candidates[0].user_id;
+   if(candidates.length>1){const choices=candidates.map((p,i)=>(i+1)+') '+(p.display_name||'بازیکن')).join('\n');const pick=Number(prompt('مقصد فوروارد را انتخاب کن:\n'+choices,'1'));if(!Number.isInteger(pick)||pick<1||pick>candidates.length)return;receiver=candidates[pick-1].user_id;}
+   if(receiver===u.id)throw Error('نمی‌توانی پیام را برای خودت فوروارد کنی.');
+   const attachments=[];
+   for(const item of row.attachments||[]){
+    const signed=await pvSupabase.storage.from('pv-dm-attachments').createSignedUrl(item.path,300);if(signed.error)throw signed.error;
+    const response=await fetch(signed.data.signedUrl);if(!response.ok)throw Error('دریافت رسانه برای فوروارد ناموفق بود.');
+    const blob=await response.blob(),mime=item.mime||blob.type,path=u.id+'/'+receiver+'/'+crypto.randomUUID()+'_'+String(item.name||'forwarded').replace(/[^\w.\-\u0600-\u06FF]/g,'_').slice(-90);
+    const up=await pvSupabase.storage.from('pv-dm-attachments').upload(path,blob,{contentType:mime,upsert:false});if(up.error)throw up.error;
+    copiedPaths.push(path);attachments.push({path,name:item.name||'فوروارد',mime,size:blob.size,kind:item.kind||'file'});
+   }
+   const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:receiver,p_message:row.body||row.content||'پیام فورواردشده',p_attachments:attachments,p_reply_to_message_id:null});if(error)throw error;
+   const {data:sent}=await pvSupabase.from('pv22_dm_messages').select('id').eq('sender_id',u.id).eq('receiver_id',receiver).order('created_at',{ascending:false}).limit(1).maybeSingle();
+   if(sent?.id){const mark=await pvSupabase.rpc('pv2647_mark_dm_forwarded',{p_message_id:sent.id,p_source_message_id:id});if(mark.error)throw mark.error;}
+   alert('پیام برای بازیکن مقصد ارسال شد.');
+  }catch(e){if(!messageSent&&copiedPaths.length)await pvSupabase.storage.from('pv-dm-attachments').remove(copiedPaths);alert(messageSent?'پیام ارسال شد، اما برچسب فوروارد ثبت نشد.':'فوروارد انجام نشد: '+(e.message||'خطا'));}
+ };
+ window.pvDmPinMessage=async function(id){
+  try{const target=$('pv22DmTarget')?.value,u=await pv22Auth();if(!u||!target)throw Error('گفتگو انتخاب نشده است.');
+   const {data:conversation,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:target});if(error)throw error;if(!conversation)throw Error('شناسه گفتگو پیدا نشد.');
+   const {error:up}=await pvSupabase.from('pv22_dm_pins').upsert({conversation_id:conversation,message_id:id,pinned_by:u.id},{onConflict:'conversation_id'});if(up)throw up;window.__pvDmConversationId=conversation;await pvDmLoadPinned();
+  }catch(e){alert('سنجاق پیام ناموفق بود: '+(e.message||'خطا'));}
+ };
+ window.pvDmLoadPinned=async function(){
+  const bar=$('pvDmPinnedBar'),target=$('pv22DmTarget')?.value;if(!bar||!target)return;
+  try{
+   const u=await pv22Auth(),{data:conv}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:target});if(!conv){bar.hidden=true;return;}
+   const {data,error}=await pvSupabase.from('pv22_dm_pins').select('message_id').eq('conversation_id',conv).maybeSingle();if(error)throw error;
+   if(!data){bar.hidden=true;return;}
+   const {data:hidden}=await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).eq('message_id',data.message_id).maybeSingle();
+   const {data:m}=await pvSupabase.from('pv22_dm_messages').select('body,content,deleted_for_everyone_at').eq('id',data.message_id).maybeSingle();
+   const label=hidden?'پیام سنجاق‌شده برای شما مخفی است':m?.deleted_for_everyone_at?'پیام سنجاق‌شده حذف شده است':(m?.body||m?.content||'پیام سنجاق‌شده').slice(0,90);
+   bar.hidden=false;bar.innerHTML='<span>📌 '+esc(label)+'</span>'+(hidden||m?.deleted_for_everyone_at?'':'<button class="mini" type="button" onclick="pv22JumpToMessage(\''+esc(data.message_id)+'\')">رفتن به پیام</button>')+'<button class="mini" type="button" onclick="pvDmUnpinMessage()">برداشتن سنجاق</button>';
+  }catch(_){bar.hidden=true;}
+ };
+ window.pvDmUnpinMessage=async function(){try{const peer=$('pv22DmTarget')?.value,{data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error)throw error;if(!conv)throw Error('گفتگو پیدا نشد.');const {error:del}=await pvSupabase.from('pv22_dm_pins').delete().eq('conversation_id',conv);if(del)throw del;await pvDmLoadPinned();}catch(e){alert('برداشتن سنجاق ناموفق بود: '+(e.message||'خطا'));}};
+ window.pvDmToggleSearch=function(){const b=$('pvDmSearchBox');if(b){b.hidden=!b.hidden;if(!b.hidden)$('pvDmSearchInput')?.focus();}};
+ window.pvDmSearchMessages=async function(){
+  const term=($('pvDmSearchInput')?.value||'').trim().replace(/[,%()]/g,' '),target=$('pv22DmTarget')?.value,out=$('pvDmSearchResults');if(!out)return;
+  if(term.length<2){out.textContent='حداقل دو نویسه وارد کن.';return;}
+  try{const u=await pv22Auth(),safe=term.slice(0,80);const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,body,content,created_at').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').ilike('content','%'+safe+'%').order('created_at',{ascending:false}).limit(30);if(error)throw error;
+   const resultIds=(data||[]).map(m=>m.id),hidden=resultIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',resultIds):{data:[],error:null};if(hidden.error)throw hidden.error;const hiddenIds=new Set((hidden.data||[]).map(x=>x.message_id));
+   out.innerHTML=(data||[]).filter(m=>!hiddenIds.has(m.id)).map(m=>'<button class="mini" style="display:block;width:100%;text-align:right;margin:5px 0" onclick="pv22JumpToMessage(\''+esc(m.id)+'\')">'+esc((m.body||m.content||'').slice(0,120))+' · '+new Date(m.created_at).toLocaleDateString('fa-IR')+'</button>').join('')||'نتیجه‌ای پیدا نشد.';
+  }catch(e){out.textContent='جست‌وجو ناموفق بود: '+(e.message||'خطا');}
+ };
+ window.pvDmShowGallery=async function(close){
+  const panel=$('pvDmGalleryPanel');if(!panel)return;if(close){panel.hidden=true;return;}panel.hidden=false;
+  const out=$('pvDmGalleryItems'),target=$('pv22DmTarget')?.value;if(!out||!target)return;out.textContent='در حال دریافت رسانه‌ها…';
+  try{const u=await pv22Auth(),{data,error}=await pvSupabase.from('pv22_dm_messages').select('id,attachments,created_at,deleted_for_everyone_at').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).limit(250);if(error)throw error;
+   const messageIds=(data||[]).map(m=>m.id),hidden=messageIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',messageIds):{data:[],error:null};
+   if(hidden.error)throw hidden.error;const hiddenSet=new Set((hidden.data||[]).map(x=>x.message_id));
+   const items=(data||[]).filter(m=>!m.deleted_for_everyone_at&&!hiddenSet.has(m.id)).flatMap(m=>(m.attachments||[]).map(a=>({...a,created_at:m.created_at})));if(!items.length){out.textContent='هنوز رسانه‌ای در این گفتگو ارسال نشده است.';return;}
+   const paths=[...new Set(items.map(a=>a.path).filter(Boolean))],signed=await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,600);
+   const urlByPath=new Map((signed.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
+   const grid=document.createElement('div');grid.className='pv-dm-gallery-grid';
+   for(const a of items){const url=urlByPath.get(a.path);if(!url)continue;const el=document.createElement('div');if((a.mime||'').startsWith('image/'))el.innerHTML='<a href="'+esc(url)+'" target="_blank"><img src="'+esc(url)+'" loading="lazy" alt=""></a>';else if((a.mime||'').startsWith('video/'))el.innerHTML='<video controls playsinline src="'+esc(url)+'"></video>';else if((a.mime||'').startsWith('audio/'))el.innerHTML='<audio controls src="'+esc(url)+'"></audio>';else el.innerHTML='<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">📎 '+esc(a.name||'فایل')+'</a>';grid.appendChild(el);}
+   out.replaceChildren(grid);
+  }catch(e){out.textContent='رسانه‌ها بارگذاری نشدند: '+(e.message||'خطا');}
+ };
+ window.pvDmSetPreference=async function(kind,value){
+  const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;if(!u||!peer)throw Error('گفتگو انتخاب نشده است.');
+  const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived,is_muted,is_pinned').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();if(error)throw error;
+  const row={user_id:u.id,peer_id:peer,is_archived:!!data?.is_archived,is_muted:!!data?.is_muted,is_pinned:!!data?.is_pinned,updated_at:new Date().toISOString()};
+  if(kind==='archive')row.is_archived=value;if(kind==='mute')row.is_muted=value;if(kind==='pin')row.is_pinned=value;
+  const {error:up}=await pvSupabase.from('pv22_dm_user_preferences').upsert(row,{onConflict:'user_id,peer_id'});if(up)throw up;
+ };
+ window.pvDmTogglePinChat=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_pinned').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('pin',!data?.is_pinned);await pv23LoadInbox();alert(data?.is_pinned?'گفتگو از سنجاق برداشته شد.':'گفتگو در بالای فهرست سنجاق شد.');}catch(e){alert('سنجاق گفتگو ناموفق بود: '+(e.message||'خطا'));}};
+ window.pvDmSetAutoDelete=async function(){
+  try{
+   const peer=$('pv22DmTarget')?.value,u=await pv22Auth(),select=$('pvDmAutoDeleteSelect');if(!u||!peer)throw Error('گفتگو انتخاب نشده است.');
+   const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error)throw error;if(!conv)throw Error('ابتدا یک پیام در این گفتگو ارسال کن.');
+   const seconds=Number(select?.value||0);if(![0,86400,604800,2592000].includes(seconds))throw Error('زمان حذف خودکار معتبر نیست.');
+   const {error:save}=await pvSupabase.rpc('pv2647_set_dm_auto_delete',{p_other_user_id:peer,p_seconds:seconds});if(save)throw save;
+   await pvDmRefreshAutoDelete(peer);
+   alert(seconds===0?'حذف خودکار خاموش شد.':'پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.');
+  }catch(e){alert('تنظیم حذف خودکار ناموفق بود: '+(e.message||'خطا'));}
+ };
+ window.pvDmToggleArchive=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('archive',!data?.is_archived);await pv23BackToInbox();}catch(e){alert('آرشیو انجام نشد: '+(e.message||'خطا'));}};
+ window.pvDmToggleMute=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_muted').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('mute',!data?.is_muted);alert(data?.is_muted?'اعلان‌های گفتگو دوباره فعال شد.':'گفتگو بی‌صدا شد.');}catch(e){alert('تغییر اعلان انجام نشد: '+(e.message||'خطا'));}};
+ window.pvDmToggleArchivedInbox=function(){window.__pvDmShowArchived=!window.__pvDmShowArchived;pv23LoadInbox();};
+ const baseInbox=window.pv23LoadInbox;
+ window.pv23LoadInbox=async function(){
+  const result=await baseInbox();const box=$('pv23Inbox');if(!box)return result;try{
+   const u=await pv22Auth();if(!u)return result;await pvDmInitCalls(u.id);
+   const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('peer_id,is_archived,is_pinned').eq('user_id',u.id);if(error)throw error;
+   const archived=new Set((data||[]).filter(x=>x.is_archived).map(x=>x.peer_id)),pinned=new Set((data||[]).filter(x=>x.is_pinned).map(x=>x.peer_id));
+   const buttons=[...box.querySelectorAll('button[onclick*="pv23OpenConversation"]')];
+   buttons.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m){b.hidden=window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]);b.dataset.pvPinned=pinned.has(m[1])?'1':'0';b.classList.toggle('pv-dm-pinned-chat',pinned.has(m[1]));}});
+   buttons.sort((a,b)=>Number(b.dataset.pvPinned)-Number(a.dataset.pvPinned)).forEach(b=>box.appendChild(b));
+   const toggle=document.querySelector('[onclick="pvDmToggleArchivedInbox()"]');if(toggle)toggle.textContent=window.__pvDmShowArchived?'بازگشت به گفتگوها':'نمایش آرشیو';
+  }catch(e){console.warn('DM archive filter',e.message||e);}return result;
+ };
+ window.pvDmRecordVoice=async function(){
+  const status=$('pvDmRecordingPreview');if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('ضبط صوت در این مرورگر پشتیبانی نمی‌شود.');return;}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const type=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':(MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'');
+   const recorder=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[];status.hidden=false;status.textContent='در حال ضبط پیام صوتی…';
+   const stop=document.createElement('button');stop.className='mini';stop.textContent='پایان ضبط و ارسال';stop.onclick=()=>{if(recorder.state!=='inactive')recorder.stop();};status.appendChild(stop);
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const mime=(recorder.mimeType||'audio/webm').split(';')[0],blob=new Blob(chunks,{type:mime}),file=new File([blob],'voice-note-'+Date.now()+(mime==='audio/mp4'?'.m4a':'.webm'),{type:mime});
+    const input=$('pv22DmFiles'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;pv22ShowSelectedFiles();status.textContent='پیام صوتی آماده ارسال است.';window.__pvDmNextAttachmentKind='voice_note';await pv22SendDm();status.hidden=true;};
+   recorder.start();
+  }catch(e){status.hidden=true;alert('دسترسی میکروفون یا ضبط صوت ممکن نشد: '+(e.message||'خطا'));}
+ };
+ window.pvDmRecordRoundVideo=async function(){
+  const status=$('pvDmRecordingPreview');if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود.');return;}
+  try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:480}},audio:true});
+   const type=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':(MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'');
+   const recorder=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[];status.hidden=false;status.textContent='در حال ضبط ویدئوی گرد؛ حداکثر ۶۰ ثانیه.';
+   const stop=document.createElement('button');stop.className='mini';stop.textContent='پایان ضبط و ارسال';stop.onclick=()=>{if(recorder.state!=='inactive')recorder.stop();};status.appendChild(stop);
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   const limit=setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();},60000);
+   recorder.onstop=async()=>{clearTimeout(limit);stream.getTracks().forEach(t=>t.stop());const mime=(recorder.mimeType||'video/webm').split(';')[0],blob=new Blob(chunks,{type:mime}),file=new File([blob],'round-video-'+Date.now()+(mime==='video/mp4'?'.mp4':'.webm'),{type:mime});
+    const input=$('pv22DmFiles'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;pv22ShowSelectedFiles();status.textContent='ویدئوی گرد آماده ارسال است.';window.__pvDmNextAttachmentKind='round_video';await pv22SendDm();status.hidden=true;};
+   recorder.start();
+  }catch(e){status.hidden=true;alert('دسترسی دوربین یا میکروفون ممکن نشد: '+(e.message||'خطا'));}
+ };
+ let incomingChannel=null,incomingUserId=null,incomingStateChannel=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null,authListenerBound=false;
+ const iceServers=()=>Array.isArray(window.PV_CALL_ICE_SERVERS)&&window.PV_CALL_ICE_SERVERS.length?window.PV_CALL_ICE_SERVERS:[{urls:'stun:stun.l.google.com:19302'}];
+ function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
+ function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
+ async function cleanupCall(){
+  clearTimeout(window.__pvDmIncomingTimeout);clearTimeout(window.__pvDmCallTimeout);
+  try{if(pc){pc.onicecandidate=null;pc.close();pc=null;}}catch(_){}
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+  if(remoteStream){remoteStream.getTracks().forEach(t=>t.stop());remoteStream=null;}
+  ['pvDmLocalVideo','pvDmRemoteVideo','pvDmRemoteAudio'].forEach(id=>{const el=$(id);if(el){el.srcObject=null;el.pause?.();}});
+  if(signalChannel){await signalChannel.unsubscribe();signalChannel=null;}
+  if(stateChannel){await stateChannel.unsubscribe();stateChannel=null;}
+  if(incomingStateChannel){await incomingStateChannel.unsubscribe();incomingStateChannel=null;}
+  if(window.__pvDmSignalPoll){clearInterval(window.__pvDmSignalPoll);window.__pvDmSignalPoll=null;}
+  window.__pvDmSeenSignals=new Set();
+  currentCall=null;callMode=null;if($('pvDmCallOverlay'))$('pvDmCallOverlay').hidden=true;
+ }
+ function showIncomingCall(call){
+  if(!call||call.status!=='ringing'||new Date(call.expires_at).getTime()<Date.now()||currentCall)return;
+  currentCall=call;callMode='incoming';
+  incomingStateChannel=pvSupabase.channel('pv-dm-incoming-state-'+call.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pv22_dm_calls',filter:'id=eq.'+call.id},payload=>{if(['ended','rejected','missed'].includes(payload.new.status)){callStatus('تماس لغو شد.');setTimeout(cleanupCall,300);}}).subscribe();
+  $('pvDmCallTitle').textContent=call.call_type==='video'?'تماس تصویری ورودی':'تماس صوتی ورودی';
+  callStatus('بازیکن در حال تماس با تو است.');
+  $('pvDmIncomingActions').hidden=false;$('pvDmActiveActions').hidden=true;callUi();
+  window.__pvDmIncomingTimeout=setTimeout(async()=>{if(currentCall?.id===call.id&&callMode==='incoming'){callStatus('تماس منقضی شد.');await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:call.id,p_status:'missed'}).catch(()=>{});await cleanupCall();}},Math.max(0,new Date(call.expires_at).getTime()-Date.now()));
+ }
+ function setIncomingPolling(userId,enabled){
+  if(enabled&&!window.__pvDmIncomingPoll)window.__pvDmIncomingPoll=setInterval(()=>pollIncomingCall(userId),5000);
+  if(!enabled&&window.__pvDmIncomingPoll){clearInterval(window.__pvDmIncomingPoll);window.__pvDmIncomingPoll=null;}
+ }
+ async function pollIncomingCall(userId){
+  if(currentCall){
+   if(callMode==='incoming'){
+    const status=await pvSupabase.from('pv22_dm_calls').select('status').eq('id',currentCall.id).maybeSingle();
+    if(!status.error&&['ended','rejected','missed'].includes(status.data?.status)){callStatus('تماس لغو شد.');await cleanupCall();}
+   }
+   return;
+  }
+  const pending=await pvSupabase.from('pv22_dm_calls').select('*').eq('callee_id',userId).eq('status','ringing').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
+  if(!pending.error&&pending.data?.[0])showIncomingCall(pending.data[0]);
+ }
+ function setCallSignalPolling(call,enabled){
+  if(enabled&&!window.__pvDmSignalPoll)window.__pvDmSignalPoll=setInterval(async()=>{
+   if(!currentCall||!pc)return;
+   const polled=await pvSupabase.from('pv22_dm_call_signals').select('id,signal_type,payload,sender_id').eq('call_id',call.id).order('id',{ascending:true}).limit(100);
+   if(!polled.error)for(const signal of polled.data||[])receiveCallSignal(signal);
+   const state=await pvSupabase.from('pv22_dm_calls').select('status').eq('id',call.id).maybeSingle();
+   if(!state.error&&['ended','rejected','missed'].includes(state.data?.status)){callStatus('تماس پایان یافت.');await cleanupCall();}
+  },2000);
+  if(!enabled&&window.__pvDmSignalPoll){clearInterval(window.__pvDmSignalPoll);window.__pvDmSignalPoll=null;}
+ }
+ function subscribeRealtime(channel,onStatus){
+  return new Promise(resolve=>{
+   let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;resolve(false);}},5000);
+   channel.subscribe(status=>{
+    if(typeof onStatus==='function')onStatus(status);
+    if(['SUBSCRIBED','CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){
+     settled=true;clearTimeout(timer);resolve(status==='SUBSCRIBED');
+    }
+   });
+  });
+ }
+ function receiveCallSignal(signal){
+  if(!signal||!currentCall)return;
+  window.__pvDmSeenSignals=window.__pvDmSeenSignals||new Set();
+  if(signal.id&&window.__pvDmSeenSignals.has(signal.id))return;
+  if((callMode==='incoming'&&signal.sender_id!==currentCall.caller_id)||(callMode==='outgoing'&&signal.sender_id!==currentCall.callee_id))return;
+  if(signal.id)window.__pvDmSeenSignals.add(signal.id);
+  processSignal(signal);
+ }
+ async function processSignal(signal){
+  if(!pc||!signal)return;
+  try{
+   if(signal.signal_type==='offer'&&callMode==='incoming'){
+    await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
+    const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await callSignal(currentCall.id,'answer',pc.localDescription.toJSON());
+    const queued=window.__pvDmPendingIce||[];window.__pvDmPendingIce=[];for(const candidate of queued)await pc.addIceCandidate(new RTCIceCandidate(candidate));
+   }else if(signal.signal_type==='answer'&&callMode==='outgoing'){
+    await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
+    const queued=window.__pvDmPendingIce||[];window.__pvDmPendingIce=[];for(const candidate of queued)await pc.addIceCandidate(new RTCIceCandidate(candidate));
+   }else if(signal.signal_type==='ice'&&signal.payload){
+    if(!pc.remoteDescription){window.__pvDmPendingIce=window.__pvDmPendingIce||[];window.__pvDmPendingIce.push(signal.payload);}
+    else try{await pc.addIceCandidate(new RTCIceCandidate(signal.payload));}catch(e){console.warn('ICE candidate',e.message||e);}
+   }
+  }catch(e){callStatus('برقراری تماس ناموفق بود: '+(e.message||'خطا'));}
+ }
+ async function setupPeer(call,mode){
+  currentCall=call;callMode=mode;const video=call.call_type==='video';
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false});
+  const local=$('pvDmLocalVideo');if(local){local.srcObject=video?localStream:null;local.hidden=!video;}
+  const remoteVideo=$('pvDmRemoteVideo');if(remoteVideo)remoteVideo.hidden=!video;
+  remoteStream=new MediaStream();const remoteVideoEl=$('pvDmRemoteVideo'),remoteAudio=$('pvDmRemoteAudio');
+  pc=new RTCPeerConnection({iceServers:iceServers()});
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.onconnectionstatechange=()=>{if(pc?.connectionState==='connected'){clearTimeout(window.__pvDmCallTimeout);callStatus('تماس برقرار است.');}};
+  pc.ontrack=e=>{e.streams?.[0]?.getTracks().forEach(t=>{if(!remoteStream.getTracks().some(x=>x.id===t.id))remoteStream.addTrack(t);});if(remoteVideoEl){remoteVideoEl.srcObject=video?remoteStream:null;remoteVideoEl.hidden=!video;}if(remoteAudio)remoteAudio.srcObject=video?null:remoteStream;};
+  pc.onicecandidate=e=>{if(e.candidate&&currentCall)callSignal(currentCall.id,'ice',e.candidate.toJSON()).then(r=>{if(r.error)console.warn(r.error.message);});};
+  window.__pvDmPendingIce=[];
+  window.__pvDmSeenSignals=new Set();
+  signalChannel=pvSupabase.channel('pv-dm-call-signal-'+call.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_call_signals',filter:'call_id=eq.'+call.id},payload=>receiveCallSignal(payload.new));
+  let signalReady=false,stateReady=false;
+  const syncSignalFallback=()=>setCallSignalPolling(call,!(signalReady&&stateReady));
+  const signalInitial=await subscribeRealtime(signalChannel,status=>{signalReady=status==='SUBSCRIBED';syncSignalFallback();});signalReady=signalInitial;
+  stateChannel=pvSupabase.channel('pv-dm-call-state-'+call.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pv22_dm_calls',filter:'id=eq.'+call.id},payload=>{if(['ended','rejected','missed'].includes(payload.new.status)){callStatus('تماس پایان یافت.');setTimeout(cleanupCall,500);}});
+  const stateInitial=await subscribeRealtime(stateChannel,status=>{stateReady=status==='SUBSCRIBED';syncSignalFallback();});stateReady=stateInitial;
+  syncSignalFallback();
+  if(!signalReady||!stateReady)callStatus('اتصال زنده ناپایدار است؛ تلاش پشتیبان فعال شد.');
+  $('pvDmIncomingActions').hidden=true;$('pvDmActiveActions').hidden=false;callUi();
+  callStatus(video?'در حال برقراری تماس تصویری…':'در حال برقراری تماس صوتی…');
+  const history=await pvSupabase.from('pv22_dm_call_signals').select('id,signal_type,payload,sender_id').eq('call_id',call.id).order('id',{ascending:true});
+  if(!history.error)for(const signal of history.data||[])receiveCallSignal(signal);
+  if(mode==='outgoing'){const offer=await pc.createOffer();await pc.setLocalDescription(offer);const sent=await callSignal(call.id,'offer',pc.localDescription.toJSON());if(sent.error)throw sent.error;}
+ }
+ window.pvDmInitCalls=async function(userId){
+  if(!userId)return;
+  if(incomingChannel&&incomingUserId===userId)return;
+  if(incomingChannel){await cleanupCall();await incomingChannel.unsubscribe();incomingChannel=null;}if(window.__pvDmIncomingPoll){clearInterval(window.__pvDmIncomingPoll);window.__pvDmIncomingPoll=null;}
+  incomingUserId=userId;
+  incomingChannel=pvSupabase.channel('pv-dm-incoming-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_calls',filter:'callee_id=eq.'+userId},payload=>showIncomingCall(payload.new));
+  const incomingReady=await subscribeRealtime(incomingChannel,status=>{
+   if(status==='SUBSCRIBED')setIncomingPolling(userId,false);
+   else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))setIncomingPolling(userId,true);
+  });
+  await pollIncomingCall(userId);
+  if(!incomingReady)setIncomingPolling(userId,true);
+ };
+ window.pvDmStartCall=async function(type){
+  let createdCallId=null;
+  try{const u=await pv22Auth(),target=$('pv22DmTarget')?.value;if(!u||!target)throw Error('ابتدا یک گفت‌وگو باز کن.');if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('تماس در این مرورگر پشتیبانی نمی‌شود.');
+   const {data:callId,error}=await pvSupabase.rpc('pv2647_create_dm_call',{p_receiver_id:target,p_call_type:type});if(error)throw error;createdCallId=callId;
+   const {data:call,error:readError}=await pvSupabase.from('pv22_dm_calls').select('*').eq('id',callId).single();if(readError)throw readError;
+   $('pvDmCallTitle').textContent=type==='video'?'تماس تصویری خروجی':'تماس صوتی خروجی';$('pvDmIncomingActions').hidden=true;$('pvDmActiveActions').hidden=false;callUi();
+   await setupPeer(call,'outgoing');callStatus('در انتظار پاسخ بازیکن…');
+   window.__pvDmCallTimeout=setTimeout(async()=>{if(currentCall?.id===callId){await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:callId,p_status:'ended'});await cleanupCall();}},60000);
+  }catch(e){if(createdCallId)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:createdCallId,p_status:'ended'}).catch(()=>{});await cleanupCall();alert('شروع تماس ممکن نشد: '+(e.message||'خطا'));}
+ };
+ window.pvDmAcceptCall=async function(){
+  try{if(!currentCall||callMode!=='incoming')return;clearTimeout(window.__pvDmIncomingTimeout);if(incomingStateChannel){await incomingStateChannel.unsubscribe();incomingStateChannel=null;}const {error}=await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'accepted'});if(error)throw error;const {data:call,error:re}=await pvSupabase.from('pv22_dm_calls').select('*').eq('id',currentCall.id).single();if(re)throw re;await setupPeer(call,'incoming');callStatus('در تماس…');}
+  catch(e){if(currentCall?.id)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'ended'}).catch(()=>{});alert('پاسخ به تماس ممکن نشد: '+(e.message||'خطا'));await cleanupCall();}
+ };
+ window.pvDmRejectCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'rejected'});}finally{await cleanupCall();}};
+ window.pvDmEndCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'ended'});}finally{clearTimeout(window.__pvDmCallTimeout);await cleanupCall();}};
+ window.pvDmToggleCamera=function(){if(!localStream)return;const track=localStream.getVideoTracks()[0];if(track)track.enabled=!track.enabled;};
+ window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
+
+ window.pvDmSetPresence=async function(){try{if(!pvSupabase)return;await pvSupabase.rpc('pv2647_set_dm_presence');}catch(_){}};
+ window.pvDmRefreshAutoDelete=async function(peer){
+  const el=$('pvDmAutoDeleteStatus');if(!el)return;
+  try{
+   if(!peer){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';return;}
+   const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error||!conv){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';return;}
+   const {data,error:readError}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();if(readError)throw readError;
+   const seconds=data?.seconds||0;const select=$('pvDmAutoDeleteSelect');if(select)select.value=String(seconds);
+   el.textContent=seconds===86400?'⏳ حذف خودکار پیام‌های جدید: ۱ روز':seconds===604800?'⏳ حذف خودکار پیام‌های جدید: ۷ روز':seconds===2592000?'⏳ حذف خودکار پیام‌های جدید: ۳۰ روز':'';
+  }catch(_){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';}
+ };
+ window.pvDmRefreshPresence=async function(peer){
+  const title=$('pv23ChatTitle');if(!title||!peer)return;
+  try{
+   const {data,error}=await pvSupabase.from('pv22_dm_presence').select('last_seen_at').eq('user_id',peer).maybeSingle();if(error)throw error;
+   const name=window.__pvDmOtherName||title.textContent||'بازیکن';
+   if(!data?.last_seen_at){title.textContent=name+' · وضعیت نامشخص';return;}
+   const seen=new Date(data.last_seen_at),online=Date.now()-seen.getTime()<90000;
+   title.textContent=name+(online?' · آنلاین':' · آخرین بازدید '+seen.toLocaleString('fa-IR'));
+  }catch(_){}
+ };
+ const baseBackToInbox=window.pv23BackToInbox;
+ window.pv23BackToInbox=async function(){
+  window.__pvDmPresencePeer=null;pvDmRefreshAutoDelete(null);
+  return baseBackToInbox.apply(this,arguments);
+ };
+ const baseOpenConversation=window.pv23OpenConversation;
+ window.pv23OpenConversation=async function(uid){
+  const result=await baseOpenConversation.apply(this,arguments);
+  window.__pvDmPresencePeer=uid;await pvDmRefreshPresence(uid);await pvDmRefreshAutoDelete(uid);
+  if(window.__pvDmPresenceTimer)clearInterval(window.__pvDmPresenceTimer);
+  window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible'){pvDmSetPresence();pvDmRefreshPresence(window.__pvDmPresencePeer);pvDmRefreshAutoDelete(window.__pvDmPresencePeer);}},45000);
+  return result;
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pvDmSetPresence();});
+
+ async function bootCalls(){
+  try{
+   if(!pvSupabase)pvInit();
+   if(!authListenerBound&&pvSupabase?.auth?.onAuthStateChange){
+    authListenerBound=true;
+    pvSupabase.auth.onAuthStateChange(async(_event,session)=>{
+     const uid=session?.user?.id;
+     if(uid){await pvDmInitCalls(uid);await pvDmSetPresence();if(!window.__pvDmPresenceTimer)window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible')pvDmSetPresence();},45000);}
+     else{if(incomingChannel){await incomingChannel.unsubscribe();incomingChannel=null;incomingUserId=null;}if(window.__pvDmIncomingPoll){clearInterval(window.__pvDmIncomingPoll);window.__pvDmIncomingPoll=null;}if(window.__pvDmPresenceTimer){clearInterval(window.__pvDmPresenceTimer);window.__pvDmPresenceTimer=null;}await cleanupCall();}
+    });
+   }
+   const user=await pv22Auth();if(user){await pvDmInitCalls(user.id);await pvDmSetPresence();if(!window.__pvDmPresenceTimer)window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible')pvDmSetPresence();},45000);}
+  }catch(_){}
+ }
+ window.addEventListener('pv:supabase-ready',bootCalls);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(bootCalls,500),{once:true});else setTimeout(bootCalls,500);
+ window.addEventListener('beforeunload',()=>{try{localStream?.getTracks().forEach(t=>t.stop());pc?.close();}catch(_){}});
+})();
