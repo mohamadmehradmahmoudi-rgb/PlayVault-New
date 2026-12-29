@@ -528,6 +528,7 @@ window.pvDmToggleReaction=async function(messageId,emoji){
    status.textContent='آخرین '+calls.length+' تماس';
   }catch(e){status.textContent='بارگذاری تاریخچه ناموفق بود: '+(e.message||'خطا');}
  };
+ window.pvDmRefreshPresencePrivacy();
  window.pvDmStartCall=async function(type){
   let createdCallId=null;
   try{const u=await pv22Auth(),target=$('pv22DmTarget')?.value;if(!u||!target)throw Error('ابتدا یک گفت‌وگو باز کن.');if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('تماس در این مرورگر پشتیبانی نمی‌شود.');
@@ -547,6 +548,22 @@ window.pvDmToggleReaction=async function(messageId,emoji){
  window.pvDmToggleCamera=function(){if(!localStream)return;const track=localStream.getVideoTracks()[0];if(track)track.enabled=!track.enabled;};
  window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
 
+ window.pvDmRefreshPresencePrivacy=async function(){
+  const button=$('pvDmPresencePrivacyButton');if(!button)return;
+  try{const u=await pv22Auth();if(!u)return;const {data,error}=await pvSupabase.from('pv22_dm_presence').select('show_presence').eq('user_id',u.id).maybeSingle();if(error)throw error;
+   const visible=data?.show_presence!==false;button.textContent=visible?'👁️ وضعیت آنلاین: روشن':'🙈 وضعیت آنلاین: مخفی';button.setAttribute('aria-pressed',String(visible));
+  }catch(e){button.textContent='تنظیم حریم خصوصی در دسترس نیست';button.disabled=true;console.warn('Presence privacy read:',e.message||e);}
+ };
+ window.pvDmTogglePresencePrivacy=async function(){
+  const button=$('pvDmPresencePrivacyButton');if(!button)return;
+  button.disabled=true;
+  try{const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب شو.');const {data,error}=await pvSupabase.from('pv22_dm_presence').select('show_presence').eq('user_id',u.id).maybeSingle();if(error)throw error;
+   const next=data?.show_presence===false;const {error:save}=await pvSupabase.rpc('pv2647_set_dm_presence_visibility',{p_visible:next});if(save)throw save;
+   button.textContent=next?'👁️ وضعیت آنلاین: روشن':'🙈 وضعیت آنلاین: مخفی';button.setAttribute('aria-pressed',String(next));
+   alert(next?'نمایش آنلاین بودن و آخرین بازدید برای مخاطبان فعال شد.':'آنلاین بودن و آخرین بازدیدت از مخاطبان مخفی شد.');
+  }catch(e){alert('تغییر حریم خصوصی ناموفق بود: '+(e.message||'خطا'));}
+  finally{button.disabled=false;}
+ };
  window.pvDmSetPresence=async function(){try{if(!pvSupabase)return;await pvSupabase.rpc('pv2647_set_dm_presence');}catch(_){}};
  window.pvDmRefreshAutoDelete=async function(peer){
   const el=$('pvDmAutoDeleteStatus');if(!el)return;
