@@ -3061,14 +3061,14 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
  </div>
  <p class="muted">پس از ذخیره، آیکون وب‌سایت فوراً به‌روزرسانی می‌شود. همگام‌سازی فایل‌های Android، iOS و Windows به‌صورت خودکار در گردش انتشار اجرا می‌شود؛ ساخت و آماده‌شدن هر بسته جداگانه بررسی می‌شود.</p>
  </div>
-<label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
+<label for="pvOwnerSearch">جستجوی کاربر</label><input id="pvOwnerSearch" type="search" placeholder="نام، نام کاربری یا ایمیل"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" onclick="pvOwnerSearchUsers()">جستجو</button><button class="mini" type="button" onclick="pvOwnerLoadUsers()">بارگذاری فهرست کاربران</button><button class="mini" id="pvOwnerAddAdminShortcut" type="button" onclick="pvOwnerFocusAdminManager()">➕ افزودن مدیر</button></div><div id="pvOwnerSearchResults">برای دیدن حساب‌ها، فهرست کاربران را بارگذاری کن.</div>
 <label for="pvOwnerTargetId">شناسه حساب انتخاب‌شده</label><input id="pvOwnerTargetId" type="text" readonly placeholder="از نتایج جستجو انتخاب کن">
 <section class="panel" id="pvOwnerAdminManager" style="margin:16px 0">
 <h3>🛡️ مدیریت مدیران سامانه</h3>
 <p class="muted">این بخش فقط برای مالک و پس از تأیید دومرحله‌ای فعال است. افزودن مدیر فقط برای حسابی ممکن است که قبلاً در PlayVault ثبت‌نام کرده باشد.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
 <label style="flex:1;min-width:220px">ایمیل حساب<input id="pvOwnerAdminEmail" type="email" autocomplete="off" maxlength="254" placeholder="name@example.com"></label>
-<button class="mini" id="pvOwnerGrantAdmin" type="button" onclick="pvOwnerGrantAdmin()">➕ افزودن مدیر</button>
+<button class="mini" id="pvOwnerGrantAdmin" type="button" onclick="pvOwnerGrantAdmin()">اعطای دسترسی مدیر</button>
 <button class="mini" type="button" onclick="pvOwnerLoadAdmins()">↻ بارگذاری مدیران</button>
 </div>
 <p id="pvOwnerAdminManagerStatus" class="muted" role="status" aria-live="polite">برای مشاهده فهرست، بارگذاری مدیران را بزن.</p>
@@ -6253,6 +6253,13 @@ async function pvOwnerSanction(action){
 function pvOwnerBan(){return pvOwnerSanction('ban')}
 function pvOwnerUnban(){return pvOwnerSanction('unban')}
 function pvOwnerWarn(){return pvOwnerSanction('warning')}
+function pvOwnerFocusAdminManager(){
+ if(pvServerRole!=='owner'){pvMsg('فقط مالک اجازه دارد.');return;}
+ const panel=document.getElementById('pvOwnerAdminManager'),input=document.getElementById('pvOwnerAdminEmail');
+ if(!panel||!input)return;
+ panel.scrollIntoView({behavior:'smooth',block:'center'});
+ setTimeout(()=>input.focus({preventScroll:true}),180);
+}
 async function pvOwnerLoadAdmins(){
  const status=document.getElementById('pvOwnerAdminManagerStatus'),list=document.getElementById('pvOwnerAdminList');
  if(pvServerRole!=='owner'){if(status)status.textContent='فقط مالک اجازه دارد.';return;}
