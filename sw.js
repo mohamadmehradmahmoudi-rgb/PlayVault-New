@@ -1,12 +1,16 @@
-/* PlayVault offline app-shell cache. API calls and downloads are never cached. */
-const CACHE_NAME = "playvault-shell-contact-20261226";
+/* PlayVault offline-first shell and same-origin static asset cache. Never cache authenticated API responses. */
+const CACHE_NAME = "playvault-shell-20261229-gate2";
 const APP_SHELL = ["./", "./index.html", "./king.html", "./manifest.webmanifest", "./icon.svg"];
+const NEVER_CACHE = /\/(?:auth|rest|functions|storage)\/v1(?:\/|$)/i;
+const STATIC_ASSET = /\.(?:css|js|mjs|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|json|webmanifest)$/i;
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
-    self.skipWaiting();
+    await Promise.all(APP_SHELL.map(async path => {
+      try { const response = await fetch(path, {cache:"reload"}); if (response.ok) await cache.put(path, response); } catch (_) {}
+    }));
+    await self.skipWaiting();
   })());
 });
 
@@ -22,7 +26,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || NEVER_CACHE.test(url.pathname)) return;
+
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -39,17 +44,22 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
-  if ([".webmanifest", ".svg"].some(ext => url.pathname.endsWith(ext))) {
-    event.respondWith((async () => {
-      const cached = await caches.match(request);
-      if (cached) return cached;
+
+  if (STATIC_ASSET.test(url.pathname)) {
+    const refresh = (async () => {
       try {
         const response = await fetch(request);
-        if (response.ok) (await caches.open(CACHE_NAME)).put(request, response.clone());
+        if (response.ok && response.type !== "opaque") {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
         return response;
-      } catch (_) {
-        return Response.error();
-      }
+      } catch (_) { return null; }
+    })();
+    event.waitUntil(refresh.then(() => undefined));
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      return cached || (await refresh) || Response.error();
     })());
   }
 });

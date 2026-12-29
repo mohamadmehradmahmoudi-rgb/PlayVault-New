@@ -66,6 +66,7 @@ jobs:
             echo "windows_signed=true" >> "$GITHUB_OUTPUT"
           fi
           echo "android_version=$ANDROID_VERSION" >> "$GITHUB_OUTPUT"
+          echo "android_version_code=$ANDROID_VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Generate release manifest
@@ -95,7 +96,7 @@ jobs:
           body: |
             PlayVault ${{ steps.verify.outputs.android_version }} Android release.
 
-            - Android: verified APK, package com.playvault.mobile, version ${{ steps.verify.outputs.android_version }}, versionCode 29.
+            - Android: verified APK, package com.playvault.mobile, version ${{ steps.verify.outputs.android_version }}, versionCode ${{ steps.verify.outputs.android_version_code }}.
             - Windows: verified x64 installer, version 2.0.0. ${{ steps.verify.outputs.windows_signed == 'true' && 'Authenticode signature verified.' || 'Warning: installer is not Authenticode-signed.' }}
             - iOS: no signed production IPA is included in this release; the available iOS workflow is a simulator build only.
             - SHA-256 checksums are included in PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json.
