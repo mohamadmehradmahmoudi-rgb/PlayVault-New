@@ -1,5 +1,5 @@
 /* PlayVault offline-first shell and same-origin static asset cache. Never cache authenticated API responses. */
-const CACHE_NAME = "playvault-shell-20261229-gate1";
+const CACHE_NAME = "playvault-shell-20261229-gate2";
 const APP_SHELL = ["./", "./index.html", "./king.html", "./manifest.webmanifest", "./icon.svg"];
 const NEVER_CACHE = /\/(?:auth|rest|functions|storage)\/v1(?:\/|$)/i;
 const STATIC_ASSET = /\.(?:css|js|mjs|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|json|webmanifest)$/i;
@@ -46,15 +46,20 @@ self.addEventListener("fetch", event => {
   }
 
   if (STATIC_ASSET.test(url.pathname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      const refresh = fetch(request).then(response => {
-        if (response.ok && response.type !== "opaque") cache.put(request, response.clone());
+    const refresh = (async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type !== "opaque") {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
         return response;
-      }).catch(() => null);
-      if (cached) { event.waitUntil(refresh); return cached; }
-      return (await refresh) || Response.error();
+      } catch (_) { return null; }
+    })();
+    event.waitUntil(refresh.then(() => undefined));
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      return cached || (await refresh) || Response.error();
     })());
   }
 });
