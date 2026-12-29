@@ -333,7 +333,7 @@ window.pvDmToggleReaction=async function(messageId,emoji){
    await pv23LoadInbox();alert('گفتگو به پوشه منتقل شد.');
   }catch(e){alert('انتقال به پوشه ناموفق بود: '+(e.message||'خطا'));}
  };
- const baseInbox=window.pv23LoadInbox;
+ 
  window.__pvDmInboxFilter='all';
  window.pvDmSetInboxFilter=function(filter,button){
   window.__pvDmInboxFilter=filter==='pinned'?'pinned':'all';
