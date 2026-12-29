@@ -137,6 +137,7 @@ for all to authenticated using (
   ) and exists(
     select 1 from public.pv22_dm_messages m
     where m.id=public.pv22_dm_pins.message_id and m.conversation_id=public.pv22_dm_pins.conversation_id
+      and m.deleted_for_everyone_at is null
   )
 );
 
@@ -187,6 +188,22 @@ for select to authenticated using (
   exists(select 1 from public.pv22_dm_calls c
     where c.id=call_id and (c.caller_id=(select auth.uid()) or c.callee_id=(select auth.uid())))
 );
+
+do $$
+declare v_table text;
+begin
+  foreach v_table in array array[
+    'pv22_dm_message_reactions','pv22_dm_hidden_messages',
+    'pv22_dm_user_preferences','pv22_dm_pins',
+    'pv22_dm_calls','pv22_dm_call_signals'
+  ] loop
+    execute format('drop policy if exists pv_emergency_guard on public.%I',v_table);
+    execute format(
+      'create policy pv_emergency_guard on public.%I as restrictive for all to anon, authenticated using (private.pv_emergency_access_allowed()) with check (private.pv_emergency_access_allowed())',
+      v_table
+    );
+  end loop;
+end $$;
 
 create or replace function public.pv2647_edit_dm_message(p_message_id uuid,p_message text)
 returns boolean language plpgsql security definer
@@ -346,7 +363,10 @@ begin
     or exists(select 1 from public.pv22_blocks b
       where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
          or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id))
-  ) then raise exception 'messaging_blocked' using errcode='42501';
+    or exists(select 1 from public.pv22_account_controls ac
+      where ac.user_id in (v_call.caller_id,v_call.callee_id)
+        and ac.status='banned' and (ac.expires_at is null or ac.expires_at>now()))
+  ) then raise exception 'messaging_blocked_or_restricted' using errcode='42501';
   end if;
   if p_status='accepted' and (v_call.status<>'ringing' or v_call.expires_at<now()) then
     raise exception 'call_expired';
@@ -387,8 +407,11 @@ begin
        or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id))
     or exists(select 1 from public.pv22_blocks b
     where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
-       or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id)) then
-    raise exception 'messaging_blocked' using errcode='42501';
+       or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id))
+    or exists(select 1 from public.pv22_account_controls ac
+      where ac.user_id in (v_call.caller_id,v_call.callee_id)
+        and ac.status='banned' and (ac.expires_at is null or ac.expires_at>now())) then
+    raise exception 'messaging_blocked_or_restricted' using errcode='42501';
   end if;
   select count(*) into v_recent from public.pv22_dm_call_signals
     where call_id=p_call_id and sender_id=v_user and created_at>now()-interval '1 minute';
