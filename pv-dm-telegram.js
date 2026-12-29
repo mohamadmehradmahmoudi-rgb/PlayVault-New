@@ -252,7 +252,7 @@
    recorder.start();
   }catch(e){status.hidden=true;alert('دسترسی دوربین یا میکروفون ممکن نشد: '+(e.message||'خطا'));}
  };
- let incomingChannel=null,incomingUserId=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null,authListenerBound=false;
+ let incomingChannel=null,incomingUserId=null,incomingStateChannel=null,signalChannel=null,stateChannel=null,pc=null,localStream=null,remoteStream=null,currentCall=null,callMode=null,authListenerBound=false;
  const iceServers=()=>Array.isArray(window.PV_CALL_ICE_SERVERS)&&window.PV_CALL_ICE_SERVERS.length?window.PV_CALL_ICE_SERVERS:[{urls:'stun:stun.l.google.com:19302'}];
  function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
  function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
@@ -264,6 +264,7 @@
   ['pvDmLocalVideo','pvDmRemoteVideo','pvDmRemoteAudio'].forEach(id=>{const el=$(id);if(el){el.srcObject=null;el.pause?.();}});
   if(signalChannel){await signalChannel.unsubscribe();signalChannel=null;}
   if(stateChannel){await stateChannel.unsubscribe();stateChannel=null;}
+  if(incomingStateChannel){await incomingStateChannel.unsubscribe();incomingStateChannel=null;}
   if(window.__pvDmSignalPoll){clearInterval(window.__pvDmSignalPoll);window.__pvDmSignalPoll=null;}
   window.__pvDmSeenSignals=new Set();
   currentCall=null;callMode=null;if($('pvDmCallOverlay'))$('pvDmCallOverlay').hidden=true;
@@ -271,6 +272,7 @@
  function showIncomingCall(call){
   if(!call||call.status!=='ringing'||new Date(call.expires_at).getTime()<Date.now()||currentCall)return;
   currentCall=call;callMode='incoming';
+  incomingStateChannel=pvSupabase.channel('pv-dm-incoming-state-'+call.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pv22_dm_calls',filter:'id=eq.'+call.id},payload=>{if(['ended','rejected','missed'].includes(payload.new.status)){callStatus('تماس لغو شد.');setTimeout(cleanupCall,300);}}).subscribe();
   $('pvDmCallTitle').textContent=call.call_type==='video'?'تماس تصویری ورودی':'تماس صوتی ورودی';
   callStatus('بازیکن در حال تماس با تو است.');
   $('pvDmIncomingActions').hidden=false;$('pvDmActiveActions').hidden=true;callUi();
@@ -365,7 +367,7 @@
   }catch(e){await cleanupCall();alert('شروع تماس ممکن نشد: '+(e.message||'خطا'));}
  };
  window.pvDmAcceptCall=async function(){
-  try{if(!currentCall||callMode!=='incoming')return;clearTimeout(window.__pvDmIncomingTimeout);const {error}=await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'accepted'});if(error)throw error;const {data:call,error:re}=await pvSupabase.from('pv22_dm_calls').select('*').eq('id',currentCall.id).single();if(re)throw re;await setupPeer(call,'incoming');callStatus('در تماس…');}
+  try{if(!currentCall||callMode!=='incoming')return;clearTimeout(window.__pvDmIncomingTimeout);if(incomingStateChannel){await incomingStateChannel.unsubscribe();incomingStateChannel=null;}const {error}=await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'accepted'});if(error)throw error;const {data:call,error:re}=await pvSupabase.from('pv22_dm_calls').select('*').eq('id',currentCall.id).single();if(re)throw re;await setupPeer(call,'incoming');callStatus('در تماس…');}
   catch(e){alert('پاسخ به تماس ممکن نشد: '+(e.message||'خطا'));await cleanupCall();}
  };
  window.pvDmRejectCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'rejected'});}finally{await cleanupCall();}};
