@@ -231,6 +231,7 @@
  function callUi(){const overlay=$('pvDmCallOverlay');if(overlay)overlay.hidden=false;}
  function callStatus(t){if($('pvDmCallStatus'))$('pvDmCallStatus').textContent=t;}
  async function cleanupCall(){
+  clearTimeout(window.__pvDmIncomingTimeout);
   try{if(pc){pc.onicecandidate=null;pc.close();pc=null;}}catch(_){}
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
   if(remoteStream){remoteStream.getTracks().forEach(t=>t.stop());remoteStream=null;}
@@ -284,7 +285,13 @@
    const call=payload.new;if(call.status!=='ringing'||new Date(call.expires_at).getTime()<Date.now())return;
    if(currentCall)return;
    currentCall=call;callMode='incoming';$('pvDmCallTitle').textContent=call.call_type==='video'?'تماس تصویری ورودی':'تماس صوتی ورودی';callStatus('بازیکن در حال تماس با تو است.');$('pvDmIncomingActions').hidden=false;$('pvDmActiveActions').hidden=true;callUi();
+   window.__pvDmIncomingTimeout=setTimeout(()=>{if(currentCall?.id===call.id&&callMode==='incoming'){callStatus('تماس منقضی شد.');cleanupCall();}},Math.max(0,new Date(call.expires_at).getTime()-Date.now()));
   }).subscribe();
+  const pending=await pvSupabase.from('pv22_dm_calls').select('*').eq('callee_id',userId).eq('status','ringing').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
+  if(!pending.error&&pending.data?.[0]&&!currentCall){
+   const call=pending.data[0];currentCall=call;callMode='incoming';$('pvDmCallTitle').textContent=call.call_type==='video'?'تماس تصویری ورودی':'تماس صوتی ورودی';callStatus('بازیکن در حال تماس با تو است.');$('pvDmIncomingActions').hidden=false;$('pvDmActiveActions').hidden=true;callUi();
+   window.__pvDmIncomingTimeout=setTimeout(()=>{if(currentCall?.id===call.id&&callMode==='incoming'){callStatus('تماس منقضی شد.');cleanupCall();}},Math.max(0,new Date(call.expires_at).getTime()-Date.now()));
+  }
  };
  window.pvDmStartCall=async function(type){
   try{const u=await pv22Auth(),target=$('pv22DmTarget')?.value;if(!u||!target)throw Error('ابتدا یک گفت‌وگو باز کن.');if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('تماس در این مرورگر پشتیبانی نمی‌شود.');
