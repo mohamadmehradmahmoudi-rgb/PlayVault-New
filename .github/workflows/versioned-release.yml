@@ -88,7 +88,7 @@ jobs:
           fs.writeFileSync('dist/PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json',JSON.stringify(manifest,null,2)+'\\n');
           NODE
 
-      - name: Publish official PlayVault 2.1.0.0 release
+      - name: Publish official PlayVault versioned release
         if: steps.verify.outputs.sha != ''
         uses: softprops/action-gh-release@v2
         with:
