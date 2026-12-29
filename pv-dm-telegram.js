@@ -170,10 +170,14 @@
  };
  window.pvDmLoadPinned=async function(){
   const bar=$('pvDmPinnedBar'),target=$('pv22DmTarget')?.value;if(!bar||!target)return;
-  try{const {data:conv}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:target});if(!conv){bar.hidden=true;return;}
+  try{
+   const u=await pv22Auth(),{data:conv}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:target});if(!conv){bar.hidden=true;return;}
    const {data,error}=await pvSupabase.from('pv22_dm_pins').select('message_id').eq('conversation_id',conv).maybeSingle();if(error)throw error;
-   if(!data){bar.hidden=true;return;}const {data:m}=await pvSupabase.from('pv22_dm_messages').select('body,content').eq('id',data.message_id).maybeSingle();
-   bar.hidden=false;bar.innerHTML='<span>📌 '+esc((m?.body||m?.content||'پیام سنجاق‌شده').slice(0,90))+'</span><button class="mini" type="button" onclick="pv22JumpToMessage(\''+esc(data.message_id)+'\')">رفتن به پیام</button><button class="mini" type="button" onclick="pvDmUnpinMessage()">برداشتن سنجاق</button>';
+   if(!data){bar.hidden=true;return;}
+   const {data:hidden}=await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).eq('message_id',data.message_id).maybeSingle();
+   const {data:m}=await pvSupabase.from('pv22_dm_messages').select('body,content,deleted_for_everyone_at').eq('id',data.message_id).maybeSingle();
+   const label=hidden?'پیام سنجاق‌شده برای شما مخفی است':m?.deleted_for_everyone_at?'پیام سنجاق‌شده حذف شده است':(m?.body||m?.content||'پیام سنجاق‌شده').slice(0,90);
+   bar.hidden=false;bar.innerHTML='<span>📌 '+esc(label)+'</span>'+(hidden||m?.deleted_for_everyone_at?'':'<button class="mini" type="button" onclick="pv22JumpToMessage(\''+esc(data.message_id)+'\')">رفتن به پیام</button>')+'<button class="mini" type="button" onclick="pvDmUnpinMessage()">برداشتن سنجاق</button>';
   }catch(_){bar.hidden=true;}
  };
  window.pvDmUnpinMessage=async function(){try{const peer=$('pv22DmTarget')?.value,{data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error)throw error;if(!conv)throw Error('گفتگو پیدا نشد.');const {error:del}=await pvSupabase.from('pv22_dm_pins').delete().eq('conversation_id',conv);if(del)throw del;await pvDmLoadPinned();}catch(e){alert('برداشتن سنجاق ناموفق بود: '+(e.message||'خطا'));}};
@@ -182,7 +186,7 @@
   const term=($('pvDmSearchInput')?.value||'').trim().replace(/[,%()]/g,' '),target=$('pv22DmTarget')?.value,out=$('pvDmSearchResults');if(!out)return;
   if(term.length<2){out.textContent='حداقل دو نویسه وارد کن.';return;}
   try{const u=await pv22Auth(),safe=term.slice(0,80);const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,body,content,created_at').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').ilike('content','%'+safe+'%').order('created_at',{ascending:false}).limit(30);if(error)throw error;
-   const hidden=await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id),hiddenIds=new Set((hidden.data||[]).map(x=>x.message_id));
+   const resultIds=(data||[]).map(m=>m.id),hidden=resultIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',resultIds):{data:[],error:null};if(hidden.error)throw hidden.error;const hiddenIds=new Set((hidden.data||[]).map(x=>x.message_id));
    out.innerHTML=(data||[]).filter(m=>!hiddenIds.has(m.id)).map(m=>'<button class="mini" style="display:block;width:100%;text-align:right;margin:5px 0" onclick="pv22JumpToMessage(\''+esc(m.id)+'\')">'+esc((m.body||m.content||'').slice(0,120))+' · '+new Date(m.created_at).toLocaleDateString('fa-IR')+'</button>').join('')||'نتیجه‌ای پیدا نشد.';
   }catch(e){out.textContent='جست‌وجو ناموفق بود: '+(e.message||'خطا');}
  };
