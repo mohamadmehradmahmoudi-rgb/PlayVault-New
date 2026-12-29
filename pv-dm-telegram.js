@@ -18,14 +18,16 @@
   let reactions=[];
   if(ids.length){const rr=await pvSupabase.from('pv22_dm_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(!rr.error)reactions=rr.data||[];}
   const byMessage=new Map();for(const r of reactions){const a=byMessage.get(r.message_id)||[];a.push(r);byMessage.set(r.message_id,a);}
+  const paths=[...new Set(list.flatMap(x=>(Array.isArray(x.attachments)?x.attachments:[]).map(a=>a?.path).filter(Boolean)))];
+  const signedBatch=paths.length?await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,600):{data:[],error:null};
+  const urlByPath=new Map((signedBatch.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
   const out=[];
   for(const x of list){
    const mine=x.sender_id===window.__pvDmUserId,deleted=!!x.deleted_for_everyone_at;
    const name=mine?'من':(window.__pvDmOtherName||'بازیکن');
    let media='';
    for(const item of Array.isArray(x.attachments)?x.attachments:[]){
-    const signed=await pvSupabase.storage.from('pv-dm-attachments').createSignedUrl(item.path,600);
-    const url=signed.data?.signedUrl;
+    const url=urlByPath.get(item.path);
     if(!url){media+='<small class="muted">پیوست پس از اسکن امنیتی آماده دریافت می‌شود یا در دسترس نیست.</small>';continue;}
     const safeUrl=esc(url),mime=String(item.mime||'').toLowerCase(),nameSafe=esc(item.name||'پیوست');
     if(mime.startsWith('image/'))media+='<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><img src="'+safeUrl+'" alt="'+nameSafe+'" loading="lazy"></a>';
@@ -54,7 +56,8 @@
    if(!older){const read=await pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target});if(read.error)console.warn(read.error.message);}
    const {data,error}=await pvSupabase.from('pv22_dm_messages').select('id,sender_id,receiver_id,body,content,created_at,read_at,edited_at,attachments,reply_to_message_id,deleted_for_everyone_at,forwarded_from_message_id').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49);
    if(error)throw error;
-   const hidden=await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id);
+   const messageIds=(data||[]).map(x=>x.id);
+   const hidden=messageIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',messageIds):{data:[],error:null};
    const hiddenSet=new Set((hidden.data||[]).map(x=>x.message_id));
    const visible=(data||[]).filter(x=>!hiddenSet.has(x.id));
    const ids=[...new Set([u.id,target])],pr=await pvSupabase.from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',ids);
