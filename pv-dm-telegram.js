@@ -313,7 +313,7 @@
   }catch(e){await cleanupCall();alert('شروع تماس ممکن نشد: '+(e.message||'خطا'));}
  };
  window.pvDmAcceptCall=async function(){
-  try{if(!currentCall||callMode!=='incoming')return;const {error}=await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'accepted'});if(error)throw error;const {data:call,error:re}=await pvSupabase.from('pv22_dm_calls').select('*').eq('id',currentCall.id).single();if(re)throw re;await setupPeer(call,'incoming');callStatus('در تماس…');}
+  try{if(!currentCall||callMode!=='incoming')return;clearTimeout(window.__pvDmIncomingTimeout);const {error}=await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'accepted'});if(error)throw error;const {data:call,error:re}=await pvSupabase.from('pv22_dm_calls').select('*').eq('id',currentCall.id).single();if(re)throw re;await setupPeer(call,'incoming');callStatus('در تماس…');}
   catch(e){alert('پاسخ به تماس ممکن نشد: '+(e.message||'خطا'));await cleanupCall();}
  };
  window.pvDmRejectCall=async function(){try{if(currentCall)await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:currentCall.id,p_status:'rejected'});}finally{await cleanupCall();}};
