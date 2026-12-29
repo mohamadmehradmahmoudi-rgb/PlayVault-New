@@ -126,7 +126,7 @@ jobs:
           assert.ok(scheduledPolicy.includes('private.pv_dm_is_participant'), 'Scheduled messages must verify conversation membership');
           assert.ok(scheduledPolicy.includes('pv22_participants'), 'Scheduled messages must verify the recipient is in the conversation');
           assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Safe Mode guard is required');
-          assert.ok(sql.includes('single-use media delivery requires a server-minted one-time URL'), 'View-once server delivery limitation must be documented');
+          assert.ok(sql.toLowerCase().includes('single-use media delivery requires a server-minted one-time url'), 'View-once server delivery limitation must be documented');
           assert.ok(sql.includes('not an end-to-end encryption implementation'), 'Device registration must not be misrepresented as E2EE');
           console.log('Advanced private messaging schema and security contracts verified.');
           NODE
