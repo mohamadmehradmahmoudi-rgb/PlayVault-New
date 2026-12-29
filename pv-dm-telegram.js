@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id);
  const esc=s=>typeof pv22Esc==='function'?pv22Esc(String(s??'')):String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif','video/mp4','video/webm','video/quicktime','video/x-matroska','video/3gpp','audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/aac','audio/x-m4a','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain','application/zip','application/x-zip-compressed','application/x-7z-compressed','application/vnd.rar','application/x-rar-compressed']);
- const emojis=['👍','❤️','😂','😮','😢','🔥','👏','🎮','💯','😀','😎','🥳','🙏','✨'];
+ const emojis=['👍','❤️','😂','😮','😢','🔥','👏','🎮','💯','😀','😎','🥳','🙏','✨','😍','🥰','😘','🤩','🤣','😊','😉','🙃','🤔','🤯','😴','😭','😡','🤬','🤗','🫡','🤝','👋','👌','✌️','🤟','🤘','🤙','👀','💪','🫶','💔','💕','💖','💘','💝','💗','💓','💞','💟','❤️‍🔥','💜','🖤','🤍','💛','💚','💙','🩵','🩷','🧡','💥','🎉','🎊','🏆','🥇','🚀','⚡','🌟','⭐','💫','🎯','🎵','🎧','🕹️','👑','🐱','🐶','🦊','🐼','🦄','🍕','🍔','☕','🌹','🌈','☀️','🌙','❄️','☔','💬','✅','❌','⚠️','🆒','🆗','🫠','🫣','🫢','🫨','🧠','🤖'];
  window.pvDmRenderBody=function(body){
   let s=esc(body||'');
   s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/_([^_\n]+)_/g,'<em>$1</em>').replace(/\n/g,'<br>');
@@ -41,8 +41,9 @@
    const body=deleted?'<i>این پیام حذف شد</i>':window.pvDmRenderBody(x.body||x.content||'');
    const receipt=mine?(x.read_at?'✓✓ خوانده‌شده':'✓ ارسال‌شده'):'';
    const reactionRows=byMessage.get(x.id)||[];
-   const reactionHtml=reactionRows.length?'<div class="pv-dm-reactions">'+emojis.slice(0,9).map(e=>{const n=reactionRows.filter(r=>r.emoji===e).length;if(!n)return '';const own=reactionRows.some(r=>r.emoji===e&&r.user_id===window.__pvDmUserId);return '<button class="'+(own?'mine':'')+'" type="button" onclick="pvDmToggleReaction(\''+esc(x.id)+'\',\''+e+'\')">'+e+' '+n+'</button>';}).join('')+'</div>':'';
-   const actions=deleted?'':'<div class="pv-dm-action-wrap"><button class="pv-dm-more" type="button" aria-label="گزینه‌های پیام" aria-expanded="false" onclick="pvDmToggleMessageMenu(\''+esc(x.id)+'\',this)">⋮</button><div class="pv-dm-actions" hidden><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد همین پیام</button><button class="mini" type="button" onclick="pvDmPinMessage(\''+esc(x.id)+'\')">سنجاق پیام</button>'+emojis.slice(0,6).map(e=>'<button class="mini" type="button" onclick="pvDmToggleReaction(\''+esc(x.id)+'\',\''+e+'\')">'+e+'</button>').join('')+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div></div>';
+   const reactionEmojiList=[...new Set(reactionRows.map(r=>r.emoji))];
+   const reactionHtml=reactionEmojiList.length?'<div class="pv-dm-reactions">'+reactionEmojiList.map(e=>{const n=reactionRows.filter(r=>r.emoji===e).length;const own=reactionRows.some(r=>r.emoji===e&&r.user_id===window.__pvDmUserId);return '<button class="'+(own?'mine':'')+'" type="button" aria-label="واکنش '+esc(e)+'، '+n+'" onclick="pvDmToggleReaction(\\''+esc(x.id)+'\\',\\''+esc(e)+'\\')">'+esc(e)+' '+n+'</button>';}).join('')+'</div>':'';
+   const actions=deleted?'':'<div class="pv-dm-action-wrap"><button class="pv-dm-more" type="button" aria-label="گزینه‌های پیام" aria-expanded="false" onclick="pvDmToggleMessageMenu(\''+esc(x.id)+'\',this)">⋮</button><div class="pv-dm-actions" hidden><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد همین پیام</button><button class="mini" type="button" onclick="pvDmPinMessage(\''+esc(x.id)+'\')">سنجاق پیام</button>'+'<button class="mini" type="button" onclick="pvDmOpenReactionPicker(\\''+esc(x.id)+'\\')">😊 انتخاب واکنش</button>'+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div></div>';
    out.push('<article id="pv22-message-'+esc(x.id)+'" class="pv23-message '+(mine?'mine':'theirs')+'"><b>'+esc(name)+'</b>'+forwarded+reply+'<div class="pv-dm-message-body">'+body+'</div>'+(media?'<div class="pv-dm-message-media">'+media+'</div>':'')+reactionHtml+'<small>'+new Date(x.created_at).toLocaleString('fa-IR')+' '+(x.edited_at&&!deleted?'<span class="pv-dm-edited">· ویرایش‌شده</span>':'')+(receipt?' · '+receipt:'')+'</small>'+actions+'</article>');
   }
   return out.join('');
@@ -134,7 +135,31 @@
   if(!box.dataset.ready){box.innerHTML=emojis.map(e=>'<button type="button" onclick="pvDmInsertEmoji(\''+e+'\')">'+e+'</button>').join('');box.dataset.ready='1';}
  };
  window.pvDmInsertEmoji=function(e){const t=$('pv22DmText');if(t){t.setRangeText(e,t.selectionStart,t.selectionEnd,'end');t.focus();}if($('pvDmEmojiPicker'))$('pvDmEmojiPicker').hidden=true;};
- window.pvDmToggleReaction=async function(messageId,emoji){
+ window.pvDmOpenReactionPicker=function(messageId){
+  let modal=document.getElementById('pvDmReactionPicker');
+  if(!modal){
+   modal=document.createElement('div');modal.id='pvDmReactionPicker';modal.className='pv-dm-reaction-overlay';
+   const panel=document.createElement('section');panel.className='pv-dm-reaction-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','انتخاب واکنش');
+   const head=document.createElement('header'),title=document.createElement('b'),close=document.createElement('button');title.textContent='واکنش به پیام';close.type='button';close.className='mini';close.textContent='بستن';close.onclick=()=>{modal.hidden=true;};head.append(title,close);
+   const search=document.createElement('input');search.type='search';search.placeholder='جست‌وجوی ایموجی…';search.setAttribute('aria-label','جست‌وجوی ایموجی');
+   const tabs=document.createElement('nav');tabs.className='pv-dm-reaction-tabs';const grid=document.createElement('div');grid.className='pv-dm-reaction-grid';
+   panel.append(head,search,tabs,grid);modal.append(panel);document.body.append(modal);modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true;});
+   const groups={
+    'احساسات':['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','😊','😇','🙂','🙃','😉','😍','🥰','😘','😗','😙','😚','🤩','🥳','😎','🤔','🫡','🤯','😱','😴','🥱','😭','😢','😡','🤬','🤗','🫠','🫣','🫢','🫨'],
+    'دست‌ها':['👍','👎','👏','🙌','👐','🤲','🤝','🙏','💪','🫶','👋','👌','✌️','🤞','🤟','🤘','🤙','👊','✊','🫰','🖐️','👀'],
+    'قلب‌ها':['❤️','🧡','💛','💚','💙','🩵','💜','🖤','🤍','🩷','🤎','💔','💕','💞','💓','💗','💖','💘','💝','💟','❤️‍🔥'],
+    'جشن':['🔥','🎉','🎊','🥳','🏆','🥇','🚀','⚡','🌟','⭐','💫','🎯','💯','✨','💥','🌈','🌹','☀️','🌙'],
+    'بازی':['🎮','🕹️','👑','🏆','🥇','💎','🧩','🎲','🚀','🔥','💯','🎯'],
+    'نمادها':['✅','❌','⚠️','❓','❗','💬','🆒','🆗','🔔','🔒','🔑','📌','💡','♻️','☑️']
+   };
+   const all=[...new Set(Object.values(groups).flat())];let active='همه';
+   const render=()=>{const q=search.value.trim();const list=active==='همه'?all:(groups[active]||all);grid.replaceChildren();list.filter(e=>!q||e.includes(q)).forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','واکنش '+e);b.onclick=()=>{modal.hidden=true;window.pvDmToggleReaction(messageId,e);};grid.append(b);});if(!grid.childElementCount){const p=document.createElement('p');p.className='muted';p.textContent='ایموجی پیدا نشد.';grid.append(p);}};
+   [['همه','🌟'],['احساسات','😀'],['دست‌ها','👍'],['قلب‌ها','❤️'],['جشن','🎉'],['بازی','🎮'],['نمادها','✅']].forEach(([name,icon])=>{const b=document.createElement('button');b.type='button';b.className='mini';b.textContent=icon+' '+name;b.onclick=()=>{active=name;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};if(name==='همه')b.classList.add('active');tabs.append(b);});
+   search.addEventListener('input',render);render();
+  }
+  modal.hidden=false;
+ };
+window.pvDmToggleReaction=async function(messageId,emoji){
   try{const u=await pv22Auth();if(!u)throw Error('ابتدا وارد شو.');const {data:existing,error}=await pvSupabase.from('pv22_dm_message_reactions').select('emoji').eq('message_id',messageId).eq('user_id',u.id).maybeSingle();if(error)throw error;
    const result=existing?.emoji===emoji?await pvSupabase.from('pv22_dm_message_reactions').delete().eq('message_id',messageId).eq('user_id',u.id):await pvSupabase.from('pv22_dm_message_reactions').upsert({message_id:messageId,user_id:u.id,emoji},{onConflict:'message_id,user_id'});
    if(result.error)throw result.error;await pv22LoadDm(false);
@@ -497,6 +522,42 @@
     .pv-dm-forward-targets{overflow:auto;display:grid;gap:7px;min-height:70px}
     .pv-dm-forward-target{display:flex;flex-direction:column;gap:4px;padding:12px;text-align:right;border:1px solid #383838;border-radius:13px;background:#1a1a1a;color:#fff}
     .pv-dm-forward-target small{color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pv-dm-reaction-overlay{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:18px;background:#000b}
+    .pv-dm-reaction-overlay[hidden]{display:none!important}
+    .pv-dm-reaction-panel{width:min(100%,420px);max-height:min(76vh,620px);display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #505050;border-radius:22px;background:#101010;color:#fff;box-shadow:0 20px 60px #000d}
+    .pv-dm-reaction-panel header{display:flex;align-items:center;justify-content:space-between}
+    .pv-dm-reaction-panel input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #444;border-radius:12px;background:#080808;color:#fff}
+    .pv-dm-reaction-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:3px}
+    .pv-dm-reaction-tabs .active{border-color:#fff;background:#303030}
+    .pv-dm-reaction-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;overflow:auto;min-height:180px}
+    .pv-dm-reaction-grid button{min-height:42px;border:1px solid #282828;border-radius:11px;background:#191919;color:#fff;font-size:23px}
+    .pv-dm-reactions button{min-height:30px;font-size:14px}
+    .pv23-message{position:relative;box-shadow:0 5px 18px #0003}
+    .pv23-message.mine{border-radius:18px 18px 5px 18px}
+    .pv23-message.theirs{border-radius:18px 18px 18px 5px}
+    .pv23-chat-head{position:sticky;top:0;z-index:8;padding:10px 12px;border:1px solid #333;border-radius:16px;background:#080808ed;backdrop-filter:blur(16px)}
+    .pv-dm-top-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px;padding:10px;border:1px solid #292929;border-radius:16px;background:#080808}
+    .pv-dm-top-tools .mini{min-height:40px;border-radius:12px}
+    .pv-dm-format-tools{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid #303030;border-radius:16px;background:#080808ed;backdrop-filter:blur(14px)}
+    .pv-dm-format-tools .mini{min-height:38px;border-radius:12px}
+    #pv22DmText{min-height:52px;max-height:150px;resize:vertical}
+    #pv22DmSendButton{min-height:44px;min-width:110px;border-radius:14px}
+    .pv23-inbox{max-height:min(68vh,680px);overscroll-behavior:contain}
+    .pv23-inbox button{display:flex;align-items:center;gap:10px;min-height:66px;padding:12px 14px;border-radius:16px;text-align:right;transition:background .15s ease,border-color .15s ease}
+    .pv23-inbox button.active{background:#242424;border-color:#777}
+    .pv-dm-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+    @media(max-width:760px){
+     #dm .section-head{padding-inline:12px}
+     #dm .pv23-dm-layout{gap:0}
+     #dm .pv23-dm-layout>aside{padding:14px;border-radius:0;min-height:calc(100dvh - 180px)}
+     #dm:not(.pv-dm-chat-open) .pv23-dm-layout> .panel:last-child{display:none}
+     #dm.pv-dm-chat-open .pv23-dm-layout>aside{display:none}
+     #dm.pv-dm-chat-open .pv23-dm-layout> .panel:last-child{height:calc(100dvh - 165px);min-height:calc(100dvh - 165px);overflow:hidden}
+     #dm.pv-dm-chat-open .pv23-chat-messages{min-height:120px;max-height:none!important;flex:1}
+     #dm .pv-dm-top-tools{grid-template-columns:repeat(2,minmax(0,1fr));max-height:34vh;overflow:auto}
+     #dm .pv-dm-top-tools .mini{font-size:11px}
+     #dm .pv-dm-format-tools{bottom:calc(70px + env(safe-area-inset-bottom))}
+    }
     @media(max-width:760px){
      #dm .pv23-dm-layout{display:block;min-height:calc(100dvh - 170px)}
      #dm.pv-dm-chat-open .pv23-dm-layout>aside{display:none}
