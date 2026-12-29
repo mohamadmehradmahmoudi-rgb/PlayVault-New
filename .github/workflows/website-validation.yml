@@ -210,6 +210,18 @@ jobs:
           assert.ok(sql.includes('is_silent=coalesce(p_silent,false)'), 'Silent flag must be persisted');
           console.log('Silent-message delivery contracts verified.');
           NODE
+      - name: Verify explicit one-time location sharing contract
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          assert.ok(html.includes('pvDmShareApproxLocation'), 'Location share control missing');
+          assert.ok(html.includes('navigator.geolocation.getCurrentPosition'), 'Location must be requested only after explicit user action');
+          assert.ok(html.includes('حدود ۱۰۰ متر'), 'Location precision must be described to the sender');
+          assert.ok(html.includes('این کار فقط یک‌بار انجام می‌شود'), 'No live tracking must be communicated');
+          console.log('Explicit one-time location sharing contract verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
