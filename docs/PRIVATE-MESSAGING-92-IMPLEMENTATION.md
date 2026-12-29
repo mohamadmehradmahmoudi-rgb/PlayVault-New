@@ -25,8 +25,8 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 4 | Chat header with avatar, name and presence | partial |
 | 5 | Real peer avatar with fallback | partial |
 | 6 | Message bubbles, time and send/read state | partial |
-| 7 | Composer fixed at bottom | missing |
-| 8 | Responsive phone/tablet/desktop layout | missing |
+| 7 | Composer fixed at bottom | partial — sticky composer wrapper added; mobile safe-area and independent history scrolling covered by CI contract; device verification pending |
+| 8 | Responsive phone/tablet/desktop layout | partial — responsive flex/scroll layout added; tablet and multi-viewport browser regression still pending |
 | 9 | Send and receive text | existing |
 | 10 | Edit sent message | existing |
 | 11 | Hide message for self | existing |
@@ -42,18 +42,18 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 21 | Pin conversation | existing |
 | 22 | Pin message | existing |
 | 23 | Send image from gallery | existing |
-| 24 | Image preview before sending | missing |
+| 24 | Image preview before sending | existing — local image preview uses object URLs and revokes them on refresh |
 | 25 | Send video | existing |
-| 26 | Video preview before sending | missing |
+| 26 | Video preview before sending | existing — local muted video preview before upload |
 | 27 | Send documents and archives | existing |
-| 28 | Show file name/type/size before send | missing |
+| 28 | Show file name/type/size before send | existing — selected file name and size displayed; MIME validated at send time |
 | 29 | Send audio file | existing |
 | 30 | Record and send voice note | existing |
 | 31 | Record round video | existing |
-| 32 | Select multiple files | missing |
+| 32 | Select multiple files | existing — multiple picker, maximum five files; simultaneous upload remains bounded to two |
 | 33 | Per-chat media gallery | existing |
 | 34 | Browse old chat media | missing |
-| 35 | Upload status and errors | missing |
+| 35 | Upload status and errors | partial — aggregate stage/error status exists; per-file byte progress and retry queue remain |
 | 36 | Original-quality/compression choice | missing |
 | 37 | View-once media | missing |
 | 38 | Pause/resume recording | missing |
@@ -111,6 +111,13 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 90 | Voice transcription | missing |
 | 91 | Media albums and advanced sorting | missing |
 | 92 | Multi-device synchronization | missing |
+
+## Latest implementation update
+
+- Added a dedicated private-chat composer wrapper with sticky bottom positioning, safe-area padding, and independent message-history scrolling.
+- Added CI assertions for composer controls, sticky positioning, independent scroll behavior, and mobile safe-area handling.
+- Confirmed the existing attachment picker already supports multi-select (up to five files), image/video local previews, and selected-file name/size display; ledger statuses above now reflect this code evidence rather than marking those features missing.
+- The composer and responsive layout remain partial until desktop/tablet/mobile browser and physical-device regression tests pass.
 
 ## New schema foundation added in this branch
 
