@@ -2829,6 +2829,13 @@ a.pv-app-download-option:hover{transform:translateY(-2px);border-color:var(--tex
 #pvOfflineGateRetry{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:13px;background:#fff;color:#000;font-weight:900;font-size:12px;cursor:pointer}
 #pvOfflineGate small{display:block;margin-top:15px;color:#777;font-size:10px;line-height:1.9}
 #pvOfflineBanner{display:none!important}
+#pvNetworkStatus{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:5px 10px;border:1px solid #383838;border-radius:999px;background:#111;color:#bbb;font-size:10px;font-weight:800;white-space:nowrap}
+#pvNetworkStatus i{width:7px;height:7px;border-radius:50%;background:#888;box-shadow:0 0 8px #fff2}
+#pvNetworkStatus[data-state="online"]{color:#fff;border-color:#555}
+#pvNetworkStatus[data-state="online"] i{background:#fff;box-shadow:0 0 9px #fff8}
+#pvNetworkStatus[data-state="offline"] i{background:#888}
+#pvOfflineGateRetry:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){#pvNetworkStatus{font-size:9px;padding:4px 8px}}
 body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
 @media(prefers-reduced-motion:no-preference){.pv-offline-gate-mark{animation:pvOfflinePulse 2.4s ease-in-out infinite}@keyframes pvOfflinePulse{50%{box-shadow:0 0 28px #fff2}}}
 </style></head><body><section id="pvOfflineGate" role="dialog" aria-modal="true" aria-labelledby="pvOfflineGateTitle" data-state="checking"><div class="pv-offline-gate-card"><div class="pv-offline-gate-mark" aria-hidden="true">PV</div><p class="pv-offline-gate-kicker">PLAYVAULT CONNECTION GUARD</p><h1 id="pvOfflineGateTitle">در حال بررسی اتصال امن</h1><p id="pvOfflineGateMessage">برای ورود به PlayVault، اتصال به سرویس‌های اصلی در حال بررسی است.</p><div class="pv-offline-gate-status"><i></i><span id="pvOfflineGateStatus">در حال بررسی ارتباط با سرور…</span></div><button id="pvOfflineGateRetry" type="button">بررسی دوباره اتصال</button><small>اطلاعات ذخیره‌شدهٔ محلی پاک نمی‌شوند. امکانات آنلاین پس از برقراری ارتباط دوباره فعال خواهند شد.</small></div></section><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
@@ -5781,13 +5788,17 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
  const gateMessage=document.getElementById('pvOfflineGateMessage');
  const gateStatus=document.getElementById('pvOfflineGateStatus');
  const retryButton=document.getElementById('pvOfflineGateRetry');
- document.body.classList.add('pv-network-checking');
+ const nativeShell=!!window.ReactNativeWebView;
+ let activeVisit=false;
+ try{activeVisit=sessionStorage.getItem('pvActiveVisit')==='1';}catch(_){}
+ if(activeVisit||nativeShell){if(gate)gate.hidden=true;}else{document.body.classList.add('pv-network-checking');}
  const pingUrl='https://cjtfzplxfbyqhqtwwjlv.supabase.co/auth/v1/health';
  const pingKey='sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_';
  let timer=null,checking=false,lastController=null,previousState='checking',syncing=false;
  const update=(state,latency)=>{
   window.pvNetworkState={status:state,checkedAt:Date.now(),latencyMs:latency};
   const healthy=state==='online';
+  if(healthy){try{sessionStorage.setItem('pvActiveVisit','1');activeVisit=true;}catch(_){}}
   if(healthy&&previousState!=='checking'&&previousState!=='online'&&!syncing&&typeof window.pvCloudSync==='function'){
    syncing=true;
    Promise.resolve().then(()=>window.pvCloudSync()).catch(()=>{}).finally(()=>{syncing=false;});
@@ -5796,7 +5807,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   document.body.classList.remove('pv-network-checking');
   document.body.classList.toggle('pv-offline-mode',!healthy);
   if(gate){
-   gate.hidden=healthy;
+   gate.hidden=healthy||activeVisit||nativeShell;
    gate.dataset.state=state;
    if(gateTitle)gateTitle.textContent=state==='offline'?'اتصال اینترنت در دسترس نیست':state==='service-error'?'سرویس PlayVault پاسخ سالم نمی‌دهد':'ارتباط با سرور برقرار نشد';
    if(gateMessage)gateMessage.textContent=state==='offline'?'دستگاه به اینترنت دسترسی ندارد. پس از برقراری ارتباط، دوباره تلاش کن.':state==='service-error'?'سرور پاسخ داده اما سرویس اصلی در حال حاضر آماده نیست. تا رفع اختلال، ورود به سایت متوقف شده است.':'ارتباط با سرور اصلی PlayVault برقرار نشد. ممکن است اختلال شبکه یا سرور باشد؛ علت دقیق از روی این بررسی قابل تشخیص نیست.';
@@ -5816,6 +5827,12 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   }
   const networkLabel=document.getElementById('pv29Network');
   if(networkLabel)networkLabel.textContent=healthy?'آنلاین':state==='offline'?'اینترنت قطع':'اختلال سرور';
+  let chip=document.getElementById('pvNetworkStatus');
+  if(!chip){
+   const header=document.querySelector('.top');
+   if(header){chip=document.createElement('span');chip.id='pvNetworkStatus';chip.setAttribute('role','status');chip.setAttribute('aria-live','polite');const userbar=header.querySelector('#userbar');header.insertBefore(chip,userbar||header.lastChild);}
+  }
+  if(chip){chip.dataset.state=healthy?'online':state;chip.innerHTML='<i aria-hidden="true"></i><span>'+(healthy?'آنلاین':state==='offline'?'اینترنت قطع':'سرور در دسترس نیست')+'</span>';chip.title='وضعیت اتصال به سرویس اصلی PlayVault';}
  };
  async function check(){
   if(checking)return;
@@ -5837,7 +5854,12 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
   timer=setTimeout(check,Math.max(250,5000-(Date.now()-started)));
  }
  function checkSoon(){if(timer)clearTimeout(timer);check();}
- if(retryButton)retryButton.addEventListener('click',checkSoon);
+ if(retryButton)retryButton.addEventListener('click',()=>{
+  retryButton.disabled=true;
+  const previous=retryButton.textContent;
+  retryButton.textContent='در حال بررسی اتصال…';
+  Promise.resolve(checkSoon()).finally(()=>setTimeout(()=>{retryButton.disabled=false;retryButton.textContent=previous||'بررسی دوباره اتصال';},4500));
+ });
  window.addEventListener('online',checkSoon);
  window.addEventListener('offline',checkSoon);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSoon();});
