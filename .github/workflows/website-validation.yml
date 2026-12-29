@@ -194,6 +194,22 @@ jobs:
           assert.ok(html.includes("msg.textContent='فایل '+(index+1)"), 'Per-file progress/status missing');
           console.log('Attachment retry, reconnect and size contracts verified.');
           NODE
+      - name: Verify silent-message delivery contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261229132000_dm_silent_message_delivery.sql', 'utf8');
+          assert.ok(html.includes('id="pv22DmSilent"'), 'Silent-message control missing');
+          assert.ok(html.includes("p_silent:!!document.getElementById('pv22DmSilent')?.checked"), 'Silent preference is not sent to server');
+          assert.ok(html.includes('پیام بی‌صدا'), 'Silent message marker missing in conversation');
+          assert.ok(sql.includes('p_silent boolean'), 'Server RPC silent parameter missing');
+          assert.ok(sql.includes("set_config('pv.dm.silent'"), 'Silent context must be set before atomic insert');
+          assert.ok(sql.includes("current_setting('pv.dm.silent',true)"), 'Notification trigger must suppress silent message notification');
+          assert.ok(sql.includes('is_silent=coalesce(p_silent,false)'), 'Silent flag must be persisted');
+          console.log('Silent-message delivery contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
