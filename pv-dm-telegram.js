@@ -411,11 +411,11 @@
   const el=$('pvDmAutoDeleteStatus');if(!el)return;
   try{
    if(!peer){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';return;}
-   const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error||!conv){el.textContent='';return;}
+   const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error||!conv){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';return;}
    const {data,error:readError}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();if(readError)throw readError;
    const seconds=data?.seconds||0;const select=$('pvDmAutoDeleteSelect');if(select)select.value=String(seconds);
    el.textContent=seconds===86400?'⏳ حذف خودکار پیام‌های جدید: ۱ روز':seconds===604800?'⏳ حذف خودکار پیام‌های جدید: ۷ روز':seconds===2592000?'⏳ حذف خودکار پیام‌های جدید: ۳۰ روز':'';
-  }catch(_){el.textContent='';}
+  }catch(_){el.textContent='';const select=$('pvDmAutoDeleteSelect');if(select)select.value='0';}
  };
  window.pvDmRefreshPresence=async function(peer){
   const title=$('pv23ChatTitle');if(!title||!peer)return;
