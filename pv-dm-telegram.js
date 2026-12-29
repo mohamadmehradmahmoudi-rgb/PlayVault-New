@@ -348,6 +348,12 @@
    title.textContent=name+(online?' · آنلاین':' · آخرین بازدید '+seen.toLocaleString('fa-IR'));
   }catch(_){}
  };
+ const baseBackToInbox=window.pv23BackToInbox;
+ window.pv23BackToInbox=async function(){
+  if(window.__pvDmPresenceTimer){clearInterval(window.__pvDmPresenceTimer);window.__pvDmPresenceTimer=null;}
+  window.__pvDmPresencePeer=null;
+  return baseBackToInbox.apply(this,arguments);
+ };
  const baseOpenConversation=window.pv23OpenConversation;
  window.pv23OpenConversation=async function(uid){
   const result=await baseOpenConversation.apply(this,arguments);
