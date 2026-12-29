@@ -285,6 +285,10 @@
   $('pvDmIncomingActions').hidden=false;$('pvDmActiveActions').hidden=true;callUi();
   window.__pvDmIncomingTimeout=setTimeout(async()=>{if(currentCall?.id===call.id&&callMode==='incoming'){callStatus('تماس منقضی شد.');await pvSupabase.rpc('pv2647_update_dm_call',{p_call_id:call.id,p_status:'missed'}).catch(()=>{});await cleanupCall();}},Math.max(0,new Date(call.expires_at).getTime()-Date.now()));
  }
+ function setIncomingPolling(userId,enabled){
+  if(enabled&&!window.__pvDmIncomingPoll)window.__pvDmIncomingPoll=setInterval(()=>pollIncomingCall(userId),5000);
+  if(!enabled&&window.__pvDmIncomingPoll){clearInterval(window.__pvDmIncomingPoll);window.__pvDmIncomingPoll=null;}
+ }
  async function pollIncomingCall(userId){
   if(currentCall){
    if(callMode==='incoming'){
@@ -296,10 +300,11 @@
   const pending=await pvSupabase.from('pv22_dm_calls').select('*').eq('callee_id',userId).eq('status','ringing').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
   if(!pending.error&&pending.data?.[0])showIncomingCall(pending.data[0]);
  }
- function subscribeRealtime(channel){
+ function subscribeRealtime(channel,onStatus){
   return new Promise(resolve=>{
    let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;resolve(false);}},5000);
    channel.subscribe(status=>{
+    if(typeof onStatus==='function')onStatus(status);
     if(['SUBSCRIBED','CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){
      settled=true;clearTimeout(timer);resolve(status==='SUBSCRIBED');
     }
@@ -367,10 +372,12 @@
   if(incomingChannel){await cleanupCall();await incomingChannel.unsubscribe();incomingChannel=null;}if(window.__pvDmIncomingPoll){clearInterval(window.__pvDmIncomingPoll);window.__pvDmIncomingPoll=null;}
   incomingUserId=userId;
   incomingChannel=pvSupabase.channel('pv-dm-incoming-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'pv22_dm_calls',filter:'callee_id=eq.'+userId},payload=>showIncomingCall(payload.new));
-  await subscribeRealtime(incomingChannel);
+  const incomingReady=await subscribeRealtime(incomingChannel,status=>{
+   if(status==='SUBSCRIBED')setIncomingPolling(userId,false);
+   else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))setIncomingPolling(userId,true);
+  });
   await pollIncomingCall(userId);
-  if(window.__pvDmIncomingPoll)clearInterval(window.__pvDmIncomingPoll);
-  window.__pvDmIncomingPoll=setInterval(()=>pollIncomingCall(userId),4000);
+  if(!incomingReady)setIncomingPolling(userId,true);
  };
  window.pvDmStartCall=async function(type){
   let createdCallId=null;
