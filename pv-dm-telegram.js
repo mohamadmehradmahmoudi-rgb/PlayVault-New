@@ -169,6 +169,10 @@ window.pvDmToggleReaction=async function(messageId,emoji){
   try{const u=await pv22Auth();if(!u)throw Error('ابتدا وارد شو.');const {data:existing,error}=await pvSupabase.from('pv22_dm_message_reactions').select('emoji').eq('message_id',messageId).eq('user_id',u.id).maybeSingle();if(error)throw error;
    const result=existing?.emoji===emoji?await pvSupabase.from('pv22_dm_message_reactions').delete().eq('message_id',messageId).eq('user_id',u.id):await pvSupabase.from('pv22_dm_message_reactions').upsert({message_id:messageId,user_id:u.id,emoji},{onConflict:'message_id,user_id'});
    if(result.error)throw result.error;await pv22LoadDm(false);
+   const row=document.getElementById('pv22-message-'+messageId);
+   if(row){let style=document.getElementById('pvDmReactionEffectStyle');if(!style){style=document.createElement('style');style.id='pvDmReactionEffectStyle';style.textContent='@keyframes pvDmReactionBurst{0%{opacity:0;transform:translateY(8px) scale(.45)}25%{opacity:1;transform:translateY(-8px) scale(1.2)}100%{opacity:0;transform:translateY(-34px) scale(.9)}}.pv-dm-reaction-burst{position:absolute;inset-inline-end:12px;top:-8px;z-index:5;pointer-events:none;font-size:30px;animation:pvDmReactionBurst .85s ease-out forwards;filter:drop-shadow(0 3px 8px #0008)}.pv23-message{position:relative}';document.head.appendChild(style);}
+    const burst=document.createElement('span');burst.className='pv-dm-reaction-burst';burst.textContent=emoji;burst.setAttribute('aria-hidden','true');row.appendChild(burst);setTimeout(()=>burst.remove(),900);
+   }
   }catch(e){if($('pv22DmMsg'))$('pv22DmMsg').textContent='ثبت واکنش ناموفق بود: '+(e.message||'خطا');}
  };
  window.pvDmEditMessage=async function(id){
