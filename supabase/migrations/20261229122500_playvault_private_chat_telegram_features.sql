@@ -339,10 +339,14 @@ begin
     raise exception 'callee_action_only' using errcode='42501';
   end if;
 
-  if p_status<>'ended' and exists(select 1 from public.pv22_user_blocks b
-    where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
-       or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id)) then
-    raise exception 'messaging_blocked' using errcode='42501';
+  if p_status<>'ended' and (
+    exists(select 1 from public.pv22_user_blocks b
+      where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
+         or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id))
+    or exists(select 1 from public.pv22_blocks b
+      where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
+         or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id))
+  ) then raise exception 'messaging_blocked' using errcode='42501';
   end if;
   if p_status='accepted' and (v_call.status<>'ringing' or v_call.expires_at<now()) then
     raise exception 'call_expired';
