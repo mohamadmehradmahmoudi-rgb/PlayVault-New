@@ -160,7 +160,7 @@
    const {data:sent}=await pvSupabase.from('pv22_dm_messages').select('id').eq('sender_id',u.id).eq('receiver_id',receiver).order('created_at',{ascending:false}).limit(1).maybeSingle();
    if(sent?.id){const mark=await pvSupabase.rpc('pv2647_mark_dm_forwarded',{p_message_id:sent.id,p_source_message_id:id});if(mark.error)throw mark.error;}
    alert('پیام برای بازیکن مقصد ارسال شد.');
-  }catch(e){if(!messageSent&&copiedPaths.length)await pvSupabase.storage.from('pv-dm-attachments').remove(copiedPaths);alert('فوروارد انجام نشد: '+(e.message||'خطا'));}
+  }catch(e){if(!messageSent&&copiedPaths.length)await pvSupabase.storage.from('pv-dm-attachments').remove(copiedPaths);alert(messageSent?'پیام ارسال شد، اما برچسب فوروارد ثبت نشد.':'فوروارد انجام نشد: '+(e.message||'خطا'));}
  };
  window.pvDmPinMessage=async function(id){
   try{const target=$('pv22DmTarget')?.value,u=await pv22Auth();if(!u||!target)throw Error('گفتگو انتخاب نشده است.');
