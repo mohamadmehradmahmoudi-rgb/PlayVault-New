@@ -194,10 +194,23 @@
  };
  window.pvDmSetPreference=async function(kind,value){
   const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;if(!u||!peer)throw Error('گفتگو انتخاب نشده است.');
-  const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived,is_muted').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();if(error)throw error;
-  const row={user_id:u.id,peer_id:peer,is_archived:!!data?.is_archived,is_muted:!!data?.is_muted,updated_at:new Date().toISOString()};
-  if(kind==='archive')row.is_archived=value;if(kind==='mute')row.is_muted=value;
+  const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived,is_muted,is_pinned').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();if(error)throw error;
+  const row={user_id:u.id,peer_id:peer,is_archived:!!data?.is_archived,is_muted:!!data?.is_muted,is_pinned:!!data?.is_pinned,updated_at:new Date().toISOString()};
+  if(kind==='archive')row.is_archived=value;if(kind==='mute')row.is_muted=value;if(kind==='pin')row.is_pinned=value;
   const {error:up}=await pvSupabase.from('pv22_dm_user_preferences').upsert(row,{onConflict:'user_id,peer_id'});if(up)throw up;
+ };
+ window.pvDmTogglePinChat=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_pinned').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('pin',!data?.is_pinned);await pv23LoadInbox();alert(data?.is_pinned?'گفتگو از سنجاق برداشته شد.':'گفتگو در بالای فهرست سنجاق شد.');}catch(e){alert('سنجاق گفتگو ناموفق بود: '+(e.message||'خطا'));}};
+ window.pvDmSetAutoDelete=async function(){
+  try{
+   const peer=$('pv22DmTarget')?.value,u=await pv22Auth();if(!u||!peer)throw Error('گفتگو انتخاب نشده است.');
+   const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error)throw error;if(!conv)throw Error('ابتدا یک پیام در این گفتگو ارسال کن.');
+   const {data:setting}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();
+   const current=setting?.seconds===86400?'1':setting?.seconds===604800?'7':setting?.seconds===2592000?'30':'0';
+   const answer=prompt('حذف خودکار پیام‌های جدید این گفتگو:\n0 = خاموش\n1 = یک روز\n7 = یک هفته\n30 = یک ماه',current);if(answer===null)return;
+   const map={'0':0,'1':86400,'7':604800,'30':2592000};if(!(answer in map))throw Error('فقط ۰، ۱، ۷ یا ۳۰ مجاز است.');
+   const {error:save}=await pvSupabase.rpc('pv2647_set_dm_auto_delete',{p_other_user_id:peer,p_seconds:map[answer]});if(save)throw save;
+   alert(map[answer]===0?'حذف خودکار خاموش شد.':'پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.');
+  }catch(e){alert('تنظیم حذف خودکار ناموفق بود: '+(e.message||'خطا'));}
  };
  window.pvDmToggleArchive=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('archive',!data?.is_archived);await pv23BackToInbox();}catch(e){alert('آرشیو انجام نشد: '+(e.message||'خطا'));}};
  window.pvDmToggleMute=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_muted').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('mute',!data?.is_muted);alert(data?.is_muted?'اعلان‌های گفتگو دوباره فعال شد.':'گفتگو بی‌صدا شد.');}catch(e){alert('تغییر اعلان انجام نشد: '+(e.message||'خطا'));}};
@@ -206,9 +219,11 @@
  window.pv23LoadInbox=async function(){
   const result=await baseInbox();const box=$('pv23Inbox');if(!box)return result;try{
    const u=await pv22Auth();if(!u)return result;await pvDmInitCalls(u.id);
-   const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('peer_id,is_archived').eq('user_id',u.id);if(error)throw error;
-   const archived=new Set((data||[]).filter(x=>x.is_archived).map(x=>x.peer_id));
-   box.querySelectorAll('button[onclick*="pv23OpenConversation"]').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m)b.hidden=window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]);});
+   const {data,error}=await pvSupabase.from('pv22_dm_user_preferences').select('peer_id,is_archived,is_pinned').eq('user_id',u.id);if(error)throw error;
+   const archived=new Set((data||[]).filter(x=>x.is_archived).map(x=>x.peer_id)),pinned=new Set((data||[]).filter(x=>x.is_pinned).map(x=>x.peer_id));
+   const buttons=[...box.querySelectorAll('button[onclick*="pv23OpenConversation"]')];
+   buttons.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/pv23OpenConversation\('([^']+)'\)/);if(m){b.hidden=window.__pvDmShowArchived?!archived.has(m[1]):archived.has(m[1]);b.dataset.pvPinned=pinned.has(m[1])?'1':'0';}});
+   buttons.sort((a,b)=>Number(b.dataset.pvPinned)-Number(a.dataset.pvPinned)).forEach(b=>box.appendChild(b));
    const toggle=document.querySelector('[onclick="pvDmToggleArchivedInbox()"]');if(toggle)toggle.textContent=window.__pvDmShowArchived?'بازگشت به گفتگوها':'نمایش آرشیو';
   }catch(e){console.warn('DM archive filter',e.message||e);}return result;
  };
