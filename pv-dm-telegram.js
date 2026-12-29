@@ -189,10 +189,14 @@
  window.pvDmShowGallery=async function(close){
   const panel=$('pvDmGalleryPanel');if(!panel)return;if(close){panel.hidden=true;return;}panel.hidden=false;
   const out=$('pvDmGalleryItems'),target=$('pv22DmTarget')?.value;if(!out||!target)return;out.textContent='در حال دریافت رسانه‌ها…';
-  try{const u=await pv22Auth(),{data,error}=await pvSupabase.from('pv22_dm_messages').select('attachments,created_at').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).limit(250);if(error)throw error;
-   const items=(data||[]).flatMap(m=>(m.attachments||[]).map(a=>({...a,created_at:m.created_at})));if(!items.length){out.textContent='هنوز رسانه‌ای در این گفتگو ارسال نشده است.';return;}
+  try{const u=await pv22Auth(),{data,error}=await pvSupabase.from('pv22_dm_messages').select('id,attachments,created_at,deleted_for_everyone_at').or('and(sender_id.eq.'+u.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+u.id+')').order('created_at',{ascending:false}).limit(250);if(error)throw error;
+   const messageIds=(data||[]).map(m=>m.id),hidden=messageIds.length?await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',u.id).in('message_id',messageIds):{data:[],error:null};
+   if(hidden.error)throw hidden.error;const hiddenSet=new Set((hidden.data||[]).map(x=>x.message_id));
+   const items=(data||[]).filter(m=>!m.deleted_for_everyone_at&&!hiddenSet.has(m.id)).flatMap(m=>(m.attachments||[]).map(a=>({...a,created_at:m.created_at})));if(!items.length){out.textContent='هنوز رسانه‌ای در این گفتگو ارسال نشده است.';return;}
+   const paths=[...new Set(items.map(a=>a.path).filter(Boolean))],signed=await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,600);
+   const urlByPath=new Map((signed.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
    const grid=document.createElement('div');grid.className='pv-dm-gallery-grid';
-   for(const a of items){const s=await pvSupabase.storage.from('pv-dm-attachments').createSignedUrl(a.path,600);if(s.error)continue;const url=s.data.signedUrl,el=document.createElement('div');if((a.mime||'').startsWith('image/'))el.innerHTML='<a href="'+esc(url)+'" target="_blank"><img src="'+esc(url)+'" loading="lazy" alt=""></a>';else if((a.mime||'').startsWith('video/'))el.innerHTML='<video controls playsinline src="'+esc(url)+'"></video>';else if((a.mime||'').startsWith('audio/'))el.innerHTML='<audio controls src="'+esc(url)+'"></audio>';else el.innerHTML='<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">📎 '+esc(a.name||'فایل')+'</a>';grid.appendChild(el);}
+   for(const a of items){const url=urlByPath.get(a.path);if(!url)continue;const el=document.createElement('div');if((a.mime||'').startsWith('image/'))el.innerHTML='<a href="'+esc(url)+'" target="_blank"><img src="'+esc(url)+'" loading="lazy" alt=""></a>';else if((a.mime||'').startsWith('video/'))el.innerHTML='<video controls playsinline src="'+esc(url)+'"></video>';else if((a.mime||'').startsWith('audio/'))el.innerHTML='<audio controls src="'+esc(url)+'"></audio>';else el.innerHTML='<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">📎 '+esc(a.name||'فایل')+'</a>';grid.appendChild(el);}
    out.replaceChildren(grid);
   }catch(e){out.textContent='رسانه‌ها بارگذاری نشدند: '+(e.message||'خطا');}
  };
