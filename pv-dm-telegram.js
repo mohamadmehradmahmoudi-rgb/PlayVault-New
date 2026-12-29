@@ -221,7 +221,7 @@
    const answer=prompt('حذف خودکار پیام‌های جدید این گفتگو:\n0 = خاموش\n1 = یک روز\n7 = یک هفته\n30 = یک ماه',current);if(answer===null)return;
    const map={'0':0,'1':86400,'7':604800,'30':2592000};if(!(answer in map))throw Error('فقط ۰، ۱، ۷ یا ۳۰ مجاز است.');
    const {error:save}=await pvSupabase.rpc('pv2647_set_dm_auto_delete',{p_other_user_id:peer,p_seconds:map[answer]});if(save)throw save;
-   alert(map[answer]===0?'حذف خودکار خاموش شد.':'پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.');
+   await pvDmRefreshAutoDelete(peer);alert(map[answer]===0?'حذف خودکار خاموش شد.':'پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.');
   }catch(e){alert('تنظیم حذف خودکار ناموفق بود: '+(e.message||'خطا'));}
  };
  window.pvDmToggleArchive=async function(){try{const u=await pv22Auth(),peer=$('pv22DmTarget')?.value;const {data}=await pvSupabase.from('pv22_dm_user_preferences').select('is_archived').eq('user_id',u.id).eq('peer_id',peer).maybeSingle();await pvDmSetPreference('archive',!data?.is_archived);await pv23BackToInbox();}catch(e){alert('آرشیو انجام نشد: '+(e.message||'خطا'));}};
@@ -409,6 +409,16 @@
  window.pvDmToggleMic=function(){if(!localStream)return;const track=localStream.getAudioTracks()[0];if(track)track.enabled=!track.enabled;};
 
  window.pvDmSetPresence=async function(){try{if(!pvSupabase)return;await pvSupabase.rpc('pv2647_set_dm_presence');}catch(_){}};
+ window.pvDmRefreshAutoDelete=async function(peer){
+  const el=$('pvDmAutoDeleteStatus');if(!el)return;
+  try{
+   if(!peer){el.textContent='';return;}
+   const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error||!conv){el.textContent='';return;}
+   const {data,error:readError}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();if(readError)throw readError;
+   const seconds=data?.seconds||0;
+   el.textContent=seconds===86400?'⏳ حذف خودکار: ۱ روز':seconds===604800?'⏳ حذف خودکار: ۷ روز':seconds===2592000?'⏳ حذف خودکار: ۳۰ روز':'';
+  }catch(_){el.textContent='';}
+ };
  window.pvDmRefreshPresence=async function(peer){
   const title=$('pv23ChatTitle');if(!title||!peer)return;
   try{
@@ -421,15 +431,15 @@
  };
  const baseBackToInbox=window.pv23BackToInbox;
  window.pv23BackToInbox=async function(){
-  window.__pvDmPresencePeer=null;
+  window.__pvDmPresencePeer=null;pvDmRefreshAutoDelete(null);
   return baseBackToInbox.apply(this,arguments);
  };
  const baseOpenConversation=window.pv23OpenConversation;
  window.pv23OpenConversation=async function(uid){
   const result=await baseOpenConversation.apply(this,arguments);
-  window.__pvDmPresencePeer=uid;await pvDmRefreshPresence(uid);
+  window.__pvDmPresencePeer=uid;await pvDmRefreshPresence(uid);await pvDmRefreshAutoDelete(uid);
   if(window.__pvDmPresenceTimer)clearInterval(window.__pvDmPresenceTimer);
-  window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible'){pvDmSetPresence();pvDmRefreshPresence(window.__pvDmPresencePeer);}},45000);
+  window.__pvDmPresenceTimer=setInterval(()=>{if(document.visibilityState==='visible'){pvDmSetPresence();pvDmRefreshPresence(window.__pvDmPresencePeer);pvDmRefreshAutoDelete(window.__pvDmPresencePeer);}},45000);
   return result;
  };
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pvDmSetPresence();});
