@@ -75,8 +75,8 @@
  window.pv22ShowSelectedFiles=function(){
   const input=$('pv22DmFiles'),out=$('pv22DmFileInfo'),preview=$('pvDmMediaPreview'),files=[...(input?.files||[])];
   if(out)out.textContent=files.length?files.length+' فایل انتخاب شده · '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(1)+' MB)').join(' · '):'حداکثر ۵ فایل، هرکدام تا ۲۵ مگابایت';
-  if(!preview)return;preview.replaceChildren();preview.hidden=!files.length;
-  for(const file of files){const item=document.createElement('div'),url=URL.createObjectURL(file);let media='';
+  if(!preview)return;(window.__pvDmPreviewUrls||[]).forEach(URL.revokeObjectURL);window.__pvDmPreviewUrls=[];preview.replaceChildren();preview.hidden=!files.length;
+  for(const file of files){const item=document.createElement('div'),url=URL.createObjectURL(file);window.__pvDmPreviewUrls.push(url);let media='';
    if(file.type.startsWith('image/'))media='<img src="'+url+'" alt="">';
    else if(file.type.startsWith('video/'))media='<video src="'+url+'" muted playsinline></video>';
    else media='<div style="height:68px;display:grid;place-items:center;font-size:25px">'+(file.type.startsWith('audio/')?'🎵':'📎')+'</div>';
