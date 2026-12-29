@@ -193,6 +193,7 @@ body.pv-native-desktop .view-pane :is(.panel,.modal-box,.detailbox){transition:b
 `;
 
 let win;
+const mediaPermissionGrants=new Set();
 
 let loadingWin;
 function showLoadingSkeleton(){
@@ -205,9 +206,22 @@ function showLoadingSkeleton(){
 }
 function hideLoadingSkeleton(){if(loadingWin){loadingWin.close();loadingWin=null}}
 function allowed(raw){try{const u=new URL(raw);return u.origin===ORIGIN&&u.pathname.startsWith("/PlayVault-New")}catch{return false}}
-function create(){win=new BrowserWindow({width:1440,height:920,minWidth:980,minHeight:680,backgroundColor:"#050505",title:"PlayVault",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,allowRunningInsecureContent:false}});win.webContents.session.setPermissionRequestHandler((contents,permission,callback,details)=>{const requestingUrl=details?.requestingUrl||contents.getURL();if(permission!=="geolocation"||!allowed(requestingUrl)){callback(false);return;}dialog.showMessageBox(win,{type:"question",buttons:["Allow once","Deny"],defaultId:1,cancelId:1,title:"PlayVault location permission",message:"Allow PlayVault to access your location?",detail:"Only for this request. Your location is displayed locally and is not uploaded automatically."}).then(({response})=>callback(response===0)).catch(()=>callback(false));});
+function create(){win=new BrowserWindow({width:1440,height:920,minWidth:980,minHeight:680,backgroundColor:"#050505",title:"PlayVault",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,allowRunningInsecureContent:false}});win.webContents.session.setPermissionRequestHandler((contents,permission,callback,details)=>{
+ const requestingUrl=details?.requestingUrl||contents.getURL();
+ if(!allowed(requestingUrl)){callback(false);return;}
+ if(permission==="media"){
+  if(mediaPermissionGrants.has(contents.id)){callback(true);return;}
+  const mediaTypes=Array.isArray(details?.mediaTypes)?details.mediaTypes:[];
+  if(mediaTypes.length&&!mediaTypes.some(type=>type==="audio"||type==="video")){callback(false);return;}
+  const requested=mediaTypes.map(type=>type==="video"?"camera":type==="audio"?"microphone":type).join(" and ")||"camera and microphone";
+  dialog.showMessageBox(win,{type:"question",buttons:["Allow once","Deny"],defaultId:1,cancelId:1,title:"PlayVault camera and microphone",message:"Allow PlayVault to use the "+requested+"?",detail:"Used only for private voice/video calls and voice or round-video messages on the official PlayVault website."}).then(({response})=>{const allow=response===0;if(allow)mediaPermissionGrants.add(contents.id);callback(allow);}).catch(()=>callback(false));
+  return;
+ }
+ if(permission!=="geolocation"){callback(false);return;}
+ dialog.showMessageBox(win,{type:"question",buttons:["Allow once","Deny"],defaultId:1,cancelId:1,title:"PlayVault location permission",message:"Allow PlayVault to access your location?",detail:"Only for this request. Your location is displayed locally and is not uploaded automatically."}).then(({response})=>callback(response===0)).catch(()=>callback(false));
+});
 win.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith("https://")||url.startsWith("mailto:"))shell.openExternal(url);return{action:"deny"}});
 win.webContents.on("will-navigate",(e,url)=>{if(allowed(url)||url==="about:blank")return;e.preventDefault();if(url.startsWith("https://")||url.startsWith("mailto:"))shell.openExternal(url)});
-win.webContents.on("did-finish-load",()=>{const script="(()=>{try{document.body.classList.add(\\u0027pv-native-desktop\\u0027);if(!document.getElementById(\\u0027pv-native-desktop-theme\\u0027)){const s=document.createElement(\\u0027style\\u0027);s.id=\\u0027pv-native-desktop-theme\\u0027;s.textContent="+JSON.stringify(APP_THEME_CSS)+";(document.head||document.documentElement).appendChild(s)}const info={version:"+JSON.stringify(app.getVersion())+",versionCode:0,platform:\\u0027windows\\u0027};let tries=0;const timer=setInterval(()=>{if(typeof window.__pvSetNativeAppInfo===\\u0027function\\u0027){window.__pvSetNativeAppInfo(info);clearInterval(timer)}else if(++tries>40)clearInterval(timer)},250);if(typeof window.__pvSetNativeAppInfo===\\u0027function\\u0027)window.__pvSetNativeAppInfo(info)}catch(e){}})();";void win.webContents.executeJavaScript(script).catch(()=>{});});win.webContents.on("did-start-loading",showLoadingSkeleton);win.webContents.on("did-finish-load",()=>hideLoadingSkeleton());showLoadingSkeleton();win.loadURL(SITE);win.on("closed",()=>{hideLoadingSkeleton();win=null})}
+win.webContents.on("did-finish-load",()=>{const script="(()=>{try{document.body.classList.add(\\u0027pv-native-desktop\\u0027);if(!document.getElementById(\\u0027pv-native-desktop-theme\\u0027)){const s=document.createElement(\\u0027style\\u0027);s.id=\\u0027pv-native-desktop-theme\\u0027;s.textContent="+JSON.stringify(APP_THEME_CSS)+";(document.head||document.documentElement).appendChild(s)}const info={version:"+JSON.stringify(app.getVersion())+",versionCode:0,platform:\\u0027windows\\u0027};let tries=0;const timer=setInterval(()=>{if(typeof window.__pvSetNativeAppInfo===\\u0027function\\u0027){window.__pvSetNativeAppInfo(info);clearInterval(timer)}else if(++tries>40)clearInterval(timer)},250);if(typeof window.__pvSetNativeAppInfo===\\u0027function\\u0027)window.__pvSetNativeAppInfo(info)}catch(e){}})();";void win.webContents.executeJavaScript(script).catch(()=>{});});win.webContents.on("did-start-loading",showLoadingSkeleton);win.webContents.on("did-finish-load",()=>hideLoadingSkeleton());showLoadingSkeleton();win.loadURL(SITE);win.on("closed",()=>{hideLoadingSkeleton();mediaPermissionGrants.delete(win.webContents.id);win=null})}
 app.whenReady().then(()=>{Menu.setApplicationMenu(Menu.buildFromTemplate([{label:"PlayVault",submenu:[{label:"خانه",click:()=>win?.loadURL(SITE)},{label:"مرکز همگام‌سازی",click:()=>win?.webContents.executeJavaScript("document.getElementById('pvSync')?.scrollIntoView({behavior:'smooth'});")},{type:"separator"},{role:"reload"},{role:"toggleDevTools"},{role:"quit"}]},{label:"ناوبری",submenu:[{role:"back"},{role:"forward"},{role:"reload"}]}]));create();app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)create()})});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
