@@ -585,6 +585,16 @@ const baseOpenConversation=window.pv23OpenConversation;
     .pv23-inbox button{display:flex;align-items:center;gap:10px;min-height:66px;padding:12px 14px;border-radius:16px;text-align:right;transition:background .15s ease,border-color .15s ease}
     .pv23-inbox button.active{background:#242424;border-color:#777}
     .pv-dm-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+    /* Accessible, fixed composer: keep message history independently scrollable. */
+    #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child:has(#pvDmComposer){display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 86px);overflow:hidden}
+    #dm.pv-dm-chat-open .pv23-chat-messages{flex:1 1 auto;min-height:120px;max-height:none!important;overflow-y:auto;overscroll-behavior:contain}
+    #dm.pv-dm-chat-open #pvDmComposer{position:sticky;bottom:0;z-index:4;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:10px;margin:8px -10px -10px;background:rgba(8,8,8,.97);border-top:1px solid #383838;box-shadow:0 -8px 24px rgba(0,0,0,.35);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+    #dm.pv-dm-chat-open #pvDmComposer .pv-dm-format-tools,#dm.pv-dm-chat-open #pvDmComposer #pvDmEmojiPicker,#dm.pv-dm-chat-open #pvDmComposer #pvDmRecordingPreview,#dm.pv-dm-chat-open #pvDmComposer #pvDmMediaPreview,#dm.pv-dm-chat-open #pvDmComposer #pv22DmReplyPreview,#dm.pv-dm-chat-open #pvDmComposer #pv22DmText,#dm.pv-dm-chat-open #pvDmComposer #pv22DmFileInfo,#dm.pv-dm-chat-open #pvDmComposer #pv22DmMsg{grid-column:1/-1;min-width:0}
+    #dm.pv-dm-chat-open #pvDmComposer #pv22DmText{min-height:46px;max-height:24dvh;resize:vertical}
+    #dm.pv-dm-chat-open #pvDmComposer #pv22DmFiles{max-width:100%}
+    #dm.pv-dm-chat-open #pvDmComposer #pv22DmSendButton{grid-column:2;grid-row:auto;min-width:104px}
+    #dm.pv-dm-chat-open #pvDmComposer label[for="pv22DmFiles"]{grid-column:1}
+    @media(max-width:760px){#dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child:has(#pvDmComposer){height:calc(100dvh - 86px);min-height:calc(100dvh - 86px)}#dm.pv-dm-chat-open #pvDmComposer{margin-inline:-10px;border-radius:14px 14px 0 0}}
     @media(max-width:760px){
      #dm .section-head{padding-inline:12px}
      #dm .pv23-dm-layout{gap:0}
