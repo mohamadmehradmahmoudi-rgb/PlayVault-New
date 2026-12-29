@@ -279,7 +279,9 @@ jobs:
           test -n "$APK"
           BUILD_TOOLS_FOR_BADGING="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           BADGING="$("$BUILD_TOOLS_FOR_BADGING/aapt" dump badging "$APK")"
-          printf '%s\n' "$BADGING" | grep -F "package: name='com.playvault.mobile' versionCode='29' versionName='2.0.0.1'"
+          EXPECTED_PACKAGE="com.playvault.mobile"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then EXPECTED_PACKAGE="com.playvault.mobile.preview"; fi
+          printf '%s\n' "$BADGING" | grep -F "package: name='$EXPECTED_PACKAGE' versionCode='29' versionName='2.0.0.1'"
           printf '%s\n' "$BADGING" | grep -F "sdkVersion:'24'"
           printf '%s\n' "$BADGING" | grep -F "targetSdkVersion:'36'"
           unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
