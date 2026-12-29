@@ -173,7 +173,10 @@ jobs:
           assert.ok(sql.includes('add column if not exists show_presence boolean not null default true'), 'Presence visibility column missing');
           assert.ok(sql.includes('show_presence=true'), 'Hidden presence must not be readable by contacts');
           assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Presence privacy mutation must respect Safe Mode');
-          console.log('Call history and presence privacy contracts verified.');
+          assert.ok(html.includes('onclick="pvDmClearHistoryForMe()"'), 'Clear-history control missing');
+          assert.ok(dm.includes('pvDmClearHistoryForMe'), 'Clear-history handler missing');
+          assert.ok(dm.includes("p_for_everyone:false"), 'Clear-history must only hide messages for current user');
+          console.log('Call history, presence privacy and per-user clear-history contracts verified.');
           NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
