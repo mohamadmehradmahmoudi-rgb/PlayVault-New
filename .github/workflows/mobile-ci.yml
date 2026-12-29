@@ -279,9 +279,20 @@ jobs:
           test -n "$APK"
           BUILD_TOOLS_FOR_BADGING="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           BADGING="$("$BUILD_TOOLS_FOR_BADGING/aapt" dump badging "$APK")"
-          EXPECTED_PACKAGE="com.playvault.mobile"
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then EXPECTED_PACKAGE="com.playvault.mobile.preview"; fi
-          printf '%s\n' "$BADGING" | grep -F "package: name='$EXPECTED_PACKAGE' versionCode='29' versionName='2.0.0.1'"
+          EXPECTED_PACKAGE="$(node - <<'NODE'
+          const config=require('./app.config');
+          process.stdout.write(config.android.package);
+          NODE
+          )"
+          EXPECTED_VERSION="$(node -p "require('./app.json').expo.version")"
+          EXPECTED_VERSION_CODE="$(node -p "require('./app.json').expo.android.versionCode")"
+          EXPECTED_PACKAGE_LINE="package: name='$EXPECTED_PACKAGE' versionCode='$EXPECTED_VERSION_CODE' versionName='$EXPECTED_VERSION'"
+          echo "Expected Android package metadata: $EXPECTED_PACKAGE_LINE"
+          if ! printf '%s\n' "$BADGING" | grep -F "$EXPECTED_PACKAGE_LINE"; then
+            echo "::error::APK package/version metadata does not match apps/mobile/app.json and the active app.config.js build profile."
+            printf '%s\n' "$BADGING" | grep '^package:' || true
+            exit 1
+          fi
           printf '%s\n' "$BADGING" | grep -F "sdkVersion:'24'"
           printf '%s\n' "$BADGING" | grep -F "targetSdkVersion:'36'"
           unzip -l "$APK" | grep -E 'assets/index.android.bundle|assets/.*\.bundle'
