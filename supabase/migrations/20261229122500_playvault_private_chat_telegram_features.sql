@@ -227,6 +227,29 @@ begin
 end;
 $$;
 
+
+create or replace function public.pv2647_mark_dm_forwarded(p_message_id uuid,p_source_message_id uuid)
+returns boolean language plpgsql security definer
+set search_path to 'pg_catalog','public','private'
+as $
+declare v_user uuid:=auth.uid();
+begin
+  if v_user is null then raise exception 'authentication_required' using errcode='28000'; end if;
+  if not private.pv_emergency_access_allowed() then raise exception 'safe_mode_active' using errcode='42501'; end if;
+  if not exists(select 1 from public.pv22_dm_messages n
+      where n.id=p_message_id and n.sender_id=v_user)
+     or not exists(select 1 from public.pv22_dm_messages o
+      join public.pv22_participants p on p.conversation_id=o.conversation_id
+      where o.id=p_source_message_id and p.user_id=v_user
+        and o.deleted_for_everyone_at is null) then
+    raise exception 'forward_not_allowed' using errcode='42501';
+  end if;
+  update public.pv22_dm_messages set forwarded_from_message_id=p_source_message_id
+    where id=p_message_id and sender_id=v_user;
+  return true;
+end;
+$;
+
 create or replace function public.pv2647_create_dm_call(p_receiver_id uuid,p_call_type text)
 returns uuid language plpgsql security definer
 set search_path to 'pg_catalog','public','private'
@@ -245,6 +268,13 @@ begin
     where (b.blocker_id=v_user and b.blocked_id=p_receiver_id)
        or (b.blocker_id=p_receiver_id and b.blocked_id=v_user)) then
     raise exception 'messaging_blocked' using errcode='42501';
+  end if;
+
+  if exists(select 1 from public.pv22_account_controls ac
+      where ac.user_id in (v_user,p_receiver_id)
+        and ac.status in ('banned','deactivated')
+        and (ac.expires_at is null or ac.expires_at>now())) then
+    raise exception 'account_restricted' using errcode='42501';
   end if;
   select c.id into v_conversation from public.pv22_conversations c
   where exists(select 1 from public.pv22_participants p where p.conversation_id=c.id and p.user_id=v_user)
@@ -281,6 +311,12 @@ begin
   if p_status in ('accepted','rejected','missed') and v_user<>v_call.callee_id then
     raise exception 'callee_action_only' using errcode='42501';
   end if;
+
+  if p_status<>'ended' and exists(select 1 from public.pv22_user_blocks b
+    where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
+       or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id)) then
+    raise exception 'messaging_blocked' using errcode='42501';
+  end if;
   if p_status='accepted' and (v_call.status<>'ringing' or v_call.expires_at<now()) then
     raise exception 'call_expired';
   end if;
@@ -308,7 +344,17 @@ begin
   select * into v_call from public.pv22_dm_calls where id=p_call_id
     and v_user in (caller_id,callee_id) and status in ('ringing','accepted')
     and expires_at>now()-interval '30 minutes';
+
   if not found then raise exception 'call_not_active' using errcode='42501'; end if;
+  if (p_signal_type='offer' and v_user<>v_call.caller_id)
+     or (p_signal_type='answer' and v_user<>v_call.callee_id) then
+    raise exception 'invalid_call_signal_role' using errcode='42501';
+  end if;
+  if exists(select 1 from public.pv22_user_blocks b
+    where (b.blocker_id=v_call.caller_id and b.blocked_id=v_call.callee_id)
+       or (b.blocker_id=v_call.callee_id and b.blocked_id=v_call.caller_id)) then
+    raise exception 'messaging_blocked' using errcode='42501';
+  end if;
   select count(*) into v_recent from public.pv22_dm_call_signals
     where call_id=p_call_id and sender_id=v_user and created_at>now()-interval '1 minute';
   if v_recent>=100 then raise exception 'call_signal_rate_limited' using errcode='54000'; end if;
@@ -317,6 +363,30 @@ begin
   return v_id;
 end;
 $$;
+
+create or replace function private.pv22_notify_dm_receiver()
+returns trigger language plpgsql security definer
+set search_path to 'pg_catalog','public','private'
+as $
+declare v_sender_name text; v_preview text; v_key text;
+begin
+  if new.receiver_id is null or new.sender_id is null then return new; end if;
+  if exists(select 1 from public.pv22_dm_user_preferences pref
+    where pref.user_id=new.receiver_id and pref.peer_id=new.sender_id and pref.is_muted) then
+    return new;
+  end if;
+  v_key:='dm:'||new.sender_id::text||':'||new.id::text;
+  if exists(select 1 from public.pv21_notifications n
+    where n.user_id=new.receiver_id and n.idempotency_key=v_key) then return new; end if;
+  select coalesce(nullif(p.display_name,''),'بازیکن') into v_sender_name
+    from public.pv21_profiles p where p.user_id=new.sender_id limit 1;
+  v_preview:=left(coalesce(nullif(new.body,''),nullif(new.content,''),'پیام جدید'),140);
+  insert into public.pv21_notifications(user_id,title,body,idempotency_key)
+  values(new.receiver_id,'پیام خصوصی جدید',coalesce(v_sender_name,'بازیکن')||': '||v_preview,v_key)
+  on conflict(idempotency_key) do nothing;
+  return new;
+end;
+$;
 
 -- Extend the existing private attachment bucket; every upload still enters the existing malware scan queue.
 update storage.buckets set
@@ -352,13 +422,17 @@ end $$;
 
 revoke all on function public.pv2647_edit_dm_message(uuid,text) from public,anon;
 revoke all on function public.pv2647_delete_dm_message(uuid,boolean) from public,anon;
+
 revoke all on function public.pv2647_forward_dm_message(uuid,uuid) from public,anon;
+revoke all on function public.pv2647_mark_dm_forwarded(uuid,uuid) from public,anon;
 revoke all on function public.pv2647_create_dm_call(uuid,text) from public,anon;
 revoke all on function public.pv2647_update_dm_call(uuid,text) from public,anon;
 revoke all on function public.pv2647_add_dm_call_signal(uuid,text,jsonb) from public,anon;
 grant execute on function public.pv2647_edit_dm_message(uuid,text) to authenticated;
 grant execute on function public.pv2647_delete_dm_message(uuid,boolean) to authenticated;
+
 grant execute on function public.pv2647_forward_dm_message(uuid,uuid) to authenticated;
+grant execute on function public.pv2647_mark_dm_forwarded(uuid,uuid) to authenticated;
 grant execute on function public.pv2647_create_dm_call(uuid,text) to authenticated;
 grant execute on function public.pv2647_update_dm_call(uuid,text) to authenticated;
 grant execute on function public.pv2647_add_dm_call_signal(uuid,text,jsonb) to authenticated;
