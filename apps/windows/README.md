@@ -1,6 +1,6 @@
 # PlayVault Windows
 
-**Release candidate:** 1.2.6 — Windows x64 desktop client.
+**Release candidate:** 2.1.0.0 — Windows x64 desktop client.
 
 The app opens the official PlayVault-New application in a hardened Electron window so the existing site features, login flows, Supabase identity, owner/admin authorization, bots and data remain consistent with the website.
 
