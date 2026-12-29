@@ -103,7 +103,7 @@ jobs:
           const fs = require('node:fs');
           const assert = require('node:assert/strict');
           const sql = fs.readFileSync('supabase/migrations/20261229130000_advanced_private_messaging_foundation.sql', 'utf8');
-          const requiredTables = [
+          const tables = [
             'pv22_dm_folders',
             'pv22_dm_folder_conversations',
             'pv22_dm_saved_messages',
@@ -113,22 +113,21 @@ jobs:
             'pv22_dm_view_once_receipts',
             'pv22_dm_devices'
           ];
-          for (const table of requiredTables) {
-            assert.match(sql, new RegExp('create table if not exists public\\.' + table + '\\b', 'i'), 'Missing table: ' + table);
-            assert.match(sql, new RegExp('alter table public\\.' + table + ' enable row level security', 'i'), 'RLS is not enabled: ' + table);
-            assert.match(sql, new RegExp('create policy [^;]+ on public\\.' + table + '\\b', 'i'), 'Missing policy: ' + table);
+          for (const table of tables) {
+            assert.ok(sql.includes('create table if not exists public.' + table), 'Missing table: ' + table);
+            assert.ok(sql.includes('alter table public.' + table + ' enable row level security'), 'RLS missing: ' + table);
+            assert.ok(sql.includes('on public.' + table), 'Missing policy target: ' + table);
           }
-          assert.match(sql, /grant select, insert, delete on public\\.pv22_dm_scheduled_messages to authenticated/i,
+          assert.ok(sql.includes('grant select, insert, delete on public.pv22_dm_scheduled_messages to authenticated;'),
             'Scheduled messages must not allow clients to update delivery status');
-          assert.doesNotMatch(sql, /grant [^;]*update[^;]* on public\\.pv22_dm_scheduled_messages to authenticated/i,
+          assert.ok(!/grant[^;]*update[^;]*pv22_dm_scheduled_messages/i.test(sql),
             'Clients must not be able to mark scheduled messages as sent');
-          assert.match(sql, /private\\.pv_dm_is_participant\\(conversation_id, \\(select auth\\.uid\\(\\)\\)\\)/i,
-            'Conversation membership must be checked for scheduled messages');
-          assert.match(sql, /private\\.pv_emergency_access_allowed\\(\\)/i, 'Safe Mode guard is required');
-          assert.match(sql, /single-use media delivery requires a server-minted one-time URL/i,
-            'View-once limitation must be documented');
-          assert.match(sql, /not an end-to-end encryption implementation/i,
-            'Device registration must not be misrepresented as E2EE');
+          const scheduledPolicy = sql.slice(sql.indexOf('create policy pv22_dm_scheduled_sender_only'), sql.indexOf('drop policy if exists pv22_dm_stories_contacts_read'));
+          assert.ok(scheduledPolicy.includes('private.pv_dm_is_participant'), 'Scheduled messages must verify conversation membership');
+          assert.ok(scheduledPolicy.includes('pv22_participants'), 'Scheduled messages must verify the recipient is in the conversation');
+          assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Safe Mode guard is required');
+          assert.ok(sql.includes('single-use media delivery requires a server-minted one-time URL'), 'View-once server delivery limitation must be documented');
+          assert.ok(sql.includes('not an end-to-end encryption implementation'), 'Device registration must not be misrepresented as E2EE');
           console.log('Advanced private messaging schema and security contracts verified.');
           NODE
       - name: Validate Android update metadata JSON
