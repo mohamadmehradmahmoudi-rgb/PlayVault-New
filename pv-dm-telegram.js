@@ -416,7 +416,7 @@
    const {data:conv,error}=await pvSupabase.rpc('pv2647_get_dm_conversation_id',{p_other_user_id:peer});if(error||!conv){el.textContent='';return;}
    const {data,error:readError}=await pvSupabase.from('pv22_dm_auto_delete').select('seconds').eq('conversation_id',conv).maybeSingle();if(readError)throw readError;
    const seconds=data?.seconds||0;
-   el.textContent=seconds===86400?'⏳ حذف خودکار: ۱ روز':seconds===604800?'⏳ حذف خودکار: ۷ روز':seconds===2592000?'⏳ حذف خودکار: ۳۰ روز':'';
+   el.textContent=seconds===86400?'⏳ حذف خودکار پیام‌های جدید: ۱ روز':seconds===604800?'⏳ حذف خودکار پیام‌های جدید: ۷ روز':seconds===2592000?'⏳ حذف خودکار پیام‌های جدید: ۳۰ روز':'';
   }catch(_){el.textContent='';}
  };
  window.pvDmRefreshPresence=async function(peer){
