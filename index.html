@@ -5784,10 +5784,15 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
  document.body.classList.add('pv-network-checking');
  const pingUrl='https://cjtfzplxfbyqhqtwwjlv.supabase.co/auth/v1/health';
  const pingKey='sb_publishable_hTbwKXLRDSYK4j6RheAWaA_A4vYDf1_';
- let timer=null,checking=false,lastController=null;
+ let timer=null,checking=false,lastController=null,previousState='checking',syncing=false;
  const update=(state,latency)=>{
   window.pvNetworkState={status:state,checkedAt:Date.now(),latencyMs:latency};
   const healthy=state==='online';
+  if(healthy&&previousState!=='checking'&&previousState!=='online'&&!syncing&&typeof window.pvCloudSync==='function'){
+   syncing=true;
+   Promise.resolve().then(()=>window.pvCloudSync()).catch(()=>{}).finally(()=>{syncing=false;});
+  }
+  previousState=state;
   document.body.classList.remove('pv-network-checking');
   document.body.classList.toggle('pv-offline-mode',!healthy);
   if(gate){
