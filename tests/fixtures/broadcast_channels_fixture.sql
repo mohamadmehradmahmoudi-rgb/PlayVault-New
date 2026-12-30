@@ -27,7 +27,7 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO public.pv22_account_controls(user_id,status) SELECT id,'active' FROM auth.users ON CONFLICT DO NOTHING;
 
-CREATE TABLE public.pv_channel_test_context(channel_id uuid,post_id uuid,admin_id uuid);
+CREATE TABLE public.pv_channel_test_context(channel_id uuid,post_id uuid,admin_id uuid,poll_id uuid,report_id uuid);
 GRANT SELECT,INSERT ON public.pv_channel_test_context TO authenticated;
 
 CREATE SCHEMA IF NOT EXISTS extensions;
