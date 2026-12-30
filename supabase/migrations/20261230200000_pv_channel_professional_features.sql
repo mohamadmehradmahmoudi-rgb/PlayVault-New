@@ -1,4 +1,32 @@
 -- PlayVault channel professional capabilities: pinning, edits, views, notification preferences, polls and reports.
+
+-- Apply the same account/sanction gate to reads as to writes.
+create or replace function private.pv_channel_can_read(p_channel_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $
+ select private.pv_channel_actor_allowed()
+   and exists(select 1 from public.pv_channels c where c.id=p_channel_id and c.is_active);
+$;
+
+drop policy if exists pv_channel_safe_mode_lock on public.pv_channels;
+create policy pv_channel_safe_mode_lock on public.pv_channels as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+drop policy if exists pv_channel_admins_safe_mode_lock on public.pv_channel_admins;
+create policy pv_channel_admins_safe_mode_lock on public.pv_channel_admins as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+drop policy if exists pv_channel_subscribers_safe_mode_lock on public.pv_channel_subscribers;
+create policy pv_channel_subscribers_safe_mode_lock on public.pv_channel_subscribers as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+drop policy if exists pv_channel_posts_safe_mode_lock on public.pv_channel_posts;
+create policy pv_channel_posts_safe_mode_lock on public.pv_channel_posts as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+drop policy if exists pv_channel_comments_safe_mode_lock on public.pv_channel_comments;
+create policy pv_channel_comments_safe_mode_lock on public.pv_channel_comments as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+drop policy if exists pv_channel_reactions_safe_mode_lock on public.pv_channel_reactions;
+create policy pv_channel_reactions_safe_mode_lock on public.pv_channel_reactions as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+
 alter table public.pv_channels
   add column if not exists category text not null default 'عمومی'
     check (char_length(category) between 2 and 32),
