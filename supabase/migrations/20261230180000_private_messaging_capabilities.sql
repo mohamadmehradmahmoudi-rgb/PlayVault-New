@@ -44,7 +44,7 @@ using ((select auth.uid()) = owner_id);
 
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
 values
- ('pv-stories','pv-stories',false,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm']),
+ ('pv-stories','pv-stories',false,48000000,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm']),
  ('pv-view-once','pv-view-once',false,26214400,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf'])
 on conflict (id) do update set public=false;
 
