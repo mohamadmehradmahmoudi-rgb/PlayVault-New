@@ -56,5 +56,14 @@ jobs:
                           line = physical.get("region", {}).get("startLine", "?")
                           where = f"{uri}:{line}"
                       print(f"CODEQL_FINDING: {rule_id} | {rules.get(rule_id, '')} | {where} | {message}")
+                      for flow in result.get("codeFlows", []):
+                          for thread in flow.get("threadFlows", []):
+                              for step in thread.get("locations", []):
+                                  loc = step.get("location", {})
+                                  physical = loc.get("physicalLocation", {})
+                                  uri = physical.get("artifactLocation", {}).get("uri", "")
+                                  line = physical.get("region", {}).get("startLine", "?")
+                                  step_message = loc.get("message", {}).get("text", "").replace("\\n", " ")[:180]
+                                  print(f"CODEQL_FLOW_STEP: {uri}:{line} | {step_message}")
           print(f"CODEQL_SARIF_SUMMARY: {count} result(s) in {len(paths)} SARIF file(s)")
           PY
