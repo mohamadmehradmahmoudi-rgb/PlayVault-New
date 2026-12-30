@@ -67,16 +67,31 @@ concurrency:
 
 jobs:
   ai_analyze_and_broadcast:
-    if: ${{ github.event_name == 'push' && github.actor != 'github-actions[bot]' && !startsWith(github.event.head_commit.message, 'release: PlayVault ') }}
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Decide whether this commit needs an automatic announcement
+        id: gate
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_ACTOR}" == "github-actions[bot]" || "${COMMIT_MESSAGE}" == release:* ]]; then
+            echo "announce=false" >> "$GITHUB_OUTPUT"
+            echo "This is an automated or release commit; automatic analysis is skipped."
+          else
+            echo "announce=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Checkout exact pushed revision
+        if: steps.gate.outputs.announce == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Build bounded source diff
+        if: steps.gate.outputs.announce == 'true'
         id: change
         shell: bash
         run: |
@@ -100,6 +115,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Filter insignificant changes
+        if: steps.gate.outputs.announce == 'true'
         id: impact
         env:
           BASE_SHA: ${{ github.event.before }}
@@ -141,6 +157,7 @@ jobs:
           PY
 
       - name: Verify secret is configured without exposing it
+        if: steps.gate.outputs.announce == 'true'
         if: steps.impact.outputs.announce == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
@@ -153,6 +170,7 @@ jobs:
           echo "GitHub release secret is present (value is not logged)."
 
       - name: Ask Groq to analyze the diff and publish the release
+        if: steps.gate.outputs.announce == 'true'
         if: steps.impact.outputs.announce == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
