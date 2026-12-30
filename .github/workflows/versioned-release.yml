@@ -4,8 +4,6 @@ on:
   workflow_run:
     workflows:
       - PlayVault Mobile CI
-      - PlayVault Windows Desktop
-      - PlayVault iOS Build
     types: [completed]
 
 permissions:
