@@ -878,7 +878,7 @@ const baseOpenConversation=window.pv23OpenConversation;
   }catch(error){if(status)status.textContent='اشتراک پروفایل انجام نشد: '+(error.message||'خطا');}
  };
  (function installProfileCardUi(){
-  const toolbar=document.querySelector('#dm .pv-dm-toolbar');
+  const toolbar=document.querySelector('#dm .pv-dm-format-tools');
   if(toolbar&&!document.getElementById('pvDmShareContactButton')){
    const button=document.createElement('button');
    button.id='pvDmShareContactButton';button.type='button';button.className='mini';
