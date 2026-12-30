@@ -49,10 +49,18 @@
   wrapped.__pvContacts=true;window.pvDmRenderBody=wrapped;
  }
  async function shareContact(){
-  if(!navigator.contacts?.select)throw Error('انتخاب‌گر مخاطب در این مرورگر پشتیبانی نمی‌شود؛ از کارت پروفایل PlayVault استفاده کن.');
-  const selected=await navigator.contacts.select(['name','tel','email'],{multiple:false});
-  if(!selected?.length) return;
-  const c=selected[0],name=String(c.name?.[0]||'').trim();
+  let c={};
+  if(navigator.contacts?.select){
+   const selected=await navigator.contacts.select(['name','tel','email'],{multiple:false});
+   if(!selected?.length)return;
+   c=selected[0]||{};
+  }else{
+   const name=prompt('نام مخاطبی که می‌خواهی با رضایت خودت به اشتراک بگذاری:')||'';
+   const phone=prompt('شماره تلفن (اختیاری؛ خالی بگذار تا ارسال نشود):')||'';
+   const email=prompt('ایمیل (اختیاری؛ خالی بگذار تا ارسال نشود):')||'';
+   c={name:[name],tel:phone?[phone]:[],email:email?[email]:[]};
+  }
+  const name=String(c.name?.[0]||'').trim();
   if(!name)throw Error('نام مخاطب در دسترس نیست.');
   const phoneOptions=(c.tel||[]).map(String).filter(Boolean),emailOptions=(c.email||[]).map(String).filter(Boolean);
   let phone='',email='';
