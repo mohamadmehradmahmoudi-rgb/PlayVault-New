@@ -115,6 +115,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 ## Latest implementation update
 
 - Added a GIPHY-backed GIF/sticker picker with server-side API-key handling, authenticated search, G-rated content filtering, pagination, allowlisted media URLs, inline animated rendering, and provider attribution. The GIPHY_API_KEY secret must be configured in Supabase before live search works; the API key is never exposed to the client.
+- Enhanced the storage scanner workflow with per-file download/scan/total timing logs, a batch summary, a harmless clean-file latency sample, and an EICAR antivirus-engine detection smoke test. The last historical production scanner run processed zero queued files, so it only proves the scanner setup/queue access succeeded in about 30 seconds; it does not establish real-file approval latency. The queue is polled every 15 minutes, which creates up to roughly 15 minutes of scheduled waiting before scanning begins (GitHub schedule delays may add more).
 
 - Added a dedicated private-chat composer wrapper with sticky bottom positioning, safe-area padding, and independent message-history scrolling.
 - Added inbox folder creation/filtering and current-conversation assignment against the user-scoped RLS folder tables; added recent/unread/name sorting and integrated folder filtering with pinned/search/archive behavior.
