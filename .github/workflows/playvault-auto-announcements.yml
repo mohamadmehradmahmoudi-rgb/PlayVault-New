@@ -67,7 +67,7 @@ concurrency:
 
 jobs:
   ai_analyze_and_broadcast:
-    if: github.event_name == 'push' && github.actor != 'github-actions[bot]' && !startsWith(github.event.head_commit.message, 'release: PlayVault ')
+    if: ${{ github.event_name == 'push' && github.actor != 'github-actions[bot]' && !startsWith(github.event.head_commit.message, 'release: PlayVault ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -172,7 +172,7 @@ jobs:
           echo "$response" | jq -e '.ok == true' >/dev/null
 
   manual_release:
-    if: github.event_name == 'workflow_dispatch'
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
