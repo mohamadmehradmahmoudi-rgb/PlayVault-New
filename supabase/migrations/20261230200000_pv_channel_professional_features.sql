@@ -134,6 +134,17 @@ begin
  return true;
 end; $$;
 
+
+create or replace function public.pv_channel_get_notifications(p_channel_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $
+ select coalesce((select notifications_enabled from public.pv_channel_notification_preferences
+   where channel_id=p_channel_id and user_id=auth.uid()),true)
+ where auth.uid() is not null and private.pv_channel_actor_allowed()
+   and (exists(select 1 from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid())
+     or private.pv_channel_can_manage(p_channel_id));
+$;
+
 create or replace function public.pv_channel_set_notifications(p_channel_id uuid,p_enabled boolean)
 returns boolean language plpgsql security definer set search_path=''
 as $$
@@ -264,7 +275,7 @@ as $
 $;
 
 revoke all on function public.pv_channel_record_views(uuid,uuid[]),public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
- public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),
+ public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),public.pv_channel_get_notifications(uuid),
  public.pv_channel_create_poll(uuid,text,jsonb,timestamptz),public.pv_channel_vote_poll(uuid,smallint),
  public.pv_channel_report_post(uuid,text),public.pv_channel_review_report(uuid,text),
  public.pv_channel_poll_results(uuid) from public,anon;
