@@ -70,10 +70,12 @@ RESET ROLE;
 UPDATE public.pv22_account_controls SET status='suspended' WHERE user_id='22222222-2222-4222-8222-222222222222';
 SET ROLE authenticated;
 DO $$
-DECLARE v_channel uuid;
+DECLARE v_channel uuid; v_visible integer;
 BEGIN
  SELECT channel_id INTO v_channel FROM public.pv_channel_test_context LIMIT 1;
  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+ SELECT count(*) INTO v_visible FROM public.pv_channel_posts;
+ IF v_visible<>0 THEN RAISE EXCEPTION 'suspended account can still read channel posts'; END IF;
  BEGIN
   PERFORM public.pv_channel_toggle_subscription(v_channel,false);
   RAISE EXCEPTION 'FAIL: suspended account was allowed to mutate channel state';
