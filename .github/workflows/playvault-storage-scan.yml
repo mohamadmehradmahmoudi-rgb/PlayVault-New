@@ -1,6 +1,9 @@
 name: PlayVault Storage Upload Scanner
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/playvault-storage-scan.yml"
   push:
     branches: [main]
   schedule:
@@ -16,7 +19,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  scanner-smoke-test:
+    name: Isolated ClamAV clean-file and EICAR smoke tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install ClamAV and refresh signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Measure clean sample and verify EICAR detection
+        shell: bash
+        run: |
+          set -euo pipefail
+          clean_file="$(mktemp)"
+          eicar_file="$(mktemp)"
+          trap 'rm -f "$clean_file" "$eicar_file"' EXIT
+          printf '%s' 'PlayVault harmless scanner latency sample. No executable content.' > "$clean_file"
+          clean_started="$(date +%s%3N)"
+          clamscan --infected --no-summary --max-filesize=50M "$clean_file"
+          clean_ms=$(( $(date +%s%3N) - clean_started ))
+          echo "CLAMAV_SMOKE_TIMING clean_sample_ms=$clean_ms"
+          printf '%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$eicar_file"
+          set +e
+          clamscan --infected --no-summary "$eicar_file"
+          detection_code=$?
+          set -e
+          if [[ "$detection_code" -ne 1 ]]; then
+            echo "::error::ClamAV did not recognize the harmless EICAR test signature."
+            exit 1
+          fi
+          echo "CLAMAV_EICAR_DETECTION=passed"
+
   storage-upload-scans:
+    if: github.event_name != 'pull_request'
     name: Scan private uploads and enforce quarantine
     runs-on: ubuntu-latest
     timeout-minutes: 20
