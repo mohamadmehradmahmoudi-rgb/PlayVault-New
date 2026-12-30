@@ -1,0 +1,4 @@
+project_id = "cjtfzplxfbyqhqtwwjlv"
+
+[functions.pv-story-cleanup]
+verify_jwt = false
