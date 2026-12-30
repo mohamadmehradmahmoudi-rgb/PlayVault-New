@@ -101,3 +101,42 @@ grant execute on function public.pv_channel_poll_results(uuid),public.pv_channel
   to authenticated;
 
 notify pgrst,'reload schema';
+
+-- Reports are allowed only for posts the reporting user can actually read.
+create or replace function public.pv_channel_report_post(p_post_id uuid,p_reason text)
+returns uuid
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  v_channel uuid;
+  v_id uuid;
+begin
+  if auth.uid() is null or not private.pv_channel_actor_allowed() then
+    raise exception 'حساب مجاز نیست یا Safe Mode فعال است.' using errcode='42501';
+  end if;
+  if char_length(btrim(coalesce(p_reason,''))) not between 3 and 500 then
+    raise exception 'دلیل گزارش باید ۳ تا ۵۰۰ نویسه باشد.';
+  end if;
+  select channel_id into v_channel
+  from public.pv_channel_posts
+  where id=p_post_id;
+  if not found or not private.pv_channel_can_read(v_channel) then
+    raise exception 'پست در دسترس نیست.' using errcode='42501';
+  end if;
+  if exists(
+    select 1 from public.pv_channel_reports
+    where post_id=p_post_id and reporter_id=auth.uid() and status in ('open','reviewing')
+  ) then
+    raise exception 'این پست را قبلاً گزارش کرده‌ای.';
+  end if;
+  insert into public.pv_channel_reports(channel_id,post_id,reporter_id,reason)
+  values(v_channel,p_post_id,auth.uid(),btrim(p_reason))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+revoke all on function public.pv_channel_report_post(uuid,text) from public,anon;
+grant execute on function public.pv_channel_report_post(uuid,text) to authenticated;
