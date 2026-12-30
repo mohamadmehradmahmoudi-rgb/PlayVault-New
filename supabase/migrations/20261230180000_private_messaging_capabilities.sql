@@ -313,7 +313,7 @@ begin
  update private.pv_storage_scan_queue q
  set status=p_status,sha256=nullif(p_sha256,''),scanner='ClamAV',
      scan_detail=nullif(p_detail,''),attempts=p_attempts,scanned_at=now(),updated_at=now()
- where q.id=p_id and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once')
+ where q.id=p_id and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories')
  returning q.* into v_row;
  if not found then return null; end if;
  return jsonb_build_object('id',v_row.id,'bucket_id',v_row.bucket_id,
