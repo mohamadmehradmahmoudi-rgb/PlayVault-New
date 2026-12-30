@@ -1,12 +1,6 @@
 name: PlayVault Versioned Release
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/versioned-release.yml"
-      - "android-update.json"
-      - "windows-update.json"
   workflow_run:
     workflows:
       - PlayVault Mobile CI
