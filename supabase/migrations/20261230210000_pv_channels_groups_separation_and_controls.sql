@@ -119,12 +119,12 @@ $$;
 create or replace function public.pv_channel_list(p_search text default null)
 returns table(id uuid,title text,description text,owner_id uuid,comments_enabled boolean,reactions_enabled boolean,subscriber_count bigint,is_subscribed boolean,is_owner boolean,can_manage boolean,latest_post_body text,latest_post_at timestamptz)
 language sql stable security definer set search_path=''
-as $
+as $$
  select d.id,d.title,d.description,d.owner_id,c.comments_enabled,c.reactions_enabled,d.subscriber_count,
   (d.is_subscribed or d.is_owner or d.can_manage),d.is_owner,d.can_manage,d.latest_post_body,d.latest_post_at
  from public.pv_channel_discover(p_search,null,null,50) d
  join public.pv_channels c on c.id=d.id;
-$;
+$$;
 
 create or replace function public.pv_channel_update_profile(
  p_channel_id uuid,p_category text,p_visibility text,p_avatar_path text default null,p_cover_path text default null
@@ -182,7 +182,7 @@ end; $$;
 
 create or replace function public.pv_channel_toggle_subscription(p_channel_id uuid,p_subscribe boolean)
 returns boolean language plpgsql security definer set search_path=''
-as $
+as $$
 declare v_visibility text;
 begin
  if auth.uid() is null or not private.pv_channel_actor_allowed() then raise exception 'حساب مجاز نیست.'; end if;
