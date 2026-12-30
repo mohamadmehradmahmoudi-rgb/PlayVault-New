@@ -34,9 +34,9 @@ jobs:
         run: |
           python - <<'PY'
           import glob, json
-          paths = glob.glob("results/*.sarif")
+          paths = glob.glob("../results/*.sarif") + glob.glob("results/*.sarif")
           if not paths:
-              print("CODEQL_SARIF_SUMMARY: no results/*.sarif file found")
+              print("CODEQL_SARIF_SUMMARY: no ../results/*.sarif or results/*.sarif file found")
           count = 0
           for path in paths:
               with open(path, encoding="utf-8") as handle:
