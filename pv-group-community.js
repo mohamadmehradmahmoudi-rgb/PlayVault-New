@@ -36,7 +36,7 @@ async function openGroup(id){
 }
 async function loadMessages(){const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:null,p_before_id:null,p_limit:40});if(error)throw error;messages=(data||[]).reverse();messageCursor=(data||[]).length?data[data.length-1].created_at:null;messageCursorId=(data||[]).length?data[data.length-1].id:null;await renderMessages(true)}
 async function loadOlderMessages(){if(!active||!messageCursor||busy)return;busy=true;try{const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:messageCursor,p_before_id:messageCursorId,p_limit:40});if(error)throw error;const older=(data||[]).reverse();if(older.length){messages=[...older,...messages];messageCursor=data[data.length-1].created_at;messageCursorId=data[data.length-1].id;await renderMessages(false)}else{messageCursor=null;await renderMessages(false)}}catch(e){say(e.message||'بارگذاری پیام‌های قدیمی‌تر ناموفق بود.')}finally{busy=false}}
-async function renderMessages(resetScroll){const box=el('pvGroupMessages');if(!box||!active)return;const ids=messages.map(x=>x.id),mediaByMessage=new Map();if(ids.length){const mr=await db().from('pv_group_media').select('id,message_id,object_path,mime_type').in('message_id',ids);if(mr.error)throw mr.error;await Promise.all((mr.data||[]).map(async item=>{const signed=await db().storage.from('pv-channel-media').createSignedUrl(item.object_path,600);if(!signed.error&&signed.data?.signedUrl){const a=mediaByMessage.get(item.message_id)||[];a.push({...item,url:signed.data.signedUrl});mediaByMessage.set(item.message_id,a)}}))}const olderButton=el('pvGroupOlder');if(olderButton)olderButton.hidden=!messageCursor;box.innerHTML=messages.map(m=>{const media=(mediaByMessage.get(m.id)||[]).map(x=>x.mime_type.startsWith('image/')?'<img loading="lazy" src="'+esc(x.url)+'" alt="پیوست گروه" style="max-width:100%;max-height:300px;border-radius:10px">':x.mime_type.startsWith('video/')?'<video controls preload="none" style="max-width:100%;max-height:300px"><source src="'+esc(x.url)+'" type="'+esc(x.mime_type)+'"></video>':'<a target="_blank" rel="noopener" href="'+esc(x.url)+'">دریافت فایل</a>').join('');return '<div class="pv-group-message"><b>'+esc(m.user_id===active.owner_id?'مالک گروه':'عضو گروه')+'</b><div>'+esc(m.body)+'</div>'+media+'<small>'+esc(new Date(m.created_at).toLocaleString('fa-IR'))+'</small>'+(m.user_id===currentUser?.id||['owner','admin'].includes(active.my_role)?'<button type="button" data-action="delete-message" data-id="'+esc(m.id)+'">حذف پیام</button>':'')+'</div>'}).join('')||'<p class="pv-group-muted">هنوز پیامی ارسال نشده است.</p>';if(resetScroll)box.scrollTop=box.scrollHeight;}
+async function renderMessages(resetScroll){const box=el('pvGroupMessages');if(!box||!active)return;const ids=messages.map(x=>x.id),mediaByMessage=new Map();if(ids.length){const mr=await db().from('pv_group_media').select('id,message_id,object_path,mime_type').in('message_id',ids);if(mr.error)throw mr.error;await Promise.all((mr.data||[]).map(async item=>{const signed=await db().storage.from('pv-channel-media').createSignedUrl(item.object_path,600);if(!signed.error&&signed.data?.signedUrl){const a=mediaByMessage.get(item.message_id)||[];a.push({...item,url:signed.data.signedUrl});mediaByMessage.set(item.message_id,a)}}))}const olderButton=el('pvGroupOlder');if(olderButton)olderButton.hidden=!messageCursor;box.innerHTML=messages.map(m=>{const media=(mediaByMessage.get(m.id)||[]).map(x=>x.mime_type.startsWith('image/')?'<img loading="lazy" src="'+esc(x.url)+'" alt="پیوست گروه" style="max-width:100%;max-height:300px;border-radius:10px">':x.mime_type.startsWith('video/')?'<video controls preload="none" style="max-width:100%;max-height:300px"><source src="'+esc(x.url)+'" type="'+esc(x.mime_type)+'"></video>':'<a target="_blank" rel="noopener" href="'+esc(x.url)+'">دریافت فایل</a>').join('');return '<div class="pv-group-message"><b>'+esc(m.user_id===active.owner_id?'مالک گروه':'عضو گروه')+'</b><div>'+window.pvMessengerSafeGiphyText(m.body)+'</div>'+media+'<small>'+esc(new Date(m.created_at).toLocaleString('fa-IR'))+'</small>'+(m.user_id===currentUser?.id||['owner','admin'].includes(active.my_role)?'<button type="button" data-action="delete-message" data-id="'+esc(m.id)+'">حذف پیام</button>':'')+'</div>'}).join('')||'<p class="pv-group-muted">هنوز پیامی ارسال نشده است.</p>';if(resetScroll)box.scrollTop=box.scrollHeight;}
 async function click(e){
  const b=e.target.closest('[data-action]');if(!b)return;
  const action=b.dataset.action,id=b.dataset.id;
@@ -305,4 +305,77 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  else setTimeout(boot,150);
  const observer=new MutationObserver(()=>{if($('pvDmGifPicker'))addGifQuickSearch();if($('pv23Inbox'))ensureDirectory();});
  if(document.body)observer.observe(document.body,{childList:true,subtree:true});
+})();
+
+/* Shared safe GIPHY renderer and ready-GIF picker for groups and broadcast channels. */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const validMedia=value=>{
+  try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password&&/^(?:media\d*|i)\.giphy\.com$/i.test(u.hostname)&&/\.gif$/i.test(u.pathname)?u.href:null;}catch(_){return null;}
+ };
+ window.pvMessengerSafeGiphyText=function(value){
+  const source=String(value||''),pattern=/https:\/\/(?:media\d*|i)\.giphy\.com\/[^\s<>"']+?\.gif(?:\?[^\s<>"']*)?/gi;
+  let output='',cursor=0,match;
+  while((match=pattern.exec(source))){
+   const safe=validMedia(match[0]);if(!safe)continue;
+   output+=esc(source.slice(cursor,match.index)).replace(/\n/g,'<br>');
+   output+='<figure class="pvm-inline-gif"><img src="'+esc(safe)+'" alt="GIF" loading="lazy" referrerpolicy="no-referrer"><figcaption>GIF · GIPHY</figcaption></figure>';
+   cursor=match.index+match[0].length;
+  }
+  return output+esc(source.slice(cursor)).replace(/\n/g,'<br>');
+ };
+ function panelMarkup(id){
+  const panel=document.createElement('section');panel.id=id;panel.className='pvm-community-gif-picker';panel.hidden=true;
+  panel.innerHTML='<div class="pvm-community-gif-head"><b>GIF و استیکر آماده</b><button type="button" data-pvm-gif-close>بستن</button></div><div class="pvm-community-gif-search"><select aria-label="نوع رسانه"><option value="gif">GIF</option><option value="sticker">استیکر</option></select><input maxlength="80" placeholder="جست‌وجو: خنده، سلام، بازی…"><button type="button" data-pvm-gif-search>جست‌وجو</button></div><div class="pvm-community-gif-quick">'+['خنده','سلام','تبریک','بازی','واکنش','گربه','تعجب'].map(x=>'<button type="button" data-pvm-gif-term="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><div class="pvm-community-gif-results" aria-live="polite">یک عبارت را جست‌وجو کن.</div>';
+  return panel;
+ }
+ function ensurePicker(form,kind){
+  if(!form||form.dataset.pvmGifReady==='1')return;
+  form.dataset.pvmGifReady='1';
+  const button=document.createElement('button');button.type='button';button.className='mini pvm-community-gif-open';button.dataset.pvmGifOpen=kind;button.textContent='GIF / استیکر آماده';form.appendChild(button);
+  const panel=panelMarkup(kind==='group'?'pvGroupGifPicker':'pvChannelGifPicker');form.insertAdjacentElement('afterend',panel);
+ }
+ function mount(){
+  ensurePicker($('pvGroupSend'),'group');
+  ensurePicker(document.querySelector('#pvBroadcastDetail .pv-broadcast-compose'),'channel');
+ }
+ async function search(panel,kind,query){
+  const results=panel.querySelector('.pvm-community-gif-results'),select=panel.querySelector('select');
+  if(!results)return;if(query.length<2){results.textContent='حداقل دو نویسه وارد کن.';return;}
+  results.textContent='در حال دریافت GIFها…';
+  try{
+   if(typeof pvSupabase==='undefined'||!pvSupabase)throw Error('اتصال امن آماده نیست؛ دوباره وارد شو.');
+   const {data,error}=await pvSupabase.functions.invoke('playvault-dm-gif-search',{body:{q:query,kind:select?.value==='sticker'?'sticker':'gif',offset:0}});
+   if(error)throw error;
+   if(!data?.ok){const messages={gif_provider_not_configured:'کلید امن GIPHY در تنظیمات سرور ثبت نشده است.',gif_rate_limited:'محدودیت موقت جست‌وجو؛ کمی بعد دوباره تلاش کن.',gif_provider_unavailable:'سرویس GIF موقتاً در دسترس نیست.'};throw Error(messages[data?.error]||'جست‌وجوی GIF ناموفق بود.');}
+   results.replaceChildren();
+   for(const item of Array.isArray(data.results)?data.results:[]){
+    const url=validMedia(item.media_url),preview=validMedia(item.preview_url);if(!url||!preview)continue;
+    const card=document.createElement('button');card.type='button';card.className='pvm-community-gif-card';
+    const img=document.createElement('img');img.src=preview;img.alt=String(item.title||'GIF');img.loading='lazy';card.append(img);
+    card.addEventListener('click',()=>{
+     const input=kind==='group'?$('pvGroupSend')?.querySelector('textarea[name="body"]'):document.querySelector('#pvBroadcastDetail .pv-broadcast-compose textarea');
+     if(!input){results.textContent='محل نوشتن پیام پیدا نشد.';return;}
+     input.value=(input.value.trim()?input.value.trim()+'\n':'')+url;input.dispatchEvent(new Event('input',{bubbles:true}));panel.hidden=true;input.focus();
+    });results.append(card);
+   }
+   if(!results.children.length)results.textContent='نتیجه‌ای پیدا نشد.';
+  }catch(error){results.textContent=error?.message||'جست‌وجوی GIF ناموفق بود.';}
+ }
+ document.addEventListener('click',event=>{
+  const open=event.target.closest('[data-pvm-gif-open]');
+  if(open){const panel=$(open.dataset.pvmGifOpen==='group'?'pvGroupGifPicker':'pvChannelGifPicker');if(panel){panel.hidden=!panel.hidden;panel.querySelector('input')?.focus();}return;}
+  const close=event.target.closest('[data-pvm-gif-close]');if(close){close.closest('.pvm-community-gif-picker').hidden=true;return;}
+  const searchButton=event.target.closest('[data-pvm-gif-search]');if(searchButton){const panel=searchButton.closest('.pvm-community-gif-picker');search(panel,panel.id==='pvGroupGifPicker'?'group':'channel',panel.querySelector('input')?.value.trim()||'');return;}
+  const term=event.target.closest('[data-pvm-gif-term]');if(term){const panel=term.closest('.pvm-community-gif-picker'),input=panel?.querySelector('input');if(input){input.value=term.dataset.pvmGifTerm;search(panel,panel.id==='pvGroupGifPicker'?'group':'channel',input.value);}return;}
+ });
+ if(!document.getElementById('pvmCommunityGifStyles')){
+  const style=document.createElement('style');style.id='pvmCommunityGifStyles';style.textContent='.pvm-community-gif-picker{margin:10px 0;padding:12px;border:1px solid #333;border-radius:15px;background:#101010;color:#eee}.pvm-community-gif-picker[hidden]{display:none!important}.pvm-community-gif-head,.pvm-community-gif-search{display:flex;align-items:center;gap:7px;justify-content:space-between;margin-bottom:8px}.pvm-community-gif-search input{flex:1;min-width:0;background:#171717;color:#fff;border:1px solid #383838;border-radius:9px;padding:8px}.pvm-community-gif-search select,.pvm-community-gif-picker button{background:#202020;color:#eee;border:1px solid #3b3b3b;border-radius:9px;padding:7px}.pvm-community-gif-quick{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.pvm-community-gif-quick button{border-radius:99px;font-size:11px}.pvm-community-gif-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:300px;overflow:auto}.pvm-community-gif-card{padding:0;overflow:hidden}.pvm-community-gif-card img{display:block;width:100%;height:90px;object-fit:cover}.pvm-inline-gif{margin:8px 0}.pvm-inline-gif img{display:block;max-width:min(260px,100%);max-height:220px;border-radius:12px}.pvm-inline-gif figcaption{font-size:10px;color:#999;margin-top:3px}.pv-broadcast-post-body .pvm-inline-gif img{max-width:min(340px,100%)}@media(max-width:520px){.pvm-community-gif-results{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  document.head.appendChild(style);
+ }
+ const observer=new MutationObserver(mount);if(document.body)observer.observe(document.body,{childList:true,subtree:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else setTimeout(mount,120);
+ window.addEventListener('pv:supabase-ready',()=>setTimeout(mount,0));
 })();
