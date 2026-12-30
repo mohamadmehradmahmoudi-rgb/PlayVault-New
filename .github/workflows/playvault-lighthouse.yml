@@ -34,14 +34,15 @@ jobs:
             echo "Could not read pv-build marker from checked-out source."
             exit 1
           fi
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error "$URL" -o /tmp/playvault.html 2>/dev/null && grep -Fq "name=\"pv-build\" content=\"$EXPECTED_BUILD\"" /tmp/playvault.html; then
-              echo "Published performance build marker is reachable."
+          CHECK_URL="${URL}?pv-build-check=${GITHUB_SHA}"
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' "$CHECK_URL" -o /tmp/playvault.html 2>/dev/null && grep -Fq "name=\\"pv-build\\" content=\\"$EXPECTED_BUILD\\"" /tmp/playvault.html; then
+              echo "Published performance build marker is reachable (cache-busted)."
               exit 0
             fi
             sleep 10
           done
-          echo "The expected performance build marker was not detected on GitHub Pages within five minutes."
+          echo "The expected performance build marker was not detected on GitHub Pages after cache-busted retries."
           exit 1
 
       - name: Install Playwright smoke-test dependencies
