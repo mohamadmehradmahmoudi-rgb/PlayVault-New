@@ -9,7 +9,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   if (!db) return json({ ok: false, error: "service_unavailable" }, 503);
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.match(/^Bearer\\s+(.+)$/i)?.[1] ?? "";
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
   if (!token) return json({ ok: false, error: "unauthorized" }, 401);
 
   const { data: authData, error: authError } = await db.auth.getUser(token);
@@ -21,7 +21,7 @@ Deno.serve(async (req: Request) => {
   const action = body?.action === "unregister" ? "unregister" : "register";
   const pushToken = typeof body?.token === "string" ? body.token.trim() : "";
   const platform = body?.platform === "ios" ? "ios" : body?.platform === "android" ? "android" : "";
-  if (!/^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$/.test(pushToken) || !platform) {
+  if (!/^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$/.test(pushToken) || !platform) {
     return json({ ok: false, error: "invalid_push_token" }, 400);
   }
 
