@@ -7,8 +7,24 @@
  const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif','video/mp4','video/webm','video/quicktime','video/x-matroska','video/3gpp','audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/aac','audio/x-m4a','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain','application/zip','application/x-zip-compressed','application/x-7z-compressed','application/vnd.rar','application/x-rar-compressed']);
  const emojis=['👍','❤️','😂','😮','😢','🔥','👏','🎮','💯','😀','😎','🥳','🙏','✨','😍','🥰','😘','🤩','🤣','😊','😉','🙃','🤔','🤯','😴','😭','😡','🤬','🤗','🫡','🤝','👋','👌','✌️','🤟','🤘','🤙','👀','💪','🫶','💔','💕','💖','💘','💝','💗','💓','💞','💟','❤️‍🔥','💜','🖤','🤍','💛','💚','💙','🩵','🩷','🧡','💥','🎉','🎊','🏆','🥇','🚀','⚡','🌟','⭐','💫','🎯','🎵','🎧','🕹️','👑','🐱','🐶','🦊','🐼','🦄','🍕','🍔','☕','🌹','🌈','☀️','🌙','❄️','☔','💬','✅','❌','⚠️','🆒','🆗','🫠','🫣','🫢','🫨','🧠','🤖'];
  window.pvDmRenderBody=function(body){
-  let s=esc(body||'');
+  let source=String(body||'');
+  const gifs=[];
+  source=source.replace(/https:\/\/[^\s<>"']+/g,raw=>{
+   try{
+    const u=new URL(raw);
+    if(/^media\d*\.giphy\.com$/.test(u.hostname)&&/\.gif$/i.test(u.pathname)){
+     const index=gifs.push(u.href)-1;
+     return '__PV_GIPHY_'+index+'__';
+    }
+   }catch(_){}
+   return raw;
+  });
+  let s=esc(source);
   s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/_([^_\n]+)_/g,'<em>$1</em>').replace(/\n/g,'<br>');
+  s=s.replace(/__PV_GIPHY_(\d+)__/g,(_,n)=>{
+   const url=gifs[Number(n)];
+   return url?'<figure class="pv-dm-gif-message"><img class="pv-dm-inline-gif" src="'+esc(url)+'" alt="GIF via GIPHY" loading="lazy" referrerpolicy="no-referrer"><figcaption>GIF via GIPHY</figcaption></figure>':_;
+  });
   return s;
  };
  window.pv22RenderDmRows=async function(rows){
