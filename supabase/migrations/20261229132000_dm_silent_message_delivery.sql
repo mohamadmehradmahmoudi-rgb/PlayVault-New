@@ -14,8 +14,19 @@ declare
   v_preview text;
   v_key text;
 begin
-  if new.receiver_id is null or new.sender_id is null
-     or coalesce(new.is_silent,false)
+  if new.receiver_id is null or new.sender_id is null then
+    return new;
+  end if;
+  -- Preserve the existing per-chat mute preference while adding silent delivery.
+  if exists (
+    select 1 from public.pv22_dm_user_preferences pref
+    where pref.user_id = new.receiver_id
+      and pref.peer_id = new.sender_id
+      and pref.is_muted
+  ) then
+    return new;
+  end if;
+  if coalesce(new.is_silent,false)
      or coalesce(current_setting('pv.dm.silent',true),'false')='true' then
     return new;
   end if;
