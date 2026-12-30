@@ -228,12 +228,27 @@ begin
    'my_vote',(select option_index from public.pv_channel_poll_votes where poll_id=p_poll_id and user_id=auth.uid()));
 end; $$;
 
-revoke all on function public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
+
+create or replace function public.pv_channel_post_stats(p_channel_id uuid)
+returns table(post_id uuid,view_count bigint,is_pinned boolean,edited_at timestamptz,poll_id uuid,poll_question text,poll_options jsonb)
+language sql stable security definer set search_path=''
+as $
+ select p.id,
+   (select count(*) from public.pv_channel_post_views v where v.post_id=p.id),
+   c.pinned_post_id=p.id,p.edited_at,pl.id,pl.question,pl.options
+ from public.pv_channel_posts p
+ join public.pv_channels c on c.id=p.channel_id
+ left join public.pv_channel_polls pl on pl.post_id=p.id
+ where p.channel_id=p_channel_id and c.is_active and private.pv_channel_can_read(p_channel_id)
+ order by p.created_at desc limit 50;
+$;
+
+revoke all on function public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
  public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),
  public.pv_channel_create_poll(uuid,text,jsonb,timestamptz),public.pv_channel_vote_poll(uuid,smallint),
  public.pv_channel_report_post(uuid,text),public.pv_channel_review_report(uuid,text),
  public.pv_channel_poll_results(uuid) from public,anon;
-grant execute on function public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
+grant execute on function public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
  public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),
  public.pv_channel_create_poll(uuid,text,jsonb,timestamptz),public.pv_channel_vote_poll(uuid,smallint),
  public.pv_channel_report_post(uuid,text),public.pv_channel_review_report(uuid,text),
