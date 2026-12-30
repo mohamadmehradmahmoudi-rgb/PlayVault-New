@@ -123,7 +123,7 @@
   $('pvStoryPublish').addEventListener('click',async()=>{
    const file=$('pvStoryFile').files?.[0],caption=$('pvStoryCaption').value.trim(),audience=validIds($('pvStoryAudience').value);
    if(!file)throw status('یک تصویر یا ویدئو انتخاب کن.');
-   if(file.size>52428800)throw status('حداکثر حجم استوری ۵۰ مگابایت است.');
+   if(file.size>48000000)throw status('حداکثر حجم استوری ۵۰ مگابایت است.');
    const id=uuid(),path=u.id+'/'+id+'/'+file.name.replace(/[^\w.\-\u0600-\u06FF]/g,'_').slice(-80);
    const button=$('pvStoryPublish');button.disabled=true;
    try{
