@@ -155,7 +155,7 @@ create or replace function public.pv_channel_update_settings(p_channel_id uuid,p
 returns boolean language plpgsql security definer set search_path=''
 as $$
 begin
- if not private.pv_channel_can_manage(p_channel_id) then raise exception 'دسترسی مدیریت کانال تأیید نشد.'; end if;
+ if auth.uid() is null or not private.pv_channel_can_manage(p_channel_id) then raise exception 'دسترسی مدیریت کانال تأیید نشد.'; end if;
  update public.pv_channels set comments_enabled=coalesce(p_comments_enabled,false),reactions_enabled=coalesce(p_reactions_enabled,false) where id=p_channel_id and is_active;
  if not found then raise exception 'کانال پیدا نشد.'; end if; return true;
 end;$$;
@@ -188,6 +188,7 @@ returns boolean language plpgsql security definer set search_path=''
 as $$
 declare v_channel uuid;
 begin
+ if auth.uid() is null then raise exception 'ابتدا وارد حساب شو.'; end if;
  select channel_id into v_channel from public.pv_channel_posts where id=p_post_id;
  if not found or not private.pv_channel_can_manage(v_channel) then raise exception 'فقط مدیر کانال می‌تواند پست را حذف کند.'; end if;
  delete from public.pv_channel_posts where id=p_post_id; return true;

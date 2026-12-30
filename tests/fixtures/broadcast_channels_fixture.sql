@@ -8,6 +8,8 @@ CREATE TABLE auth.users(id uuid primary key);
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
 $$;
+GRANT USAGE ON SCHEMA auth TO authenticated,anon;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated,anon;
 CREATE OR REPLACE FUNCTION private.pv_emergency_access_allowed() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
 CREATE OR REPLACE FUNCTION public.pv22_is_admin() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
 CREATE OR REPLACE FUNCTION public.pv22_is_owner() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
