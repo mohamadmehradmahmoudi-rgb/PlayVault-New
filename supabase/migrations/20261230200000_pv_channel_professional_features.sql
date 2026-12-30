@@ -321,6 +321,8 @@ grant execute on function public.pv_channel_record_views(uuid,uuid[]),public.pv_
  public.pv_channel_poll_results(uuid) to authenticated;
 notify pgrst,'reload schema';
 
+-- Internal-only tables intentionally have no direct API policies or table grants.
+-- Access is exposed only through authenticated RPCs with auth.uid(), membership and Safe Mode checks.
 -- Explicitly restrict direct RPC entry points to authenticated sessions.
 revoke execute on function public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
  public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),
