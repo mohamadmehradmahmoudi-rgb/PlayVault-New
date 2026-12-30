@@ -14,6 +14,33 @@ alter table public.pv_channels
 create index if not exists pv_channels_discovery_idx
   on public.pv_channels(category,visibility,created_at desc) where is_active;
 
+
+-- Deliver channel posts into the existing in-app notification center, respecting per-user preferences.
+create or replace function private.pv_channel_notify_subscribers()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public,private
+as $$
+declare v_title text;
+begin
+ select c.title into v_title from public.pv_channels c where c.id=new.channel_id and c.is_active;
+ if v_title is null then return new; end if;
+ insert into public.pv21_notifications(user_id,title,body,idempotency_key)
+ select s.user_id,'پست جدید در کانال «'||left(v_title,60)||'»',
+  left(coalesce(new.body,'پست جدید'),140),
+  'channel:'||new.channel_id::text||':'||new.id::text||':'||s.user_id::text
+ from public.pv_channel_subscribers s
+ left join public.pv_channel_notification_preferences pref
+  on pref.channel_id=s.channel_id and pref.user_id=s.user_id
+ where s.channel_id=new.channel_id and s.user_id<>new.author_id
+  and coalesce(pref.notifications_enabled,true)
+ on conflict(idempotency_key) do nothing;
+ return new;
+end; $$;
+revoke all on function private.pv_channel_notify_subscribers() from public,anon,authenticated;
+drop trigger if exists pv_channel_notify_subscribers_after_post on public.pv_channel_posts;
+create trigger pv_channel_notify_subscribers_after_post
+after insert on public.pv_channel_posts
+for each row execute function private.pv_channel_notify_subscribers();
+
 create table if not exists public.pv_channel_invites (
   id uuid primary key default gen_random_uuid(),
   channel_id uuid not null references public.pv_channels(id) on delete cascade,
