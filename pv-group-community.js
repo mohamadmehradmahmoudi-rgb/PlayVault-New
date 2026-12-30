@@ -66,3 +66,243 @@ async function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+/* PlayVault Messenger refresh — resilient DM opening, default player discovery and Telegram-inspired layout. */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const validUid=value=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||''));
+ let openingToken=0,directoryBusy=false;
+ const originalInbox=window.pv23LoadInbox;
+
+ function injectStyles(){
+  if($('pvMessengerRefreshStyles'))return;
+  const style=document.createElement('style');style.id='pvMessengerRefreshStyles';
+  style.textContent=[
+   ':root{--pvm-bg:#080808;--pvm-panel:#111;--pvm-card:#171717;--pvm-line:#292929;--pvm-text:#f5f5f5;--pvm-muted:#a3a3a3}',
+   '#dm .pv23-dm-layout{display:grid!important;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:12px;align-items:stretch}',
+   '#dm .pv23-dm-layout>aside{width:auto!important;max-width:none!important;min-width:0;min-height:560px;height:auto;max-height:calc(100dvh - 160px);overflow:auto;background:var(--pvm-panel)!important;border:1px solid var(--pvm-line)!important;border-radius:18px!important;padding:14px!important}',
+   '#dm .pv23-dm-layout>.panel:last-child{min-width:0;background:var(--pvm-panel)!important;border:1px solid var(--pvm-line)!important;border-radius:18px!important}',
+   '#dm .pv-dm-inbox-heading{padding:4px 2px 12px;border-bottom:1px solid var(--pvm-line)}',
+   '#dm .pv23-inbox{display:grid;gap:5px;margin-top:10px}',
+   '#dm .pv23-inbox button{display:flex;align-items:center;gap:11px;width:100%;min-height:68px;padding:9px 10px;text-align:start;border:1px solid transparent;border-radius:14px;background:#151515!important;color:var(--pvm-text)!important;transition:background .15s,border-color .15s}',
+   '#dm .pv23-inbox button:hover,#dm .pv23-inbox button.active{background:#202020!important;border-color:#3b3b3b!important}',
+   '#dm .pv23-inbox button .pv-dm-chat-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#292929;border:1px solid #3a3a3a}',
+   '#dm .pv23-inbox button .pv-dm-chat-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px}',
+   '#dm .pv23-inbox button .pv-dm-chat-copy small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aaa!important}',
+   '#pvMessengerDirectory{margin-top:16px;padding-top:14px;border-top:1px solid var(--pvm-line)}',
+   '#pvMessengerDirectory h4{margin:0 0 9px;font-size:14px}',
+   '#pvMessengerDirectory .pvm-directory-note{font-size:11px;color:var(--pvm-muted);margin:0 0 8px}',
+   '#pvMessengerDirectory .pvm-directory-list{display:grid;gap:5px}',
+   '#pvMessengerDirectory button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;min-height:54px;text-align:start;border:1px solid transparent;border-radius:13px;background:#151515;color:#f5f5f5}',
+   '#pvMessengerDirectory button:hover{background:#222;border-color:#383838}',
+   '#pvMessengerDirectory .pvm-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:#2a2a2a;overflow:hidden;font-size:18px}',
+   '#pvMessengerDirectory .pvm-avatar img{width:100%;height:100%;object-fit:cover}',
+   '#pvMessengerDirectory .pvm-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}',
+   '#dm .pv23-chat-head{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;background:#111!important;border-bottom:1px solid var(--pvm-line)}',
+   '#dm .pv23-chat-head #pv23ChatTitle{flex:1;min-width:0;color:#fff}',
+   '#dm .pv23-chat-messages{background:#090909!important;border:1px solid #202020!important;border-radius:16px!important;padding:14px!important;gap:10px}',
+   '#dm .pv23-message{max-width:min(78%,680px);padding:10px 13px!important;border:1px solid #303030!important;border-radius:17px!important;background:#1a1a1a!important;color:#f5f5f5!important;box-shadow:none!important}',
+   '#dm .pv23-message.mine{align-self:flex-start;background:#252525!important;border-color:#444!important;border-bottom-right-radius:6px!important}',
+   '#dm .pv23-message.theirs{align-self:flex-end;background:#111!important;border-color:#333!important;border-bottom-left-radius:6px!important}',
+   '#dm .pv23-message>b{font-size:11px;color:#c8c8c8}',
+   '#dm .pv-dm-message-body{line-height:1.8;overflow-wrap:anywhere}',
+   '#dm .pv23-message small{color:#999}',
+   '#dm .pv-dm-top-tools,#dm .pv-dm-format-tools{gap:6px}',
+   '#dm .pv-dm-top-tools .mini,#dm .pv-dm-format-tools .mini{background:#171717!important;border:1px solid #343434!important;color:#eee!important;border-radius:12px}',
+   '#dm #pv22DmText{min-height:48px;max-height:150px;resize:vertical;background:#151515!important;border:1px solid #393939!important;border-radius:18px!important;color:#fff!important}',
+   '#dm #pv22DmSendButton{min-height:44px;border-radius:14px;background:#eee!important;color:#111!important}',
+   '#dm .pv-dm-gif-picker{background:#101010!important;border:1px solid #383838!important;border-radius:16px}',
+   '#dm .pv-dm-gif-item{background:#1a1a1a!important;border-color:#333!important;border-radius:12px}',
+   '#dm .pv-dm-gif-item img{height:100px;object-fit:cover}',
+   '#pvMessengerGifQuick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}',
+   '#pvMessengerGifQuick button{background:#202020;color:#eee;border:1px solid #383838;border-radius:99px;padding:6px 10px;font-size:11px}',
+   '.pv-group-community{background:#0b0b0b!important;border:1px solid #303030!important;border-radius:20px!important;padding:16px!important;color:#f5f5f5!important}',
+   '.pv-group-grid{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)!important;gap:14px!important}',
+   '.pv-group-box{background:#111!important;border:1px solid #292929!important;border-radius:16px!important;padding:14px!important}',
+   '.pv-group-item{background:#181818!important;border:1px solid #333!important;border-radius:14px!important;padding:12px!important}',
+   '.pv-group-item button,.pv-group-community button{background:#242424!important;border:1px solid #444!important;border-radius:11px!important;color:#f5f5f5!important}',
+   '.pv-group-messages{height:min(58vh,560px)!important;min-height:260px;background:#090909!important;border:1px solid #292929!important;border-radius:16px!important;padding:12px!important}',
+   '.pv-group-message{max-width:88%;background:#1a1a1a!important;border:1px solid #333!important;border-radius:15px!important;padding:11px 13px!important}',
+   '.pv-group-community textarea,.pv-group-community input{background:#151515!important;border:1px solid #393939!important;color:#fff!important;border-radius:12px!important}',
+   '.pv-broadcast-panel{background:#0b0b0b!important;border:1px solid #303030!important;border-radius:20px!important;color:#f5f5f5!important}',
+   '.pv-broadcast-channel-chip{background:#171717!important;border:1px solid #333!important;border-radius:15px!important;color:#eee!important;padding:12px!important}',
+   '.pv-broadcast-channel-chip.active{background:#242424!important;border-color:#666!important}',
+   '.pv-broadcast-detail,.pv-broadcast-posts,.pv-broadcast-compose{background:#111!important;border:1px solid #303030!important;border-radius:16px!important;padding:14px!important}',
+   '.pv-broadcast-post{background:#181818!important;border:1px solid #333!important;border-radius:16px!important;padding:14px!important;margin:10px 0!important}',
+   '.pv-broadcast-panel input,.pv-broadcast-panel textarea,.pv-broadcast-panel select{background:#151515!important;color:#fff!important;border:1px solid #393939!important;border-radius:11px!important}',
+   '.pv-broadcast-panel button{border-radius:11px!important}',
+   '@media(max-width:760px){#dm .pv23-dm-layout{display:block!important}#dm .pv23-dm-layout>aside{max-height:none;min-height:0}#dm:not(.pv-dm-chat-open) .pv23-dm-layout>.panel:last-child{display:none!important}#dm.pv-dm-chat-open .pv23-dm-layout>aside{display:none!important}#dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{display:flex!important;flex-direction:column;height:calc(100dvh - 88px);min-height:calc(100dvh - 88px);max-height:none;overflow:hidden;border-radius:0!important;padding:8px!important}#dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child>.pv23-chat-messages{flex:1;min-height:100px;max-height:none!important;overflow:auto}#dm .pv23-message{max-width:92%}.pv-group-grid{grid-template-columns:1fr!important}.pv-group-messages{height:48vh!important}}',
+   '@media(prefers-reduced-motion:reduce){#dm .pv23-inbox button{transition:none!important}}'
+  ].join('\n');
+  document.head.appendChild(style);
+ }
+
+ function ensureDirectory(){
+  const inbox=$('pv23Inbox');if(!inbox)return null;
+  let panel=$('pvMessengerDirectory');if(panel)return panel;
+  panel=document.createElement('section');panel.id='pvMessengerDirectory';
+  panel.innerHTML='<h4>👥 شروع گفت‌وگوی جدید</h4><p class="pvm-directory-note">بازیکنان PlayVault؛ فقط نام نمایشی و تصویر عمومی نمایش داده می‌شود.</p><div class="pvm-directory-list" id="pvMessengerDirectoryList"><small class="muted">در حال دریافت کاربران…</small></div>';
+  const searchResults=$('pv23UserResults');
+  if(searchResults)searchResults.insertAdjacentElement('afterend',panel);else inbox.insertAdjacentElement('afterend',panel);
+  return panel;
+ }
+
+ async function loadDirectory(){
+  const panel=ensureDirectory(),list=$('pvMessengerDirectoryList');
+  if(!panel||!list||directoryBusy||!window.pvSupabase)return;
+  directoryBusy=true;
+  try{
+   const user=await pv22Auth();if(!user){list.innerHTML='<small class="muted">برای دیدن بازیکنان وارد حساب شو.</small>';return;}
+   const {data,error}=await pvSupabase.rpc('pv2645_discover_players',{p_limit:12});
+   if(error)throw error;
+   const rows=Array.isArray(data)?data:[];
+   if(!rows.length){list.innerHTML='<small class="muted">فعلاً بازیکن دیگری برای نمایش وجود ندارد.</small>';return;}
+   list.innerHTML=rows.map(row=>{
+    const id=String(row.user_id||'');if(!validUid(id))return '';
+    const name=esc(row.display_name||'بازیکن');
+    let avatar='<span class="pvm-avatar">🎮</span>';
+    if(typeof pv2644AvatarMarkup==='function')avatar='<span class="pvm-avatar">'+pv2644AvatarMarkup(row.avatar||'🎮')+'</span>';
+    else if(/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(String(row.avatar||'')))avatar='<span class="pvm-avatar"><img src="'+esc(row.avatar)+'" alt=""></span>';
+    return '<button type="button" data-pvm-user="'+id+'">'+avatar+'<span class="pvm-name">'+name+'</span><span class="muted">›</span></button>';
+   }).join('');
+   list.querySelectorAll('[data-pvm-user]').forEach(button=>button.addEventListener('click',()=>window.pv23OpenConversation(button.dataset.pvmUser)));
+  }catch(error){list.innerHTML='<small class="muted">فهرست کاربران بارگذاری نشد: '+esc(error?.message||'خطا')+'</small>';}
+  finally{directoryBusy=false;}
+ }
+
+ function basicRows(rows){
+  return rows.map(row=>{
+   const mine=row.sender_id===window.__pvDmUserId;
+   const body=esc(row.deleted_for_everyone_at?'این پیام حذف شد':(row.body||row.content||'')).replace(/\n/g,'<br>');
+   const date=row.created_at?new Date(row.created_at).toLocaleString('fa-IR'):'';
+   return '<article class="pv23-message '+(mine?'mine':'theirs')+'"><b>'+(mine?'من':esc(window.__pvDmOtherName||'بازیکن'))+'</b><div class="pv-dm-message-body">'+body+'</div><small>'+esc(date)+'</small></article>';
+  }).join('');
+ }
+
+ async function loadMessages(older){
+  const box=$('pv22DmMessages'),msg=$('pv22DmMsg'),target=$('pv22DmTarget')?.value.trim(),olderButton=$('pv22OlderMessages');
+  if(!box||!msg)throw Error('بخش پیام‌ها در صفحه پیدا نشد.');
+  const user=await pv22Auth();if(!user)throw Error('نشست ورود معتبر نیست؛ دوباره وارد شو.');
+  if(!validUid(target)||target===user.id)throw Error('گیرندهٔ گفتگو معتبر نیست.');
+  const offset=older?Number(window.__pvDmOffset||0):0;
+  const beforeHeight=box.scrollHeight,beforeTop=box.scrollTop;
+  if(!older)msg.textContent='در حال دریافت پیام‌ها…';
+  const {data,error}=await pvSupabase.from('pv22_dm_messages')
+   .select('id,sender_id,receiver_id,body,content,created_at,read_at,edited_at,attachments,reply_to_message_id,deleted_for_everyone_at,forwarded_from_message_id,is_silent')
+   .or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+target+'),and(sender_id.eq.'+target+',receiver_id.eq.'+user.id+')')
+   .order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+49);
+  if(error)throw error;
+  const ids=(data||[]).map(row=>row.id);
+  let hidden=[];
+  if(ids.length){
+   const result=await pvSupabase.from('pv22_dm_hidden_messages').select('message_id').eq('user_id',user.id).in('message_id',ids);
+   if(result.error)throw result.error;
+   hidden=result.data||[];
+  }
+  const hiddenSet=new Set(hidden.map(row=>row.message_id));
+  const visible=(data||[]).filter(row=>!hiddenSet.has(row.id));
+  window.__pvDmUserId=user.id;window.__pvDmTargetId=target;window.__pvDmLoadedRows=new Map();
+  const ordered=[...visible].reverse();
+  let html='';
+  try{html=typeof window.pv22RenderDmRows==='function'?await window.pv22RenderDmRows(ordered):basicRows(ordered);}
+  catch(renderError){console.warn('DM rich renderer failed; showing safe text fallback:',renderError);html=basicRows(ordered);}
+  if(older){if(html)box.insertAdjacentHTML('afterbegin',html);box.scrollTop=box.scrollHeight-beforeHeight+beforeTop;}
+  else{box.innerHTML=html||'<p class="muted">هنوز پیامی در این گفت‌وگو نیست. اولین پیام را بفرست 👋</p>';box.scrollTop=box.scrollHeight;}
+  window.__pvDmOffset=offset+(data||[]).length;
+  if(olderButton)olderButton.hidden=(data||[]).length<50;
+  const history=$('pv22HistoryStatus');if(history)history.textContent=(data||[]).length<50?'همهٔ پیام‌های موجود نمایش داده شدند.':'برای پیام‌های قدیمی‌تر، دکمهٔ بالای گفتگو را بزن.';
+  msg.textContent='گفت‌وگو بارگذاری شد.';
+  window.pvRefreshThreeStepScroll?.(box);
+  if(!older){
+   pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target}).then(({error})=>{if(error)console.warn('DM read receipt:',error.message);}).catch(()=>{});
+   if(typeof window.pvDmLoadPinned==='function')window.pvDmLoadPinned().catch(error=>console.warn('Pinned message unavailable:',error));
+   if(typeof window.pv23LoadInbox==='function')window.pv23LoadInbox().catch(()=>{});
+  }
+  return true;
+ }
+
+ window.pv22LoadDm=async function(older){try{return await loadMessages(!!older);}catch(error){const msg=$('pv22DmMsg');if(msg)msg.textContent='گفت‌وگو بارگذاری نشد: '+(error?.message||'خطای نامشخص');return false;}};
+
+ window.pv23OpenConversation=async function(uid){
+  const targetId=String(uid||'').trim(),token=++openingToken,status=$('pv22DmMsg'),title=$('pv23ChatTitle'),box=$('pv22DmMessages'),target=$('pv22DmTarget');
+  try{
+   if(!validUid(targetId))throw Error('شناسهٔ کاربر معتبر نیست.');
+   if(!window.pvSupabase)throw Error('اتصال امن پیام‌رسان آماده نیست؛ صفحه را تازه‌سازی کن.');
+   const user=await pv22Auth();if(!user)throw Error('ابتدا وارد حساب شو.');
+   if(user.id===targetId)throw Error('نمی‌توانی با حساب خودت گفتگو باز کنی.');
+   if(!target||!box)throw Error('اجزای گفت‌وگوی خصوصی پیدا نشدند.');
+   target.value=targetId;window.__pvDmTargetId=targetId;window.__pvDmOffset=0;window.__pvDmLoadedRows=new Map();
+   if(status)status.textContent='در حال بازکردن گفت‌وگو…';
+   if(title)title.textContent='در حال دریافت اطلاعات بازیکن…';
+   box.replaceChildren();
+   const [profileResult,pairResult]=await Promise.all([
+    pvSupabase.from('pv21_profiles').select('display_name,avatar').eq('user_id',targetId).maybeSingle(),
+    pvSupabase.rpc('pv2647_dm_pair_status',{p_other_user_id:targetId})
+   ]);
+   if(token!==openingToken)return false;
+   if(profileResult.error)throw profileResult.error;
+   const profile=profileResult.data||{};
+   window.__pvDmOtherName=profile.display_name||'بازیکن';
+   if(title)title.textContent=window.__pvDmOtherName;
+   let locked=true,lockReason='وضعیت دسترسی پیام‌رسان مشخص نشد؛ فعلاً فقط مشاهده مجاز است.';
+   if(!pairResult.error){
+    const state=(pairResult.data||[])[0]||{};
+    locked=!!(state.blocked_by_me||state.blocked_me);
+    lockReason=state.blocked_me?'این کاربر تو را مسدود کرده است.':state.blocked_by_me?'برای ارسال پیام ابتدا مسدودیت را بردار.':'';
+    const block=$('pv23BlockButton');if(block){block.dataset.userId=targetId;block.textContent=state.blocked_me?'این کاربر تو را مسدود کرده':state.blocked_by_me?'رفع مسدودیت':'مسدودسازی';block.disabled=!!state.blocked_me;}
+   }else{const block=$('pv23BlockButton');if(block){block.disabled=true;block.textContent='وضعیت مسدودسازی نامشخص';}}
+   if(typeof window.pv23SetDmComposerLocked==='function')window.pv23SetDmComposerLocked(locked,lockReason);
+   const report=$('pv23ReportUserButton');if(report)report.disabled=false;
+   const head=document.querySelector('#dm .pv23-chat-head');
+   if(head){
+    let avatar=$('pvDmPeerAvatar');
+    if(!avatar){avatar=document.createElement('span');avatar.id='pvDmPeerAvatar';avatar.className='pv-dm-peer-avatar';head.insertBefore(avatar,head.firstChild);}
+    avatar.textContent='🎮';
+    if(/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(String(profile.avatar||''))){avatar.textContent='';const image=document.createElement('img');image.src=profile.avatar;image.alt='';avatar.append(image);}
+   }
+   window.pvDmShowChatPage?.(true);$('dm')?.classList.add('pv-dm-chat-open');
+   const ok=await loadMessages(false);
+   if(token!==openingToken)return false;
+   if(!ok)throw Error(status?.textContent||'پیام‌ها دریافت نشدند.');
+   if(typeof window.pv23SetupDmTyping==='function')await window.pv23SetupDmTyping(targetId).catch(error=>console.warn('Typing status unavailable:',error));
+   if(typeof window.pvDmRefreshPresence==='function')window.pvDmRefreshPresence(targetId).catch(()=>{});
+   if(typeof window.pvDmRefreshAutoDelete==='function')window.pvDmRefreshAutoDelete(targetId).catch(()=>{});
+   if(status)status.textContent='گفت‌وگو آماده است.';
+   return true;
+  }catch(error){
+   if(status)status.textContent='گفت‌وگو باز نشد: '+(error?.message||'خطای نامشخص');
+   console.error('PlayVault messenger open:',error);
+   return false;
+  }
+ };
+
+ if(typeof originalInbox==='function'){
+  window.pv23LoadInbox=async function(){
+   const result=await originalInbox.apply(this,arguments);
+   await loadDirectory();
+   return result;
+  };
+ }
+ window.pv2645LoadPlayerDirectory=loadDirectory;
+
+ function addGifQuickSearch(){
+  const picker=$('pvDmGifPicker'),results=$('pvDmGifResults');if(!picker||!results||$('pvMessengerGifQuick'))return;
+  const quick=document.createElement('div');quick.id='pvMessengerGifQuick';
+  const terms=['خنده','سلام','تبریک','بازی','واکنش','گربه','آفرین','تعجب'];
+  quick.innerHTML=terms.map(term=>'<button type="button" data-gif-term="'+esc(term)+'">'+esc(term)+'</button>').join('');
+  const tools=picker.querySelector('.pv-dm-gif-tools');
+  if(tools)tools.insertAdjacentElement('afterend',quick);else results.insertAdjacentElement('beforebegin',quick);
+  quick.querySelectorAll('[data-gif-term]').forEach(button=>button.addEventListener('click',()=>{
+   const input=$('pvDmGifQuery');if(input)input.value=button.dataset.gifTerm;
+   if(typeof window.pvDmSearchGifs==='function')window.pvDmSearchGifs(true);
+  }));
+ }
+
+ function boot(){injectStyles();ensureDirectory();addGifQuickSearch();if(window.pvSupabase&&$('pv23Inbox'))loadDirectory();}
+ window.addEventListener('pv:supabase-ready',()=>setTimeout(boot,0));
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,150),{once:true});
+ else setTimeout(boot,150);
+ const observer=new MutationObserver(()=>{if($('pvDmGifPicker'))addGifQuickSearch();if($('pv23Inbox'))ensureDirectory();});
+ if(document.body)observer.observe(document.body,{childList:true,subtree:true});
+})();
