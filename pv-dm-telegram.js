@@ -44,7 +44,7 @@
    let media='';
    for(const item of Array.isArray(x.attachments)?x.attachments:[]){
     const url=urlByPath.get(item.path);
-    if(!url){media+='<small class="muted">پیوست پس از اسکن امنیتی آماده دریافت می‌شود یا در دسترس نیست.</small>';continue;}
+    if(!url){media+='<small class="muted">پیوست در دسترس نیست؛ ممکن است اسکن امنیتی تمام نشده یا فرستنده دسترسی را لغو کرده باشد.</small>';continue;}
     const safeUrl=esc(url),mime=String(item.mime||'').toLowerCase(),nameSafe=esc(item.name||'پیوست');
     if(mime.startsWith('image/'))media+='<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"><img src="'+safeUrl+'" alt="'+nameSafe+'" loading="lazy"></a>';
     else if(mime.startsWith('video/'))media+=item.kind==='round_video'?'<video class="pv-dm-round-video" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<video controls playsinline preload="metadata" src="'+safeUrl+'"></video>';
@@ -59,7 +59,7 @@
    const reactionRows=byMessage.get(x.id)||[];
    const reactionEmojiList=[...new Set(reactionRows.map(r=>r.emoji))];
    const reactionHtml=reactionEmojiList.length?'<div class="pv-dm-reactions">'+reactionEmojiList.map(e=>{const n=reactionRows.filter(r=>r.emoji===e).length;const own=reactionRows.some(r=>r.emoji===e&&r.user_id===window.__pvDmUserId);return '<button class="'+(own?'mine':'')+'" type="button" aria-label="واکنش '+esc(e)+'، '+n+'" onclick="pvDmToggleReaction(\''+esc(x.id)+'\',\''+esc(e)+'\')">'+esc(e)+' '+n+'</button>';}).join('')+'</div>':'';
-   const actions=deleted?'':'<div class="pv-dm-action-wrap"><button class="pv-dm-more" type="button" aria-label="گزینه‌های پیام" aria-expanded="false" onclick="pvDmToggleMessageMenu(\''+esc(x.id)+'\',this)">⋮</button><div class="pv-dm-actions" hidden><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد همین پیام</button>'+'<button class="mini" type="button" onclick="pvDmOpenReactionPicker(\''+esc(x.id)+'\')">😊 انتخاب واکنش</button>'+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div></div>';
+   const actions=deleted?'':'<div class="pv-dm-action-wrap"><button class="pv-dm-more" type="button" aria-label="گزینه‌های پیام" aria-expanded="false" onclick="pvDmToggleMessageMenu(\''+esc(x.id)+'\',this)">⋮</button><div class="pv-dm-actions" hidden><button class="mini" type="button" onclick="pv22ReplyToMessage(\''+esc(x.id)+'\')">پاسخ</button><button class="mini" type="button" onclick="pvDmForwardMessage(\''+esc(x.id)+'\')">فوروارد همین پیام</button>'+'<button class="mini" type="button" onclick="pvDmOpenReactionPicker(\''+esc(x.id)+'\')">😊 انتخاب واکنش</button>'+(mine?'<button class="mini" type="button" onclick="pvDmEditMessage(\''+esc(x.id)+'\')">ویرایش</button><button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',true)">حذف برای همه</button>':'')+(mine&&Array.isArray(x.attachments)&&x.attachments.length?'<button class="mini" type="button" onclick="pvDmToggleAttachmentAccess(\\''+esc(x.id)+'\\')">مدیریت دسترسی پیوست</button>':'')+'<button class="mini" type="button" onclick="pvDmDeleteMessage(\''+esc(x.id)+'\',false)">حذف برای من</button>'+(mine?'':'<button class="mini" type="button" onclick="pv22Report(\'dm\',\''+esc(x.id)+'\')">گزارش</button>')+'</div></div>';
    out.push('<article id="pv22-message-'+esc(x.id)+'" class="pv23-message '+(mine?'mine':'theirs')+'"><b>'+esc(name)+'</b>'+forwarded+reply+'<div class="pv-dm-message-body">'+body+'</div>'+(media?'<div class="pv-dm-message-media">'+media+'</div>':'')+reactionHtml+'<small>'+new Date(x.created_at).toLocaleString('fa-IR')+' '+(x.edited_at&&!deleted?'<span class="pv-dm-edited">· ویرایش‌شده</span>':'')+(receipt?' · '+receipt:'')+'</small>'+actions+'</article>');
   }
   return out.join('');
@@ -813,6 +813,27 @@ const baseOpenConversation=window.pv23OpenConversation;
   }
 
 
+
+ window.pvDmToggleAttachmentAccess=async function(messageId){
+  const status=document.getElementById('pv22DmMsg');
+  try{
+   const user=await pv22Auth();
+   if(!user)throw Error('ابتدا وارد حساب شو.');
+   const {data:message,error:readError}=await pvSupabase.from('pv22_dm_messages')
+    .select('sender_id,attachments_accessible').eq('id',messageId).maybeSingle();
+   if(readError)throw readError;
+   if(!message||message.sender_id!==user.id)throw Error('فقط فرستنده می‌تواند دسترسی پیوست را تغییر دهد.');
+   const next=message.attachments_accessible===false;
+   if(!next&&!confirm('دسترسی همه گیرندگان به فایل‌های این پیام لغو شود؟ لینک‌های قبلی حداکثر تا ۶۰ ثانیه دیگر منقضی می‌شوند.'))return;
+   const {data,error}=await pvSupabase.rpc('pv2647_set_dm_attachment_access',{
+    p_message_id:messageId,p_accessible:next
+   });
+   if(error)throw error;
+   if(data!==true)throw Error('سرور تغییر دسترسی را تأیید نکرد.');
+   if(status)status.textContent=next?'دسترسی پیوست دوباره فعال شد.':'دسترسی پیوست برای همه لغو شد.';
+   await pv22LoadDm();
+  }catch(error){if(status)status.textContent='تغییر دسترسی ناموفق بود: '+(error.message||'خطا');}
+ };
  // Replace the one-shot Storage upload with resumable TUS chunks. The upload
  // session URL stays in memory and is always constrained to this Supabase origin.
  window.pv22UploadWithRetry=async function(path,file,onStatus){
