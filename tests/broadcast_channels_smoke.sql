@@ -145,12 +145,25 @@ RESET ROLE;
 UPDATE public.pv22_account_controls SET status='suspended' WHERE user_id='22222222-2222-4222-8222-222222222222';
 SET ROLE authenticated;
 DO $$
-DECLARE v_channel uuid; v_visible integer;
+DECLARE v_channel uuid; v_visible integer; v_poll uuid;
 BEGIN
  SELECT channel_id INTO v_channel FROM public.pv_channel_test_context LIMIT 1;
+ SELECT id INTO v_poll FROM public.pv_channel_polls WHERE channel_id=v_channel LIMIT 1;
  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
  SELECT count(*) INTO v_visible FROM public.pv_channel_posts;
  IF v_visible<>0 THEN RAISE EXCEPTION 'suspended account can still read channel posts'; END IF;
+ BEGIN
+  PERFORM public.pv_channel_poll_results(v_poll);
+  RAISE EXCEPTION 'FAIL: suspended account read poll results';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM NOT LIKE 'حساب مجاز نیست%' THEN RAISE; END IF;
+ END;
+ BEGIN
+  PERFORM * FROM public.pv_channel_post_stats(v_channel);
+  RAISE EXCEPTION 'FAIL: suspended account read channel post stats';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM NOT LIKE 'حساب مجاز نیست%' THEN RAISE; END IF;
+ END;
  BEGIN
   PERFORM public.pv_channel_toggle_subscription(v_channel,false);
   RAISE EXCEPTION 'FAIL: suspended account was allowed to mutate channel state';
