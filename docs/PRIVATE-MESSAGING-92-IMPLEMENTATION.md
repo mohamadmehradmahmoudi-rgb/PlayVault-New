@@ -97,8 +97,8 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 76 | Fast upload acknowledgement | missing |
 | 77 | Long-chat performance | existing |
 | 78 | Reconnect/retry after network loss | partial — three bounded retries and offline reconnect wait added; resumable chunk offset recovery remains |
-| 79 | Sticker packs | missing |
-| 80 | GIF search/send | missing |
+| 79 | Sticker packs | partial — GIPHY sticker search picker and safe server proxy added; requires GIPHY_API_KEY secret and live provider tests |
+| 80 | GIF search/send | partial — authenticated GIPHY search, G-rated results, pagination, allowlisted inline GIF display and attribution added; requires GIPHY_API_KEY secret and live provider tests |
 | 81 | Share location | partial — explicit one-time consent and rounded approximate coordinates; precise/live sharing intentionally not implemented |
 | 82 | Share contact | missing |
 | 83 | Scheduled messages | partial — service-role-only atomic worker RPC/Edge Function plus text scheduling and pending-cancel UI added; trusted recurring scheduler, attachment support and staging tests remain |
@@ -113,6 +113,8 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 92 | Multi-device synchronization | missing |
 
 ## Latest implementation update
+
+- Added a GIPHY-backed GIF/sticker picker with server-side API-key handling, authenticated search, G-rated content filtering, pagination, allowlisted media URLs, inline animated rendering, and provider attribution. The GIPHY_API_KEY secret must be configured in Supabase before live search works; the API key is never exposed to the client.
 
 - Added a dedicated private-chat composer wrapper with sticky bottom positioning, safe-area padding, and independent message-history scrolling.
 - Added inbox folder creation/filtering and current-conversation assignment against the user-scoped RLS folder tables; added recent/unread/name sorting and integrated folder filtering with pinned/search/archive behavior.
