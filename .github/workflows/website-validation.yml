@@ -261,6 +261,22 @@ jobs:
           assert.ok(html.includes('input.value=[base,finalText,interim]'), 'Transcription must populate editable composer without auto-send');
           console.log('Consent-based Persian chat transcription contracts verified.');
           NODE
+      - name: Verify scheduled-message worker authorization and atomic delivery
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const sql = fs.readFileSync('supabase/migrations/20261230103000_dm_scheduled_delivery_worker.sql', 'utf8');
+          const worker = fs.readFileSync('supabase/functions/playvault-dm-scheduler/index.ts', 'utf8');
+          assert.ok(sql.includes("auth.role() <> 'service_role'"), 'Database worker must be service-role only');
+          assert.ok(sql.includes('for update skip locked'), 'Due rows must be claimed without worker collisions');
+          assert.ok(sql.includes('private.pv2647_send_dm_core'), 'Worker must reuse validated DM core');
+          assert.ok(sql.includes("set status='sent'"), 'Successful delivery must mark queue item sent');
+          assert.ok(sql.includes("set status='failed'"), 'Failed delivery must be recorded');
+          assert.ok(worker.includes('Bearer ${SERVICE_ROLE_KEY}'), 'Edge worker must reject non-service callers');
+          assert.ok(worker.includes('pv22_dm_process_scheduled_batch'), 'Edge worker must call atomic database processor');
+          console.log('Scheduled-message worker authorization and atomic-delivery contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
