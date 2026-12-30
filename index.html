@@ -4422,9 +4422,9 @@ window.pvDmSearchGifs=async function(reset){
 window.pvDmSendSelectedGif=function(item){
  try{
   const url=new URL(item.media_url);
-  if(url.protocol!=='https:'||! /^(media\\d*|i)\\.giphy\\.com$/.test(url.hostname)||!url.pathname.toLowerCase().endsWith('.gif'))throw Error('نشانی GIF معتبر نیست.');
+  if(url.protocol!=='https:'||! /^(media\d*|i)\.giphy\.com$/.test(url.hostname)||!url.pathname.toLowerCase().endsWith('.gif'))throw Error('نشانی GIF معتبر نیست.');
   const input=document.getElementById('pv22DmText');if(!input)throw Error('کادر پیام در دسترس نیست.');
-  const caption=(item.title||'GIF').replace(/[\\r\\n]+/g,' ').slice(0,100);
+  const caption=(item.title||'GIF').replace(/[\r\n]+/g,' ').slice(0,100);
   input.value=(input.value.trim()?input.value.trim()+'\\n':'')+'[GIF] '+caption+'\\n'+url.href;
   input.dispatchEvent(new Event('input',{bubbles:true}));
   window.pvDmCloseGifPicker();input.focus();
