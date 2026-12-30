@@ -97,25 +97,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  let openingToken=0,directoryBusy=false;
  const originalInbox=window.pv23LoadInbox;
 
- function pvDmApplyInboxFilters(){
- const box=document.getElementById('pv23Inbox');if(!box)return;
- const q=String(document.getElementById('pvDmInboxSearch')?.value||'').trim().toLocaleLowerCase();
- const filter=window.__pvDmInboxFilter||'all';
- box.querySelectorAll('[data-conversation-id]').forEach(row=>{
-  const text=String(row.textContent||'').toLocaleLowerCase();
-  const unread=Number(row.dataset.unread||0)>0;
-  const pinned=row.classList.contains('pv-dm-pinned-chat');
-  row.hidden=(!!q&&!text.includes(q))||(filter==='unread'&&!unread)||(filter==='pinned'&&!pinned);
- });
-}
-window.pvDmApplyInboxFilters=pvDmApplyInboxFilters;
-window.pvDmFilterInbox=pvDmApplyInboxFilters;
-window.pvDmSetInboxFilter=function(filter,button){
- window.__pvDmInboxFilter=['all','unread','pinned'].includes(filter)?filter:'all';
- document.querySelectorAll('#dm .pv-dm-inbox-tabs [data-filter]').forEach(item=>item.classList.toggle('active',item===button));
- pvDmApplyInboxFilters();
-};
-
+ const pvBaseDmFilter=window.pvDmFilterInbox;
+ const pvBaseDmSetFilter=window.pvDmSetInboxFilter;
+ window.pvDmFilterInbox=function(){
+  if(typeof pvBaseDmFilter==='function')pvBaseDmFilter.apply(this,arguments);
+  if(window.__pvDmInboxFilter==='unread'){
+   const box=document.getElementById('pv23Inbox');
+   box?.querySelectorAll('button[data-conversation-id]').forEach(row=>{row.hidden=row.hidden||Number(row.dataset.pvUnread||row.dataset.unread||0)<=0;});
+  }
+ };
+ window.pvDmSetInboxFilter=function(filter,button){
+  if(filter==='unread'){
+   window.__pvDmInboxFilter='unread';
+   document.querySelectorAll('.pv-dm-inbox-tabs [data-filter]').forEach(item=>item.classList.toggle('active',item===button));
+   window.pvDmFilterInbox();
+  }else if(typeof pvBaseDmSetFilter==='function')pvBaseDmSetFilter(filter,button);
+ };
  function injectStyles(){
   if($('pvMessengerRefreshStyles'))return;
   const style=document.createElement('style');style.id='pvMessengerRefreshStyles';
@@ -334,7 +331,7 @@ window.pvDmSetInboxFilter=function(filter,button){
   window.pv23LoadInbox=async function(){
    const result=await originalInbox.apply(this,arguments);
    await loadDirectory();
-   if(typeof window.pvDmApplyInboxFilters==='function')window.pvDmApplyInboxFilters();
+   window.pvDmFilterInbox?.();
    return result;
   };
  }
