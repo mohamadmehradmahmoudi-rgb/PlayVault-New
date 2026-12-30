@@ -65,3 +65,11 @@ GRANT ALL ON ALL TABLES IN SCHEMA storage TO authenticated,anon;
 
 CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT coalesce(current_setting('request.jwt.claim.role',true),'authenticated') $$;
 GRANT EXECUTE ON FUNCTION auth.role() TO authenticated,anon,service_role;
+
+CREATE TABLE IF NOT EXISTS public.pv21_notifications(
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ title text not null,body text not null,idempotency_key text not null unique,
+ created_at timestamptz not null default now(),read_at timestamptz,hidden_at timestamptz
+);
+GRANT SELECT,INSERT ON public.pv21_notifications TO authenticated;
