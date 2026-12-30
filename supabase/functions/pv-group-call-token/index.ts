@@ -17,7 +17,8 @@ Deno.serve(async(req)=>{
  if(!room||room.status==="ended"||new Date(room.expires_at).getTime()<=Date.now())return json({error:"room_unavailable"},404);
  const {data:membership,error:memberError}=await client.from("pv_group_call_participants").select("room_id").eq("room_id",roomId).eq("user_id",user.id).maybeSingle();
  if(memberError)return json({error:"membership_check_failed"},500);
- if(room.provider!=="livekit"||!membership)return json({error:"not_authorized_or_provider_unavailable"},403);
+ if(!membership)return json({error:"not_a_room_participant"},403);
+ if(room.provider!=="livekit")return json({error:"sfu_provider_not_configured",group_calls_enabled:false},503);
  // No provider SDK, API key, or SFU endpoint is configured in this repository.
  // Fail closed rather than minting a fake or unsigned room token.
  return json({error:"sfu_provider_not_configured",group_calls_enabled:false},503);
