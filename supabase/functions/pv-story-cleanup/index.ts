@@ -23,5 +23,17 @@ Deno.serve(async(req)=>{
   if(deleteError){failed+=batch.length;continue;}
   removed+=batch.length;
  }
- return json({ok:failed===0,removed,failed,remaining_limit_reached:(expired||[]).length===500},failed?207:200);
+ const {data:expiredOnce,error:onceError}=await admin.from("pv_view_once_media")
+  .select("id,storage_path").is("claimed_at",null).lte("expires_at",new Date().toISOString()).limit(500);
+ if(onceError)return json({ok:false,error:"view_once_expiry_query_failed",removed_stories:removed,failed_stories:failed},500);
+ let removedOnce=0,failedOnce=0;
+ for(let i=0;i<(expiredOnce||[]).length;i+=100){
+  const batch=expiredOnce.slice(i,i+100),paths=batch.map(x=>x.storage_path);
+  const {error:storageError}=await admin.storage.from("pv-view-once").remove(paths);
+  if(storageError){failedOnce+=batch.length;continue;}
+  const {error:deleteError}=await admin.from("pv_view_once_media").delete().in("id",batch.map(x=>x.id));
+  if(deleteError){failedOnce+=batch.length;continue;}
+  removedOnce+=batch.length;
+ }
+ return json({ok:failed===0&&failedOnce===0,removed_stories:removed,failed_stories:failed,removed_expired_view_once:removedOnce,failed_expired_view_once:failedOnce,remaining_limit_reached:(expired||[]).length===500||(expiredOnce||[]).length===500},failed||failedOnce?207:200);
 });
