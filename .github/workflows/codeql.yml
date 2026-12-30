@@ -28,3 +28,42 @@ jobs:
           queries: security-extended
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
+      - name: Print CodeQL findings for pull-request triage
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob, json
+          paths = glob.glob("../results/*.sarif") + glob.glob("results/*.sarif")
+          if not paths:
+              print("CODEQL_SARIF_SUMMARY: no ../results/*.sarif or results/*.sarif file found")
+          count = 0
+          for path in paths:
+              with open(path, encoding="utf-8") as handle:
+                  document = json.load(handle)
+              for run in document.get("runs", []):
+                  rules = {rule.get("id"): rule.get("name") or rule.get("shortDescription", {}).get("text", "")
+                           for rule in run.get("tool", {}).get("driver", {}).get("rules", [])}
+                  for result in run.get("results", []):
+                      count += 1
+                      rule_id = result.get("ruleId", "unknown")
+                      message = result.get("message", {}).get("text", "").replace("\\n", " ")[:300]
+                      locations = result.get("locations", [])
+                      where = "unknown location"
+                      if locations:
+                          physical = locations[0].get("physicalLocation", {})
+                          uri = physical.get("artifactLocation", {}).get("uri", "")
+                          line = physical.get("region", {}).get("startLine", "?")
+                          where = f"{uri}:{line}"
+                      print(f"CODEQL_FINDING: {rule_id} | {rules.get(rule_id, '')} | {where} | {message}")
+                      for flow in result.get("codeFlows", []):
+                          for thread in flow.get("threadFlows", []):
+                              for step in thread.get("locations", []):
+                                  loc = step.get("location", {})
+                                  physical = loc.get("physicalLocation", {})
+                                  uri = physical.get("artifactLocation", {}).get("uri", "")
+                                  line = physical.get("region", {}).get("startLine", "?")
+                                  step_message = loc.get("message", {}).get("text", "").replace("\\n", " ")[:180]
+                                  print(f"CODEQL_FLOW_STEP: {uri}:{line} | {step_message}")
+          print(f"CODEQL_SARIF_SUMMARY: {count} result(s) in {len(paths)} SARIF file(s)")
+          PY

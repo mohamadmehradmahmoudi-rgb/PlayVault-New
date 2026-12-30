@@ -1,0 +1,121 @@
+name: PlayVault Security Monitoring Verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "SECURITY-OPERATIONS.md"
+      - ".github/workflows/playvault-defense.yml"
+      - ".github/workflows/playvault-storage-scan.yml"
+      - "supabase/functions/playvault-auto-moderation/**"
+      - "supabase/functions/playvault-text-analysis/**"
+      - "supabase/functions/playvault-security-alert/**"
+      - "supabase/functions/playvault-incident-intake/**"
+      - "supabase/functions/playvault-storage-scan-queue/**"
+      - "supabase/functions/playvault-owner-manual-safe-mode/**"
+      - "supabase/migrations/*archive_private_security*"
+      - "supabase/security-archive-verification.sql"
+      - ".github/workflows/security-monitoring-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playvault-security-monitoring-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  monitoring-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify monitoring, moderation and archive contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const read = p => fs.readFileSync(p, 'utf8');
+          const defense = read('.github/workflows/playvault-defense.yml');
+          const scanner = read('.github/workflows/playvault-storage-scan.yml');
+          const autoMod = read('supabase/functions/playvault-auto-moderation/index.ts');
+          const text = read('supabase/functions/playvault-text-analysis/index.ts');
+          const alert = read('supabase/functions/playvault-security-alert/index.ts');
+          const intake = read('supabase/functions/playvault-incident-intake/index.ts');
+          const queue = read('supabase/functions/playvault-storage-scan-queue/index.ts');
+          const safe = read('supabase/functions/playvault-owner-manual-safe-mode/index.ts');
+          const ops = read('SECURITY-OPERATIONS.md');
+          const migrations = fs.readdirSync('supabase/migrations');
+          const archivePath = migrations.find(p => p.endsWith('_archive_private_security_events.sql'));
+          assert.ok(archivePath, 'private security archive migration missing');
+          const archive = read('supabase/migrations/' + archivePath);
+          const archiveVerify = read('supabase/security-archive-verification.sql');
+
+          for (const scannerName of ['clamscan','gitleaks','trivy']) assert.ok(defense.includes(scannerName), 'missing scanner: '+scannerName);
+          assert.ok(defense.includes('notify-owner:') && defense.includes('playvault-incident-intake'));
+          assert.ok(scanner.includes('*/15 * * * *') && scanner.includes('notify-owner:'));
+          assert.ok(scanner.includes('result="clean"') && scanner.includes('quarantined'));
+          assert.ok(queue.includes('pv_storage_scan_list_pending') && queue.includes('pv_storage_scan_record_result'));
+          assert.ok(autoMod.includes('pv22_verify_moderation_webhook') && autoMod.includes('attempt <= 3'));
+          assert.ok(autoMod.includes('confidence >= 85') && autoMod.includes('finalStatus = autoApproved ? "approved" : "review"'));
+          assert.ok(text.includes('auth.getUser()') && text.includes('pv_emergency_public_status') && text.includes('8000'));
+          assert.ok(alert.includes('pv_prepare_playvault_security_alert') && alert.includes('telegram_admin_not_configured') && alert.includes('delivery_status'));
+          assert.ok(intake.includes('pv_record_security_incident') && intake.includes('safeEvidence') && intake.includes('riskScore >= 85'));
+          assert.ok(safe.includes('owner_only') && safe.includes('mfa_required') && safe.includes('pv_log_safe_mode_delivery_result'));
+          assert.ok(archive.includes('BEFORE UPDATE OF status') && archive.includes('OLD.status IS DISTINCT FROM') && archive.includes('NEW.status = \'completed\''));
+          for (const t of ['public.pv_security_alert_events','private.pv_security_incidents','private.pv_emergency_audit_log','private.pv_emergency_incidents']) assert.ok(archive.includes(t), 'archive missing '+t);
+          assert.ok(archive.includes('ON CONFLICT (batch_id, source_table, source_pk) DO NOTHING'));
+          assert.ok(archive.includes('pv_archive.records') && archive.includes('NEW.total_rows'));
+          assert.ok(archiveVerify.includes('actual_archived_rows') && archiveVerify.includes('archived_rows'));
+          assert.ok(ops.includes('Turnstile is NOT active yet') && ops.includes('PLAYVAULT_RELEASE_SECRET'));
+          console.log('MONITORING_AND_ARCHIVE_CONTRACTS=passed');
+          NODE
+      - name: Type-check monitoring Edge Function sources
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Deno type checks
+        run: |
+          deno check             supabase/functions/playvault-auto-moderation/index.ts             supabase/functions/playvault-text-analysis/index.ts             supabase/functions/playvault-security-alert/index.ts             supabase/functions/playvault-incident-intake/index.ts             supabase/functions/playvault-storage-scan-queue/index.ts             supabase/functions/playvault-owner-manual-safe-mode/index.ts
+
+  live-auth-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check protected endpoints reject unauthenticated requests and measure latency
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const base = 'https://cjtfzplxfbyqhqtwwjlv.supabase.co';
+          const endpoints = [
+            ['security-alert','/functions/v1/playvault-security-alert'],
+            ['incident-intake','/functions/v1/playvault-incident-intake'],
+            ['storage-scan-queue','/functions/v1/playvault-storage-scan-queue'],
+            ['auto-moderation','/functions/v1/playvault-auto-moderation'],
+            ['owner-safe-mode','/functions/v1/playvault-owner-manual-safe-mode'],
+            ['text-analysis','/functions/v1/playvault-text-analysis']
+          ];
+          (async () => {
+            const times = [];
+            for (const [name,path] of endpoints) {
+              const start = performance.now();
+              const response = await fetch(base+path,{method:'POST',headers:{'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)});
+              const ms = Math.round(performance.now()-start);
+              const body = (await response.text()).slice(0,200);
+              assert.equal(response.status,401,name+' must reject unauthenticated requests; got '+response.status+' '+body);
+              times.push(ms);
+              console.log('AUTH_SMOKE '+name+' status=401 latency_ms='+ms);
+            }
+            times.sort((a,b)=>a-b);
+            console.log('AUTH_SMOKE_SUMMARY endpoints='+times.length+' p50_ms='+times[2]+' p95_ms='+times[5]+' max_ms='+times[5]);
+            if (times[5] > 8000) console.warn('LATENCY_WARNING endpoint exceeded 8 seconds');
+          })().catch(error=>{console.error(error);process.exit(1);});
+          NODE

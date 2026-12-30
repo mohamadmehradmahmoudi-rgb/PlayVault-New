@@ -19,7 +19,7 @@ const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data)
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 
-const allowedBuckets = new Set(["pv-game-files", "pv24-payment-proofs", "pv-dm-attachments"]);
+const allowedBuckets = new Set(["pv-game-files", "pv24-payment-proofs", "pv-dm-attachments", "pv-view-once", "pv-stories", "pv-channel-media"]);
 
 function cleanText(value: unknown, max: number): string {
   return typeof value === "string"
@@ -98,6 +98,12 @@ Deno.serve(async (req: Request) => {
     if (!data) return reply({ ok: false, error: "queue_item_not_found" }, 404);
     const item = data;
     return reply({ ok: true, item }, 200);
+  }
+
+  if (body.action === "publish_due_channel_posts") {
+    const { data, error } = await db.rpc("pv_channel_publish_due_scheduled", { p_batch: 100 });
+    if (error) return reply({ ok: false, error: "scheduled_publish_failed" }, 500);
+    return reply({ ok: true, published: Number(data ?? 0) });
   }
 
   return reply({ ok: false, error: "unknown_action" }, 400);

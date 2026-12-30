@@ -6,6 +6,10 @@ on:
     paths:
       - "index.html"
       - "pv-dm-telegram.js"
+      - "supabase/migrations/**"
+      - "supabase/functions/playvault-dm-gif-search/**"
+      - ".github/workflows/playvault-storage-scan.yml"
+      - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
       - "android-update.json"
       - "windows-update.json"
@@ -13,6 +17,11 @@ on:
   pull_request:
     paths:
       - "index.html"
+      - "pv-dm-telegram.js"
+      - "supabase/migrations/**"
+      - "supabase/functions/playvault-dm-gif-search/**"
+      - ".github/workflows/playvault-storage-scan.yml"
+      - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
       - "android-update.json"
       - "windows-update.json"
@@ -33,7 +42,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Validate inline JavaScript syntax
@@ -76,6 +85,288 @@ jobs:
           PY
       - name: Validate private chat JavaScript syntax
         run: node --check pv-dm-telegram.js
+      - name: Verify private chat full-screen and avatar source contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const html = fs.readFileSync('index.html', 'utf8');
+          for (const token of [
+            'pv-dm-fullscreen-and-avatar-v1',
+            'pvDmSetPeerAvatar',
+            '.pv-dm-peer-avatar',
+            '#dm.pv-dm-chat-open .pv23-dm-layout>aside',
+            '#dm:not(.pv-dm-chat-open) .pv23-dm-layout>.panel:last-child'
+          ]) assert.ok(dm.includes(token), `Missing private-chat UI contract: ${token}`);
+          assert.ok(html.includes("select('user_id,display_name,avatar')"), 'Inbox profile query must include avatars');
+          assert.ok(html.includes('pv2644AvatarMarkup(p.avatar||\'🎮\')'), 'Inbox must render the safe profile avatar or fallback');
+          assert.ok(html.includes('id="pvDmFolderFilter"'), 'Inbox folder filter control missing');
+          assert.ok(html.includes('id="pvDmInboxSort"'), 'Inbox sort control missing');
+          assert.ok(html.includes('id="pvDmFolderAssign"'), 'Current-chat folder assignment control missing');
+          for (const token of ['pvDmLoadFolders','pvDmCreateFolder','pvDmAssignCurrentFolder','pvDmApplyInboxSort','data-pv-conversation']) {
+            assert.ok(dm.includes(token) || html.includes(token), `Missing folder/sorting implementation: ${token}`);
+          }
+          assert.equal((dm.match(/const baseInbox=window\.pv23LoadInbox/g)||[]).length, 1, 'Inbox wrapper must be declared once');
+          assert.ok(html.includes("select('user_id,display_name,avatar').in('user_id',ids)"), 'Inbox profile query must retrieve avatar data');
+          console.log('Private-chat full-screen, avatar, folder and sorting contracts verified.');
+          NODE
+      - name: Validate advanced private messaging migration security contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const sql = fs.readFileSync('supabase/migrations/20261229130000_advanced_private_messaging_foundation.sql', 'utf8');
+          const tables = [
+            'pv22_dm_folders',
+            'pv22_dm_folder_conversations',
+            'pv22_dm_saved_messages',
+            'pv22_dm_scheduled_messages',
+            'pv22_dm_stories',
+            'pv22_dm_story_views',
+            'pv22_dm_view_once_receipts',
+            'pv22_dm_devices'
+          ];
+          for (const table of tables) {
+            assert.ok(sql.includes('create table if not exists public.' + table), 'Missing table: ' + table);
+            assert.ok(sql.includes('alter table public.' + table + ' enable row level security'), 'RLS missing: ' + table);
+            assert.ok(sql.includes('on public.' + table), 'Missing policy target: ' + table);
+          }
+          assert.ok(sql.includes('grant select, insert, delete on public.pv22_dm_scheduled_messages to authenticated;'),
+            'Scheduled messages must not allow clients to update delivery status');
+          assert.ok(!/grant[^;]*update[^;]*pv22_dm_scheduled_messages/i.test(sql),
+            'Clients must not be able to mark scheduled messages as sent');
+          const scheduledPolicy = sql.slice(sql.indexOf('create policy pv22_dm_scheduled_sender_only'), sql.indexOf('drop policy if exists pv22_dm_stories_contacts_read'));
+          assert.ok(scheduledPolicy.includes('private.pv_dm_is_participant'), 'Scheduled messages must verify conversation membership');
+          assert.ok(scheduledPolicy.includes('pv22_participants'), 'Scheduled messages must verify the recipient is in the conversation');
+          assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Safe Mode guard is required');
+          assert.ok(sql.toLowerCase().includes('single-use media delivery requires a server-minted one-time url'), 'View-once server delivery limitation must be documented');
+          assert.ok(sql.includes('not an end-to-end encryption implementation'), 'Device registration must not be misrepresented as E2EE');
+          console.log('Advanced private messaging schema and security contracts verified.');
+          NODE
+      - name: Verify fixed private-chat composer and responsive scroll contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(html.includes('id="pvDmComposer" class="pv-dm-composer"'), 'Composer wrapper missing');
+          for (const id of ['pv22DmText','pv22DmFiles','pv22DmSendButton','pv22DmMsg']) {
+            assert.ok(html.includes('id="' + id + '"'), 'Composer control missing: ' + id);
+          }
+          assert.ok(dm.includes('#pvDmComposer{position:sticky;bottom:0'), 'Composer must stay anchored at bottom');
+          assert.ok(dm.includes('.pv23-chat-messages{flex:1 1 auto;min-height:120px'), 'Message history must scroll independently');
+          assert.ok(dm.includes('env(safe-area-inset-bottom)'), 'Mobile safe-area inset missing');
+          console.log('Fixed composer and responsive scroll contracts verified.');
+          NODE
+      - name: Verify call history and presence privacy contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261229131000_dm_presence_privacy.sql', 'utf8');
+          assert.ok(html.includes('onclick="pvDmShowCallHistory()"'), 'Call history entry point missing');
+          assert.ok(html.includes('id="pvDmCallHistoryItems"'), 'Call history panel missing');
+          assert.ok(dm.includes("from('pv22_dm_calls').select('id,caller_id,callee_id,call_type,status,created_at,answered_at,ended_at')"), 'Call history must read the persisted call log');
+          assert.ok(dm.includes('pvDmShowCallHistory'), 'Call history loader missing');
+          assert.ok(html.includes('id="pvDmPresencePrivacyButton"'), 'Presence privacy control missing');
+          assert.ok(dm.includes('pv2647_set_dm_presence_visibility'), 'Presence visibility RPC missing');
+          assert.ok(sql.includes('add column if not exists show_presence boolean not null default true'), 'Presence visibility column missing');
+          assert.ok(sql.includes('show_presence=true'), 'Hidden presence must not be readable by contacts');
+          assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Presence privacy mutation must respect Safe Mode');
+          assert.ok(html.includes('onclick="pvDmClearHistoryForMe()"'), 'Clear-history control missing');
+          assert.ok(dm.includes('pvDmClearHistoryForMe'), 'Clear-history handler missing');
+          assert.ok(dm.includes("p_for_everyone:false"), 'Clear-history must only hide messages for current user');
+          console.log('Call history, presence privacy and per-user clear-history contracts verified.');
+          NODE
+      - name: Verify resumable attachment upload and access contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261229122500_playvault_private_chat_telegram_features.sql', 'utf8');
+          assert.ok(html.includes('function pv22WaitForNetwork'), 'Network recovery helper missing');
+          assert.ok(html.includes('async function pv22UploadWithRetry'), 'Legacy fallback upload helper missing');
+          assert.ok(dm.includes('window.pv22UploadWithRetry=async function(path,file,onStatus)'), 'Resumable TUS uploader override missing');
+          for (const token of ["'Tus-Resumable':'1.0.0'", "'Upload-Length':String(file.size)", "'Upload-Offset':String(offset)", "method:'HEAD'", "method:'PATCH'", "5*1024*1024", "attempt<=3", "uploadUrl.origin!==baseUrl.origin"]) {
+            assert.ok(dm.includes(token), 'TUS safety/progress contract missing: ' + token);
+          }
+          assert.ok(html.includes("window.addEventListener('online'"), 'Reconnect listener missing');
+          assert.ok(html.includes('file.size>26214400'), 'Client must enforce the 25 MB server limit');
+          assert.ok(sql.includes('26214400'), 'Server attachment limit must match client');
+          assert.ok(html.includes("msg.textContent='فایل '+(index+1)"), 'Per-file progress/status missing');
+          assert.ok(dm.includes('createSignedUrls(paths,60)'), 'Attachment signed URLs must expire quickly');
+          assert.ok(dm.includes('filter(x=>!x.deleted_for_everyone_at)'), 'Deleted message attachments must not be signed');
+          console.log('Resumable upload and attachment access contracts verified.');
+          NODE
+      - name: Verify consent-based PlayVault profile sharing
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(dm.includes('pvDmShareOwnContact'), 'Profile share handler missing');
+          assert.ok(dm.includes("select('display_name')"), 'Profile share must only read display name');
+          assert.ok(dm.includes('ایمیل و شماره تلفن ارسال نمی‌شود'), 'Consent must disclose excluded private fields');
+          assert.ok(dm.includes('PV_PROFILE:v1:'), 'Versioned profile card marker missing');
+          assert.ok(dm.includes('pvDmOpenSharedProfile'), 'Shared profile conversation action missing');
+          assert.ok(dm.includes('#dm .pv-dm-format-tools'), 'Profile share control must mount in the composer toolbar');
+          assert.ok(dm.includes('اشتراک‌گذاری‌شده با اجازهٔ صاحب حساب'), 'Shared card must communicate consent');
+          console.log('Consent-based minimal PlayVault profile sharing contracts verified.');
+          NODE
+      - name: Verify sender-controlled attachment access policy
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const sql = fs.readFileSync('supabase/migrations/20261230101000_dm_attachment_access_control.sql', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(sql.includes('add column if not exists attachments_accessible boolean not null default true'), 'Backward-compatible access flag missing');
+          assert.ok(sql.includes('public.pv2647_set_dm_attachment_access'), 'Server access RPC missing');
+          assert.ok(sql.includes('sender_id = v_user_id'), 'Only original sender may change attachment access');
+          assert.ok(sql.includes('private.pv_emergency_access_allowed()'), 'Safe Mode guard missing');
+          assert.ok(sql.includes('m.attachments_accessible = true'), 'Storage policy must enforce the access flag');
+          assert.ok(sql.includes('m.deleted_for_everyone_at is null'), 'Deleted messages must not authorize attachment access');
+          assert.ok(sql.includes('pv22_dm_hidden_messages'), 'Hidden messages must not authorize attachment access');
+          assert.ok(sql.includes('pv_dm_attachment_is_clean(name)'), 'Storage policy must require clean scan state');
+          assert.ok(dm.includes('pvDmToggleAttachmentAccess'), 'Sender UI control missing');
+          assert.ok(dm.includes('pv2647_set_dm_attachment_access'), 'Client must use server access RPC');
+          console.log('Sender-controlled attachment access and Storage RLS contracts verified.');
+          NODE
+      - name: Verify silent-message delivery contracts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261229132000_dm_silent_message_delivery.sql', 'utf8');
+          assert.ok(html.includes('id="pv22DmSilent"'), 'Silent-message control missing');
+          assert.ok(html.includes("p_silent:!!document.getElementById('pv22DmSilent')?.checked"), 'Silent preference is not sent to server');
+          assert.ok(html.includes('پیام بی‌صدا'), 'Silent message marker missing in conversation');
+          assert.ok(sql.includes('p_silent boolean'), 'Server RPC silent parameter missing');
+          assert.ok(sql.includes("set_config('pv.dm.silent'"), 'Silent context must be set before atomic insert');
+          assert.ok(sql.includes("current_setting('pv.dm.silent',true)"), 'Notification trigger must suppress silent message notification');
+          assert.ok(sql.includes('is_silent=coalesce(p_silent,false)'), 'Silent flag must be persisted');
+          assert.ok(sql.includes('pv22_dm_user_preferences'), 'Existing per-chat mute preferences must remain enforced');
+          console.log('Silent-message delivery contracts verified.');
+          NODE
+      - name: Verify explicit one-time location sharing contract
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          assert.ok(html.includes('pvDmShareApproxLocation'), 'Location share control missing');
+          assert.ok(html.includes('navigator.geolocation.getCurrentPosition'), 'Location must be requested only after explicit user action');
+          assert.ok(html.includes('حدود ۱۰۰ متر'), 'Location precision must be described to the sender');
+          assert.ok(html.includes('این کار فقط یک‌بار انجام می‌شود'), 'No live tracking must be communicated');
+          console.log('Explicit one-time location sharing contract verified.');
+          NODE
+      - name: Verify reaction animation effect
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(dm.includes('pvDmReactionBurst'), 'Reaction burst animation missing');
+          assert.ok(dm.includes('pv-dm-reaction-burst'), 'Reaction effect element missing');
+          assert.ok(dm.includes('setTimeout(()=>burst.remove(),900)'), 'Reaction effect must clean itself up');
+          console.log('Reaction effect contract verified.');
+          NODE
+      - name: Verify one-to-one screen sharing lifecycle
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(html.includes('onclick="pvDmToggleScreenShare()"'), 'Screen-share control missing');
+          assert.ok(dm.includes('navigator.mediaDevices.getDisplayMedia'), 'Screen capture API missing');
+          assert.ok(dm.includes('sender.replaceTrack(track)'), 'Screen track is not attached to WebRTC sender');
+          assert.ok(dm.includes('sender.replaceTrack(cameraTrack||null)'), 'Camera restoration missing');
+          assert.ok(dm.includes('screenStream.getTracks().forEach'), 'Screen stream cleanup missing');
+          console.log('One-to-one screen sharing lifecycle contracts verified.');
+          NODE
+      - name: Verify consent-based chat voice transcription
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          assert.ok(html.includes('onclick="pvDmTranscribeVoice()"'), 'Chat transcription control missing');
+          assert.ok(html.includes('window.SpeechRecognition||window.webkitSpeechRecognition'), 'Browser speech recognition fallback missing');
+          assert.ok(html.includes("rec.lang='fa-IR'"), 'Persian locale missing');
+          assert.ok(html.includes('ممکن است صدای تو را به سرویس تشخیص گفتار خودش بفرستد'), 'Third-party speech processing disclosure missing');
+          assert.ok(html.includes('متن قبل از ارسال قابل ویرایش است'), 'Manual review before sending must be disclosed');
+          assert.ok(html.includes('input.value=[base,finalText,interim]'), 'Transcription must populate editable composer without auto-send');
+          console.log('Consent-based Persian chat transcription contracts verified.');
+          NODE
+      - name: Verify scheduled-message worker authorization and atomic delivery
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const sql = fs.readFileSync('supabase/migrations/20261230103000_dm_scheduled_delivery_worker.sql', 'utf8');
+          const worker = fs.readFileSync('supabase/functions/playvault-dm-scheduler/index.ts', 'utf8');
+          assert.ok(sql.includes("auth.role() <> 'service_role'"), 'Database worker must be service-role only');
+          assert.ok(sql.includes('for update skip locked'), 'Due rows must be claimed without worker collisions');
+          assert.ok(sql.includes('private.pv2647_send_dm_core'), 'Worker must reuse validated DM core');
+          assert.ok(sql.includes("set status='sent'"), 'Successful delivery must mark queue item sent');
+          assert.ok(sql.includes("set status='failed'"), 'Failed delivery must be recorded');
+          assert.ok(worker.includes('Bearer ${SERVICE_ROLE_KEY}'), 'Edge worker must reject non-service callers');
+          assert.ok(worker.includes('pv22_dm_process_scheduled_batch'), 'Edge worker must call atomic database processor');
+          console.log('Scheduled-message worker authorization and atomic-delivery contracts verified.');
+          NODE
+      - name: Verify scheduled-message composer and owner cancellation controls
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          assert.ok(html.includes('onclick="pvDmScheduleMessage()"'), 'Schedule composer control missing');
+          assert.ok(html.includes('pv22_dm_scheduled_messages'), 'Scheduled queue table is not used');
+          assert.ok(html.includes('ids.size===2'), 'Schedule target must be an exact one-to-one conversation');
+          assert.ok(html.includes("scheduled_for:scheduled.toISOString()"), 'Scheduled time must be persisted');
+          assert.ok(html.includes(".eq('status','pending')"), 'Cancellation must only delete pending messages');
+          assert.ok(html.includes('فقط برای پیام متنی فعال است'), 'Unsupported scheduled attachments must be rejected');
+          console.log('Scheduled-message composer and cancellation contracts verified.');
+          NODE
+      - name: Verify GIPHY picker and safe rendering
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const chat = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const edge = fs.readFileSync('supabase/functions/playvault-dm-gif-search/index.ts', 'utf8');
+          assert.ok(html.includes('onclick="pvDmOpenGifPicker()"'));
+          assert.ok(html.includes('playvault-dm-gif-search'));
+          assert.ok(html.includes('pvDmSendSelectedGif'));
+          assert.ok(html.includes('Powered by GIPHY'));
+          assert.ok(edge.includes('auth.getUser(token)'));
+          assert.ok(edge.includes('url.searchParams.set("rating", "g")'));
+          assert.ok(edge.includes('GIPHY_API_KEY'));
+          assert.ok(chat.includes('pv-dm-inline-gif'));
+          assert.ok(chat.includes('GIF via GIPHY'));
+          console.log('GIPHY picker and safety contracts verified.');
+          NODE
+      - name: Verify upload scanner timing instrumentation
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const scanner = fs.readFileSync('.github/workflows/playvault-storage-scan.yml', 'utf8');
+          assert.ok(scanner.includes('SCAN_TIMING id=$id'));
+          assert.ok(scanner.includes('SCAN_TIMING_SUMMARY'));
+          assert.ok(scanner.includes('90s clamscan'));
+          assert.ok(scanner.includes('--max-time 120'));
+          console.log('Upload scanner timing contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON

@@ -1,6 +1,9 @@
 name: PlayVault Storage Upload Scanner
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/playvault-storage-scan.yml"
   push:
     branches: [main]
   schedule:
@@ -16,7 +19,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  scanner-smoke-test:
+    name: Isolated ClamAV clean-file and EICAR smoke tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install ClamAV and refresh signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Measure clean sample and verify EICAR detection
+        shell: bash
+        run: |
+          set -euo pipefail
+          clean_file="$(mktemp)"
+          eicar_file="$(mktemp)"
+          trap 'rm -f "$clean_file" "$eicar_file"' EXIT
+          printf '%s' 'PlayVault harmless scanner latency sample. No executable content.' > "$clean_file"
+          clean_started="$(date +%s%3N)"
+          clamscan --infected --no-summary --max-filesize=50M "$clean_file"
+          clean_ms=$(( $(date +%s%3N) - clean_started ))
+          echo "CLAMAV_SMOKE_TIMING clean_sample_ms=$clean_ms"
+          printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$eicar_file"
+          set +e
+          clamscan --infected --no-summary "$eicar_file"
+          detection_code=$?
+          set -e
+          if [[ "$detection_code" -ne 1 ]]; then
+            echo "::error::ClamAV did not recognize the harmless EICAR test signature."
+            exit 1
+          fi
+          echo "CLAMAV_EICAR_DETECTION=passed"
+
   storage-upload-scans:
+    if: github.event_name != 'pull_request'
     name: Scan private uploads and enforce quarantine
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,6 +78,28 @@ jobs:
           sudo systemctl stop clamav-freshclam || true
           sudo freshclam
 
+      - name: Smoke-test ClamAV detection and clean-file latency
+        shell: bash
+        run: |
+          set -euo pipefail
+          clean_file="$(mktemp)"
+          eicar_file="$(mktemp)"
+          trap 'rm -f "$clean_file" "$eicar_file"' EXIT
+          printf '%s' 'PlayVault harmless scanner latency sample. No executable content.' > "$clean_file"
+          clean_started="$(date +%s%3N)"
+          clamscan --infected --no-summary --max-filesize=50M "$clean_file"
+          clean_ms=$(( $(date +%s%3N) - clean_started ))
+          echo "CLAMAV_SMOKE_TIMING clean_sample_ms=$clean_ms"
+          printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$eicar_file"
+          set +e
+          clamscan --infected --no-summary "$eicar_file"
+          detection_code=$?
+          set -e
+          if [[ "$detection_code" -ne 1 ]]; then
+            echo "::error::ClamAV did not recognize the harmless EICAR test signature."
+            exit 1
+          fi
+          echo "CLAMAV_EICAR_DETECTION=passed"
       - name: Scan pending private Storage objects
         shell: bash
         env:
@@ -55,6 +118,10 @@ jobs:
           echo "Pending Storage objects: $total"
           jq -r '.files[] | @base64' "$response_file" > "$items_file"
           infected=0
+          scanned=0
+          total_download_ms=0
+          total_scan_ms=0
+          scan_started_ms="$(date +%s%3N)"
           while IFS= read -r encoded; do
             [[ -z "$encoded" ]] && continue
             item="$(printf '%s' "$encoded" | base64 -d)"
@@ -63,14 +130,24 @@ jobs:
             attempts=$((attempts+1))
             signed_url="$(jq -r '.signed_url' <<< "$item")"
             file="$(mktemp)"
+            file_started_ms="$(date +%s%3N)"
+            download_started_ms="$(date +%s%3N)"
+            download_ms=0
+            scan_ms=0
             result="error"
             detail="Download failed or could not be scanned."
             sha=""
             if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 120 --output "$file" "$signed_url" >/dev/null 2>&1; then
+              download_ms=$(( $(date +%s%3N) - download_started_ms ))
+              scan_started_ms_file="$(date +%s%3N)"
               set +e
               scan_output="$(timeout --signal=TERM --kill-after=10s 90s clamscan --infected --no-summary --alert-exceeds-max --max-filesize=50M --max-scansize=250M --max-files=10000 --max-recursion=17 --max-scantime=0 "$file" 2>&1)"
               scan_code=$?
               set -e
+              scan_ms=$(( $(date +%s%3N) - scan_started_ms_file ))
+              total_download_ms=$((total_download_ms+download_ms))
+              total_scan_ms=$((total_scan_ms+scan_ms))
+              scanned=$((scanned+1))
               sha="$(sha256sum "$file" | awk '{print $1}')"
               if [[ "$scan_code" -eq 0 ]]; then result="clean"; detail="ClamAV reported no detection.";
               elif [[ "$scan_code" -eq 1 ]]; then result="quarantined"; detail="ClamAV detection: $(printf '%s' "$scan_output" | tail -n 1 | cut -c1-350)"; infected=$((infected+1));
@@ -79,11 +156,26 @@ jobs:
             jq -n --arg id "$id" --arg status "$result" --arg sha256 "$sha" --arg detail "$detail" --argjson attempts "$attempts" '{action:"record_result",id:$id,status:$status,sha256:$sha256,detail:$detail,attempts:$attempts}' > "$request_file"
             if ! curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --output "$response_file" --request POST "$endpoint" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @"$request_file"; then rm -f "$file"; echo "Could not save Storage scan result."; exit 1; fi
             if ! jq -e '.ok == true' "$response_file" >/dev/null; then rm -f "$file"; echo "Storage scan result was rejected."; exit 1; fi
+            file_elapsed_ms=$(( $(date +%s%3N) - file_started_ms ))
+            echo "SCAN_TIMING id=$id status=$result download_ms=$download_ms scan_ms=$scan_ms total_ms=$file_elapsed_ms"
             echo "Recorded scan result: $result"
             rm -f "$file"
             if [[ "$result" == "error" ]]; then exit 1; fi
           done < "$items_file"
+          elapsed_ms=$(( $(date +%s%3N) - scan_started_ms ))
+          echo "SCAN_TIMING_SUMMARY scanned=$scanned quarantined=$infected download_ms=$total_download_ms scan_ms=$total_scan_ms workflow_scan_ms=$elapsed_ms"
           if [[ "$infected" -gt 0 ]]; then echo "::error::$infected file(s) quarantined after ClamAV detection."; exit 1; fi
+
+      - name: Publish due channel posts
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+        run: |
+          set -euo pipefail
+          endpoint="https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-storage-scan-queue"
+          response="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --request POST "$endpoint" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data '{"action":"publish_due_channel_posts"}')"
+          echo "$response" | jq -e '.ok == true and (.published | type == "number")' >/dev/null
+          echo "Published scheduled channel posts: $(echo "$response" | jq -r '.published')"
 
   notify-owner:
     name: Record and notify on upload scan failure
