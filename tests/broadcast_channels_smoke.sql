@@ -191,13 +191,13 @@ BEGIN
  BEGIN
   PERFORM public.pv_channel_poll_results(v_poll);
   RAISE EXCEPTION 'FAIL: suspended account read poll results';
- EXCEPTION WHEN raise_exception THEN
+ EXCEPTION WHEN insufficient_privilege THEN
   IF SQLERRM NOT LIKE 'حساب مجاز نیست%' THEN RAISE; END IF;
  END;
  BEGIN
   PERFORM * FROM public.pv_channel_post_stats(v_channel);
   RAISE EXCEPTION 'FAIL: suspended account read channel post stats';
- EXCEPTION WHEN raise_exception THEN
+ EXCEPTION WHEN insufficient_privilege THEN
   IF SQLERRM NOT LIKE 'حساب مجاز نیست%' THEN RAISE; END IF;
  END;
  BEGIN
