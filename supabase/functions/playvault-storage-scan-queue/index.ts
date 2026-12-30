@@ -100,5 +100,11 @@ Deno.serve(async (req: Request) => {
     return reply({ ok: true, item }, 200);
   }
 
+  if (body.action === "publish_due_channel_posts") {
+    const { data, error } = await db.rpc("pv_channel_publish_due_scheduled", { p_batch: 100 });
+    if (error) return reply({ ok: false, error: "scheduled_publish_failed" }, 500);
+    return reply({ ok: true, published: Number(data ?? 0) });
+  }
+
   return reply({ ok: false, error: "unknown_action" }, 400);
 });
