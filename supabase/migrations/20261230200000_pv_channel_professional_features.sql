@@ -3,10 +3,10 @@
 -- Apply the same account/sanction gate to reads as to writes.
 create or replace function private.pv_channel_can_read(p_channel_id uuid)
 returns boolean language sql stable security definer set search_path=''
-as $
+as $$
  select private.pv_channel_actor_allowed()
    and exists(select 1 from public.pv_channels c where c.id=p_channel_id and c.is_active);
-$;
+$$;
 
 drop policy if exists pv_channel_safe_mode_lock on public.pv_channels;
 create policy pv_channel_safe_mode_lock on public.pv_channels as restrictive for all to authenticated
@@ -278,7 +278,7 @@ end; $$;
 
 create or replace function public.pv_channel_record_views(p_channel_id uuid,p_post_ids uuid[])
 returns integer language plpgsql security definer set search_path=''
-as $
+as $$
 declare v_rows integer;
 begin
  if auth.uid() is null or not private.pv_channel_actor_allowed() then raise exception 'حساب مجاز نیست یا Safe Mode فعال است.'; end if;
@@ -298,7 +298,7 @@ end; $;
 create or replace function public.pv_channel_post_stats(p_channel_id uuid)
 returns table(post_id uuid,view_count bigint,is_pinned boolean,edited_at timestamptz,poll_id uuid,poll_question text,poll_options jsonb)
 language sql stable security definer set search_path=''
-as $
+as $$
  select p.id,
    (select count(*) from public.pv_channel_post_views v where v.post_id=p.id),
    c.pinned_post_id=p.id,p.edited_at,pl.id,pl.question,pl.options
@@ -307,7 +307,7 @@ as $
  left join public.pv_channel_polls pl on pl.post_id=p.id
  where p.channel_id=p_channel_id and c.is_active and private.pv_channel_can_read(p_channel_id)
  order by p.created_at desc limit 50;
-$;
+$$;
 
 revoke all on function public.pv_channel_record_views(uuid,uuid[]),public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
  public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),public.pv_channel_get_notifications(uuid),
