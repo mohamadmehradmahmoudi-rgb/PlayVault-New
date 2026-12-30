@@ -83,6 +83,16 @@ class PlayVaultRegressionContracts(unittest.TestCase):
         self.assertIn('placeholder="https://PROJECT.supabase.co/functions/v1/playvault-text-analysis"', INDEX)
         self.assertNotIn('/functions/v1/pv-moderation', INDEX)
 
+    def test_personal_panel_keeps_existing_auth_and_mfa_hooks(self):
+        self.assertIn('id="profileContent"', INDEX)
+        self.assertIn('id="pv34MfaPanel"', INDEX)
+        self.assertIn('id="pv34MfaStatus"', INDEX)
+        self.assertIn('id="pv34MfaEnrollBox"', INDEX)
+        self.assertIn('id="pv30-personal-panel-refresh"', INDEX)
+        self.assertIn("showView('favorites')", INDEX)
+        self.assertIn("showView('downloads')", INDEX)
+        self.assertIn("pv34MfaStartEnrollment()", INDEX)
+
     def test_literal_edge_function_references_have_repository_implementations(self):
         sources = (INDEX, ASSISTANT, KING, (ROOT / "pv-dm-telegram.js").read_text(encoding="utf-8"))
         refs = set()
