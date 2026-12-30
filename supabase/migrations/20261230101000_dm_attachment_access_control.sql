@@ -32,8 +32,7 @@ begin
    where id = p_message_id
      and sender_id = v_user_id
      and deleted_for_everyone_at is null
-     and jsonb_typeof(attachments) = 'array'
-     and jsonb_array_length(attachments) > 0;
+     and coalesce(jsonb_array_length(case when jsonb_typeof(attachments) = 'array' then attachments else '[]'::jsonb end), 0) > 0;
 
   return found;
 end;
