@@ -21,7 +21,7 @@ END;
 $pvtest$;
 CREATE OR REPLACE FUNCTION public.pv_test_storage_clean(p_path text)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $pvtest$ SELECT private.pv_storage_object_is_clean('pv-channel-media',p_path) $;
+AS $pvtest$ SELECT private.pv_storage_object_is_clean('pv-channel-media',p_path) $pvtest$;
 REVOKE ALL ON FUNCTION public.pv_test_channel_audit_count(uuid),public.pv_test_scheduled_exists(uuid),
  public.pv_test_group_role(uuid,uuid),public.pv_test_insert_unscanned_media(uuid,uuid,uuid,text),
  public.pv_test_storage_clean(text) FROM public,anon;
