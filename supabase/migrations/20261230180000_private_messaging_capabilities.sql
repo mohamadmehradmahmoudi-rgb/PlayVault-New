@@ -255,7 +255,6 @@ as $
    and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories')
  order by q.created_at asc limit 50;
 $;
-
 create or replace function public.pv_storage_scan_record_result(
  p_id uuid,p_status text,p_sha256 text,p_detail text,p_attempts integer
 ) returns jsonb
@@ -281,7 +280,6 @@ begin
    'object_name',v_row.object_name,'status',v_row.status,'scanned_at',v_row.scanned_at);
 end;
 $;
-
 create or replace function public.pv_view_once_is_clean(p_storage_path text)
 returns boolean language plpgsql security definer
 set search_path = pg_catalog, private
