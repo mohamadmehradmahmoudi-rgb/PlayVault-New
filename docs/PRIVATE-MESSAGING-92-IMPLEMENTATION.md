@@ -53,7 +53,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 32 | Select multiple files | existing — multiple picker, maximum five files; simultaneous upload remains bounded to two |
 | 33 | Per-chat media gallery | existing |
 | 34 | Browse old chat media | missing |
-| 35 | Upload status and errors | partial — aggregate stage/error status exists; per-file byte progress and retry queue remain |
+| 35 | Upload status and errors | partial — bounded retry/reconnect and per-file attempt status exist; resumable byte-range upload and real byte progress remain |
 | 36 | Original-quality/compression choice | missing |
 | 37 | View-once media | missing |
 | 38 | Pause/resume recording | missing |
@@ -65,8 +65,8 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 44 | Reject/end call | existing |
 | 45 | Mute microphone during call | existing |
 | 46 | Toggle camera during call | existing |
-| 47 | Group calls | missing |
-| 48 | Screen sharing in call | missing |
+| 47 | Group calls | missing — requires SFU/media infrastructure, group signaling, participant permissions and cross-network tests |
+| 48 | Screen sharing in call | partial — one-to-one browser display-capture and WebRTC track replacement added; mobile support and group sharing remain unverified/missing |
 | 49 | Call history and missed calls | partial — participant-scoped recent call history panel (50 records) added; staging/RLS and device regression tests pending |
 | 50 | Search inbox | existing |
 | 51 | Pinned chats at top | existing |
@@ -84,8 +84,8 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 63 | Block user | existing |
 | 64 | Report user/message | existing |
 | 65 | Auto-delete after duration | existing |
-| 66 | Clear conversation history | missing |
-| 67 | Control attachment downloads/access | missing |
+| 66 | Clear conversation history | partial — self-only clear action uses existing server-validated hide path; needs pagination/retention and multi-device tests |
+| 67 | Control attachment downloads/access | missing — needs per-message download policy, revocable one-use delivery and storage/RLS tests |
 | 68 | RLS access protection | existing |
 | 69 | Server-side validation of sensitive operations | existing |
 | 70 | Deny access to deleted/hidden attachments | existing |
@@ -96,19 +96,19 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 75 | Parallel bounded uploads | existing |
 | 76 | Fast upload acknowledgement | missing |
 | 77 | Long-chat performance | existing |
-| 78 | Reconnect/retry after network loss | missing |
+| 78 | Reconnect/retry after network loss | partial — three bounded retries and offline reconnect wait added; resumable chunk offset recovery remains |
 | 79 | Sticker packs | missing |
 | 80 | GIF search/send | missing |
-| 81 | Share location | missing |
+| 81 | Share location | partial — explicit one-time consent and rounded approximate coordinates; precise/live sharing intentionally not implemented |
 | 82 | Share contact | missing |
 | 83 | Scheduled messages | missing |
-| 84 | Silent messages | missing |
+| 84 | Silent messages | partial — client flag and server RPC/notification suppression foundation added; trigger wiring/schema compatibility must be verified in staging |
 | 85 | View-once message | missing |
 | 86 | Saved Messages | missing |
 | 87 | Stories row | missing |
-| 88 | Reaction effects/animation | missing |
+| 88 | Reaction effects/animation | partial — transient reaction burst after successful save; visual/device regression pending |
 | 89 | Translate messages | missing |
-| 90 | Voice transcription | missing |
+| 90 | Voice transcription | partial — consent-based Persian browser speech recognition fills editable composer; browser support and speech-provider privacy vary, no server-side transcription |
 | 91 | Media albums and advanced sorting | missing |
 | 92 | Multi-device synchronization | missing |
 
@@ -147,6 +147,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 - Added one-time approximate location sharing with an explicit confirmation before requesting browser geolocation; it is not live tracking and the user must approve each send.
 - Added a lightweight, self-cleaning reaction burst animation after a reaction is saved.
 - Added one-to-one video-call screen sharing using the browser display-capture API, WebRTC track replacement, user-controlled stop, camera restoration, and cleanup when the call ends. Group screen sharing is still not implemented.
+- Added consent-based Persian voice-to-text in the chat composer using the browser SpeechRecognition API. The user must approve before listening; recognized text remains editable and is never auto-sent. Browser support and speech-provider processing vary, so this is not a private server-side transcription service.
 - Added silent-message delivery: the client sends a server-validated flag, the transaction-local setting suppresses the notification before the atomic insert trigger runs, and the message retains its silent marker in the chat.
 - Added a per-user presence visibility preference. The new migration lets users hide online/last-seen data from contacts while preserving access to their own settings; the RPC checks Safe Mode.
 - These changes are on the PR branch only. The new presence migration has not been applied to production and needs staging database tests.
