@@ -179,6 +179,12 @@
   if(!existing){const {error}=await c.from('pv_user_devices').insert({user_id:u.id,device_id:stored,device_label:label,platform:/Android/i.test(navigator.userAgent)?'android':/iPhone|iPad/i.test(navigator.userAgent)?'ios':/Windows/i.test(navigator.userAgent)?'windows':'web'});if(error)throw error;}
   else{const {error}=await c.from('pv_user_devices').update({last_seen_at:new Date().toISOString()}).eq('device_id',stored);if(error)throw error;}
   const {data:active,error:activeError}=await c.rpc('pv_is_device_active',{p_device_id:stored});if(activeError||active!==true){await c.auth.signOut();throw Error('دسترسی این دستگاه فعال نیست.');}
+  if(!window.__pvDeviceRevocationTimer){
+   window.__pvDeviceRevocationTimer=setInterval(async()=>{
+    try{const current=client();if(!current)return;const {data:{user:activeUser}}=await current.auth.getUser();if(!activeUser)return;const {data:isActive,error}=await current.rpc('pv_is_device_active',{p_device_id:deviceId});if(error||isActive!==true){await current.auth.signOut();status('دسترسی این دستگاه لغو شد؛ از حساب خارج شدی.');}}
+    catch(_){}
+   },180000);
+  }
  }
  async function createGroupCall(){
   const c=client(),u=await user();
@@ -214,6 +220,10 @@
   if(box&&!window.__pvPrivateObserver){window.__pvPrivateObserver=new MutationObserver(()=>{addTranslationButtons(box);addContactRenderer();});window.__pvPrivateObserver.observe(box,{childList:true,subtree:true});}
   addTranslationButtons(document);
   const c=client();
+  if(c&&!window.__pvDeviceInitialCheck){
+   window.__pvDeviceInitialCheck=true;
+   c.auth.getSession().then(({data})=>{if(data?.session?.user?.id)registerDevice().catch(e=>status(e.message));}).catch(()=>{});
+  }
   if(c&&!window.__pvPrivateAuthHook&&typeof pvAuthOnChange==='function'){
    window.__pvPrivateAuthHook=true;
    pvAuthOnChange((event,session)=>{if(session?.user?.id&&['SIGNED_IN','TOKEN_REFRESHED','INITIAL_SESSION'].includes(event))registerDevice().catch(e=>status(e.message));});
