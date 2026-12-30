@@ -538,13 +538,13 @@ end; $$;
 -- Quarantine channel uploads until the existing ClamAV worker marks them clean.
 alter table private.pv_storage_scan_queue drop constraint if exists pv_storage_scan_queue_bucket_id_check;
 alter table private.pv_storage_scan_queue add constraint pv_storage_scan_queue_bucket_id_check
- check(bucket_id in ('pv-game-files','pv24-payment-proofs','pv-channel-media'));
+ check(bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories','pv-channel-media'));
 
 create or replace function private.pv_enqueue_storage_scan()
 returns trigger language plpgsql security definer set search_path=pg_catalog,private
 as $$
 begin
- if new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-channel-media') then
+ if new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories','pv-channel-media') then
   insert into private.pv_storage_scan_queue(storage_object_id,bucket_id,object_name,status,sha256,scanner,scan_detail,attempts,scanned_at,updated_at)
   values(new.id,new.bucket_id,new.name,'pending',null,null,null,0,null,now())
   on conflict(bucket_id,object_name) do update set storage_object_id=excluded.storage_object_id,status='pending',
@@ -555,7 +555,7 @@ end; $$;
 
 drop trigger if exists pv_storage_scan_queue_after_insert on storage.objects;
 create trigger pv_storage_scan_queue_after_insert after insert or update of bucket_id,name on storage.objects
- for each row when(new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-channel-media'))
+ for each row when(new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories','pv-channel-media'))
  execute function private.pv_enqueue_storage_scan();
 
 create or replace function public.pv_storage_scan_list_pending()
@@ -564,7 +564,7 @@ language sql stable security definer set search_path=pg_catalog,private
 as $$
  select q.id,q.bucket_id,q.object_name,q.attempts from private.pv_storage_scan_queue q
  where q.status in ('pending','error') and q.attempts<5
-  and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-channel-media')
+  and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories','pv-channel-media')
  order by q.created_at asc limit 50;
 $$;
 
@@ -579,7 +579,7 @@ begin
  end if;
  update private.pv_storage_scan_queue q set status=p_status,sha256=nullif(p_sha256,''),
   scanner='ClamAV',scan_detail=nullif(p_detail,''),attempts=p_attempts,scanned_at=now(),updated_at=now()
- where q.id=p_id and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-channel-media') returning q.* into v_row;
+ where q.id=p_id and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories','pv-channel-media') returning q.* into v_row;
  if not found then return null; end if;
  return jsonb_build_object('id',v_row.id,'bucket_id',v_row.bucket_id,'object_name',v_row.object_name,'status',v_row.status,'scanned_at',v_row.scanned_at);
 end; $$;

@@ -55,7 +55,7 @@ with check (bucket_id = 'pv-stories' and (storage.foldername(name))[1] = (select
 create or replace function private.pv_story_object_is_readable(p_name text)
 returns boolean language sql stable security definer
 set search_path = pg_catalog, public, private
-as $
+as $$
  select exists(
    select 1 from public.pv_stories s
    join private.pv_storage_scan_queue q
@@ -63,7 +63,7 @@ as $
    where s.media_path=p_name and s.deleted_at is null and s.expires_at>now()
      and (s.owner_id=(select auth.uid()) or (select auth.uid())=any(s.audience_user_ids))
  );
-$;
+$$;
 revoke all on function private.pv_story_object_is_readable(text) from public, anon;
 grant execute on function private.pv_story_object_is_readable(text) to authenticated;
 
@@ -229,7 +229,7 @@ with check (invited_by = (select auth.uid()) or user_id = (select auth.uid()));
 create or replace function private.pv_enqueue_storage_scan()
 returns trigger language plpgsql security definer
 set search_path = pg_catalog, private
-as $
+as $$
 begin
   if new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories') then
     insert into private.pv_storage_scan_queue
@@ -241,33 +241,31 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.pv_enqueue_storage_scan() from public, anon, authenticated;
 
 create or replace function public.pv_storage_scan_list_pending()
 returns table(id uuid,bucket_id text,object_name text,attempts integer)
 language sql stable security definer
 set search_path = pg_catalog, private
-as $
+as $$
  select q.id,q.bucket_id,q.object_name,q.attempts
  from private.pv_storage_scan_queue q
  where q.status in ('pending','error') and q.attempts<5
    and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories')
  order by q.created_at asc limit 50;
-$;
-
+$$;
 create or replace function public.pv_storage_scan_record_result(
  p_id uuid,p_status text,p_sha256 text,p_detail text,p_attempts integer
 ) returns jsonb
 language plpgsql security definer
 set search_path = pg_catalog, private
-as $
+as $$
 declare v_row private.pv_storage_scan_queue%rowtype;
 begin
  if p_status not in ('clean','quarantined','error')
     or p_attempts not between 1 and 5
-    or (p_status<>'error' and coalesce(p_sha256,'') !~ '^[a-f0-9]{64}
-)
+    or (p_status<>'error' and coalesce(p_sha256,'') !~ '^[a-f0-9]{64}$')
     or length(coalesce(p_detail,''))>500 then
    raise exception 'invalid_scan_result';
  end if;
@@ -280,12 +278,11 @@ begin
  return jsonb_build_object('id',v_row.id,'bucket_id',v_row.bucket_id,
    'object_name',v_row.object_name,'status',v_row.status,'scanned_at',v_row.scanned_at);
 end;
-$;
-
+$$;
 create or replace function public.pv_view_once_is_clean(p_storage_path text)
 returns boolean language plpgsql security definer
 set search_path = pg_catalog, private
-as $
+as $$
 begin
  if current_setting('request.jwt.claim.role',true) <> 'service_role' then
    raise exception 'service role required' using errcode='42501';
@@ -295,7 +292,7 @@ begin
    where q.bucket_id='pv-view-once' and q.object_name=p_storage_path and q.status='clean'
  );
 end;
-$;
+$$;
 revoke all on function public.pv_view_once_is_clean(text) from public, anon, authenticated;
 grant execute on function public.pv_view_once_is_clean(text) to service_role;
 
