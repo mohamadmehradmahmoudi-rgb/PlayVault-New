@@ -47,7 +47,7 @@ class BroadcastChannelContracts(unittest.TestCase):
  def test_mobile_wraps_same_website(self):
   self.assertIn('const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"',MOBILE)
   self.assertIn("source={{uri:SITE}}",MOBILE)
- def test_professional_capabilities_are_server_authorized_and_audited(self):\n  for token in ("pv_channel_pin_post","pv_channel_edit_post","pv_channel_record_view","pv_channel_record_views","pv_channel_set_notifications","pv_channel_create_poll","pv_channel_vote_poll","pv_channel_report_post","pv_channel_review_report"):\n   self.assertIn(token,PRO)\n  self.assertIn("enable row level security",PRO)\n  self.assertIn("revoke all on table",PRO)\n  self.assertIn("private.pv_channel_can_manage",PRO)\n  self.assertIn("pv_channel_audit_log",PRO)\n  self.assertIn("primary key(post_id,user_id)",PRO)\n def test_dynamic_content_is_escaped(self):
+ def test_professional_capabilities_are_server_authorized_and_audited(self):\n  for token in ("pv_channel_pin_post","pv_channel_edit_post","pv_channel_record_view","pv_channel_record_views","pv_channel_set_notifications","pv_channel_get_notifications","pv_channel_create_poll","pv_channel_vote_poll","pv_channel_report_post","pv_channel_review_report"):\n   self.assertIn(token,PRO)\n  self.assertIn("enable row level security",PRO)\n  self.assertIn("revoke all on table",PRO)\n  self.assertIn("private.pv_channel_can_manage",PRO)\n  self.assertIn("pv_channel_audit_log",PRO)\n  self.assertIn("primary key(post_id,user_id)",PRO)\n def test_dynamic_content_is_escaped(self):
   self.assertIn("esc(p.body)",JS)
   self.assertIn("esc(c.title)",JS)
 
