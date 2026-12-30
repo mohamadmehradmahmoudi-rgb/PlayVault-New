@@ -42,6 +42,8 @@ class BroadcastChannelContracts(unittest.TestCase):
  def test_website_loads_shared_channel_client(self):
   self.assertIn('<script src="./pv-channel-community.js" defer></script>',INDEX)
   self.assertIn("pvBroadcastChannels",JS)
+  self.assertIn("typeof pvSupabase",JS)
+  self.assertNotIn("window.pvSupabase",JS)
  def test_mobile_wraps_same_website(self):
   self.assertIn('const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"',MOBILE)
   self.assertIn("source={{uri:SITE}}",MOBILE)
