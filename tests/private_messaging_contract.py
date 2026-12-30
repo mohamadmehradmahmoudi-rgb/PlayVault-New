@@ -21,6 +21,7 @@ assert "PLAYVAULT_TRANSLATION_URL" in translation and "auth.getUser()" in transl
 assert "text.length>2000" in translation and "https:" in translation
 assert "sfu_provider_not_configured" in group and "auth.getUser()" in group
 assert "pv_stories" in cleanup and "storage.from(\"pv-stories\").remove" in cleanup
+assert "pv_view_once_media" in cleanup and "storage.from(\"pv-view-once\").remove" in cleanup
 assert "navigator.contacts?.select" in frontend and "شماره تلفن این مخاطب" in frontend
 assert "pv_user_devices" in frontend and "pv_is_device_active" in frontend
 assert "pvViewOnceOpen" in frontend and "pv-view-once-delivery" in frontend
