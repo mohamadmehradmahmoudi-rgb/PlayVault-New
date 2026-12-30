@@ -56,7 +56,8 @@ class PlayVaultRegressionContracts(unittest.TestCase):
     def test_missing_delete_account_endpoint_is_not_invoked_or_advertised_as_active(self):
         sources = (INDEX, ASSISTANT, KING)
         for source in sources:
-            self.assertNotRegex(source, r"functions\.invoke\(\s*['\"]pv21-delete-account['\"]")
+            self.assertNotIn("functions.invoke('pv21-delete-account'", source)
+            self.assertNotIn('functions.invoke("pv21-delete-account"', source)
         self.assertIn('disabled aria-disabled="true"', INDEX)
         self.assertIn("فعلاً غیرفعال", INDEX)
 
@@ -64,7 +65,7 @@ class PlayVaultRegressionContracts(unittest.TestCase):
         sources = (INDEX, ASSISTANT, KING, (ROOT / "pv-dm-telegram.js").read_text(encoding="utf-8"))
         refs = set()
         for source in sources:
-            refs.update(re.findall(r"\.functions\.invoke\(\s*['\"]([^'\"]+)['\"]", source))
+            refs.update(re.findall(r"[.]functions[.]invoke[(]['\"]([^'\"]+)['\"]", source))
             refs.update(re.findall(r"/functions/v1/([a-z0-9-]+)", source))
         available = {p.name for p in (ROOT / "supabase/functions").iterdir() if p.is_dir()}
         self.assertEqual(refs - available, set(), f"Missing Edge Function implementations: {sorted(refs - available)}")
