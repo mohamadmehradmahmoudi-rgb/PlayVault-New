@@ -12,7 +12,7 @@ This document describes staged code only. The migration and new Edge Functions a
 ## Stories
 - Private bucket `pv-stories`; audience is an explicit list of account UUIDs and the owner.
 - Stories expire after 24 hours by default (maximum 7 days at schema level), and Storage reads require an unexpired, non-deleted story row visible to the requesting user.
-- An hourly Vault-authenticated cleanup calls `pv-story-cleanup` and removes expired objects through the Storage API.
+- An hourly Vault-authenticated cleanup calls `pv-story-cleanup` and removes expired story objects and expired, unclaimed one-time media through the Storage API.
 - No public stories or public bucket access are enabled.
 
 ## Message translation
