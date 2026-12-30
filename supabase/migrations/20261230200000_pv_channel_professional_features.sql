@@ -293,7 +293,7 @@ begin
  on conflict(post_id,user_id) do nothing;
  get diagnostics v_rows=row_count;
  return v_rows;
-end; $;
+end; $$;
 
 create or replace function public.pv_channel_post_stats(p_channel_id uuid)
 returns table(post_id uuid,view_count bigint,is_pinned boolean,edited_at timestamptz,poll_id uuid,poll_question text,poll_options jsonb)
