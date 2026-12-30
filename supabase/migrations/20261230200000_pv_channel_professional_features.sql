@@ -135,18 +135,20 @@ begin
 end; $$;
 
 
+create policy pv_channel_notification_preferences_read_own
+ on public.pv_channel_notification_preferences for select to authenticated
+ using(user_id=(select auth.uid()));
+grant select on table public.pv_channel_notification_preferences to authenticated;
+
 create or replace function public.pv_channel_get_notifications(p_channel_id uuid)
-returns boolean language plpgsql stable security definer set search_path=''
+returns boolean language sql stable set search_path=''
 as $$
-declare v_enabled boolean;
-begin
- if auth.uid() is null or not private.pv_channel_actor_allowed() then raise exception 'حساب مجاز نیست یا Safe Mode فعال است.'; end if;
- if not exists(select 1 from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid())
-   and not private.pv_channel_can_manage(p_channel_id) then raise exception 'ابتدا کانال را دنبال کن.'; end if;
- select notifications_enabled into v_enabled from public.pv_channel_notification_preferences
- where channel_id=p_channel_id and user_id=auth.uid();
- return coalesce(v_enabled,true);
-end; $$;
+ select coalesce((select notifications_enabled from public.pv_channel_notification_preferences
+   where channel_id=p_channel_id and user_id=auth.uid()),true)
+ where auth.uid() is not null and private.pv_channel_actor_allowed()
+   and (exists(select 1 from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid())
+     or private.pv_channel_can_manage(p_channel_id));
+$$;
 
 create or replace function public.pv_channel_set_notifications(p_channel_id uuid,p_enabled boolean)
 returns boolean language plpgsql security definer set search_path=''
