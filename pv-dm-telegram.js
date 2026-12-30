@@ -12,7 +12,7 @@
   source=source.replace(/https:\/\/[^\s<>"']+/g,raw=>{
    try{
     const u=new URL(raw);
-    if(/^media\d*\.giphy\.com$/.test(u.hostname)&&/\.gif$/i.test(u.pathname)){
+    if(/^(?:media\d*|i)\.giphy\.com$/.test(u.hostname)&&/\.gif$/i.test(u.pathname)){
      const index=gifs.push(u.href)-1;
      return '__PV_GIPHY_'+index+'__';
     }
