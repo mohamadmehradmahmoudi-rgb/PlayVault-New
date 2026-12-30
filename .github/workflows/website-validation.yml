@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "assistant.html"
       - "pv-dm-telegram.js"
       - "pv-group-community.js"
       - "pv-channel-community.js"
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - "index.html"
+      - "assistant.html"
       - "pv-dm-telegram.js"
       - "pv-group-community.js"
       - "pv-channel-community.js"
@@ -95,6 +97,42 @@ jobs:
           node --check pv-private-features.js
           node --check pv-channel-community.js
           node --check pv-group-community.js
+      - name: Validate assistant and translation engine syntax
+        run: |
+          set -euo pipefail
+          node --check translations.js
+          python3 - <<'PY'
+          import re
+          import subprocess
+          from pathlib import Path
+          html = Path("assistant.html").read_text(encoding="utf-8")
+          blocks = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I)
+          checked = 0
+          for source in blocks:
+              if not source.strip():
+                  continue
+              result = subprocess.run(["node", "--check"], input=source, text=True, capture_output=True)
+              if result.returncode:
+                  raise SystemExit(result.stderr)
+              checked += 1
+          if not checked:
+              raise SystemExit("No assistant inline scripts were validated.")
+          print(f"Validated {checked} assistant inline scripts.")
+          PY
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const html=fs.readFileSync('index.html','utf8');
+          const assistant=fs.readFileSync('assistant.html','utf8');
+          const i18n=fs.readFileSync('translations.js','utf8');
+          assert.ok(html.includes('src="translations.js"'),'Internal translation engine must load');
+          assert.ok(i18n.includes('window.PV_I18N'),'Internal language engine API missing');
+          assert.ok(i18n.includes("localStorage.setItem('pv_lang',code)"),'Language choice must persist');
+          assert.ok(html.includes("const candidates=[meta.display_name"),'Account metadata must take priority over fallback names');
+          assert.ok(html.includes('aria-label="Telegram"')&&!html.includes('telegram.org/img/apple-touch-icon.png'),'Telegram mark must be bundled locally');
+          assert.ok(html.includes('pv-dm-chat-top')&&html.includes('read_at'),'Inbox preview/read-state UI missing');
+          assert.ok(assistant.includes('storage:pvSharedAuthStorage'),'Assistant must share the encrypted Supabase auth storage');
+          console.log('Language, display-name, Telegram, inbox and assistant-auth contracts verified.');
+          NODE
       - name: Verify private chat full-screen and avatar source contracts
         run: |
           node <<'NODE'
