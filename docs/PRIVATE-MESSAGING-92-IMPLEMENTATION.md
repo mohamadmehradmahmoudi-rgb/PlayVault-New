@@ -101,7 +101,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 80 | GIF search/send | missing |
 | 81 | Share location | partial — explicit one-time consent and rounded approximate coordinates; precise/live sharing intentionally not implemented |
 | 82 | Share contact | missing |
-| 83 | Scheduled messages | partial — service-role-only atomic worker RPC and Edge Function endpoint added; scheduling composer UI, automatic cron invocation, attachment support and staging tests remain |
+| 83 | Scheduled messages | partial — service-role-only atomic worker RPC/Edge Function plus text scheduling and pending-cancel UI added; trusted recurring scheduler, attachment support and staging tests remain |
 | 84 | Silent messages | partial — client flag and server RPC/notification suppression foundation added; trigger wiring/schema compatibility must be verified in staging |
 | 85 | View-once message | missing |
 | 86 | Saved Messages | missing |
@@ -148,7 +148,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 - Added a lightweight, self-cleaning reaction burst animation after a reaction is saved.
 - Added one-to-one video-call screen sharing using the browser display-capture API, WebRTC track replacement, user-controlled stop, camera restoration, and cleanup when the call ends. Group screen sharing is still not implemented.
 - Added consent-based Persian voice-to-text in the chat composer using the browser SpeechRecognition API. The user must approve before listening; recognized text remains editable and is never auto-sent. Browser support and speech-provider processing vary, so this is not a private server-side transcription service.
-- Added a service-role-only scheduled-message Edge Function and an atomic database batch processor that locks due rows with SKIP LOCKED, reuses the existing DM core validation, and records sent/failed states. This remains partial until the composer queue UI and a trusted recurring scheduler are configured; scheduled attachments are deliberately rejected for now.
+- Added a service-role-only scheduled-message Edge Function and an atomic database batch processor that locks due rows with SKIP LOCKED, reuses the existing DM core validation, and records sent/failed states. The text composer and pending-cancel UI are now present, but this remains partial until a trusted recurring scheduler is configured and staging tests pass; scheduled attachments are deliberately rejected for now.
 - Added silent-message delivery: the client sends a server-validated flag, the transaction-local setting suppresses the notification before the atomic insert trigger runs, and the message retains its silent marker in the chat.
 - Added a per-user presence visibility preference. The new migration lets users hide online/last-seen data from contacts while preserving access to their own settings; the RPC checks Safe Mode.
 - These changes are on the PR branch only. The new presence migration has not been applied to production and needs staging database tests.
