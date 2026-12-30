@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 ASSISTANT = (ROOT / "assistant.html").read_text(encoding="utf-8")
 KING = (ROOT / "king.html").read_text(encoding="utf-8")
-MIGRATION = (ROOT / "supabase/migrations/20261230130000_pv246_daily_session_presence_tracking.sql").read_text(encoding="utf-8")
+MIGRATION = (ROOT / "supabase/migrations/20261230131000_pv246_daily_session_presence_tracking.sql").read_text(encoding="utf-8")
 INDEX_MIGRATION = (ROOT / "supabase/migrations/20261230132000_pv22_dm_foreign_key_indexes.sql").read_text(encoding="utf-8")
 
 
