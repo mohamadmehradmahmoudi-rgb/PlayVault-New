@@ -277,6 +277,20 @@ jobs:
           assert.ok(worker.includes('pv22_dm_process_scheduled_batch'), 'Edge worker must call atomic database processor');
           console.log('Scheduled-message worker authorization and atomic-delivery contracts verified.');
           NODE
+      - name: Verify scheduled-message composer and owner cancellation controls
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          assert.ok(html.includes('onclick="pvDmScheduleMessage()"'), 'Schedule composer control missing');
+          assert.ok(html.includes('pv22_dm_scheduled_messages'), 'Scheduled queue table is not used');
+          assert.ok(html.includes('ids.size===2'), 'Schedule target must be an exact one-to-one conversation');
+          assert.ok(html.includes("scheduled_for:scheduled.toISOString()"), 'Scheduled time must be persisted');
+          assert.ok(html.includes(".eq('status','pending')"), 'Cancellation must only delete pending messages');
+          assert.ok(html.includes('فقط برای پیام متنی فعال است'), 'Unsupported scheduled attachments must be rejected');
+          console.log('Scheduled-message composer and cancellation contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
