@@ -667,3 +667,47 @@ grant execute on function public.pv_channel_discover(text,text,timestamptz,integ
  public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
  public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid) to authenticated;
+
+-- Per-function ACL declarations for migration scanners and explicit least privilege.
+revoke execute on function public.pv_channel_discover(text,text,timestamptz,integer) from public,anon,authenticated;
+grant execute on function public.pv_channel_discover(text,text,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_channel_list(text) from public,anon,authenticated;
+grant execute on function public.pv_channel_list(text) to authenticated;
+revoke execute on function public.pv_channel_update_profile(uuid,text,text,text,text) from public,anon,authenticated;
+grant execute on function public.pv_channel_update_profile(uuid,text,text,text,text) to authenticated;
+revoke execute on function public.pv_channel_create_invite(uuid,timestamptz,integer) from public,anon,authenticated;
+grant execute on function public.pv_channel_create_invite(uuid,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_channel_join_invite(text) from public,anon,authenticated;
+grant execute on function public.pv_channel_join_invite(text) to authenticated;
+revoke execute on function public.pv_channel_toggle_subscription(uuid,boolean) from public,anon,authenticated;
+grant execute on function public.pv_channel_toggle_subscription(uuid,boolean) to authenticated;
+revoke execute on function public.pv_channel_revoke_invite(uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_revoke_invite(uuid) to authenticated;
+revoke execute on function public.pv_channel_schedule_post(uuid,text,timestamptz) from public,anon,authenticated;
+grant execute on function public.pv_channel_schedule_post(uuid,text,timestamptz) to authenticated;
+revoke execute on function public.pv_channel_cancel_scheduled_post(uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_cancel_scheduled_post(uuid) to authenticated;
+revoke execute on function public.pv_channel_list_reports(uuid,text) from public,anon,authenticated;
+grant execute on function public.pv_channel_list_reports(uuid,text) to authenticated;
+revoke execute on function public.pv_channel_verify(uuid,boolean) from public,anon,authenticated;
+grant execute on function public.pv_channel_verify(uuid,boolean) to authenticated;
+revoke execute on function public.pv_group_create(text,text,text) from public,anon,authenticated;
+grant execute on function public.pv_group_create(text,text,text) to authenticated;
+revoke execute on function public.pv_group_discover(text,timestamptz,integer) from public,anon,authenticated;
+grant execute on function public.pv_group_discover(text,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_group_join(uuid) from public,anon,authenticated;
+grant execute on function public.pv_group_join(uuid) to authenticated;
+revoke execute on function public.pv_group_create_invite(uuid,timestamptz,integer) from public,anon,authenticated;
+grant execute on function public.pv_group_create_invite(uuid,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_group_join_invite(text) from public,anon,authenticated;
+grant execute on function public.pv_group_join_invite(text) to authenticated;
+revoke execute on function public.pv_group_send_message(uuid,text) from public,anon,authenticated;
+grant execute on function public.pv_group_send_message(uuid,text) to authenticated;
+revoke execute on function public.pv_group_messages_page(uuid,timestamptz,integer) from public,anon,authenticated;
+grant execute on function public.pv_group_messages_page(uuid,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_group_set_member_role(uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.pv_group_set_member_role(uuid,uuid,text) to authenticated;
+revoke execute on function public.pv_group_leave(uuid) from public,anon,authenticated;
+grant execute on function public.pv_group_leave(uuid) to authenticated;
+revoke execute on function public.pv_group_delete_message(uuid) from public,anon,authenticated;
+grant execute on function public.pv_group_delete_message(uuid) to authenticated;
