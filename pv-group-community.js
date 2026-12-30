@@ -4,7 +4,7 @@ if(window.__pvGroupCommunityLoaded)return;window.__pvGroupCommunityLoaded=true;
 const esc=v=>typeof window.pv22Esc==='function'?window.pv22Esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=()=>typeof pvSupabase!=='undefined'?pvSupabase:null;
 const el=id=>document.getElementById(id);
-let groups=[],active=null,messages=[],busy=false;
+let groups=[],active=null,messages=[],busy=false,currentUser=null;
 const say=t=>{const n=el('pvGroupStatus');if(n)n.textContent=t||'';};
 async function auth(){if(!db())throw Error('اتصال سرور آماده نیست.');const {data,error}=await db().auth.getUser();if(error)throw error;if(!data?.user)throw Error('برای استفاده از گروه‌ها وارد حساب شو.');return data.user;}
 function mount(){
@@ -26,7 +26,7 @@ function renderDetail(){
  const box=el('pvGroupDetail');if(!box)return;
  if(!active){box.innerHTML='<p class="pv-group-muted">برای شروع یک گروه انتخاب کن.</p>';return;}
  box.innerHTML='<h3>'+esc(active.name)+'</h3><p>'+esc(active.description||'بدون توضیحات')+'</p><p class="pv-group-muted">'+esc(active.member_count)+' عضو · '+(active.visibility==='private'?'خصوصی':'عمومی')+'</p>'+
- (active.is_member?'<div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" data-action="invite">ساخت دعوت‌نامه</button><button type="button" data-action="leave">خروج از گروه</button></div><div id="pvGroupMessages" class="pv-group-messages"><p class="pv-group-muted">در حال بارگذاری پیام‌ها…</p></div><form id="pvGroupSend" class="pv-group-send"><textarea name="body" maxlength="4000" rows="2" required placeholder="پیام گروه…"></textarea><button>ارسال</button></form>':'<button type="button" data-action="join">عضویت در گروه</button>')+
+ (active.is_member?'<div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" data-action="invite">ساخت دعوت‌نامه</button><button type="button" data-action="leave">خروج از گروه</button></div><div id="pvGroupMessages" class="pv-group-messages"><p class="pv-group-muted">در حال بارگذاری پیام‌ها…</p></div><form id="pvGroupSend" class="pv-group-send"><textarea name="body" maxlength="4000" rows="2" required placeholder="پیام گروه…"></textarea><input type="file" name="media" aria-label="پیوست گروه" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,text/plain,application/zip"><button>ارسال</button></form><small>پیوست‌ها پس از اسکن ClamAV نمایش داده می‌شوند.</small>':'<button type="button" data-action="join">عضویت در گروه</button>')+
  '<div id="pvGroupInviteOutput" class="pv-group-muted"></div>';
 }
 async function openGroup(id){
@@ -36,9 +36,7 @@ async function openGroup(id){
 }
 async function loadMessages(){
  const box=el('pvGroupMessages');if(!box||!active)return;
- const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:null,p_limit:40});
- if(error)throw error;messages=(data||[]).reverse();
- box.innerHTML=messages.map(m=>'<div class="pv-group-message"><b>'+esc(m.user_id===active.owner_id?'مالک گروه':'عضو گروه')+'</b><div>'+esc(m.body)+'</div><small>'+esc(new Date(m.created_at).toLocaleString('fa-IR'))+'</small></div>').join('')||'<p class="pv-group-muted">هنوز پیامی ارسال نشده است.</p>';
+ const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:null,p_limit:40});if(error)throw error;messages=(data||[]).reverse();const ids=messages.map(x=>x.id),mediaByMessage=new Map();if(ids.length){const mr=await db().from('pv_group_media').select('id,message_id,object_path,mime_type').in('message_id',ids);if(mr.error)throw mr.error;await Promise.all((mr.data||[]).map(async item=>{const signed=await db().storage.from('pv-channel-media').createSignedUrl(item.object_path,600);if(!signed.error&&signed.data?.signedUrl){const a=mediaByMessage.get(item.message_id)||[];a.push({...item,url:signed.data.signedUrl});mediaByMessage.set(item.message_id,a)}}))}box.innerHTML=messages.map(m=>{const media=(mediaByMessage.get(m.id)||[]).map(x=>x.mime_type.startsWith('image/')?'<img loading="lazy" src="'+esc(x.url)+'" alt="پیوست گروه" style="max-width:100%;max-height:300px;border-radius:10px">':x.mime_type.startsWith('video/')?'<video controls preload="none" style="max-width:100%;max-height:300px"><source src="'+esc(x.url)+'" type="'+esc(x.mime_type)+'"></video>':'<a target="_blank" rel="noopener" href="'+esc(x.url)+'">دریافت فایل</a>').join('');return '<div class="pv-group-message"><b>'+esc(m.user_id===active.owner_id?'مالک گروه':'عضو گروه')+'</b><div>'+esc(m.body)+'</div>'+media+'<small>'+esc(new Date(m.created_at).toLocaleString('fa-IR'))+'</small></div>'}).join('')||'<p class="pv-group-muted">هنوز پیامی ارسال نشده است.</p>';
  box.scrollTop=box.scrollHeight;
 }
 async function click(e){
@@ -58,7 +56,7 @@ async function submit(e){
   if(f.id==='pvGroupSearch'){e.preventDefault();await loadGroups(new FormData(f).get('q')||'');return;}
   if(f.id==='pvGroupCreate'){e.preventDefault();await auth();const d=new FormData(f),r=await db().rpc('pv_group_create',{p_name:String(d.get('name')||'').trim(),p_description:String(d.get('description')||'').trim(),p_visibility:String(d.get('visibility')||'public')});if(r.error)throw r.error;f.reset();await loadGroups();const g=groups.find(x=>x.id===r.data);if(g)await openGroup(g.id);say('گروه ساخته شد.');return;}
   if(f.id==='pvGroupJoinInvite'){e.preventDefault();await auth();const r=await db().rpc('pv_group_join_invite',{p_token:String(new FormData(f).get('token')||'').trim()});if(r.error)throw r.error;f.reset();await loadGroups();const g=groups.find(x=>x.id===r.data);if(g)await openGroup(g.id);say('با دعوت‌نامه به گروه پیوستی.');return;}
-  if(f.id==='pvGroupSend'){e.preventDefault();await auth();if(!active)throw Error('گروهی انتخاب نشده است.');const r=await db().rpc('pv_group_send_message',{p_group_id:active.id,p_body:String(new FormData(f).get('body')||'').trim()});if(r.error)throw r.error;f.reset();await loadMessages();return;}
+  if(f.id==='pvGroupSend'){e.preventDefault();await auth();if(!active)throw Error('گروهی انتخاب نشده است.');const d=new FormData(f),r=await db().rpc('pv_group_send_message',{p_group_id:active.id,p_body:String(d.get('body')||'').trim()});if(r.error)throw r.error;const file=f.querySelector('input[name="media"]')?.files?.[0];if(file){try{const path=await uploadGroupFile(file,active.id);const meta=await db().from('pv_group_media').insert({group_id:active.id,message_id:r.data,uploaded_by:currentUser.id,object_path:path,mime_type:file.type,byte_size:file.size});if(meta.error)throw meta.error;say('پیام ارسال شد؛ پیوست پس از اسکن نمایش داده می‌شود.')}catch(err){say('پیام ارسال شد، اما پیوست بارگذاری نشد: '+(err.message||'خطا'))}}f.reset();await loadMessages();return;}
  }catch(err){say(err?.message||'ثبت اطلاعات ناموفق بود.');}
 }
 async function init(){
