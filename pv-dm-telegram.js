@@ -152,18 +152,30 @@
     const results=await Promise.all(files.slice(i,i+2).map(async(file,j)=>{
      const mime=file.type.split(';')[0],safeName=file.name.replace(/[^\w.\-\u0600-\u06FF]/g,'_').slice(-100),path=u.id+'/'+target+'/'+crypto.randomUUID()+'_'+safeName;
      msg.textContent='در حال بارگذاری فایل‌ها · '+Math.min(i+j+1,files.length)+' از '+files.length;
-     const up=await pvSupabase.storage.from('pv-dm-attachments').upload(path,file,{contentType:mime,upsert:false});if(up.error)throw up.error;
-     return {path,name:file.name.slice(0,160),mime,size:file.size,kind:window.__pvDmNextAttachmentKind||'file'};
+     const oneTime=window.__pvDmOneTimeMode===true;
+     const bucket=oneTime?'pv-view-once':'pv-dm-attachments';
+     const up=await pvSupabase.storage.from(bucket).upload(path,file,{contentType:mime,upsert:false});if(up.error)throw up.error;
+     let viewOnceId=null;
+     if(oneTime){
+      const {data:record,error:recordError}=await pvSupabase.from('pv_view_once_media').insert({sender_id:u.id,recipient_id:target,storage_path:path,mime_type:mime,byte_size:file.size}).select('id').single();
+      if(recordError||!record?.id){await pvSupabase.storage.from(bucket).remove([path]);throw recordError||Error('ثبت یک‌بارمشاهده ناموفق بود.');}
+      viewOnceId=record.id;
+     }
+     return {path,name:file.name.slice(0,160),mime,size:file.size,kind:oneTime?'view_once':(window.__pvDmNextAttachmentKind||'file'),view_once_id:viewOnceId,bucket};
     }));
-    results.forEach(item=>{uploaded.push(item.path);attachments.push(item);});
+    results.forEach(item=>{uploaded.push({bucket:item.bucket||'pv-dm-attachments',path:item.path});attachments.push(item);});
    }
    msg.textContent='در حال ثبت پیام امن…';
    const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:target,p_message:body,p_attachments:attachments,p_reply_to_message_id:window.__pvDmReplyToId||null});
    if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');
    if(text)text.value='';if(input)input.value='';pv22ShowSelectedFiles();pv22ClearDmReply();await pv23SetDmTyping(false);
-   window.__pvDmNextAttachmentKind=null;msg.textContent=files.length?'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.':'پیام ارسال شد.';
+   window.__pvDmNextAttachmentKind=null;window.__pvDmOneTimeMode=false;msg.textContent=files.length?(attachments.some(a=>a.kind==='view_once')?'رسانهٔ یک‌بارمشاهده ثبت شد؛ پس از اسکن امنیتی فقط یک‌بار از سرور تحویل می‌شود.':'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.'):'پیام ارسال شد.';
    window.__pvDmOffset=0;await Promise.all([pv22LoadDm(false),pv23LoadInbox()]);await pv23SetupDmTyping(target);
-  }catch(e){if(uploaded.length)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});window.__pvDmNextAttachmentKind=null;if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');}
+  }catch(e){
+   const buckets=[...new Set(uploaded.map(x=>x.bucket))];
+   for(const bucket of buckets){const paths=uploaded.filter(x=>x.bucket===bucket).map(x=>x.path);try{await pvSupabase.storage.from(bucket).remove(paths);}catch(_){}}
+   window.__pvDmNextAttachmentKind=null;window.__pvDmOneTimeMode=false;if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');
+  }
   finally{window.__pvDmSending=false;if(sendButton){sendButton.disabled=false;sendButton.removeAttribute('aria-busy');sendButton.textContent='ارسال پیام';}}
  };
  window.pvDmWrapSelection=function(before,after){
