@@ -67,7 +67,7 @@ jobs:
           assert.ok(intake.includes('pv_record_security_incident') && intake.includes('safeEvidence') && intake.includes('riskScore >= 85'));
           assert.ok(safe.includes('owner_only') && safe.includes('mfa_required') && safe.includes('pv_log_safe_mode_delivery_result'));
           assert.ok(archive.includes('BEFORE UPDATE OF status') && archive.includes('OLD.status IS DISTINCT FROM') && archive.includes('NEW.status = \'completed\''));
-          for (const t of ['private.pv_security_incidents','private.pv_emergency_audit_log','private.pv_emergency_incidents']) assert.ok(archive.includes(t), 'archive missing '+t);
+          for (const t of ['public.pv_security_alert_events','private.pv_security_incidents','private.pv_emergency_audit_log','private.pv_emergency_incidents']) assert.ok(archive.includes(t), 'archive missing '+t);
           assert.ok(archive.includes('ON CONFLICT (batch_id, source_table, source_pk) DO NOTHING'));
           assert.ok(archive.includes('pv_archive.records') && archive.includes('NEW.total_rows'));
           assert.ok(archiveVerify.includes('actual_archived_rows') && archiveVerify.includes('archived_rows'));
