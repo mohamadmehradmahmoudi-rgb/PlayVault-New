@@ -78,7 +78,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "${GITHUB_ACTOR}" == "github-actions[bot]" || "${COMMIT_MESSAGE}" == release:* ]]; then
+          if [[ "${GITHUB_ACTOR}" == "github-actions[bot]" || "${COMMIT_MESSAGE}" == release:* || "${COMMIT_MESSAGE}" == *"announcement workflow"* ]]; then
             echo "announce=false" >> "$GITHUB_OUTPUT"
             echo "This is an automated or release commit; automatic analysis is skipped."
           else
@@ -169,8 +169,7 @@ jobs:
           echo "GitHub release secret is present (value is not logged)."
 
       - name: Ask Groq to analyze the diff and publish the release
-        if: steps.gate.outputs.announce == 'true'
-        if: steps.impact.outputs.announce == 'true'
+        if: steps.gate.outputs.announce == 'true' && steps.impact.outputs.announce == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
           CHANGE_DIFF: ${{ steps.change.outputs.diff }}
