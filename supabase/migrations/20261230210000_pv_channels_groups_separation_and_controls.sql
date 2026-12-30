@@ -655,3 +655,15 @@ revoke execute on function public.pv_channel_discover(text,text,timestamptz,inte
  public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid)
  from public,anon,authenticated;
+
+grant execute on function public.pv_channel_discover(text,text,timestamptz,integer),
+ public.pv_channel_list(text),public.pv_channel_update_profile(uuid,text,text,text,text),
+ public.pv_channel_create_invite(uuid,timestamptz,integer),public.pv_channel_join_invite(text),
+ public.pv_channel_toggle_subscription(uuid,boolean),public.pv_channel_revoke_invite(uuid),
+ public.pv_channel_schedule_post(uuid,text,timestamptz),public.pv_channel_cancel_scheduled_post(uuid),
+ public.pv_channel_list_reports(uuid,text),public.pv_channel_verify(uuid,boolean),
+ public.pv_group_create(text,text,text),public.pv_group_discover(text,timestamptz,integer),
+ public.pv_group_join(uuid),public.pv_group_create_invite(uuid,timestamptz,integer),
+ public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
+ public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
+ public.pv_group_leave(uuid),public.pv_group_delete_message(uuid) to authenticated;
