@@ -14,7 +14,7 @@ on:
       - ".github/workflows/broadcast-channel-tests.yml"
   push:
     branches:
-      - "feature/private-messaging-ultimate-2.2.0.0"
+      - main
     paths:
       - "index.html"
       - "pv-channel-community.js"
