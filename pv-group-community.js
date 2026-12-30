@@ -150,11 +150,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
  async function loadDirectory(){
   const panel=ensureDirectory(),list=$('pvMessengerDirectoryList');
-  if(!panel||!list||directoryBusy||!window.pvSupabase)return;
+  const client=typeof pvSupabase!=='undefined'?pvSupabase:null;if(!panel||!list||directoryBusy||!client)return;
   directoryBusy=true;
   try{
    const user=await pv22Auth();if(!user){list.innerHTML='<small class="muted">برای دیدن بازیکنان وارد حساب شو.</small>';return;}
-   const {data,error}=await pvSupabase.rpc('pv2645_discover_players',{p_limit:12});
+   const {data,error}=await client.rpc('pv2645_discover_players',{p_limit:12});
    if(error)throw error;
    const rows=Array.isArray(data)?data:[];
    if(!rows.length){list.innerHTML='<small class="muted">فعلاً بازیکن دیگری برای نمایش وجود ندارد.</small>';return;}
@@ -299,7 +299,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }));
  }
 
- function boot(){injectStyles();ensureDirectory();addGifQuickSearch();if(window.pvSupabase&&$('pv23Inbox'))loadDirectory();}
+ function boot(){injectStyles();ensureDirectory();addGifQuickSearch();if(typeof pvSupabase!=='undefined'&&pvSupabase&&$('pv23Inbox'))loadDirectory();}
  window.addEventListener('pv:supabase-ready',()=>setTimeout(boot,0));
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,150),{once:true});
  else setTimeout(boot,150);
