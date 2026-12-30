@@ -182,21 +182,27 @@ jobs:
           assert.ok(dm.includes("p_for_everyone:false"), 'Clear-history must only hide messages for current user');
           console.log('Call history, presence privacy and per-user clear-history contracts verified.');
           NODE
-      - name: Verify attachment retry, reconnect and size contracts
+      - name: Verify resumable attachment upload and access contracts
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const assert = require('node:assert/strict');
           const html = fs.readFileSync('index.html', 'utf8');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
           const sql = fs.readFileSync('supabase/migrations/20261229122500_playvault_private_chat_telegram_features.sql', 'utf8');
           assert.ok(html.includes('function pv22WaitForNetwork'), 'Network recovery helper missing');
-          assert.ok(html.includes('async function pv22UploadWithRetry'), 'Upload retry helper missing');
-          assert.ok(html.includes('window.addEventListener(\'online\''), 'Reconnect listener missing');
-          assert.ok(html.includes('attempt<=3'), 'Upload must use bounded retries');
+          assert.ok(html.includes('async function pv22UploadWithRetry'), 'Legacy fallback upload helper missing');
+          assert.ok(dm.includes('window.pv22UploadWithRetry=async function(path,file,onStatus)'), 'Resumable TUS uploader override missing');
+          for (const token of ["'Tus-Resumable':'1.0.0'", "'Upload-Length':String(file.size)", "'Upload-Offset':String(offset)", "method:'HEAD'", "method:'PATCH'", "5*1024*1024", "attempt<=3", "uploadUrl.origin!==baseUrl.origin"]) {
+            assert.ok(dm.includes(token), 'TUS safety/progress contract missing: ' + token);
+          }
+          assert.ok(html.includes("window.addEventListener('online'"), 'Reconnect listener missing');
           assert.ok(html.includes('file.size>26214400'), 'Client must enforce the 25 MB server limit');
           assert.ok(sql.includes('26214400'), 'Server attachment limit must match client');
           assert.ok(html.includes("msg.textContent='فایل '+(index+1)"), 'Per-file progress/status missing');
-          console.log('Attachment retry, reconnect and size contracts verified.');
+          assert.ok(dm.includes('createSignedUrls(paths,60)'), 'Attachment signed URLs must expire quickly');
+          assert.ok(dm.includes('filter(x=>!x.deleted_for_everyone_at)'), 'Deleted message attachments must not be signed');
+          console.log('Resumable upload and attachment access contracts verified.');
           NODE
       - name: Verify silent-message delivery contracts
         run: |
