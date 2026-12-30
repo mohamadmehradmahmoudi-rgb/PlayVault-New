@@ -69,7 +69,7 @@ as $$
  select exists(select 1 from public.pv_channels c where c.id=p_channel_id and
   (c.owner_id=auth.uid()
    or exists(select 1 from public.pv_channel_admins a where a.channel_id=c.id and a.user_id=auth.uid())
-   or coalesce(public.pv22_is_admin(),false)));
+));
 $$;
 create or replace function private.pv_channel_can_read(p_channel_id uuid)
 returns boolean language sql stable security definer set search_path=''
@@ -94,10 +94,10 @@ create policy pv_channel_posts_read_active on public.pv_channel_posts for select
  using(private.pv_channel_can_read(channel_id));
 drop policy if exists pv_channel_comments_read_active on public.pv_channel_comments;
 create policy pv_channel_comments_read_active on public.pv_channel_comments for select to authenticated
- using(exists(select 1 from public.pv_channel_posts p where p.id=post_id and private.pv_channel_can_read(p.channel_id)));
+ using(exists(select 1 from public.pv_channel_posts p join public.pv_channels c on c.id=p.channel_id where p.id=post_id and c.comments_enabled and private.pv_channel_can_read(c.id)));
 drop policy if exists pv_channel_reactions_read_active on public.pv_channel_reactions;
 create policy pv_channel_reactions_read_active on public.pv_channel_reactions for select to authenticated
- using(exists(select 1 from public.pv_channel_posts p where p.id=post_id and private.pv_channel_can_read(p.channel_id)));
+ using(exists(select 1 from public.pv_channel_posts p join public.pv_channels c on c.id=p.channel_id where p.id=post_id and c.reactions_enabled and private.pv_channel_can_read(c.id)));
 
 revoke all on table public.pv_channels,public.pv_channel_admins,public.pv_channel_subscribers,public.pv_channel_posts,public.pv_channel_comments,public.pv_channel_reactions from public,anon,authenticated;
 grant select on table public.pv_channels,public.pv_channel_admins,public.pv_channel_subscribers,public.pv_channel_posts,public.pv_channel_comments,public.pv_channel_reactions to authenticated;
@@ -140,14 +140,13 @@ declare v_owner uuid;
 begin
  select owner_id into v_owner from public.pv_channels where id=p_channel_id and is_active;
  if not found then raise exception 'کانال پیدا نشد.'; end if;
- if auth.uid() is null or (auth.uid()<>v_owner and not coalesce(public.pv22_is_owner(),false)) then raise exception 'فقط مالک کانال یا مالک PlayVault می‌تواند مدیر تعیین کند.'; end if;
+ if auth.uid() is null or (auth.uid()<>v_owner) then raise exception 'فقط مالک کانال یا مالک PlayVault می‌تواند مدیر تعیین کند.'; end if;
  if p_user_id is null or p_user_id=v_owner or not exists(select 1 from auth.users where id=p_user_id) then raise exception 'شناسه حساب مدیر معتبر نیست.'; end if;
  if p_enabled then
   insert into public.pv_channel_admins(channel_id,user_id,granted_by) values(p_channel_id,p_user_id,auth.uid()) on conflict do nothing;
   insert into public.pv_channel_subscribers(channel_id,user_id) values(p_channel_id,p_user_id) on conflict do nothing;
  else
   delete from public.pv_channel_admins where channel_id=p_channel_id and user_id=p_user_id;
-  delete from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=p_user_id;
  end if;
  return true;
 end;$$;

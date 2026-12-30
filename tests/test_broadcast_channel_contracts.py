@@ -12,7 +12,7 @@ class BroadcastChannelContracts(unittest.TestCase):
   self.assertIn("private.pv_channel_can_manage(p_channel_id)",SQL)
   self.assertIn("public.pv_channel_publish",SQL)
   self.assertIn("revoke all on table public.pv_channels",SQL)
-  self.assertIn("grant execute on function public.pv_channel_publish",SQL)
+  self.assertIn("public.pv_channel_publish(uuid,text)",SQL)
   self.assertIn("فقط مالک یا مدیر کانال اجازه انتشار پست دارد",SQL)
  def test_followers_cannot_directly_insert_posts(self):
   self.assertIn("revoke all on table public.pv_channels",SQL)
@@ -26,11 +26,13 @@ class BroadcastChannelContracts(unittest.TestCase):
  def test_owner_scoped_admin_assignment(self):
   self.assertIn("public.pv_channel_set_admin",SQL)
   self.assertIn("auth.uid()<>v_owner",SQL)
+  self.assertNotIn("pv22_is_owner()",SQL)
   self.assertIn("pv_channel_set_admin",JS)
  def test_mutations_check_emergency_gate_and_auth(self):
   self.assertIn("private.pv_emergency_access_allowed()",SQL)
-  self.assertIn("revoke all on function public.pv_channel_create",SQL)
+  self.assertIn("revoke all on function public.pv_channel_list",SQL)
   self.assertIn("to authenticated",SQL)
+  self.assertNotIn("pv22_is_admin()",SQL)
  def test_website_loads_shared_channel_client(self):
   self.assertIn('<script src="./pv-channel-community.js" defer></script>',INDEX)
   self.assertIn("pvBroadcastChannels",JS)

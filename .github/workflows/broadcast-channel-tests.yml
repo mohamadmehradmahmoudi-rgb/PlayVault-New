@@ -7,6 +7,8 @@ on:
       - "pv-channel-community.js"
       - "supabase/migrations/**"
       - "tests/test_broadcast_channel_contracts.py"
+      - "tests/fixtures/broadcast_channels_fixture.sql"
+      - "tests/broadcast_channels_smoke.sql"
       - ".github/workflows/broadcast-channel-tests.yml"
   push:
     branches:
@@ -16,13 +18,28 @@ on:
       - "pv-channel-community.js"
       - "supabase/migrations/**"
       - "tests/test_broadcast_channel_contracts.py"
+      - "tests/fixtures/broadcast_channels_fixture.sql"
+      - "tests/broadcast_channels_smoke.sql"
       - ".github/workflows/broadcast-channel-tests.yml"
 permissions:
   contents: read
 jobs:
   contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: playvault_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d playvault_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,4 +51,13 @@ jobs:
       - name: Check channel client syntax
         run: node --check pv-channel-community.js
       - name: Run channel security contracts
-        run: python -m unittest tests/test_broadcast_channel_contracts.py
+        run: python tests/test_broadcast_channel_contracts.py
+      - name: Apply migration and run PostgreSQL role smoke tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f tests/fixtures/broadcast_channels_fixture.sql
+          psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230190000_pv_broadcast_channels.sql
+          psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f tests/broadcast_channels_smoke.sql
