@@ -18,10 +18,12 @@ on:
     paths:
       - "index.html"
       - "pv-channel-community.js"
+      - "pv-group-community.js"
       - "supabase/migrations/**"
       - "tests/test_broadcast_channel_contracts.py"
       - "tests/fixtures/broadcast_channels_fixture.sql"
       - "tests/broadcast_channels_smoke.sql"
+      - "supabase/functions/playvault-storage-scan-queue/index.ts"
       - ".github/workflows/broadcast-channel-tests.yml"
 permissions:
   contents: read
