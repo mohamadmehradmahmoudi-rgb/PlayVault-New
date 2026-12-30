@@ -17,7 +17,8 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically.",
         "NSCameraUsageDescription": "PlayVault needs camera access only when you start a private video call or record a round video.",
-        "NSMicrophoneUsageDescription": "PlayVault needs microphone access only when you start a private voice or video call or record a voice message."
+        "NSMicrophoneUsageDescription": "PlayVault needs microphone access only when you start a private voice or video call or record a voice message.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

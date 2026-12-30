@@ -190,6 +190,9 @@ const rows = {
 ,"نصب":["Install","Instalar","Installer","Installieren","安装"]
 ,"باز کردن":["Open","Abrir","Ouvrir","Öffnen","打开"]
 
+,"بازیکن":["Player","Jugador","Joueur","Spieler","玩家"]
+,"کاربر":["User","Usuario","Utilisateur","Benutzer","用户"]
+,"پیام ارسال‌شده":["Sent message","Mensaje enviado","Message envoyé","Gesendete Nachricht","已发送消息"]
 };
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
