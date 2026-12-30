@@ -19,7 +19,7 @@ const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data)
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 
-const allowedBuckets = new Set(["pv-game-files", "pv24-payment-proofs", "pv-dm-attachments"]);
+const allowedBuckets = new Set(["pv-game-files", "pv24-payment-proofs", "pv-dm-attachments", "pv-view-once"]);
 
 function cleanText(value: unknown, max: number): string {
   return typeof value === "string"
