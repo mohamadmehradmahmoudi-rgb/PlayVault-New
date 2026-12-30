@@ -65,6 +65,37 @@ BEGIN
   RAISE EXCEPTION 'FAIL: direct table insert succeeded';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
+
+ -- Private channel invitations and scheduled publishing.
+ PERFORM public.pv_channel_update_profile(v_channel,'games','private',null,null);
+ IF (SELECT visibility FROM public.pv_channels WHERE id=v_channel)<>'private' THEN RAISE EXCEPTION 'private channel setting failed'; END IF;
+ DECLARE v_private uuid; v_invite text; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
+ BEGIN
+  v_private:=public.pv_channel_create('کانال خصوصی','دعوت‌نامه امن',true,true);
+  PERFORM public.pv_channel_update_profile(v_private,'games','private',null,null);
+  v_invite:=public.pv_channel_create_invite(v_private,now()+interval '1 day',3);
+  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+  IF public.pv_channel_join_invite(v_invite) IS DISTINCT FROM v_private THEN RAISE EXCEPTION 'private channel invite failed'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+  v_scheduled:=public.pv_channel_schedule_post(v_private,'پست زمان‌بندی‌شده',now()+interval '1 hour');
+  IF NOT EXISTS(SELECT 1 FROM public.pv_channel_scheduled_posts WHERE id=v_scheduled AND status='scheduled') THEN RAISE EXCEPTION 'scheduled post was not queued'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.pv_channel_list_reports(v_channel,'open')) THEN RAISE EXCEPTION 'channel report list returned no open report'; END IF;
+  IF public.pv_channel_verify(v_private,true) IS DISTINCT FROM true THEN RAISE EXCEPTION 'channel verification failed'; END IF;
+  v_group:=public.pv_group_create('گروه خصوصی آزمایشی','گفت‌وگوی مستقل','private');
+  v_group_invite:=public.pv_group_create_invite(v_group,now()+interval '1 day',5);
+  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+  IF public.pv_group_join_invite(v_group_invite) IS DISTINCT FROM v_group THEN RAISE EXCEPTION 'private group invite failed'; END IF;
+  v_message:=public.pv_group_send_message(v_group,'سلام گروه');
+  IF NOT EXISTS(SELECT 1 FROM public.pv_group_messages_page(v_group,null,20) WHERE id=v_message) THEN RAISE EXCEPTION 'group message paging failed'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+  PERFORM public.pv_group_set_member_role(v_group,'22222222-2222-4222-8222-222222222222','admin');
+  IF NOT EXISTS(SELECT 1 FROM public.pv_group_members WHERE group_id=v_group AND user_id='22222222-2222-4222-8222-222222222222' AND role='admin') THEN RAISE EXCEPTION 'group admin role failed'; END IF;
+  v_media_path:=v_channel::text||'/'||'11111111-1111-4111-8111-111111111111'||'/test.png';
+  INSERT INTO storage.objects(bucket_id,name) VALUES('pv-channel-media',v_media_path);
+  INSERT INTO public.pv_channel_media(channel_id,post_id,uploaded_by,object_path,mime_type,byte_size)
+   VALUES(v_channel,v_post,auth.uid(),v_media_path,'image/png',100);
+  IF private.pv_storage_object_is_clean('pv-channel-media',v_media_path) THEN RAISE EXCEPTION 'unscanned channel media was readable'; END IF;
+ END;
  INSERT INTO public.pv_channel_test_context(channel_id,post_id,admin_id) VALUES(v_channel,v_post,v_admin);
 END $$;
 RESET ROLE;
