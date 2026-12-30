@@ -34,8 +34,8 @@
   let reactions=[];
   if(ids.length){const rr=await pvSupabase.from('pv22_dm_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(!rr.error)reactions=rr.data||[];}
   const byMessage=new Map();for(const r of reactions){const a=byMessage.get(r.message_id)||[];a.push(r);byMessage.set(r.message_id,a);}
-  const paths=[...new Set(list.flatMap(x=>(Array.isArray(x.attachments)?x.attachments:[]).map(a=>a?.path).filter(Boolean)))];
-  const signedBatch=paths.length?await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,600):{data:[],error:null};
+  const paths=[...new Set(list.filter(x=>!x.deleted_for_everyone_at).flatMap(x=>(Array.isArray(x.attachments)?x.attachments:[]).map(a=>a?.path).filter(Boolean)))];
+  const signedBatch=paths.length?await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,60):{data:[],error:null};
   const urlByPath=new Map((signedBatch.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
   const out=[];
   for(const x of list){
