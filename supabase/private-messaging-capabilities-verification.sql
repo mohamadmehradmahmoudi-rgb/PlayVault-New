@@ -5,13 +5,13 @@ from information_schema.tables t
 join pg_class c on c.relname=t.table_name
 join pg_namespace n on n.oid=c.relnamespace and n.nspname=t.table_schema
 where t.table_schema='public'
-  and t.table_name in ('pv_contact_shares','pv_stories','pv_view_once_media','pv_user_devices','pv_group_call_rooms','pv_group_call_participants')
+  and t.table_name in ('pv_stories','pv_view_once_media','pv_user_devices','pv_group_call_rooms','pv_group_call_participants')
 order by table_name;
 
 select policyname, tablename, cmd, roles
 from pg_policies
 where schemaname='public'
-  and tablename in ('pv_contact_shares','pv_stories','pv_view_once_media','pv_user_devices','pv_group_call_rooms','pv_group_call_participants')
+  and tablename in ('pv_stories','pv_view_once_media','pv_user_devices','pv_group_call_rooms','pv_group_call_participants')
 order by tablename, policyname;
 
 select id, name, public, file_size_limit
