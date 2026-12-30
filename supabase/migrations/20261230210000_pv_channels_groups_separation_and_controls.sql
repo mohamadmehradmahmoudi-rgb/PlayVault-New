@@ -91,6 +91,7 @@ create or replace function public.pv_channel_discover(
  p_search text default null,
  p_category text default null,
  p_after timestamptz default null,
+ p_after_id uuid default null,
  p_limit integer default 30
 )
 returns table(id uuid,title text,description text,comments_enabled boolean,reactions_enabled boolean,category text,visibility text,owner_id uuid,
@@ -111,7 +112,7 @@ as $$
        or exists(select 1 from public.pv_channel_subscribers s where s.channel_id=c.id and s.user_id=auth.uid()))
   and (coalesce(p_search,'')='' or c.title ilike '%'||left(p_search,60)||'%' or c.description ilike '%'||left(p_search,60)||'%')
   and (coalesce(p_category,'')='' or c.category=p_category)
-  and (p_after is null or c.created_at<p_after)
+  and (p_after is null or (c.created_at,c.id)<(p_after,p_after_id))
  order by c.created_at desc,c.id desc
  limit greatest(1,least(coalesce(p_limit,30),50));
 $$;
@@ -122,7 +123,7 @@ language sql stable security definer set search_path=''
 as $$
  select d.id,d.title,d.description,d.owner_id,c.comments_enabled,c.reactions_enabled,d.subscriber_count,
   (d.is_subscribed or d.is_owner or d.can_manage),d.is_owner,d.can_manage,d.latest_post_body,d.latest_post_at
- from public.pv_channel_discover(p_search,null,null,50) d
+ from public.pv_channel_discover(p_search,null,null,null,50) d
  join public.pv_channels c on c.id=d.id;
 $$;
 
@@ -619,7 +620,7 @@ create policy pv_group_media_read_clean on storage.objects for select to authent
   and private.pv_storage_object_is_clean(bucket_id,name)
   and exists(select 1 from public.pv_groups g where g.id::text=(storage.foldername(name))[1] and private.pv_group_is_member(g.id)));
 
-revoke all on function public.pv_channel_discover(text,text,timestamptz,integer),
+revoke all on function public.pv_channel_discover(text,text,timestamptz,uuid,integer),
  public.pv_channel_update_profile(uuid,text,text,text,text),public.pv_channel_create_invite(uuid,timestamptz,integer),
  public.pv_channel_join_invite(text),public.pv_channel_revoke_invite(uuid),public.pv_channel_schedule_post(uuid,text,timestamptz),
  public.pv_channel_cancel_scheduled_post(uuid),public.pv_channel_publish_due_scheduled(integer),public.pv_channel_list_reports(uuid,text),
@@ -712,16 +713,16 @@ grant execute on function public.pv_group_leave(uuid) to authenticated;
 revoke execute on function public.pv_group_delete_message(uuid) from public,anon,authenticated;
 grant execute on function public.pv_group_delete_message(uuid) to authenticated;
 
-create or replace function public.pv_channel_posts_page(p_channel_id uuid,p_before timestamptz default null,p_limit integer default 30)
+create or replace function public.pv_channel_posts_page(p_channel_id uuid,p_before timestamptz default null,p_before_id uuid default null,p_limit integer default 30)
 returns table(id uuid,author_id uuid,body text,created_at timestamptz)
 language sql stable security definer set search_path=''
 as $$
  select p.id,p.author_id,p.body,p.created_at
  from public.pv_channel_posts p
  where p.channel_id=p_channel_id and private.pv_channel_can_read(p_channel_id)
-  and (p_before is null or p.created_at<p_before)
+  and (p_before is null or (p.created_at,p.id)<(p_before,p_before_id))
  order by p.created_at desc,p.id desc
  limit greatest(1,least(coalesce(p_limit,30),50));
 $$;
-revoke execute on function public.pv_channel_posts_page(uuid,timestamptz,integer) from public,anon,authenticated;
+revoke execute on function public.pv_channel_posts_page(uuid,timestamptz,uuid,integer) from public,anon,authenticated;
 grant execute on function public.pv_channel_posts_page(uuid,timestamptz,integer) to authenticated;
