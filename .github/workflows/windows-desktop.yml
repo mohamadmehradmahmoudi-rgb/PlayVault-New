@@ -31,8 +31,8 @@ jobs:
         shell: pwsh
         run: |
           $package = Get-Content package.json -Raw | ConvertFrom-Json
-          if ($package.version -ne "2.1.1" -or $package.pvReleaseVersion -ne "2.1.1.0") {
-            throw "Expected package version 2.1.1 and product release version 2.1.1.0, got $($package.version)"
+          if ($package.version -ne "2.5.0" -or $package.pvReleaseVersion -ne "2.5.0.0") {
+            throw "Expected package version 2.5.0 and product release version 2.5.0.0, got $($package.version)"
           }
       - name: Validate Windows JavaScript syntax
         run: node --check main.cjs && node --check preload.cjs
@@ -83,7 +83,7 @@ jobs:
       - name: Upload Windows installer
         uses: actions/upload-artifact@v7
         with:
-          name: PlayVault-Windows-x64-2.1.1.0
+          name: PlayVault-Windows-x64-2.5.0.0
           path: apps/windows/dist/*.exe
           if-no-files-found: error
           retention-days: 30
@@ -93,7 +93,7 @@ jobs:
         with:
           tag_name: windows-latest
           name: PlayVault Windows
-          body: PlayVault Windows x64 desktop installer, version 2.1.1.0.
+          body: PlayVault Windows x64 desktop installer, version 2.5.0.0.
           prerelease: true
           draft: false
           make_latest: false
@@ -129,6 +129,6 @@ jobs:
           git -C $env:GITHUB_WORKSPACE add windows-update.json
           git -C $env:GITHUB_WORKSPACE diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
-            git -C $env:GITHUB_WORKSPACE commit -m "Publish Windows v2.1.1.0 update metadata"
+            git -C $env:GITHUB_WORKSPACE commit -m "Publish Windows v2.5.0.0 update metadata"
             git -C $env:GITHUB_WORKSPACE push origin main
           }
