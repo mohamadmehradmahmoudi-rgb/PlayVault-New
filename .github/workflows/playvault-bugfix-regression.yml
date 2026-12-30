@@ -1,0 +1,32 @@
+name: PlayVault Bugfix Regression
+
+on:
+  push:
+    branches:
+      - "fix/daily-presence-owner-ai-text-*"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assistant.html"
+      - "king.html"
+      - "pv-dm-telegram.js"
+      - "supabase/migrations/**"
+      - "tests/**"
+      - ".github/workflows/playvault-bugfix-regression.yml"
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run PlayVault regression contracts
+        run: python tests/test_playvault_regression_contracts.py
+      - name: Check modified inline JavaScript
+        run: python tests/check_playvault_inline_js.py
