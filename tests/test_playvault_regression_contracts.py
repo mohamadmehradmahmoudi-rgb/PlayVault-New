@@ -61,6 +61,11 @@ class PlayVaultRegressionContracts(unittest.TestCase):
         self.assertIn('disabled aria-disabled="true"', INDEX)
         self.assertIn("فعلاً غیرفعال", INDEX)
 
+    def test_moderation_panel_points_to_the_deployed_analysis_function(self):
+        self.assertIn("/functions/v1/playvault-text-analysis", INDEX)
+        self.assertIn('placeholder="https://PROJECT.supabase.co/functions/v1/playvault-text-analysis"', INDEX)
+        self.assertNotIn('/functions/v1/pv-moderation', INDEX)
+
     def test_literal_edge_function_references_have_repository_implementations(self):
         sources = (INDEX, ASSISTANT, KING, (ROOT / "pv-dm-telegram.js").read_text(encoding="utf-8"))
         refs = set()
