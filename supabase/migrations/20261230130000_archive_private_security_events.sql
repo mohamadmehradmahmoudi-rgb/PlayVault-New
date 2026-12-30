@@ -15,6 +15,12 @@ DECLARE
 BEGIN
   IF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed' THEN
     INSERT INTO pv_archive.records(batch_id, source_table, source_pk, row_data)
+    SELECT NEW.id, 'public.pv_security_alert_events',
+           jsonb_build_object('event_key', t.event_key), to_jsonb(t)
+    FROM public.pv_security_alert_events AS t
+    ON CONFLICT (batch_id, source_table, source_pk) DO NOTHING;
+
+    INSERT INTO pv_archive.records(batch_id, source_table, source_pk, row_data)
     SELECT NEW.id, 'private.pv_security_incidents',
            jsonb_build_object('id', t.id), to_jsonb(t)
     FROM private.pv_security_incidents AS t
@@ -33,6 +39,7 @@ BEGIN
     ON CONFLICT (batch_id, source_table, source_pk) DO NOTHING;
 
     FOREACH v_table IN ARRAY ARRAY[
+      'public.pv_security_alert_events',
       'private.pv_security_incidents',
       'private.pv_emergency_audit_log',
       'private.pv_emergency_incidents'
@@ -80,6 +87,12 @@ BEGIN
 
   IF v_batch_id IS NOT NULL THEN
     INSERT INTO pv_archive.records(batch_id, source_table, source_pk, row_data)
+    SELECT v_batch_id, 'public.pv_security_alert_events',
+           jsonb_build_object('event_key', t.event_key), to_jsonb(t)
+    FROM public.pv_security_alert_events AS t
+    ON CONFLICT (batch_id, source_table, source_pk) DO NOTHING;
+
+    INSERT INTO pv_archive.records(batch_id, source_table, source_pk, row_data)
     SELECT v_batch_id, 'private.pv_security_incidents',
            jsonb_build_object('id', t.id), to_jsonb(t)
     FROM private.pv_security_incidents AS t
@@ -105,6 +118,7 @@ BEGIN
       FROM pv_archive.records
       WHERE batch_id = v_batch_id
         AND source_table IN (
+          'public.pv_security_alert_events',
           'private.pv_security_incidents',
           'private.pv_emergency_audit_log',
           'private.pv_emergency_incidents'
