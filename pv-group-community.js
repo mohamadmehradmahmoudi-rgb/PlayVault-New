@@ -36,7 +36,29 @@ async function openGroup(id){
 }
 async function loadMessages(){const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:null,p_before_id:null,p_limit:40});if(error)throw error;messages=(data||[]).reverse();messageCursor=(data||[]).length?data[data.length-1].created_at:null;messageCursorId=(data||[]).length?data[data.length-1].id:null;await renderMessages(true)}
 async function loadOlderMessages(){if(!active||!messageCursor||busy)return;busy=true;try{const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:messageCursor,p_before_id:messageCursorId,p_limit:40});if(error)throw error;const older=(data||[]).reverse();if(older.length){messages=[...older,...messages];messageCursor=data[data.length-1].created_at;messageCursorId=data[data.length-1].id;await renderMessages(false)}else{messageCursor=null;await renderMessages(false)}}catch(e){say(e.message||'بارگذاری پیام‌های قدیمی‌تر ناموفق بود.')}finally{busy=false}}
-async function renderMessages(resetScroll){const box=el('pvGroupMessages');if(!box||!active)return;const ids=messages.map(x=>x.id),mediaByMessage=new Map();if(ids.length){const mr=await db().from('pv_group_media').select('id,message_id,object_path,mime_type').in('message_id',ids);if(mr.error)throw mr.error;await Promise.all((mr.data||[]).map(async item=>{const signed=await db().storage.from('pv-channel-media').createSignedUrl(item.object_path,600);if(!signed.error&&signed.data?.signedUrl){const a=mediaByMessage.get(item.message_id)||[];a.push({...item,url:signed.data.signedUrl});mediaByMessage.set(item.message_id,a)}}))}const olderButton=el('pvGroupOlder');if(olderButton)olderButton.hidden=!messageCursor;box.innerHTML=messages.map(m=>{const media=(mediaByMessage.get(m.id)||[]).map(x=>x.mime_type.startsWith('image/')?'<img loading="lazy" src="'+esc(x.url)+'" alt="پیوست گروه" style="max-width:100%;max-height:300px;border-radius:10px">':x.mime_type.startsWith('video/')?'<video controls preload="none" style="max-width:100%;max-height:300px"><source src="'+esc(x.url)+'" type="'+esc(x.mime_type)+'"></video>':'<a target="_blank" rel="noopener" href="'+esc(x.url)+'">دریافت فایل</a>').join('');return '<div class="pv-group-message"><b>'+esc(m.user_id===active.owner_id?'مالک گروه':'عضو گروه')+'</b><div>'+window.pvMessengerSafeGiphyText(m.body)+'</div>'+media+'<small>'+esc(new Date(m.created_at).toLocaleString('fa-IR'))+'</small>'+(m.user_id===currentUser?.id||['owner','admin'].includes(active.my_role)?'<button type="button" data-action="delete-message" data-id="'+esc(m.id)+'">حذف پیام</button>':'')+'</div>'}).join('')||'<p class="pv-group-muted">هنوز پیامی ارسال نشده است.</p>';if(resetScroll)box.scrollTop=box.scrollHeight;}
+async function renderMessages(resetScroll){
+ const box=el('pvGroupMessages');if(!box||!active)return;
+ const ids=messages.map(x=>x.id),userIds=[...new Set(messages.map(x=>x.user_id).filter(Boolean))],mediaByMessage=new Map();
+ const [mr,pr]=await Promise.all([
+  ids.length?db().from('pv_group_media').select('id,message_id,object_path,mime_type').in('message_id',ids):Promise.resolve({data:[],error:null}),
+  userIds.length?db().from('pv21_profiles').select('user_id,display_name,avatar').in('user_id',userIds):Promise.resolve({data:[],error:null})
+ ]);
+ if(mr.error)throw mr.error;
+ const profilesByUser=new Map((pr.data||[]).map(profile=>[profile.user_id,profile]));
+ await Promise.all((mr.data||[]).map(async item=>{
+  const signed=await db().storage.from('pv-channel-media').createSignedUrl(item.object_path,600);
+  if(!signed.error&&signed.data?.signedUrl){const a=mediaByMessage.get(item.message_id)||[];a.push({...item,url:signed.data.signedUrl});mediaByMessage.set(item.message_id,a);}
+ }));
+ const olderButton=el('pvGroupOlder');if(olderButton)olderButton.hidden=!messageCursor;
+ box.innerHTML=messages.map(m=>{
+  const profile=profilesByUser.get(m.user_id)||{};
+  const avatar=typeof pv2644AvatarMarkup==='function'?pv2644AvatarMarkup(profile.avatar||'🎮'):'🎮';
+  const author=profile.display_name|| (m.user_id===active.owner_id?'مالک گروه':'عضو گروه');
+  const media=(mediaByMessage.get(m.id)||[]).map(x=>x.mime_type.startsWith('image/')?'<img loading="lazy" src="'+esc(x.url)+'" alt="پیوست گروه" style="max-width:100%;max-height:300px;border-radius:10px">':x.mime_type.startsWith('video/')?'<video controls preload="none" style="max-width:100%;max-height:300px"><source src="'+esc(x.url)+'" type="'+esc(x.mime_type)+'"></video>':'<a target="_blank" rel="noopener" href="'+esc(x.url)+'">دریافت فایل</a>').join('');
+  return '<div class="pv-group-message"><div class="pv-group-author"><span class="pv-group-author-avatar">'+avatar+'</span><b>'+esc(author)+'</b></div><div>'+window.pvMessengerSafeGiphyText(m.body)+'</div>'+media+'<small>'+esc(new Date(m.created_at).toLocaleString('fa-IR'))+'</small>'+(m.user_id===currentUser?.id||['owner','admin'].includes(active.my_role)?'<button type="button" data-action="delete-message" data-id="'+esc(m.id)+'">حذف پیام</button>':'')+'</div>';
+ }).join('')||'<p class="pv-group-muted">هنوز پیامی ارسال نشده است.</p>';
+ if(resetScroll)box.scrollTop=box.scrollHeight;
+}
 async function click(e){
  const b=e.target.closest('[data-action]');if(!b)return;
  const action=b.dataset.action,id=b.dataset.id;
@@ -124,6 +146,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    '.pv-group-item button,.pv-group-community button{background:#242424!important;border:1px solid #444!important;border-radius:11px!important;color:#f5f5f5!important}',
    '.pv-group-messages{height:min(58vh,560px)!important;min-height:260px;background:#090909!important;border:1px solid #292929!important;border-radius:16px!important;padding:12px!important}',
    '.pv-group-message{max-width:88%;background:#1a1a1a!important;border:1px solid #333!important;border-radius:15px!important;padding:11px 13px!important}',
+   '.pv-group-author{display:flex;align-items:center;gap:8px;margin-bottom:7px}.pv-group-author-avatar{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#292929;border:1px solid #444}.pv-group-author-avatar img{width:100%;height:100%;object-fit:cover}',
    '.pv-group-community textarea,.pv-group-community input{background:#151515!important;border:1px solid #393939!important;color:#fff!important;border-radius:12px!important}',
    '.pv-broadcast-panel{background:#0b0b0b!important;border:1px solid #303030!important;border-radius:20px!important;color:#f5f5f5!important}',
    '.pv-broadcast-channel-chip{background:#171717!important;border:1px solid #333!important;border-radius:15px!important;color:#eee!important;padding:12px!important}',
