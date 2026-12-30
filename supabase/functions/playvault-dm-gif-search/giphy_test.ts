@@ -24,7 +24,7 @@ Deno.test("allows only HTTPS GIPHY GIF media hosts", () => {
 });
 
 Deno.test("normalizes query and clamps pagination", () => {
-  if (normalizeGiphyQuery("  hi\\u0000there  ") !== "hithere") throw new Error("query sanitization failed");
+  if (normalizeGiphyQuery("  hi\u0000there  ") !== "hithere") throw new Error("query sanitization failed");
   if (normalizeGiphyQuery("x".repeat(90)).length !== 80) throw new Error("query length was not capped");
   if (normalizeGiphyOffset(-5) !== 0 || normalizeGiphyOffset(9999) !== 500 ||
       normalizeGiphyOffset(12) !== 12 || normalizeGiphyOffset("12") !== 0) {
