@@ -2900,6 +2900,17 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
 }
 @media(min-width:761px){#dm .pv23-dm-layout>aside{position:sticky;top:12px;align-self:start}}
 </style>
+
+<style id="pvDmGifPickerStyles">
+.pv-dm-gif-picker{max-height:min(420px,55vh);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.pv-dm-gif-head,.pv-dm-gif-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pv-dm-gif-tools input{min-width:0;flex:1;padding:9px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+.pv-dm-gif-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pv-dm-gif-item{padding:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--panel2);min-height:75px;cursor:pointer}
+.pv-dm-gif-item img{display:block;width:100%;height:90px;object-fit:cover}
+.pv-dm-inline-gif{display:block;max-width:min(260px,100%);max-height:220px;object-fit:contain;border-radius:10px;margin:7px 0}
+@media(max-width:520px){.pv-dm-gif-results{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-dm-gif-item img{height:100px}}
+</style>
 </head><body><section id="pvOfflineGate" role="dialog" aria-modal="true" aria-labelledby="pvOfflineGateTitle" data-state="checking"><div class="pv-offline-gate-card"><div class="pv-offline-gate-mark" aria-hidden="true">PV</div><p class="pv-offline-gate-kicker">PLAYVAULT CONNECTION GUARD</p><h1 id="pvOfflineGateTitle">در حال بررسی اتصال امن</h1><p id="pvOfflineGateMessage">برای ورود به PlayVault، اتصال به سرویس‌های اصلی در حال بررسی است.</p><div class="pv-offline-gate-status"><i></i><span id="pvOfflineGateStatus">در حال بررسی ارتباط با سرور…</span></div><button id="pvOfflineGateRetry" type="button">بررسی دوباره اتصال</button><small>اطلاعات ذخیره‌شدهٔ محلی پاک نمی‌شوند. امکانات آنلاین پس از برقراری ارتباط دوباره فعال خواهند شد.</small></div></section><div id="pvOfflineBanner" class="pv-offline-banner" role="status" aria-live="polite" hidden><span>📡</span><b>حالت آفلاین</b><span>نسخه ذخیره‌شده سایت در دسترس است؛ دانلود، پرداخت، ورود و امکانات آنلاین تا اتصال دوباره در دسترس نیستند.</span></div>
 
 <section class="hero"><div><p class="eyebrow">بازی کن • کشف کن • نقد بنویس</p><h1>بازی بعدی‌ات را<br><span>پیدا کن.</span></h1><p>کشف، بررسی و دنبال‌کردن بازی‌ها در یک کتابخانه.</p><div class="hero-actions"><a class="btn primary" href="#catalog">کشف بازی‌ها</a><button class="btn ghost" id="loginOpen" onclick="showView('login')">ورود / ثبت‌نام</button></div></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="floating">🎮</div><div class="art-label">ماجراجویی<br>بعدی تو</div></div></section>
@@ -3100,11 +3111,11 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
  <button class="mini" type="button" onclick="pvDmWrapSelection('~~','~~')" title="خط‌خورده">S̶</button>
  <button class="mini" type="button" onclick="pvDmToggleEmojiPicker()">😀 ایموجی</button>
  <button class="mini" type="button" onclick="pvDmRecordVoice()">🎙️ پیام صوتی</button>
- <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button><button class="mini" type="button" onclick="pvDmScheduleMessage()">⏰ زمان‌بندی پیام</button><button class="mini" type="button" onclick="pvDmShowScheduledMessages()">مدیریت زمان‌بندی‌ها</button><button class="mini" type="button" onclick="pvDmTranscribeVoice()">🗣️ تبدیل گفتار به متن</button>
+ <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button><button class="mini" type="button" onclick="pvDmOpenGifPicker()">GIF / استیکر</button><button class="mini" type="button" onclick="pvDmScheduleMessage()">⏰ زمان‌بندی پیام</button><button class="mini" type="button" onclick="pvDmShowScheduledMessages()">مدیریت زمان‌بندی‌ها</button><button class="mini" type="button" onclick="pvDmTranscribeVoice()">🗣️ تبدیل گفتار به متن</button>
 </div>
 <div id="pvDmEmojiPicker" class="pv-dm-emoji" hidden></div>
 <div id="pvDmRecordingPreview" class="pv-dm-recording" hidden></div>
-<div id="pvDmMediaPreview" class="pv-dm-media-preview" hidden></div><div id="pvDmScheduledPanel" class="pv-dm-recording" hidden><div style="display:flex;justify-content:space-between;align-items:center"><b>پیام‌های زمان‌بندی‌شده</b><button class="mini" type="button" onclick="document.getElementById('pvDmScheduledPanel').hidden=true">بستن</button></div><div id="pvDmScheduledItems"></div></div>
+<div id="pvDmMediaPreview" class="pv-dm-media-preview" hidden></div><div id="pvDmGifPicker" class="pv-dm-recording pv-dm-gif-picker" hidden><div class="pv-dm-gif-head"><b>GIF و استیکر</b><button type="button" class="mini" onclick="pvDmCloseGifPicker()">بستن</button></div><div class="pv-dm-gif-tools"><select id="pvDmGifKind" class="mini" aria-label="نوع رسانه"><option value="gif">GIF</option><option value="sticker">استیکر</option></select><input id="pvDmGifQuery" class="mini" maxlength="80" placeholder="جست‌وجو به فارسی یا انگلیسی" /><button type="button" class="mini" onclick="pvDmSearchGifs(true)">جست‌وجو</button></div><div id="pvDmGifResults" class="pv-dm-gif-results" aria-live="polite"></div><button id="pvDmGifMore" type="button" class="mini" onclick="pvDmSearchGifs(false)" hidden>نتایج بیشتر</button><small class="muted">محتوا با درجه‌بندی عمومی (G) از GIPHY · Powered by GIPHY</small></div><div id="pvDmScheduledPanel" class="pv-dm-recording" hidden><div style="display:flex;justify-content:space-between;align-items:center"><b>پیام‌های زمان‌بندی‌شده</b><button class="mini" type="button" onclick="document.getElementById('pvDmScheduledPanel').hidden=true">بستن</button></div><div id="pvDmScheduledItems"></div></div>
 <textarea id="pv22DmText" rows="3" oninput="pv23SetDmTyping(!!this.value.trim())" onblur="pv23SetDmTyping(false)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();pv22SendDm();}" style="width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام خصوصی..." maxlength="2000"></textarea><label class="mini" style="display:inline-flex;padding:9px 12px;margin:8px 0;cursor:pointer">📎 افزودن فایل <input id="pv22DmFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/webm,audio/mpeg,audio/mp4,audio/ogg,audio/wav,application/pdf,text/plain,application/zip,application/x-7z-compressed,application/vnd.rar" style="display:none" onchange="pv22ShowSelectedFiles()"></label><small id="pv22DmFileInfo" class="muted">حداکثر ۵ فایل، هرکدام تا ۲۵ مگابایت</small><label class="mini" style="display:inline-flex;align-items:center;gap:7px;margin:6px 0"><input id="pv22DmSilent" type="checkbox"> 🔕 ارسال بی‌صدا (بدون اعلان برای گیرنده)</label><button class="btn primary" id="pv22DmSendButton" onclick="pv22SendDm()">ارسال پیام</button><p id="pv22DmMsg" class="muted"></p></div></div></div><p class="warning">پیام‌ها از مسیر امن Supabase و سیاست‌های RLS عبور می‌کنند؛ پیوست‌ها فقط پس از تأیید اسکن امنیتی قابل دریافت هستند.</p></section>
 <div id="pvDmCallOverlay" class="pv-dm-call-overlay" hidden>
  <div class="pv-dm-call-card">
@@ -4376,6 +4387,50 @@ async function pvDmShowScheduledMessages(){
   items.append(item);
  }
 }
+
+
+window.__pvDmGifState={offset:0,query:'',kind:'gif',busy:false,hasMore:false};
+window.pvDmCloseGifPicker=function(){const panel=document.getElementById('pvDmGifPicker');if(panel)panel.hidden=true;};
+window.pvDmOpenGifPicker=function(){const panel=document.getElementById('pvDmGifPicker');if(!panel)return;panel.hidden=false;const q=document.getElementById('pvDmGifQuery');if(q)q.focus();if(!document.getElementById('pvDmGifResults').childElementCount){const box=document.getElementById('pvDmGifResults');box.textContent='برای جست‌وجوی GIF یا استیکر، عبارت موردنظر را وارد کن.';}};
+window.pvDmSearchGifs=async function(reset){
+ const state=window.__pvDmGifState,query=document.getElementById('pvDmGifQuery')?.value.trim()||'',kind=document.getElementById('pvDmGifKind')?.value||'gif',box=document.getElementById('pvDmGifResults'),more=document.getElementById('pvDmGifMore');
+ if(!box||state.busy)return;
+ if(query.length<2){box.textContent='حداقل دو نویسه برای جست‌وجو وارد کن.';return;}
+ if(reset||query!==state.query||kind!==state.kind){state.offset=0;state.query=query;state.kind=kind;state.hasMore=false;box.replaceChildren();}
+ state.busy=true;more.hidden=true;
+ const loading=document.createElement('p');loading.className='muted';loading.textContent='در حال جست‌وجو…';box.append(loading);
+ try{
+  const {data,error}=await pvSupabase.functions.invoke('playvault-dm-gif-search',{body:{q:query,kind,offset:state.offset}});
+  loading.remove();
+  if(error)throw error;
+  if(!data?.ok){
+   const messages={gif_provider_not_configured:'کلید امن سرویس GIF هنوز در تنظیمات سرور ثبت نشده است.',gif_rate_limited:'محدودیت موقت جست‌وجو فعال شده؛ کمی بعد دوباره امتحان کن.',gif_provider_unavailable:'سرویس GIF موقتاً در دسترس نیست.'};
+   throw Error(messages[data?.error]||'جست‌وجوی GIF ناموفق بود.');
+  }
+  const results=Array.isArray(data.results)?data.results:[];
+  if(!results.length&&!state.offset){box.textContent='نتیجه‌ای پیدا نشد.';}
+  for(const item of results){
+   const card=document.createElement('button');card.type='button';card.className='pv-dm-gif-item';card.title=item.title||'GIF';card.setAttribute('aria-label','ارسال '+(item.title||'GIF'));
+   const img=document.createElement('img');img.src=item.preview_url;img.alt=item.title||'GIF';img.loading='lazy';img.decoding='async';card.append(img);
+   card.onclick=()=>window.pvDmSendSelectedGif(item);
+   box.append(card);
+  }
+  state.offset=Number(data.next_offset)||state.offset+results.length;state.hasMore=!!data.has_more;more.hidden=!state.hasMore;
+ }catch(e){loading.remove();const err=document.createElement('p');err.className='muted';err.textContent=e.message||'خطای جست‌وجو';box.append(err);}
+ finally{state.busy=false;}
+};
+window.pvDmSendSelectedGif=function(item){
+ try{
+  const url=new URL(item.media_url);
+  if(url.protocol!=='https:'||! /^(media\\d*|i)\\.giphy\\.com$/.test(url.hostname)||!url.pathname.toLowerCase().endsWith('.gif'))throw Error('نشانی GIF معتبر نیست.');
+  const input=document.getElementById('pv22DmText');if(!input)throw Error('کادر پیام در دسترس نیست.');
+  const caption=(item.title||'GIF').replace(/[\\r\\n]+/g,' ').slice(0,100);
+  input.value=(input.value.trim()?input.value.trim()+'\\n':'')+'[GIF] '+caption+'\\n'+url.href;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  window.pvDmCloseGifPicker();input.focus();
+  const status=document.getElementById('pv22DmMsg');if(status)status.textContent='GIF به پیام اضافه شد؛ برای ارسال، دکمهٔ ارسال را بزن.';
+ }catch(e){alert(e.message||'افزودن GIF ناموفق بود.');}
+};
 
 async function pvDmShareApproxLocation(){
  const status=document.getElementById('pv22DmMsg');
