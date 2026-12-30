@@ -1,4 +1,4 @@
-# PlayVault changelog
+## 2.5.0.1 — Android release notifications\n\n- Added native Android push notifications for new PlayVault releases.\n- Tapping a release notification opens PlayVault and displays the update prompt.\n- Registered device tokens are tied to the authenticated account and can be re-associated when the account changes.\n\n# PlayVault changelog
 
 ## [2.1.1.0] - 2026-12-29
 

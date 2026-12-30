@@ -108,3 +108,20 @@ jobs:
           files: dist/*
           overwrite_files: true
           fail_on_unmatched_files: true
+
+      - name: Send Android release announcement to registered app devices
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+          RELEASE_VERSION: ${{ steps.verify.outputs.android_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PLAYVAULT_RELEASE_SECRET" || { echo "::error::PLAYVAULT_RELEASE_SECRET is missing"; exit 1; }
+          payload="$(jq -n --arg version "$RELEASE_VERSION" --arg title "خبر خبر 🎉 نسخه جدید اپلیکیشن PlayVault" --arg summary "نسخه جدید اپلیکیشن PlayVault رسید: نسخه $RELEASE_VERSION. برای دانلود زودتر وارد برنامه شو." --arg added "اعلان مستقیم روی گوشی هنگام انتشار نسخه جدید؛ با لمس اعلان، برنامه باز می‌شود و پنجره به‌روزرسانی نمایش داده می‌شود." '{version:$version,title:$title,summary:$summary,features_added:[$added]}')"
+          response="$(curl --fail-with-body --silent --show-error --max-time 90 --retry 3 --retry-all-errors --retry-delay 2 \
+            -X POST "https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-release-announcer" \
+            -H "Content-Type: application/json" \
+            -H "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" \
+            --data "$payload")"
+          echo "$response" | jq '{ok,version,site_notifications_sent,telegram_messages_sent,push_notifications_sent,channel_message_sent,errors}'
+          echo "$response" | jq -e '.ok == true' >/dev/null

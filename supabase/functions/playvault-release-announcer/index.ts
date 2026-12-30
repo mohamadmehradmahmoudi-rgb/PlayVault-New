@@ -69,7 +69,31 @@ async function telegramSend(chatId: string | number, text: string): Promise<bool
     return false;
   }
 }
-async function sendLedgerItem(eventKey: string, destination: string, recipient: string, message: string): Promise<boolean> {
+
+async function sendExpoPush(token: string, version: string): Promise<boolean> {
+  try {
+    const response = await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: { "Accept": "application/json", "Accept-encoding": "gzip, deflate", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: token,
+        title: "خبر خبر 🎉🎮",
+        body: "نسخه جدید اپلیکیشن PlayVault رسید! 🚀\\nنسخه " + version + "\\nبرای دانلود زودتر وارد برنامه شو. ✨🔥",
+        sound: "default",
+        priority: "high",
+        channelId: "playvault-updates",
+        ttl: 86400,
+        data: { type: "app_update", version, route: "app-update" }
+      })
+    });
+    const data = await response.json().catch(() => null);
+    return response.ok && data?.data?.status === "ok";
+  } catch {
+    return false;
+  }
+}
+
+async function sendLedgerItem(eventKey: string, destination: string, recipient: string, message: string, pushVersion?: string): Promise<boolean> {
   const { data: existing, error: readError } = await db!.from("pv32_release_deliveries")
     .select("status,attempts")
     .eq("event_key", eventKey)
@@ -84,7 +108,7 @@ async function sendLedgerItem(eventKey: string, destination: string, recipient: 
   }, { onConflict: "event_key,destination,recipient", ignoreDuplicates: true });
   if (ledgerError) return false;
 
-  const ok = await telegramSend(recipient, message);
+  const ok = destination === "expo_push" ? await sendExpoPush(recipient, pushVersion ?? "جدید") : await telegramSend(recipient, message);
   await db!.from("pv32_release_deliveries").update({
     status: ok ? "sent" : "failed",
     attempts: Number(existing?.attempts ?? 0) + 1,
@@ -171,6 +195,25 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  const { data: pushRows, error: pushReadError } = await db.from("pv_push_tokens")
+    .select("expo_push_token")
+    .eq("enabled", true)
+    .eq("platform", "android")
+    .limit(5000);
+  let pushSent = 0;
+  if (pushReadError) {
+    errors.push("push_token_read_failed");
+  } else {
+    const tokens: string[] = (pushRows ?? []).map((row: {expo_push_token:string}) => row.expo_push_token);
+    for (let i = 0; i < tokens.length; i += 50) {
+      const results = await Promise.all(tokens.slice(i, i + 50).map((token) =>
+        sendLedgerItem(eventKey, "expo_push", token, noticeBody, version)
+      ));
+      pushSent += results.filter(Boolean).length;
+      if (results.some((ok) => !ok)) errors.push("some_android_push_notifications_failed");
+    }
+  }
+
   const channelOk = await sendLedgerItem(eventKey, "telegram_channel", telegramChannel, noticeBody);
   if (!channelOk) errors.push("telegram_channel_send_failed_check_bot_admin_permission");
 
@@ -184,6 +227,7 @@ Deno.serve(async (req: Request) => {
   await db.from("pv32_releases").update({
     site_notifications_sent: siteCount,
     telegram_messages_sent: privateSent,
+    push_notifications_sent: pushSent,
     channel_message_sent: channelSent,
     delivery_errors: errors,
   }).eq("version", version);
@@ -194,6 +238,7 @@ Deno.serve(async (req: Request) => {
     retried_existing_release: retriedExistingRelease,
     site_notifications_sent: siteCount,
     telegram_messages_sent: privateSent,
+    push_notifications_sent: pushSent,
     channel_message_sent: channelSent,
     errors,
   }, errors.length ? 207 : 200);
