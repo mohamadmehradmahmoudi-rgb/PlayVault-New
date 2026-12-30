@@ -247,6 +247,20 @@ jobs:
           assert.ok(dm.includes('screenStream.getTracks().forEach'), 'Screen stream cleanup missing');
           console.log('One-to-one screen sharing lifecycle contracts verified.');
           NODE
+      - name: Verify consent-based chat voice transcription
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          assert.ok(html.includes('onclick="pvDmTranscribeVoice()"'), 'Chat transcription control missing');
+          assert.ok(html.includes('window.SpeechRecognition||window.webkitSpeechRecognition'), 'Browser speech recognition fallback missing');
+          assert.ok(html.includes("rec.lang='fa-IR'"), 'Persian locale missing');
+          assert.ok(html.includes('ممکن است صدای تو را به سرویس تشخیص گفتار خودش بفرستد'), 'Third-party speech processing disclosure missing');
+          assert.ok(html.includes('متن قبل از ارسال قابل ویرایش است'), 'Manual review before sending must be disclosed');
+          assert.ok(html.includes('input.value=[base,finalText,interim]'), 'Transcription must populate editable composer without auto-send');
+          console.log('Consent-based Persian chat transcription contracts verified.');
+          NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
       - name: Validate Windows update metadata JSON
