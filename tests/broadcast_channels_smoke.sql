@@ -20,8 +20,8 @@ BEGIN
  END;
  PERFORM public.pv_channel_toggle_reaction(v_post,'👍');
  PERFORM public.pv_channel_add_comment(v_post,'نظر دنبال‌کننده');
- PERFORM public.pv_channel_set_notifications(v_channel,false);
- IF public.pv_channel_record_view(v_post)<1 THEN RAISE EXCEPTION 'view counter did not record subscriber view'; END IF;
+ PERFORM public.pv_channel_set_notifications(v_channel,false);\n IF public.pv_channel_get_notifications(v_channel) IS DISTINCT FROM false THEN RAISE EXCEPTION 'notification preference did not persist'; END IF;
+ IF public.pv_channel_record_view(v_post)<1 THEN RAISE EXCEPTION 'view counter did not record subscriber view'; END IF;\n PERFORM public.pv_channel_record_views(v_channel,ARRAY[v_post]);
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  PERFORM public.pv_channel_pin_post(v_channel,v_post);
  PERFORM public.pv_channel_edit_post(v_post,'پست ویرایش‌شده توسط مالک');
