@@ -1,0 +1,53 @@
+name: VibeRaven Attachment Security Check
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/viberaven-attachment-security.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/viberaven-attachment-security.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viberaven-attachment-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Run VibeRaven repository check
+        run: npx -y viberaven check
+      - name: Verify sender-only attachment access RPC contract
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const path = 'supabase/migrations/20261230101000_dm_attachment_access_control.sql';
+          const sql = fs.readFileSync(path, 'utf8');
+          const start = sql.indexOf('create or replace function public.pv2647_set_dm_attachment_access');
+          const end = sql.indexOf('revoke all on function public.pv2647_set_dm_attachment_access');
+          assert.ok(start >= 0 && end > start, 'Attachment access function or privilege block is missing');
+          const fn = sql.slice(start, end);
+          assert.match(fn, /security definer/i, 'Privileged function mode must remain explicit and reviewed');
+          assert.match(fn, /set search_path\s*=\s*pg_catalog\s*,\s*public\s*,\s*private/i, 'Pinned safe search_path missing');
+          assert.match(fn, /v_user_id\s+uuid\s*:=\s*auth\.uid\(\)/i, 'Caller identity must come from auth.uid()');
+          assert.match(fn, /if\s+v_user_id\s+is\s+null\s+then/i, 'Unauthenticated callers must be rejected');
+          assert.match(fn, /where\s+id\s*=\s*p_message_id[\s\S]*?and\s+sender_id\s*=\s*v_user_id/i, 'Updates must be restricted to the authenticated sender');
+          const grants = sql.slice(end);
+          assert.match(grants, /revoke all on function public\.pv2647_set_dm_attachment_access\(uuid, boolean\)\s+from public, anon/i, 'PUBLIC and anon execution must be revoked');
+          assert.match(grants, /grant execute on function public\.pv2647_set_dm_attachment_access\(uuid, boolean\)\s+to authenticated/i, 'Authenticated sender feature grant must remain explicit');
+          console.log('Sender ownership, auth.uid(), safe search_path and function grants verified.');
+          NODE
