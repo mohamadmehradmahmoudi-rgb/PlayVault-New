@@ -10,7 +10,7 @@
   let source=String(body||'');
   const gifs=[],profiles=[];
   const profilePrefix='__PV_PROFILE_'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):String(Date.now())+Math.random().toString(36).slice(2))+'_';
-  source=source.replace(/\[\[PV_PROFILE:v1:([0-9a-fA-F-]{36}):([A-Za-z0-9%._~-]{1,240})\]\]/g,(raw,id,encoded)=>{
+  source=source.replace(/\[\[PV_PROFILE:v1:([0-9a-fA-F-]{36}):([A-Za-z0-9%._~-]{1,720})\]\]/g,(raw,id,encoded)=>{
    if(!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(id))return raw;
    try{
     const name=decodeURIComponent(encoded).replace(/[\u0000-\u001f\u007f]/g,'').slice(0,80)||'بازیکن';
