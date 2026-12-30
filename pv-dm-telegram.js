@@ -58,7 +58,8 @@
    let media='';
    for(const item of Array.isArray(x.attachments)?x.attachments:[]){
     if(item?.kind==='view_once'&&/^[0-9a-f-]{36}$/i.test(String(item.view_once_id||''))){
-     media+='<button class="mini pv-view-once-open" type="button" onclick="pvViewOnceOpen(\''+esc(item.view_once_id)+'\',this)">👁️ مشاهدهٔ یک‌باره</button>';
+     if(mine)media+='<small class="muted">👁️ رسانهٔ یک‌بارمشاهده ارسال شد.</small>';
+     else media+='<button class="mini pv-view-once-open" type="button" onclick="pvViewOnceOpen(\''+esc(item.view_once_id)+'\',this)">👁️ مشاهدهٔ یک‌باره</button>';
      continue;
     }
     const url=urlByPath.get(item.path);
