@@ -166,6 +166,17 @@ jobs:
           echo "SCAN_TIMING_SUMMARY scanned=$scanned quarantined=$infected download_ms=$total_download_ms scan_ms=$total_scan_ms workflow_scan_ms=$elapsed_ms"
           if [[ "$infected" -gt 0 ]]; then echo "::error::$infected file(s) quarantined after ClamAV detection."; exit 1; fi
 
+      - name: Publish due channel posts
+        shell: bash
+        env:
+          PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
+        run: |
+          set -euo pipefail
+          endpoint="https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/playvault-storage-scan-queue"
+          response="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --request POST "$endpoint" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data '{"action":"publish_due_channel_posts"}')"
+          echo "$response" | jq -e '.ok == true and (.published | type == "number")' >/dev/null
+          echo "Published scheduled channel posts: $(echo "$response" | jq -r '.published')"
+
   notify-owner:
     name: Record and notify on upload scan failure
     needs: storage-upload-scans
