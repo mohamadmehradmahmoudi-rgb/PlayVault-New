@@ -654,4 +654,4 @@ revoke execute on function public.pv_channel_discover(text,text,timestamptz,inte
  public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
  public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid)
- from public,anon;
+ from public,anon,authenticated;
