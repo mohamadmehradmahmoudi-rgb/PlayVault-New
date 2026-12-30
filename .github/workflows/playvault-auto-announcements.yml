@@ -157,8 +157,7 @@ jobs:
           PY
 
       - name: Verify secret is configured without exposing it
-        if: steps.gate.outputs.announce == 'true'
-        if: steps.impact.outputs.announce == 'true'
+        if: steps.gate.outputs.announce == 'true' && steps.impact.outputs.announce == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
         run: |
