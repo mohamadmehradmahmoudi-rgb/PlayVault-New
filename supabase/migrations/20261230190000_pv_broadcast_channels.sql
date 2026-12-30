@@ -211,8 +211,8 @@ returns uuid language plpgsql security definer set search_path=''
 as $$
 declare v_id uuid; v_body text:=btrim(coalesce(p_body,''));
 begin
- if auth.uid() is null or not private.pv_channel_can_manage(p_channel_id) then raise exception 'فقط مالک یا مدیر کانال اجازه انتشار پست دارد.'; end if;
  if not private.pv_channel_actor_allowed() then raise exception 'حساب مجاز نیست یا Safe Mode فعال است.'; end if;
+ if auth.uid() is null or not private.pv_channel_can_manage(p_channel_id) then raise exception 'فقط مالک یا مدیر کانال اجازه انتشار پست دارد.'; end if;
  if char_length(v_body) not between 1 and 4000 then raise exception 'متن پست باید ۱ تا ۴۰۰۰ نویسه باشد.'; end if;
  if (select count(*) from public.pv_channel_posts where author_id=auth.uid() and created_at>now()-interval '1 minute')>=10 then raise exception 'برای جلوگیری از هرزنامه، کمی بعد دوباره تلاش کن.'; end if;
  insert into public.pv_channel_posts(channel_id,author_id,body) values(p_channel_id,auth.uid(),v_body) returning id into v_id; return v_id;
