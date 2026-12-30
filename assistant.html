@@ -337,7 +337,7 @@ async function extractFile(file){
   return out.slice(0,18000);
  }
  if(/\.docx$/i.test(name)){if(!window.mammoth)await loadScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js");const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return String(result.value||"").slice(0,18000);}
- if(/\.(txt|md|csv|json)$/i.test(name)||/^text\/|application\/json/.test(file.type))return (await file.text()).slice(0,18000);
+ if(/\.(txt|md|csv|json)$/i.test(name)||/^(?:text\/|application\/json)/.test(file.type))return (await file.text()).slice(0,18000);
  throw new Error("این نوع فایل پشتیبانی نمی‌شود. PDF، DOCX، TXT، MD، CSV یا JSON انتخاب کن.");
 }
 async function attachImage(file){

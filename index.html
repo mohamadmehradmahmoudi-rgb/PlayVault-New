@@ -4225,19 +4225,15 @@ async function pvWaitForAccountReady(transitionToken=null){
 async function pv20PostAuth(data,kind){
  pv20OnlineUser=data?.user||data?.session?.user||null;
  document.body.classList.add('pv-authenticated');
- let canonicalName=pvGetLocalDisplayName(pv20OnlineUser);
+ let canonicalName=String(document.getElementById('pvDisplay')?.value||'').trim();
  if(pv20OnlineUser?.id&&pvSupabase){
   try{
    const {data:profile,error}=await pvSupabase.from('pv21_profiles').select('display_name').eq('user_id',pv20OnlineUser.id).maybeSingle();
    if(error)throw error;
-   const metadataName=String(pv20OnlineUser.user_metadata?.display_name||pv20OnlineUser.user_metadata?.username||pv20OnlineUser.user_metadata?.name||'').trim();
-   canonicalName=(metadataName||String(profile?.display_name||'').trim()||String(pv20OnlineUser.email||'').split('@')[0]||'کاربر').slice(0,32);
-   if(canonicalName&&!metadataName&&profile?.display_name){
-    const {data:updated,error:updateError}=await pvSupabase.auth.updateUser({data:{display_name:canonicalName,username:canonicalName}});
-    if(!updateError&&updated?.user)pv20OnlineUser=updated.user;
-   }
+   canonicalName=String(profile?.display_name||canonicalName||'کاربر').trim().slice(0,32);
   }catch(e){console.warn('Server display-name lookup:',e?.message||e);}
  }
+ canonicalName=canonicalName||'کاربر';
  pvBridgeUser(canonicalName);
  closeAuth();showView('profile',true);
  const transitionToken=window.__pvTransitionToken;
