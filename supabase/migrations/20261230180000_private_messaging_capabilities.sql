@@ -265,7 +265,7 @@ declare v_row private.pv_storage_scan_queue%rowtype;
 begin
  if p_status not in ('clean','quarantined','error')
     or p_attempts not between 1 and 5
-    or (p_status<>'error' and coalesce(p_sha256,'') !~ '^[a-f0-9]{64})
+    or (p_status<>'error' and coalesce(p_sha256,'') !~ '^[a-f0-9]{64}$')
     or length(coalesce(p_detail,''))>500 then
    raise exception 'invalid_scan_result';
  end if;
