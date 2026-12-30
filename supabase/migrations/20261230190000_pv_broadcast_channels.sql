@@ -65,7 +65,7 @@ alter table public.pv_channel_reactions enable row level security;
 
 create or replace function private.pv_channel_actor_allowed()
 returns boolean language plpgsql stable security definer set search_path=''
-as $
+as $$
 declare v_uid uuid:=auth.uid(); v_status text; v_action text; v_expires timestamptz;
 begin
  if v_uid is null or not private.pv_emergency_access_allowed() then return false; end if;
@@ -77,7 +77,7 @@ begin
  order by s.created_at desc,s.id desc limit 1;
  if found and v_action in ('ban','deactivate') and (v_expires is null or v_expires>now()) then return false; end if;
  return true;
-end;$;
+end;$$;
 
 create or replace function private.pv_channel_can_manage(p_channel_id uuid)
 returns boolean language sql stable security definer set search_path=''
@@ -175,7 +175,7 @@ declare v_owner uuid;
 begin
  select owner_id into v_owner from public.pv_channels where id=p_channel_id and is_active;
  if not found then raise exception 'کانال پیدا نشد.'; end if;
- if not private.pv_channel_actor_allowed() or auth.uid()<>v_owner then raise exception 'فقط مالک کانال یا مالک PlayVault می‌تواند مدیر تعیین کند.'; end if;
+ if not private.pv_channel_actor_allowed() or auth.uid()<>v_owner then raise exception 'فقط مالک کانال می‌تواند مدیر تعیین کند.'; end if;
  if p_user_id is null or p_user_id=v_owner or not exists(select 1 from auth.users where id=p_user_id) then raise exception 'شناسه حساب مدیر معتبر نیست.'; end if;
  if p_enabled then
   insert into public.pv_channel_admins(channel_id,user_id,granted_by) values(p_channel_id,p_user_id,auth.uid()) on conflict do nothing;
