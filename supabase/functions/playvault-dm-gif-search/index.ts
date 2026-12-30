@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+import { normalizeGiphyOffset, normalizeGiphyQuery, sanitizeGiphyPayload } from "./giphy.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -42,7 +43,7 @@ Deno.serve(async (req: Request) => {
 
   const query = typeof body.q === "string" ? body.q.trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80) : "";
   const kind = body.kind === "sticker" ? "sticker" : "gif";
-  const offset = Number.isInteger(body.offset) ? Math.max(0, Math.min(Number(body.offset), 500)) : 0;
+  const offset = normalizeGiphyOffset(body.offset);
   if (query.length < 2) return reply({ ok: false, error: "query_too_short" }, 400);
 
   const endpoint = kind === "sticker" ? "stickers/search" : "gifs/search";
@@ -61,29 +62,7 @@ Deno.serve(async (req: Request) => {
     const response = await fetch(url, { signal: abort.signal, headers: { accept: "application/json" } });
     if (!response.ok) return reply({ ok: false, error: response.status === 429 ? "gif_rate_limited" : "gif_provider_failed" }, response.status === 429 ? 429 : 502);
     const payload = await response.json();
-    const results = (Array.isArray(payload?.data) ? payload.data : []).flatMap((item: any) => {
-      const images = item?.images ?? {};
-      const preview = images.fixed_width_small?.url ?? images.preview_gif?.url ?? images.fixed_width?.url;
-      const full = images.original?.url ?? images.fixed_width?.url;
-      if (typeof preview !== "string" || typeof full !== "string") return [];
-      try {
-        const p = new URL(preview), f = new URL(full);
-        if (p.protocol !== "https:" || f.protocol !== "https:" ||
-            !/^(media\d*|i)\.giphy\.com$/.test(p.hostname) ||
-            !/^(media\d*|i)\.giphy\.com$/.test(f.hostname) ||
-            !/\.gif$/i.test(f.pathname)) return [];
-        return [{
-          id: String(item.id ?? "").slice(0, 80),
-          title: String(item.title ?? "GIF").slice(0, 120),
-          preview_url: p.href,
-          media_url: f.href,
-          width: Number(images.original?.width) || 0,
-          height: Number(images.original?.height) || 0
-        }];
-      } catch {
-        return [];
-      }
-    });
+    const results = sanitizeGiphyPayload(payload);
     return reply({
       ok: true,
       provider: "GIPHY",
