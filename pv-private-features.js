@@ -75,7 +75,7 @@
   button.disabled=true;button.textContent='در حال ترجمه…';
   try{
    const c=client(),{data:{session}}=await c.auth.getSession();if(!session?.access_token)throw Error('نشست معتبر نیست.');
-   const response=await fetch(SITE+'/../../functions/v1/pv-message-translate',{method:'POST',headers:{'content-type':'application/json','apikey':c.supabaseKey||localStorage.getItem('pv_sup_key')||'',authorization:'Bearer '+session.access_token},body:JSON.stringify({text,target_language:language})});
+   const response=await fetch('https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/pv-message-translate',{method:'POST',headers:{'content-type':'application/json','apikey':c.supabaseKey||localStorage.getItem('pv_sup_key')||'',authorization:'Bearer '+session.access_token},body:JSON.stringify({text,target_language:language})});
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(result.error==='translation_provider_not_configured'?'سرویس ترجمه هنوز تنظیم نشده است.':(result.error||'ترجمه انجام نشد.'));
    let output=article.querySelector('.pv-translation-result');if(!output){output=document.createElement('div');output.className='pv-translation-result';body.insertAdjacentElement('afterend',output);}
