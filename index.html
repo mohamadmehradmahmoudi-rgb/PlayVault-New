@@ -4344,7 +4344,7 @@ async function pvDmScheduleMessage(){
   if(participantsError)throw participantsError;
   const grouped=new Map();
   for(const row of participants||[]){const ids=grouped.get(row.conversation_id)||new Set();ids.add(row.user_id);grouped.set(row.conversation_id,ids);}
-  const conversationId=[...grouped.entries()].find(([,ids])=>ids.has(user.id)&&ids.has(receiver))?.[0];
+  const conversationId=[...grouped.entries()].find(([,ids])=>ids.size===2&&ids.has(user.id)&&ids.has(receiver))?.[0];
   if(!conversationId)throw Error('گفتگوی معتبر دونفره پیدا نشد.');
   const key=(crypto.randomUUID?crypto.randomUUID():'pv-'+Date.now()+'-'+Math.random().toString(36).slice(2));
   const {error}=await pvSupabase.from('pv22_dm_scheduled_messages').insert({
