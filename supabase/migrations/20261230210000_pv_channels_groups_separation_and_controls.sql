@@ -566,7 +566,8 @@ create policy pv_channel_media_upload_own on storage.objects for insert to authe
  with check(bucket_id='pv-channel-media'
   and (storage.foldername(name))[2]=(select auth.uid())::text
   and private.pv_channel_actor_allowed()
-  and exists(select 1 from public.pv_channels c where c.id::text=(storage.foldername(name))[1] and private.pv_channel_can_manage(c.id)));
+  and (exists(select 1 from public.pv_channels c where c.id::text=(storage.foldername(name))[1] and private.pv_channel_can_manage(c.id))
+   or exists(select 1 from public.pv_groups g where g.id::text=(storage.foldername(name))[1] and private.pv_group_is_member(g.id))));
 drop policy if exists pv_channel_media_read_clean on storage.objects;
 create policy pv_channel_media_read_clean on storage.objects for select to authenticated
  using(bucket_id='pv-channel-media'
@@ -582,6 +583,41 @@ create policy pv_channel_media_insert_meta on public.pv_channel_media for insert
   and object_path like channel_id::text||'/'||auth.uid()::text||'/%');
 create policy pv_channel_media_safe_mode on public.pv_channel_media as restrictive for all to authenticated
  using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+
+
+create table if not exists public.pv_group_media (
+ id uuid primary key default gen_random_uuid(),
+ group_id uuid not null references public.pv_groups(id) on delete cascade,
+ message_id uuid not null references public.pv_group_messages(id) on delete cascade,
+ uploaded_by uuid not null references auth.users(id) on delete cascade,
+ bucket_id text not null default 'pv-channel-media' check(bucket_id='pv-channel-media'),
+ object_path text not null unique,
+ mime_type text not null check(mime_type in ('image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf','text/plain','application/zip')),
+ byte_size bigint not null check(byte_size between 1 and 104857600),
+ created_at timestamptz not null default now()
+);
+create index if not exists pv_group_media_message_idx on public.pv_group_media(message_id,created_at);
+alter table public.pv_group_media enable row level security;
+revoke all on table public.pv_group_media from public,anon,authenticated;
+grant select,insert on table public.pv_group_media to authenticated;
+create policy pv_group_media_read on public.pv_group_media for select to authenticated using(private.pv_group_is_member(group_id));
+create policy pv_group_media_insert on public.pv_group_media for insert to authenticated
+ with check(uploaded_by=auth.uid() and private.pv_group_is_member(group_id)
+  and object_path like group_id::text||'/'||auth.uid()::text||'/%');
+create policy pv_group_media_safe_mode on public.pv_group_media as restrictive for all to authenticated
+ using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
+
+drop policy if exists pv_group_media_upload_own on storage.objects;
+create policy pv_group_media_upload_own on storage.objects for insert to authenticated
+ with check(bucket_id='pv-channel-media'
+  and (storage.foldername(name))[2]=(select auth.uid())::text
+  and private.pv_channel_actor_allowed()
+  and exists(select 1 from public.pv_groups g where g.id::text=(storage.foldername(name))[1] and private.pv_group_is_member(g.id)));
+drop policy if exists pv_group_media_read_clean on storage.objects;
+create policy pv_group_media_read_clean on storage.objects for select to authenticated
+ using(bucket_id='pv-channel-media'
+  and private.pv_storage_object_is_clean(bucket_id,name)
+  and exists(select 1 from public.pv_groups g where g.id::text=(storage.foldername(name))[1] and private.pv_group_is_member(g.id)));
 
 revoke all on function public.pv_channel_discover(text,text,timestamptz,integer),
  public.pv_channel_update_profile(uuid,text,text,text,text),public.pv_channel_create_invite(uuid,timestamptz,integer),
