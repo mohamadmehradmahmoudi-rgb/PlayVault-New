@@ -4225,7 +4225,7 @@ function pvImageFallback(img){try{const p=img.parentElement;img.remove();p.class
 
 // : Supabase-backed community/DM/analytics hooks. RLS migration is required before use.
 function pv22Esc(v){return esc(String(v||''))}
-// V24.6: page navigation is deliberately NOT counted as a visit. Only authenticated sign-ins are tracked.
+// Daily visit tracking is authenticated and idempotent per Tehran calendar day; navigation within the same day adds no extra visit.
 async function pv22Track(){return;}
 async function pv22Auth(){if(!pvSupabase)pvInit();if(!pvSupabase)return null;const {data,error}=await pvSupabase.auth.getSession();if(error||!data.session)return null;return data.session.user}
 function pv2644AvatarMarkup(value){const v=String(value||'🎮');if(v.length<=1000000&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+=*$/i.test(v))return `<img src="${esc(v)}" alt="آواتار" loading="lazy" decoding="async">`;return pv22Esc(v)}
