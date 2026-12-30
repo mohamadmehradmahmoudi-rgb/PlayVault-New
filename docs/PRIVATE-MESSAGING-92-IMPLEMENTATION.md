@@ -53,7 +53,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 32 | Select multiple files | existing — multiple picker, maximum five files; simultaneous upload remains bounded to two |
 | 33 | Per-chat media gallery | existing |
 | 34 | Browse old chat media | missing |
-| 35 | Upload status and errors | partial — bounded retry/reconnect and per-file attempt status exist; resumable byte-range upload and real byte progress remain |
+| 35 | Upload status and errors | partial — 5 MB TUS chunks, per-chunk progress, server-offset recovery via HEAD and three bounded retries added; the upload session is memory-only (not resumed after page reload) and byte-level progress remains |
 | 36 | Original-quality/compression choice | missing |
 | 37 | View-once media | missing |
 | 38 | Pause/resume recording | missing |
@@ -65,7 +65,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 44 | Reject/end call | existing |
 | 45 | Mute microphone during call | existing |
 | 46 | Toggle camera during call | existing |
-| 47 | Group calls | missing — requires SFU/media infrastructure, group signaling, participant permissions and cross-network tests |
+| 47 | Group calls | blocked — requires an SFU/media provider, server-issued room tokens, group signaling, participant permissions and cross-network tests; no SFU credentials/provider are configured |
 | 48 | Screen sharing in call | partial — one-to-one browser display-capture and WebRTC track replacement added; mobile support and group sharing remain unverified/missing |
 | 49 | Call history and missed calls | partial — participant-scoped recent call history panel (50 records) added; staging/RLS and device regression tests pending |
 | 50 | Search inbox | existing |
@@ -85,36 +85,36 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 64 | Report user/message | existing |
 | 65 | Auto-delete after duration | existing |
 | 66 | Clear conversation history | partial — self-only clear action uses existing server-validated hide path; needs pagination/retention and multi-device tests |
-| 67 | Control attachment downloads/access | missing — needs per-message download policy, revocable one-use delivery and storage/RLS tests |
+| 67 | Control attachment downloads/access | partial — private Storage RLS checks clean-scan and live message authorization; signed URLs shortened from 10 minutes to 60 seconds and deleted-message attachments are excluded. Sender-side per-message download toggle and true one-use streaming remain |
 | 68 | RLS access protection | existing |
 | 69 | Server-side validation of sensitive operations | existing |
 | 70 | Deny access to deleted/hidden attachments | existing |
 | 71 | Malware scanning for uploads | existing |
-| 72 | End-to-end encryption | missing |
+| 72 | End-to-end encryption | blocked — no E2EE claim; requires an independently reviewed protocol, device key lifecycle, recovery and external cryptographic audit |
 | 73 | Idempotent send / duplicate prevention | existing |
 | 74 | Faster history/read queries | existing |
 | 75 | Parallel bounded uploads | existing |
 | 76 | Fast upload acknowledgement | missing |
 | 77 | Long-chat performance | existing |
 | 78 | Reconnect/retry after network loss | partial — three bounded retries and offline reconnect wait added; resumable chunk offset recovery remains |
-| 79 | Sticker packs | partial — GIPHY sticker search picker and safe server proxy added; requires GIPHY_API_KEY secret and live provider tests |
-| 80 | GIF search/send | partial — authenticated GIPHY search, G-rated results, pagination, allowlisted inline GIF display and attribution added; requires GIPHY_API_KEY secret and live provider tests |
+| 79 | Sticker packs | partial — GIPHY sticker search picker, authenticated proxy and isolated Deno URL/payload tests added; owner confirmed GIPHY_API_KEY is configured, but live provider invocation awaits safe deployment/testing |
+| 80 | GIF search/send | partial — authenticated GIPHY search, G-rated results, pagination, allowlisted inline GIF display, i.giphy.com support and attribution added; owner confirmed GIPHY_API_KEY is configured, but live provider invocation awaits safe deployment/testing |
 | 81 | Share location | partial — explicit one-time consent and rounded approximate coordinates; precise/live sharing intentionally not implemented |
-| 82 | Share contact | missing |
+| 82 | Share contact | missing — requires explicit field-by-field consent and server-side minimization; no contact data is currently exposed |
 | 83 | Scheduled messages | partial — service-role-only atomic worker RPC/Edge Function plus text scheduling and pending-cancel UI added; trusted recurring scheduler, attachment support and staging tests remain |
 | 84 | Silent messages | partial — client flag and server RPC/notification suppression foundation added; trigger wiring/schema compatibility must be verified in staging |
-| 85 | View-once message | missing |
+| 85 | View-once message | missing — receipts are only audit metadata; true one-use delivery needs atomic server claim plus streaming proxy, not reusable signed URLs |
 | 86 | Saved Messages | missing |
-| 87 | Stories row | missing |
+| 87 | Stories row | partial — expiry/visibility/view schema foundation exists; upload UI, private story bucket, malware-scan integration and access endpoint remain |
 | 88 | Reaction effects/animation | partial — transient reaction burst after successful save; visual/device regression pending |
-| 89 | Translate messages | missing |
+| 89 | Translate messages | missing — needs a privacy-reviewed provider path, explicit per-message action and safe language detection/output handling |
 | 90 | Voice transcription | partial — consent-based Persian browser speech recognition fills editable composer; browser support and speech-provider privacy vary, no server-side transcription |
 | 91 | Media albums and advanced sorting | missing |
-| 92 | Multi-device synchronization | missing |
+| 92 | Multi-device synchronization | partial — device registration schema exists; secure device linking, change propagation, revocation UI and key synchronization remain |
 
 ## Latest implementation update
 
-- Added a GIPHY-backed GIF/sticker picker with server-side API-key handling, authenticated search, G-rated content filtering, pagination, allowlisted media URLs, inline animated rendering, and provider attribution. The GIPHY_API_KEY secret must be configured in Supabase before live search works; the API key is never exposed to the client.
+- Added a GIPHY-backed GIF/sticker picker with server-side API-key handling, authenticated search, G-rated content filtering, pagination, allowlisted media URLs, inline animated rendering, and provider attribution. The owner confirmed the GIPHY_API_KEY secret is configured in Supabase; the API key is never exposed to the client. Isolated Deno tests now cover URL host/protocol validation, unsafe payload rejection, query normalization and pagination bounds. Live provider invocation remains pending safe function deployment.
 - Enhanced the storage scanner workflow with per-file download/scan/total timing logs, a batch summary, a harmless clean-file latency sample, and an EICAR antivirus-engine detection smoke test. The last historical production scanner run processed zero queued files, so it only proves the scanner setup/queue access succeeded in about 30 seconds; it does not establish real-file approval latency. The queue is polled every 15 minutes, which creates up to roughly 15 minutes of scheduled waiting before scanning begins (GitHub schedule delays may add more).
 
 - Added a dedicated private-chat composer wrapper with sticky bottom positioning, safe-area padding, and independent message-history scrolling.
@@ -146,7 +146,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 - Device records alone do not establish secure cross-device key synchronization.
 
 - Added participant-scoped call history UI using the existing RLS-protected call records; only the signed-in caller/callee can read their own call entries.
-- Added bounded three-attempt attachment upload retry, offline/online recovery waiting, per-file progress status, and aligned client validation with the server's 25 MB file limit. This is retry/reconnect recovery, not byte-range resumable upload; true resumable chunks and per-byte progress remain outstanding.
+- Added bounded three-attempt attachment upload retry, offline/online recovery waiting, per-file progress status, and aligned client validation with the server's 25 MB file limit. undefined - Shortened private attachment signed-URL lifetime to 60 seconds and stopped generating URLs for messages already deleted for everyone. Storage RLS continues to enforce scan and message-reference authorization when a URL is minted; a sender-controlled per-message download toggle and true one-use streaming are still outstanding. Follow-up adds 5 MB TUS chunks, HEAD-based server offset recovery and per-chunk progress; session recovery after a full page reload and byte-level progress remain outstanding.
 - Added one-time approximate location sharing with an explicit confirmation before requesting browser geolocation; it is not live tracking and the user must approve each send.
 - Added a lightweight, self-cleaning reaction burst animation after a reaction is saved.
 - Added one-to-one video-call screen sharing using the browser display-capture API, WebRTC track replacement, user-controlled stop, camera restoration, and cleanup when the call ends. Group screen sharing is still not implemented.
