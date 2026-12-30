@@ -139,6 +139,8 @@ create policy pv_channel_notification_preferences_read_own
  on public.pv_channel_notification_preferences for select to authenticated
  using(user_id=(select auth.uid()));
 grant select on table public.pv_channel_notification_preferences to authenticated;
+drop policy if exists pv_channel_notification_preferences_safe_mode on public.pv_channel_notification_preferences;
+create policy pv_channel_notification_preferences_safe_mode on public.pv_channel_notification_preferences as restrictive for select to authenticated using(private.pv_channel_actor_allowed());
 
 create or replace function public.pv_channel_get_notifications(p_channel_id uuid)
 returns boolean language sql stable set search_path=''
