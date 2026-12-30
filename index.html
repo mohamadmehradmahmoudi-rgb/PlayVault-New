@@ -3100,7 +3100,7 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
  <button class="mini" type="button" onclick="pvDmWrapSelection('~~','~~')" title="خط‌خورده">S̶</button>
  <button class="mini" type="button" onclick="pvDmToggleEmojiPicker()">😀 ایموجی</button>
  <button class="mini" type="button" onclick="pvDmRecordVoice()">🎙️ پیام صوتی</button>
- <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button>
+ <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button><button class="mini" type="button" onclick="pvDmTranscribeVoice()">🗣️ تبدیل گفتار به متن</button>
 </div>
 <div id="pvDmEmojiPicker" class="pv-dm-emoji" hidden></div>
 <div id="pvDmRecordingPreview" class="pv-dm-recording" hidden></div>
@@ -4343,6 +4343,28 @@ async function pvDmShareApproxLocation(){
   await pv22SendDm();
  }catch(e){if(status)status.textContent='ارسال موقعیت انجام نشد: '+(e.message||'خطا');}
 }
+
+async function pvDmTranscribeVoice(){
+ const input=document.getElementById('pv22DmText'),status=document.getElementById('pv22DmMsg');
+ if(!input)throw Error('کادر پیام در دسترس نیست.');
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){if(status)status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از میکروفون صفحه‌کلید گوشی استفاده کن.';return;}
+ if(window.__pvDmChatRecognition){const active=window.__pvDmChatRecognition;window.__pvDmChatRecognition=null;try{active.stop();}catch(_){}if(status)status.textContent='تبدیل گفتار متوقف شد.';return;}
+ if(!confirm('برای تبدیل گفتار به متن، مرورگر ممکن است صدای تو را به سرویس تشخیص گفتار خودش بفرستد. ادامه می‌دهی؟ متن قبل از ارسال قابل ویرایش است و خودکار ارسال نمی‌شود.'))return;
+ const rec=new Speech();window.__pvDmChatRecognition=rec;rec.lang='fa-IR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ const base=input.value.trim();let finalText='';
+ rec.onresult=e=>{
+  let interim='';finalText='';
+  for(let i=0;i<e.results.length;i++){const item=e.results[i],value=(item[0]?.transcript||'').trim();if(!value)continue;if(item.isFinal)finalText=(finalText+' '+value).trim();else interim=(interim+' '+value).trim();}
+  input.value=[base,finalText,interim].filter(Boolean).join(' ').slice(0,2000);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ rec.onerror=e=>{if(status)status.textContent='تبدیل گفتار انجام نشد: '+(e.error||'خطای نامشخص');};
+ rec.onend=()=>{if(window.__pvDmChatRecognition===rec)window.__pvDmChatRecognition=null;if(status)status.textContent=finalText?'گفتار به متن تبدیل شد؛ متن را بررسی کن و سپس خودت ارسال کن.':'شنیدن پایان یافت؛ متن قابل‌تشخیصی دریافت نشد.';};
+ if(status)status.textContent='در حال شنیدن فارسی… برای توقف دوباره همین دکمه را بزن.';
+ try{rec.start();}catch(e){window.__pvDmChatRecognition=null;if(status)status.textContent='شروع تشخیص گفتار ناموفق بود: '+(e.message||'خطا');}
+}
+
 // Private-message notifications are delivered through pv21_notifications by a database trigger.
 // V27.4.2: target_id is TEXT so both BIGINT community IDs and UUID DM IDs are valid.
 async function pv22Report(kind,id){if(!id||!['user','dm','community'].includes(kind)){alert('مورد گزارش معتبر نیست.');return;}let reason=prompt(kind==='user'?'دلیل گزارش این کاربر را کوتاه بنویس:':'دلیل گزارش این محتوا را کوتاه بنویس:');if(!reason||reason.trim().length<5||reason.trim().length>500){alert('دلیل گزارش باید بین ۵ تا ۵۰۰ نویسه باشد.');return;}let u=await pv22Auth();if(!u){alert('ابتدا وارد حساب آنلاین شو.');return;}const payload={reporter_id:u.id,target_type:kind,target_id:String(id),reason:reason.trim().slice(0,500)};if(kind==='user')payload.target_user_id=String(id);const {error}=await pvSupabase.from('pv22_reports').insert(payload);alert(error?'گزارش ارسال نشد: '+error.message:'گزارش ثبت شد و برای بررسی مدیران ارسال شد.');}
