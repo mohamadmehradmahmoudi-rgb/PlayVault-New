@@ -95,7 +95,7 @@ create or replace function public.pv_channel_discover(
 )
 returns table(id uuid,title text,description text,category text,visibility text,owner_id uuid,
  subscriber_count bigint,is_subscribed boolean,is_owner boolean,can_manage boolean,
- latest_post_body text,latest_post_at timestamptz,avatar_path text,cover_path text,verified boolean)
+ latest_post_body text,latest_post_at timestamptz,created_at timestamptz,avatar_path text,cover_path text,verified boolean)
 language sql stable security definer set search_path=''
 as $$
  select c.id,c.title,c.description,c.category,c.visibility,c.owner_id,
@@ -104,7 +104,7 @@ as $$
   c.owner_id=auth.uid(),private.pv_channel_can_manage(c.id),
   (select p.body from public.pv_channel_posts p where p.channel_id=c.id order by p.created_at desc limit 1),
   (select p.created_at from public.pv_channel_posts p where p.channel_id=c.id order by p.created_at desc limit 1),
-  c.avatar_path,c.cover_path,c.verified_at is not null
+  c.created_at,c.avatar_path,c.cover_path,c.verified_at is not null
  from public.pv_channels c
  where auth.uid() is not null and private.pv_channel_actor_allowed() and c.is_active
   and (c.visibility='public' or private.pv_channel_can_manage(c.id)
