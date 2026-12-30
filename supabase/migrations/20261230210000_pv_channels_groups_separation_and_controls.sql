@@ -60,11 +60,16 @@ alter table public.pv_channel_invites enable row level security;
 alter table public.pv_channel_scheduled_posts enable row level security;
 alter table public.pv_channel_media enable row level security;
 revoke all on table public.pv_channel_invites,public.pv_channel_scheduled_posts,public.pv_channel_media from public,anon,authenticated;
-grant select on table public.pv_channel_scheduled_posts,public.pv_channel_media to authenticated;
+grant select,insert on table public.pv_channel_media to authenticated;
+grant select on table public.pv_channel_scheduled_posts to authenticated;
 
 drop policy if exists pv_channel_scheduled_read_manage on public.pv_channel_scheduled_posts;
 create policy pv_channel_scheduled_read_manage on public.pv_channel_scheduled_posts
  for select to authenticated using(private.pv_channel_can_manage(channel_id));
+drop policy if exists pv_channels_private_visibility on public.pv_channels;
+create policy pv_channels_private_visibility on public.pv_channels as restrictive for select to authenticated
+ using(visibility='public' or owner_id=(select auth.uid()) or private.pv_channel_can_manage(id)
+  or exists(select 1 from public.pv_channel_subscribers s where s.channel_id=id and s.user_id=(select auth.uid())));
 drop policy if exists pv_channel_media_read_authorized on public.pv_channel_media;
 create policy pv_channel_media_read_authorized on public.pv_channel_media
  for select to authenticated using(private.pv_channel_can_read(channel_id));
@@ -81,6 +86,16 @@ as $$
        or exists(select 1 from public.pv_channel_subscribers s where s.channel_id=c.id and s.user_id=auth.uid()))
  );
 $$;
+
+create or replace function public.pv_channel_list(p_search text default null)
+returns table(id uuid,title text,description text,owner_id uuid,comments_enabled boolean,reactions_enabled boolean,subscriber_count bigint,is_subscribed boolean,is_owner boolean,can_manage boolean,latest_post_body text,latest_post_at timestamptz)
+language sql stable security definer set search_path=''
+as $
+ select d.id,d.title,d.description,d.owner_id,c.comments_enabled,c.reactions_enabled,d.subscriber_count,
+  (d.is_subscribed or d.is_owner or d.can_manage),d.is_owner,d.can_manage,d.latest_post_body,d.latest_post_at
+ from public.pv_channel_discover(p_search,null,null,50) d
+ join public.pv_channels c on c.id=d.id;
+$;
 
 create or replace function public.pv_channel_discover(
  p_search text default null,
@@ -165,6 +180,22 @@ begin
  return v_channel;
 end; $$;
 
+create or replace function public.pv_channel_toggle_subscription(p_channel_id uuid,p_subscribe boolean)
+returns boolean language plpgsql security definer set search_path=''
+as $
+declare v_visibility text;
+begin
+ if auth.uid() is null or not private.pv_channel_actor_allowed() then raise exception 'حساب مجاز نیست.'; end if;
+ select visibility into v_visibility from public.pv_channels where id=p_channel_id and is_active;
+ if not found then raise exception 'کانال در دسترس نیست.'; end if;
+ if coalesce(p_subscribe,false) and v_visibility='private'
+   and not exists(select 1 from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid())
+   and not private.pv_channel_can_manage(p_channel_id) then raise exception 'برای عضویت در کانال خصوصی به دعوت‌نامه نیاز داری.'; end if;
+ if coalesce(p_subscribe,false) then insert into public.pv_channel_subscribers(channel_id,user_id) values(p_channel_id,auth.uid()) on conflict do nothing;
+ else delete from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid(); end if;
+ return coalesce(p_subscribe,false);
+end; $;
+
 create or replace function public.pv_channel_revoke_invite(p_invite_id uuid)
 returns boolean language plpgsql security definer set search_path=''
 as $$
@@ -240,7 +271,7 @@ create or replace function public.pv_channel_verify(p_channel_id uuid,p_verified
 returns boolean language plpgsql security definer set search_path=''
 as $$
 begin
- if auth.uid() is null or not private.pv_channel_actor_allowed() or not private.pv_emergency_is_owner_self() then
+ if auth.uid() is null or not private.pv_channel_actor_allowed() or not public.pv_emergency_is_owner_self() then
   raise exception 'تأیید کانال فقط توسط مالک PlayVault انجام می‌شود.';
  end if;
  update public.pv_channels set verified_at=case when p_verified then now() else null end,
@@ -340,13 +371,13 @@ drop policy if exists pv_group_messages_read on public.pv_group_messages;
 create policy pv_group_messages_read on public.pv_group_messages for select to authenticated
  using(private.pv_group_is_member(group_id));
 drop policy if exists pv_groups_safe_mode on public.pv_groups;
-create policy pv_groups_safe_mode as restrictive on public.pv_groups for all to authenticated
+create policy pv_groups_safe_mode on public.pv_groups as restrictive for all to authenticated
  using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
 drop policy if exists pv_group_members_safe_mode on public.pv_group_members;
-create policy pv_group_members_safe_mode as restrictive on public.pv_group_members for all to authenticated
+create policy pv_group_members_safe_mode on public.pv_group_members as restrictive for all to authenticated
  using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
 drop policy if exists pv_group_messages_safe_mode on public.pv_group_messages;
-create policy pv_group_messages_safe_mode as restrictive on public.pv_group_messages for all to authenticated
+create policy pv_group_messages_safe_mode on public.pv_group_messages as restrictive for all to authenticated
  using(private.pv_channel_actor_allowed()) with check(private.pv_channel_actor_allowed());
 
 create or replace function public.pv_group_create(p_name text,p_description text default '',p_visibility text default 'public')
