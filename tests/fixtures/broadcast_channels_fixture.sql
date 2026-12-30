@@ -10,7 +10,12 @@ CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
 $$;
 GRANT USAGE ON SCHEMA auth TO authenticated,anon;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated,anon;
-CREATE OR REPLACE FUNCTION private.pv_emergency_access_allowed() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
+CREATE TABLE private.pv_test_emergency(enabled boolean not null default true);
+INSERT INTO private.pv_test_emergency(enabled) VALUES(true);
+CREATE OR REPLACE FUNCTION private.pv_emergency_access_allowed() RETURNS boolean LANGUAGE sql STABLE AS $ SELECT coalesce((SELECT enabled FROM private.pv_test_emergency LIMIT 1),true) $;
+CREATE TABLE public.pv22_account_controls(user_id uuid primary key references auth.users(id),status text not null default 'active');
+CREATE TABLE public.pv22_user_sanctions(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id),action text not null,expires_at timestamptz,created_at timestamptz not null default now());
+INSERT INTO public.pv22_account_controls(user_id,status) SELECT id,'active' FROM auth.users ON CONFLICT DO NOTHING;
 CREATE OR REPLACE FUNCTION public.pv22_is_admin() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
 CREATE OR REPLACE FUNCTION public.pv22_is_owner() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
 INSERT INTO auth.users(id) VALUES

@@ -49,6 +49,22 @@ BEGIN
   RAISE EXCEPTION 'FAIL: direct table insert succeeded';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
- RAISE NOTICE 'PASS: owner/admin publish, follower denial, follow, reaction/comment, optional settings, admin revoke and direct insert denial';
+ UPDATE public.pv22_account_controls SET status='suspended' WHERE user_id='22222222-2222-4222-8222-222222222222';
+ BEGIN
+  PERFORM public.pv_channel_toggle_subscription(v_channel,false);
+  RAISE EXCEPTION 'FAIL: suspended account was allowed to mutate channel state';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM NOT LIKE 'حساب مجاز نیست%' THEN RAISE; END IF;
+ END;
+ UPDATE public.pv22_account_controls SET status='active' WHERE user_id='22222222-2222-4222-8222-222222222222';
+ UPDATE private.pv_test_emergency SET enabled=false;
+ PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+ BEGIN
+  PERFORM public.pv_channel_publish(v_channel,'Safe Mode blocked post');
+  RAISE EXCEPTION 'FAIL: Safe Mode did not block channel publish';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM NOT LIKE 'حساب مجاز نیست%' THEN RAISE; END IF;
+ END;
+ RAISE NOTICE 'PASS: owner/admin publish, follower denial, follow, reaction/comment, optional settings, admin revoke, direct insert denial, account restriction and Safe Mode gate';
 END $$;
 RESET ROLE;

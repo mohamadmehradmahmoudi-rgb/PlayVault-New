@@ -30,8 +30,12 @@ class BroadcastChannelContracts(unittest.TestCase):
   self.assertIn("auth.uid()<>v_owner",SQL)
   self.assertNotIn("pv22_is_owner()",SQL)
   self.assertIn("pv_channel_set_admin",JS)
+  self.assertIn("برای تغییر دسترسی از دکمه",JS)
  def test_mutations_check_emergency_gate_and_auth(self):
   self.assertIn("private.pv_emergency_access_allowed()",SQL)
+  self.assertIn("private.pv_channel_actor_allowed()",SQL)
+  self.assertIn("pv_channel_safe_mode_lock",SQL)
+  self.assertIn("pv_channel_admins_safe_mode_lock",SQL)
   self.assertIn("revoke all on function public.pv_channel_list",SQL)
   self.assertIn("to authenticated",SQL)
   self.assertNotIn("pv22_is_admin()",SQL)
