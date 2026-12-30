@@ -67,6 +67,7 @@ BEGIN
  END;
 
  -- Private channel invitations and scheduled publishing.
+ PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  PERFORM public.pv_channel_update_profile(v_channel,'games','private',null,null);
  IF (SELECT visibility FROM public.pv_channels WHERE id=v_channel)<>'private' THEN RAISE EXCEPTION 'private channel setting failed'; END IF;
    v_private:=public.pv_channel_create('کانال خصوصی','دعوت‌نامه امن',true,true);
