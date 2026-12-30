@@ -93,12 +93,12 @@ create or replace function public.pv_channel_discover(
  p_after timestamptz default null,
  p_limit integer default 30
 )
-returns table(id uuid,title text,description text,category text,visibility text,owner_id uuid,
+returns table(id uuid,title text,description text,comments_enabled boolean,reactions_enabled boolean,category text,visibility text,owner_id uuid,
  subscriber_count bigint,is_subscribed boolean,is_owner boolean,can_manage boolean,
  latest_post_body text,latest_post_at timestamptz,created_at timestamptz,avatar_path text,cover_path text,verified boolean)
 language sql stable security definer set search_path=''
 as $$
- select c.id,c.title,c.description,c.category,c.visibility,c.owner_id,
+ select c.id,c.title,c.description,c.comments_enabled,c.reactions_enabled,c.category,c.visibility,c.owner_id,
   (select count(*) from public.pv_channel_subscribers s where s.channel_id=c.id),
   exists(select 1 from public.pv_channel_subscribers s where s.channel_id=c.id and s.user_id=auth.uid()),
   c.owner_id=auth.uid(),private.pv_channel_can_manage(c.id),
@@ -605,3 +605,17 @@ revoke all on function public.pv_storage_scan_list_pending(),public.pv_storage_s
 grant execute on function public.pv_storage_scan_list_pending(),public.pv_storage_scan_record_result(uuid,text,text,text,integer) to service_role;
 
 notify pgrst,'reload schema';
+
+-- Explicit execute grants: no anonymous invocation of security-definer routines.
+revoke execute on function public.pv_channel_discover(text,text,timestamptz,integer),
+ public.pv_channel_list(text),public.pv_channel_update_profile(uuid,text,text,text,text),
+ public.pv_channel_create_invite(uuid,timestamptz,integer),public.pv_channel_join_invite(text),
+ public.pv_channel_toggle_subscription(uuid,boolean),public.pv_channel_revoke_invite(uuid),
+ public.pv_channel_schedule_post(uuid,text,timestamptz),public.pv_channel_cancel_scheduled_post(uuid),
+ public.pv_channel_list_reports(uuid,text),public.pv_channel_verify(uuid,boolean),
+ public.pv_group_create(text,text,text),public.pv_group_discover(text,timestamptz,integer),
+ public.pv_group_join(uuid),public.pv_group_create_invite(uuid,timestamptz,integer),
+ public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
+ public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
+ public.pv_group_leave(uuid),public.pv_group_delete_message(uuid)
+ from public,anon;
