@@ -7,7 +7,7 @@ export type GiphySearchItem = {
   height: number;
 };
 
-const allowedHost = /^(?:media\\d*|i)\\.giphy\\.com$/i;
+const allowedHost = /^(?:media\d*|i)\.giphy\.com$/i;
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -27,7 +27,7 @@ export function isAllowedGiphyMediaUrl(value: unknown): value is string {
     return url.protocol === "https:" &&
       !url.username && !url.password &&
       allowedHost.test(url.hostname) &&
-      /\\.gif$/i.test(url.pathname);
+      /\.gif$/i.test(url.pathname);
   } catch {
     return false;
   }
@@ -35,7 +35,7 @@ export function isAllowedGiphyMediaUrl(value: unknown): value is string {
 
 export function normalizeGiphyQuery(value: unknown): string {
   return typeof value === "string"
-    ? value.trim().replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, 80)
+    ? value.trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80)
     : "";
 }
 
@@ -55,7 +55,7 @@ export function sanitizeGiphyItem(value: unknown): GiphySearchItem | null {
       !isAllowedGiphyMediaUrl(mediaUrl)) return null;
 
   const title = typeof item.title === "string"
-    ? item.title.replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, 120)
+    ? item.title.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 120)
     : "GIF";
   return {
     id: typeof item.id === "string" ? item.id.slice(0, 80) : "",
