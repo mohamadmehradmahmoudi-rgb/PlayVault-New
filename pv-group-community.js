@@ -255,6 +255,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const user=await pv22Auth();if(!user)throw Error('ابتدا وارد حساب شو.');
    if(user.id===targetId)throw Error('نمی‌توانی با حساب خودت گفتگو باز کنی.');
    if(!target||!box)throw Error('اجزای گفت‌وگوی خصوصی پیدا نشدند.');
+   if(typeof window.pv23SetDmTyping==='function')await Promise.resolve(window.pv23SetDmTyping(false)).catch(()=>{});
+   window.pv22ClearDmReply?.();
+   document.querySelectorAll('#pv23Inbox [data-conversation-id]').forEach(button=>button.classList.toggle('active',button.dataset.conversationId===targetId));
    target.value=targetId;window.__pvDmTargetId=targetId;window.__pvDmOffset=0;window.__pvDmLoadedRows=new Map();
    if(status)status.textContent='در حال بازکردن گفت‌وگو…';
    if(title)title.textContent='در حال دریافت اطلاعات بازیکن…';
