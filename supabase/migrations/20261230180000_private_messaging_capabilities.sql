@@ -2,45 +2,6 @@
 -- Staged only: do not apply to production until a reviewed staging replay succeeds.
 begin;
 
-create table if not exists public.pv_contact_shares (
-  id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users(id) on delete cascade,
-  recipient_id uuid not null references auth.users(id) on delete cascade,
-  display_name text not null check (char_length(display_name) between 1 and 100),
-  phone text,
-  email text,
-  share_phone boolean not null default false,
-  share_email boolean not null default false,
-  consented_at timestamptz not null default now(),
-  revoked_at timestamptz,
-  created_at timestamptz not null default now(),
-  constraint pv_contact_shares_not_self check (owner_id <> recipient_id),
-  constraint pv_contact_shares_phone_consent check (share_phone = (phone is not null)),
-  constraint pv_contact_shares_email_consent check (share_email = (email is not null))
-);
-create index if not exists pv_contact_shares_owner_idx on public.pv_contact_shares(owner_id, created_at desc);
-create index if not exists pv_contact_shares_recipient_idx on public.pv_contact_shares(recipient_id, created_at desc);
-alter table public.pv_contact_shares enable row level security;
-revoke all on public.pv_contact_shares from anon;
-grant select, insert, update, delete on public.pv_contact_shares to authenticated;
-drop policy if exists pv_contact_shares_read_participants on public.pv_contact_shares;
-create policy pv_contact_shares_read_participants on public.pv_contact_shares
-for select to authenticated
-using ((select auth.uid()) = owner_id or ((select auth.uid()) = recipient_id and revoked_at is null));
-drop policy if exists pv_contact_shares_owner_insert on public.pv_contact_shares;
-create policy pv_contact_shares_owner_insert on public.pv_contact_shares
-for insert to authenticated
-with check ((select auth.uid()) = owner_id and owner_id <> recipient_id and consented_at <= now() + interval '1 minute');
-drop policy if exists pv_contact_shares_owner_update on public.pv_contact_shares;
-create policy pv_contact_shares_owner_update on public.pv_contact_shares
-for update to authenticated
-using ((select auth.uid()) = owner_id)
-with check ((select auth.uid()) = owner_id);
-drop policy if exists pv_contact_shares_owner_delete on public.pv_contact_shares;
-create policy pv_contact_shares_owner_delete on public.pv_contact_shares
-for delete to authenticated
-using ((select auth.uid()) = owner_id);
-
 create table if not exists public.pv_stories (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
