@@ -155,8 +155,8 @@ begin
  if not private.pv_channel_actor_allowed() or not private.pv_channel_can_manage(p_channel_id) then raise exception 'فقط مالک یا مدیر کانال می‌تواند نظرسنجی بسازد.'; end if;
  if char_length(btrim(coalesce(p_question,''))) not between 3 and 180
    or jsonb_typeof(p_options)<>'array' or jsonb_array_length(p_options) not between 2 and 6 then raise exception 'پرسش یا گزینه‌های نظرسنجی معتبر نیست.'; end if;
- if exists(select 1 from jsonb_array_elements_text(p_options) x where char_length(btrim(x)) not between 1 and 80) then raise exception 'هر گزینه باید ۱ تا ۸۰ نویسه باشد.'; end if;
- select jsonb_agg(to_jsonb(btrim(x))) into v_clean from jsonb_array_elements_text(p_options) x;
+ if exists(select 1 from jsonb_array_elements_text(p_options) as opt(value) where char_length(btrim(value)) not between 1 and 80) then raise exception 'هر گزینه باید ۱ تا ۸۰ نویسه باشد.'; end if;
+ select jsonb_agg(to_jsonb(btrim(value))) into v_clean from jsonb_array_elements_text(p_options) as opt(value);
  if (select count(distinct value) from jsonb_array_elements_text(v_clean))<>jsonb_array_length(v_clean) then raise exception 'گزینه‌های تکراری مجاز نیستند.'; end if;
  if p_ends_at is not null and p_ends_at<=now() then raise exception 'زمان پایان باید در آینده باشد.'; end if;
  insert into public.pv_channel_posts(channel_id,author_id,body) values(p_channel_id,auth.uid(),btrim(p_question)) returning id into v_post;
