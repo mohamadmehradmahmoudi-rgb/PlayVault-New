@@ -812,4 +812,90 @@ const baseOpenConversation=window.pv23OpenConversation;
    `;document.head.appendChild(style);
   }
 
+
+ // Replace the one-shot Storage upload with resumable TUS chunks. The upload
+ // session URL stays in memory and is always constrained to this Supabase origin.
+ window.pv22UploadWithRetry=async function(path,file,onStatus){
+  const client=window.pvSupabase||pvSupabase;
+  if(!client?.supabaseUrl||!client?.supabaseKey)throw Error('پیکربندی امن بارگذاری در دسترس نیست.');
+  const sessionResult=await client.auth.getSession();
+  const accessToken=sessionResult?.data?.session?.access_token;
+  if(sessionResult?.error||!accessToken)throw Error('نشست ورود منقضی شده است؛ دوباره وارد شو.');
+  const baseUrl=new URL('/storage/v1/upload/resumable',client.supabaseUrl);
+  if(baseUrl.protocol!=='https:')throw Error('اتصال امن بارگذاری الزامی است.');
+  const headers={
+   'Authorization':'Bearer '+accessToken,
+   'apikey':client.supabaseKey,
+   'Tus-Resumable':'1.0.0'
+  };
+  const b64=value=>btoa(Array.from(new TextEncoder().encode(String(value)),byte=>String.fromCharCode(byte)).join(''));
+  const metadata=[
+   'bucketName '+b64('pv-dm-attachments'),
+   'objectName '+b64(path),
+   'contentType '+b64(file.type||'application/octet-stream'),
+   'cacheControl '+b64('3600')
+  ].join(',');
+  const created=await fetch(baseUrl.href,{
+   method:'POST',
+   headers:{...headers,'Upload-Length':String(file.size),'Upload-Metadata':metadata,'x-upsert':'false'}
+  });
+  if(!created.ok)throw Error('شروع آپلود تکه‌ای ناموفق بود ('+created.status+').');
+  const location=created.headers.get('Location');
+  if(!location)throw Error('سرور نشانی ادامه آپلود را برنگرداند.');
+  const uploadUrl=new URL(location,baseUrl);
+  if(uploadUrl.origin!==baseUrl.origin||!uploadUrl.pathname.startsWith('/storage/v1/upload/resumable/')){
+   throw Error('نشانی نشست آپلود معتبر نیست.');
+  }
+  const chunkSize=5*1024*1024;
+  let offset=0;
+  const waitOnline=()=>new Promise((resolve,reject)=>{
+   if(navigator.onLine)return resolve();
+   const timer=setTimeout(()=>{window.removeEventListener('online',online);reject(Error('اتصال اینترنت برنگشت.'));},60000);
+   function online(){clearTimeout(timer);window.removeEventListener('online',online);resolve();}
+   window.addEventListener('online',online,{once:true});
+  });
+  const recoverOffset=async()=>{
+   const head=await fetch(uploadUrl.href,{method:'HEAD',headers});
+   if(!head.ok)throw Error('بازیابی وضعیت آپلود ممکن نشد ('+head.status+').');
+   const value=Number(head.headers.get('Upload-Offset'));
+   if(!Number.isInteger(value)||value<0||value>file.size)throw Error('موقعیت آپلود از سرور معتبر نیست.');
+   return value;
+  };
+  while(offset<file.size){
+   if(!navigator.onLine){onStatus('اتصال قطع است؛ انتظار برای ادامه آپلود…');await waitOnline();}
+   const end=Math.min(offset+chunkSize,file.size);
+   let completed=false,lastError;
+   for(let attempt=1;attempt<=3&&!completed;attempt++){
+    try{
+     onStatus('آپلود تکه '+(Math.floor(offset/chunkSize)+1)+' از '+Math.ceil(file.size/chunkSize)+' · '+Math.floor(offset/file.size*100)+'٪');
+     const response=await fetch(uploadUrl.href,{
+      method:'PATCH',
+      headers:{...headers,'Upload-Offset':String(offset),'Content-Type':'application/offset+octet-stream'},
+      body:file.slice(offset,end)
+     });
+     if(response.status===204){
+      const next=Number(response.headers.get('Upload-Offset'));
+      offset=Number.isInteger(next)&&next>offset?next:await recoverOffset();
+      if(offset>end)throw Error('سرور بیش از اندازه داده دریافت کرده است.');
+      completed=true;
+     }else if(response.status===409){
+      offset=await recoverOffset();
+      completed=offset>=end;
+     }else{
+      throw Error('آپلود تکه ناموفق بود ('+response.status+').');
+     }
+    }catch(error){
+     lastError=error;
+     if(attempt<3){
+      try{offset=await recoverOffset();if(offset>=end){completed=true;break;}}catch(recoveryError){lastError=recoveryError;}
+      if(!navigator.onLine){onStatus('اتصال قطع است؛ انتظار برای ادامه آپلود…');await waitOnline();}
+      await new Promise(resolve=>setTimeout(resolve,500*attempt));
+     }
+    }
+   }
+   if(!completed)throw lastError||Error('ادامه آپلود ناموفق بود.');
+  }
+  onStatus('آپلود کامل شد · در انتظار اسکن امنیتی');
+  return {data:{path},error:null};
+ };
 })();
