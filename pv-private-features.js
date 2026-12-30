@@ -131,7 +131,7 @@
     if(rowError)throw rowError;
     const {error:uploadError}=await c.storage.from('pv-stories').upload(path,file,{contentType:file.type,upsert:false});
     if(uploadError){await c.from('pv_stories').delete().eq('id',id);throw uploadError;}
-    $('pvStoryFile').value='';$('pvStoryCaption').value='';status('استوری منتشر شد و تا ۲۴ ساعت در دسترس مخاطبان مجاز است.');await renderStories();
+    $('pvStoryFile').value='';$('pvStoryCaption').value='';status('استوری ثبت شد؛ فایل پس از تأیید اسکن امنیتی برای مخاطبان مجاز قابل مشاهده می‌شود. انقضای پیش‌فرض ۲۴ ساعت است.');await renderStories();
    }finally{button.disabled=false;}
   });
   async function renderStories(){
@@ -142,7 +142,7 @@
     const row=document.createElement('div');row.className='pv-private-story';
     const info=document.createElement('span');info.textContent=(story.owner_id===u.id?'استوری من':'استوری از مخاطب')+' · '+(story.caption||'بدون متن')+' · پایان '+new Date(story.expires_at).toLocaleString();
     const actions=document.createElement('span'),view=document.createElement('button');view.textContent='مشاهده';view.onclick=async()=>{
-     const {data:signed,error:signError}=await c.storage.from('pv-stories').createSignedUrl(story.media_path,60);if(signError)throw signError;
+     const {data:signed,error:signError}=await c.storage.from('pv-stories').createSignedUrl(story.media_path,60);if(signError){status('فایل هنوز اسکن امنیتی نشده یا دسترسی آن مجاز نیست. پس از تأیید اسکن دوباره امتحان کن.');return;}
      const modal=document.createElement('div');modal.className='pv-view-once-modal';const box=document.createElement('div'),close=document.createElement('button');close.textContent='بستن';close.onclick=()=>modal.remove();box.append(close);
      if(story.media_type.startsWith('video/')){const media=document.createElement('video');media.src=signed.signedUrl;media.controls=true;media.playsInline=true;box.append(media);}else{const media=document.createElement('img');media.src=signed.signedUrl;media.alt='استوری';box.append(media);}
      const caption=document.createElement('p');caption.textContent=story.caption||'';box.append(caption);modal.append(box);document.body.append(modal);
