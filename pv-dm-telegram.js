@@ -48,7 +48,7 @@
   let reactions=[];
   if(ids.length){const rr=await pvSupabase.from('pv22_dm_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(!rr.error)reactions=rr.data||[];}
   const byMessage=new Map();for(const r of reactions){const a=byMessage.get(r.message_id)||[];a.push(r);byMessage.set(r.message_id,a);}
-  const paths=[...new Set(list.filter(x=>!x.deleted_for_everyone_at).flatMap(x=>(Array.isArray(x.attachments)?x.attachments:[]).map(a=>a?.path).filter(Boolean)))];
+  const paths=[...new Set(list.filter(x=>!x.deleted_for_everyone_at).flatMap(x=>(Array.isArray(x.attachments)?x.attachments:[]).filter(a=>a?.kind!=='view_once').map(a=>a?.path).filter(Boolean)))];
   const signedBatch=paths.length?await pvSupabase.storage.from('pv-dm-attachments').createSignedUrls(paths,60):{data:[],error:null};
   const urlByPath=new Map((signedBatch.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
   const out=[];
@@ -57,6 +57,10 @@
    const name=mine?'من':(window.__pvDmOtherName||'بازیکن');
    let media='';
    for(const item of Array.isArray(x.attachments)?x.attachments:[]){
+    if(item?.kind==='view_once'&&/^[0-9a-f-]{36}$/i.test(String(item.view_once_id||''))){
+     media+='<button class="mini pv-view-once-open" type="button" onclick="pvViewOnceOpen(\''+esc(item.view_once_id)+'\',this)">👁️ مشاهدهٔ یک‌باره</button>';
+     continue;
+    }
     const url=urlByPath.get(item.path);
     if(!url){media+='<small class="muted">پیوست در دسترس نیست؛ ممکن است اسکن امنیتی تمام نشده یا فرستنده دسترسی را لغو کرده باشد.</small>';continue;}
     const safeUrl=esc(url),mime=String(item.mime||'').toLowerCase(),nameSafe=esc(item.name||'پیوست');
