@@ -140,7 +140,7 @@
   if(window.__pvDmSending)return;
   window.__pvDmSending=true;
   const sendButton=$('pv22DmSendButton');if(sendButton){sendButton.disabled=true;sendButton.setAttribute('aria-busy','true');sendButton.textContent='در حال ارسال…';}
-  const msg=$('pv22DmMsg'),text=$('pv22DmText'),input=$('pv22DmFiles'),body=(text?.value||'').trim(),target=$('pv22DmTarget')?.value.trim(),files=[...(input?.files||[])],uploaded=[];
+  const msg=$('pv22DmMsg'),text=$('pv22DmText'),input=$('pv22DmFiles'),body=(text?.value||'').trim(),target=$('pv22DmTarget')?.value.trim(),files=[...(input?.files||[])],uploaded=[];let messageCommitted=false;
   try{
    const u=await pv22Auth();if(!u)throw Error('ابتدا وارد حساب آنلاین شو.');
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===u.id)throw Error('گیرنده معتبر نیست.');
@@ -168,15 +168,18 @@
    }
    msg.textContent='در حال ثبت پیام امن…';
    const {data,error}=await pvSupabase.rpc('pv2647_send_dm_v2',{p_receiver_id:target,p_message:body,p_attachments:attachments,p_reply_to_message_id:window.__pvDmReplyToId||null});
-   if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');
+   if(error)throw error;if(data!==true)throw Error('سرور ارسال پیام را تأیید نکرد.');messageCommitted=true;
    if(text)text.value='';if(input)input.value='';pv22ShowSelectedFiles();pv22ClearDmReply();await pv23SetDmTyping(false);
    window.__pvDmNextAttachmentKind=null;window.__pvDmOneTimeMode=false;msg.textContent=files.length?(attachments.some(a=>a.kind==='view_once')?'رسانهٔ یک‌بارمشاهده ثبت شد؛ پس از اسکن امنیتی فقط یک‌بار از سرور تحویل می‌شود.':'پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.'):'پیام ارسال شد.';
    window.__pvDmOffset=0;await Promise.all([pv22LoadDm(false),pv23LoadInbox()]);await pv23SetupDmTyping(target);
   }catch(e){
-   const buckets=[...new Set(uploaded.map(x=>x.bucket))];
-   for(const bucket of buckets){const rows=uploaded.filter(x=>x.bucket===bucket);const paths=rows.map(x=>x.path);try{await pvSupabase.storage.from(bucket).remove(paths);}catch(_){}}
-   const viewOnceIds=uploaded.map(x=>x.viewOnceId).filter(Boolean);if(viewOnceIds.length)try{await pvSupabase.from('pv_view_once_media').delete().in('id',viewOnceIds);}catch(_){}
-   window.__pvDmNextAttachmentKind=null;window.__pvDmOneTimeMode=false;if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');
+   if(!messageCommitted){
+    const buckets=[...new Set(uploaded.map(x=>x.bucket))];
+    for(const bucket of buckets){const rows=uploaded.filter(x=>x.bucket===bucket);const paths=rows.map(x=>x.path);try{await pvSupabase.storage.from(bucket).remove(paths);}catch(_){}}
+    const viewOnceIds=uploaded.map(x=>x.viewOnceId).filter(Boolean);if(viewOnceIds.length)try{await pvSupabase.from('pv_view_once_media').delete().in('id',viewOnceIds);}catch(_){}
+    if(msg)msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');
+   }else if(msg){msg.textContent='پیام در سرور ثبت شده، اما تازه‌سازی گفتگو ناموفق بود. دوباره گفتگو را بارگذاری کن.';}
+   window.__pvDmNextAttachmentKind=null;window.__pvDmOneTimeMode=false;
   }
   finally{window.__pvDmSending=false;if(sendButton){sendButton.disabled=false;sendButton.removeAttribute('aria-busy');sendButton.textContent='ارسال پیام';}}
  };
