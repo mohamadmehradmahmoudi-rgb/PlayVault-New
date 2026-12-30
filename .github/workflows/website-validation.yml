@@ -7,6 +7,8 @@ on:
       - "index.html"
       - "pv-dm-telegram.js"
       - "supabase/migrations/**"
+      - "supabase/functions/playvault-dm-gif-search/**"
+      - ".github/workflows/playvault-storage-scan.yml"
       - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
       - "android-update.json"
@@ -17,6 +19,8 @@ on:
       - "index.html"
       - "pv-dm-telegram.js"
       - "supabase/migrations/**"
+      - "supabase/functions/playvault-dm-gif-search/**"
+      - ".github/workflows/playvault-storage-scan.yml"
       - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
       - "android-update.json"
@@ -290,6 +294,37 @@ jobs:
           assert.ok(html.includes(".eq('status','pending')"), 'Cancellation must only delete pending messages');
           assert.ok(html.includes('فقط برای پیام متنی فعال است'), 'Unsupported scheduled attachments must be rejected');
           console.log('Scheduled-message composer and cancellation contracts verified.');
+          NODE
+      - name: Verify GIPHY picker and safe rendering
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const chat = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          const edge = fs.readFileSync('supabase/functions/playvault-dm-gif-search/index.ts', 'utf8');
+          assert.ok(html.includes('onclick="pvDmOpenGifPicker()"'));
+          assert.ok(html.includes('playvault-dm-gif-search'));
+          assert.ok(html.includes('pvDmSendSelectedGif'));
+          assert.ok(html.includes('Powered by GIPHY'));
+          assert.ok(edge.includes('auth.getUser(token)'));
+          assert.ok(edge.includes('url.searchParams.set("rating", "g")'));
+          assert.ok(edge.includes('GIPHY_API_KEY'));
+          assert.ok(chat.includes('pv-dm-inline-gif'));
+          assert.ok(chat.includes('GIF via GIPHY'));
+          console.log('GIPHY picker and safety contracts verified.');
+          NODE
+      - name: Verify upload scanner timing instrumentation
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const scanner = fs.readFileSync('.github/workflows/playvault-storage-scan.yml', 'utf8');
+          assert.ok(scanner.includes('SCAN_TIMING id=$id'));
+          assert.ok(scanner.includes('SCAN_TIMING_SUMMARY'));
+          assert.ok(scanner.includes('90s clamscan'));
+          assert.ok(scanner.includes('--max-time 120'));
+          console.log('Upload scanner timing contracts verified.');
           NODE
       - name: Validate Android update metadata JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('android-update.json', 'utf8')); console.log('android-update.json is valid JSON')"
