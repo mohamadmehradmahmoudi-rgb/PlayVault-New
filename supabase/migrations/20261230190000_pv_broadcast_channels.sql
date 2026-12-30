@@ -114,7 +114,7 @@ as $$
   (select p.body from public.pv_channel_posts p where p.channel_id=c.id order by p.created_at desc limit 1),
   (select p.created_at from public.pv_channel_posts p where p.channel_id=c.id order by p.created_at desc limit 1)
  from public.pv_channels c
- where c.is_active and (coalesce(p_search,'')='' or c.title ilike '%'||left(p_search,60)||'%' or c.description ilike '%'||left(p_search,60)||'%')
+ where auth.uid() is not null and c.is_active and (coalesce(p_search,'')='' or c.title ilike '%'||left(p_search,60)||'%' or c.description ilike '%'||left(p_search,60)||'%')
  order by c.created_at desc limit 100;
 $$;
 
@@ -226,6 +226,7 @@ returns boolean language plpgsql security definer set search_path=''
 as $$
 declare v_author uuid; v_channel uuid;
 begin
+ if auth.uid() is null then raise exception 'ابتدا وارد حساب شو.'; end if;
  select c.author_id,p.channel_id into v_author,v_channel from public.pv_channel_comments c join public.pv_channel_posts p on p.id=c.post_id where c.id=p_comment_id;
  if not found or (v_author<>auth.uid() and not private.pv_channel_can_manage(v_channel)) then raise exception 'اجازه حذف این نظر را نداری.'; end if;
  delete from public.pv_channel_comments where id=p_comment_id; return true;
