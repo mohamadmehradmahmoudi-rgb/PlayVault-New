@@ -252,6 +252,7 @@ jobs:
           assert.ok(sql.includes("set_config('pv.dm.silent'"), 'Silent context must be set before atomic insert');
           assert.ok(sql.includes("current_setting('pv.dm.silent',true)"), 'Notification trigger must suppress silent message notification');
           assert.ok(sql.includes('is_silent=coalesce(p_silent,false)'), 'Silent flag must be persisted');
+          assert.ok(sql.includes('pv22_dm_user_preferences'), 'Existing per-chat mute preferences must remain enforced');
           console.log('Silent-message delivery contracts verified.');
           NODE
       - name: Verify explicit one-time location sharing contract
