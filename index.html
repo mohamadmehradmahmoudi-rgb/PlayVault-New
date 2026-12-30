@@ -3100,11 +3100,11 @@ body.pv-network-checking> :not(#pvOfflineGate){visibility:hidden!important}
  <button class="mini" type="button" onclick="pvDmWrapSelection('~~','~~')" title="خط‌خورده">S̶</button>
  <button class="mini" type="button" onclick="pvDmToggleEmojiPicker()">😀 ایموجی</button>
  <button class="mini" type="button" onclick="pvDmRecordVoice()">🎙️ پیام صوتی</button>
- <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button><button class="mini" type="button" onclick="pvDmTranscribeVoice()">🗣️ تبدیل گفتار به متن</button>
+ <button class="mini" type="button" onclick="pvDmRecordRoundVideo()">🔴 ویدئوی گرد</button><button class="mini" type="button" onclick="pvDmShareApproxLocation()">📍 موقعیت</button><button class="mini" type="button" onclick="pvDmScheduleMessage()">⏰ زمان‌بندی پیام</button><button class="mini" type="button" onclick="pvDmShowScheduledMessages()">مدیریت زمان‌بندی‌ها</button><button class="mini" type="button" onclick="pvDmTranscribeVoice()">🗣️ تبدیل گفتار به متن</button>
 </div>
 <div id="pvDmEmojiPicker" class="pv-dm-emoji" hidden></div>
 <div id="pvDmRecordingPreview" class="pv-dm-recording" hidden></div>
-<div id="pvDmMediaPreview" class="pv-dm-media-preview" hidden></div>
+<div id="pvDmMediaPreview" class="pv-dm-media-preview" hidden></div><div id="pvDmScheduledPanel" class="pv-dm-recording" hidden><div style="display:flex;justify-content:space-between;align-items:center"><b>پیام‌های زمان‌بندی‌شده</b><button class="mini" type="button" onclick="document.getElementById('pvDmScheduledPanel').hidden=true">بستن</button></div><div id="pvDmScheduledItems"></div></div>
 <textarea id="pv22DmText" rows="3" oninput="pv23SetDmTyping(!!this.value.trim())" onblur="pv23SetDmTyping(false)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();pv22SendDm();}" style="width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" placeholder="پیام خصوصی..." maxlength="2000"></textarea><label class="mini" style="display:inline-flex;padding:9px 12px;margin:8px 0;cursor:pointer">📎 افزودن فایل <input id="pv22DmFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/webm,audio/mpeg,audio/mp4,audio/ogg,audio/wav,application/pdf,text/plain,application/zip,application/x-7z-compressed,application/vnd.rar" style="display:none" onchange="pv22ShowSelectedFiles()"></label><small id="pv22DmFileInfo" class="muted">حداکثر ۵ فایل، هرکدام تا ۲۵ مگابایت</small><label class="mini" style="display:inline-flex;align-items:center;gap:7px;margin:6px 0"><input id="pv22DmSilent" type="checkbox"> 🔕 ارسال بی‌صدا (بدون اعلان برای گیرنده)</label><button class="btn primary" id="pv22DmSendButton" onclick="pv22SendDm()">ارسال پیام</button><p id="pv22DmMsg" class="muted"></p></div></div></div><p class="warning">پیام‌ها از مسیر امن Supabase و سیاست‌های RLS عبور می‌کنند؛ پیوست‌ها فقط پس از تأیید اسکن امنیتی قابل دریافت هستند.</p></section>
 <div id="pvDmCallOverlay" class="pv-dm-call-overlay" hidden>
  <div class="pv-dm-call-card">
@@ -4325,6 +4325,56 @@ async function pv22SendDm(){
   if(uploaded.length&&pvSupabase)await pvSupabase.storage.from('pv-dm-attachments').remove(uploaded).catch(()=>{});
   msg.textContent='ارسال انجام نشد: '+(e.message||'خطای نامشخص');
  }finally{if(button)button.disabled=false;}
+}
+
+
+async function pvDmScheduleMessage(){
+ const status=document.getElementById('pv22DmMsg'),input=document.getElementById('pv22DmText'),files=document.getElementById('pv22DmFiles');
+ try{
+  const user=await pv22Auth(),receiver=document.getElementById('pv22DmTarget')?.value.trim(),body=(input?.value||'').trim();
+  if(!user)throw Error('ابتدا وارد حساب شو.');
+  if(!receiver)throw Error('ابتدا گفتگوی مقصد را باز کن.');
+  if(!body)throw Error('برای زمان‌بندی، متن پیام را بنویس.');
+  if(files?.files?.length)throw Error('فعلاً زمان‌بندی فقط برای پیام متنی فعال است؛ فایل را جداگانه ارسال کن.');
+  const raw=prompt('زمان ارسال به وقت محلی دستگاه، با قالب YYYY-MM-DDTHH:mm وارد کن:');
+  if(!raw)return;
+  const scheduled=new Date(raw);
+  if(!Number.isFinite(scheduled.getTime())||scheduled.getTime()<Date.now()+60000)throw Error('زمان باید دست‌کم یک دقیقه در آینده باشد.');
+  const {data:participants,error:participantsError}=await pvSupabase.from('pv22_participants').select('conversation_id,user_id').in('user_id',[user.id,receiver]);
+  if(participantsError)throw participantsError;
+  const grouped=new Map();
+  for(const row of participants||[]){const ids=grouped.get(row.conversation_id)||new Set();ids.add(row.user_id);grouped.set(row.conversation_id,ids);}
+  const conversationId=[...grouped.entries()].find(([,ids])=>ids.has(user.id)&&ids.has(receiver))?.[0];
+  if(!conversationId)throw Error('گفتگوی معتبر دونفره پیدا نشد.');
+  const key=(crypto.randomUUID?crypto.randomUUID():'pv-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+  const {error}=await pvSupabase.from('pv22_dm_scheduled_messages').insert({
+   sender_id:user.id,receiver_id:receiver,conversation_id:conversationId,body,
+   attachments:[],scheduled_for:scheduled.toISOString(),idempotency_key:key
+  });
+  if(error)throw error;
+  input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+  if(status)status.textContent='پیام برای '+scheduled.toLocaleString()+' زمان‌بندی شد؛ تا زمان اجرای Worker در صف می‌ماند.';
+  await pvDmShowScheduledMessages();
+ }catch(e){if(status)status.textContent='زمان‌بندی انجام نشد: '+(e.message||'خطای نامشخص');}
+}
+async function pvDmShowScheduledMessages(){
+ const panel=document.getElementById('pvDmScheduledPanel'),items=document.getElementById('pvDmScheduledItems');
+ if(!panel||!items)return;panel.hidden=false;items.replaceChildren();
+ const user=await pv22Auth();if(!user){items.textContent='برای دیدن پیام‌ها وارد حساب شو.';return;}
+ const {data,error}=await pvSupabase.from('pv22_dm_scheduled_messages').select('id,body,scheduled_for,status').eq('sender_id',user.id).order('scheduled_for',{ascending:true}).limit(50);
+ if(error){items.textContent='بارگذاری صف ناموفق بود: '+error.message;return;}
+ if(!data?.length){items.textContent='پیام زمان‌بندی‌شده‌ای وجود ندارد.';return;}
+ for(const row of data){
+  const item=document.createElement('div');item.className='mini';item.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px;margin:7px 0';
+  const details=document.createElement('span');details.textContent=row.body+' · '+new Date(row.scheduled_for).toLocaleString()+' · '+row.status;
+  item.append(details);
+  if(row.status==='pending'){
+   const cancel=document.createElement('button');cancel.type='button';cancel.className='mini';cancel.textContent='لغو';
+   cancel.onclick=async()=>{cancel.disabled=true;const {error:deleteError}=await pvSupabase.from('pv22_dm_scheduled_messages').delete().eq('id',row.id).eq('sender_id',user.id).eq('status','pending');if(deleteError){cancel.disabled=false;alert('لغو زمان‌بندی ناموفق بود: '+deleteError.message);return;}await pvDmShowScheduledMessages();};
+   item.append(cancel);
+  }
+  items.append(item);
+ }
 }
 
 async function pvDmShareApproxLocation(){
