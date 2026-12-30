@@ -228,7 +228,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const targetId=String(uid||'').trim(),token=++openingToken,status=$('pv22DmMsg'),title=$('pv23ChatTitle'),box=$('pv22DmMessages'),target=$('pv22DmTarget');
   try{
    if(!validUid(targetId))throw Error('شناسهٔ کاربر معتبر نیست.');
-   if(!window.pvSupabase)throw Error('اتصال امن پیام‌رسان آماده نیست؛ صفحه را تازه‌سازی کن.');
+   if(typeof pvSupabase==='undefined'||!pvSupabase)throw Error('اتصال امن پیام‌رسان آماده نیست؛ صفحه را تازه‌سازی کن.');
    const user=await pv22Auth();if(!user)throw Error('ابتدا وارد حساب شو.');
    if(user.id===targetId)throw Error('نمی‌توانی با حساب خودت گفتگو باز کنی.');
    if(!target||!box)throw Error('اجزای گفت‌وگوی خصوصی پیدا نشدند.');
