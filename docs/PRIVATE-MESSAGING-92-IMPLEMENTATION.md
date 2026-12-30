@@ -85,7 +85,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 | 64 | Report user/message | existing |
 | 65 | Auto-delete after duration | existing |
 | 66 | Clear conversation history | partial — self-only clear action uses existing server-validated hide path; needs pagination/retention and multi-device tests |
-| 67 | Control attachment downloads/access | partial — private Storage RLS checks clean-scan and live message authorization; signed URLs shortened from 10 minutes to 60 seconds and deleted-message attachments are excluded. Sender-side per-message download toggle and true one-use streaming remain |
+| 67 | Control attachment downloads/access | partial — sender can revoke/restore attachment access through a server RPC; Storage RLS enforces the flag, clean-scan state, non-deleted message and non-hidden message. Signed URLs expire in 60 seconds. True one-use streaming remains |
 | 68 | RLS access protection | existing |
 | 69 | Server-side validation of sensitive operations | existing |
 | 70 | Deny access to deleted/hidden attachments | existing |
@@ -146,7 +146,7 @@ Status meanings: `existing` = code path exists, not necessarily device-verified;
 - Device records alone do not establish secure cross-device key synchronization.
 
 - Added participant-scoped call history UI using the existing RLS-protected call records; only the signed-in caller/callee can read their own call entries.
-- Added bounded three-attempt attachment upload retry, offline/online recovery waiting, per-file progress status, and aligned client validation with the server's 25 MB file limit. - Shortened private attachment signed-URL lifetime to 60 seconds and stopped generating URLs for messages already deleted for everyone. Storage RLS continues to enforce scan and message-reference authorization when a URL is minted; a sender-controlled per-message download toggle and true one-use streaming are still outstanding. Follow-up adds 5 MB TUS chunks, HEAD-based server offset recovery and per-chunk progress; session recovery after a full page reload and byte-level progress remain outstanding.
+- Added bounded three-attempt attachment upload retry, offline/online recovery waiting, per-file progress status, and aligned client validation with the server's 25 MB file limit. - Added a sender-controlled attachment-access toggle backed by a server RPC and Storage RLS. The sender can revoke or restore access to all files on their message; Storage now also rejects files tied to deleted or self-hidden messages and continues to require a clean malware-scan state. Signed URLs expire after 60 seconds; previously minted URLs can remain valid until that short expiry, and true one-use streaming is still outstanding. Follow-up adds 5 MB TUS chunks, HEAD-based server offset recovery and per-chunk progress; session recovery after a full page reload and byte-level progress remain outstanding.
 - Added one-time approximate location sharing with an explicit confirmation before requesting browser geolocation; it is not live tracking and the user must approve each send.
 - Added a lightweight, self-cleaning reaction burst animation after a reaction is saved.
 - Added one-to-one video-call screen sharing using the browser display-capture API, WebRTC track replacement, user-controlled stop, camera restoration, and cleanup when the call ends. Group screen sharing is still not implemented.
