@@ -711,3 +711,17 @@ revoke execute on function public.pv_group_leave(uuid) from public,anon,authenti
 grant execute on function public.pv_group_leave(uuid) to authenticated;
 revoke execute on function public.pv_group_delete_message(uuid) from public,anon,authenticated;
 grant execute on function public.pv_group_delete_message(uuid) to authenticated;
+
+create or replace function public.pv_channel_posts_page(p_channel_id uuid,p_before timestamptz default null,p_limit integer default 30)
+returns table(id uuid,author_id uuid,body text,created_at timestamptz)
+language sql stable security definer set search_path=''
+as $$
+ select p.id,p.author_id,p.body,p.created_at
+ from public.pv_channel_posts p
+ where p.channel_id=p_channel_id and private.pv_channel_can_read(p_channel_id)
+  and (p_before is null or p.created_at<p_before)
+ order by p.created_at desc,p.id desc
+ limit greatest(1,least(coalesce(p_limit,30),50));
+$$;
+revoke execute on function public.pv_channel_posts_page(uuid,timestamptz,integer) from public,anon,authenticated;
+grant execute on function public.pv_channel_posts_page(uuid,timestamptz,integer) to authenticated;
