@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 SET ROLE authenticated;
 DO $$
-DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333'; v_private uuid; v_invite text; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
+DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333'; v_private uuid; v_invite text; v_notify_post uuid; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
 BEGIN
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  v_channel:=public.pv_channel_create('کانال آزمایشی','تست مجوزهای کانال',true,true);
@@ -12,6 +12,10 @@ BEGIN
  IF public.pv_channel_publish(v_channel,'پست مدیر') IS NULL THEN RAISE EXCEPTION 'channel admin publish failed'; END IF;
  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
  PERFORM public.pv_channel_toggle_subscription(v_channel,true);
+ PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+ v_notify_post:=public.pv_channel_publish(v_channel,'پست آزمایشی برای اعلان دنبال‌کنندگان');
+ PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+ IF NOT EXISTS(SELECT 1 FROM public.pv21_notifications WHERE user_id=auth.uid() AND idempotency_key LIKE 'channel:%') THEN RAISE EXCEPTION 'channel follower notification was not created'; END IF;
  BEGIN
   PERFORM public.pv_channel_publish(v_channel,'پست غیرمجاز');
   RAISE EXCEPTION 'FAIL: follower was able to publish';
