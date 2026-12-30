@@ -628,13 +628,13 @@ revoke all on function public.pv_channel_discover(text,text,timestamptz,uuid,int
  public.pv_group_join(uuid),public.pv_group_create_invite(uuid,timestamptz,integer),public.pv_group_join_invite(text),
  public.pv_group_send_message(uuid,text),public.pv_group_messages_page(uuid,timestamptz,uuid,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid) from public,anon;
-grant execute on function public.pv_channel_discover(text,text,timestamptz,integer),
+grant execute on function public.pv_channel_discover(text,text,timestamptz,uuid,integer),
  public.pv_channel_update_profile(uuid,text,text,text,text),public.pv_channel_create_invite(uuid,timestamptz,integer),
  public.pv_channel_join_invite(text),public.pv_channel_revoke_invite(uuid),public.pv_channel_schedule_post(uuid,text,timestamptz),
  public.pv_channel_cancel_scheduled_post(uuid),public.pv_channel_list_reports(uuid,text),public.pv_channel_verify(uuid,boolean),
  public.pv_group_create(text,text,text),public.pv_group_discover(text,timestamptz,integer),public.pv_group_join(uuid),
  public.pv_group_create_invite(uuid,timestamptz,integer),public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
- public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
+ public.pv_group_messages_page(uuid,timestamptz,uuid,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid) to authenticated;
 revoke all on function public.pv_channel_publish_due_scheduled(integer) from public,anon,authenticated;
 grant execute on function public.pv_channel_publish_due_scheduled(integer) to service_role;
@@ -644,7 +644,7 @@ grant execute on function public.pv_storage_scan_list_pending(),public.pv_storag
 notify pgrst,'reload schema';
 
 -- Explicit execute grants: no anonymous invocation of security-definer routines.
-revoke execute on function public.pv_channel_discover(text,text,timestamptz,integer),
+revoke execute on function public.pv_channel_discover(text,text,timestamptz,uuid,integer),
  public.pv_channel_list(text),public.pv_channel_update_profile(uuid,text,text,text,text),
  public.pv_channel_create_invite(uuid,timestamptz,integer),public.pv_channel_join_invite(text),
  public.pv_channel_toggle_subscription(uuid,boolean),public.pv_channel_revoke_invite(uuid),
@@ -653,11 +653,11 @@ revoke execute on function public.pv_channel_discover(text,text,timestamptz,inte
  public.pv_group_create(text,text,text),public.pv_group_discover(text,timestamptz,integer),
  public.pv_group_join(uuid),public.pv_group_create_invite(uuid,timestamptz,integer),
  public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
- public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
+ public.pv_group_messages_page(uuid,timestamptz,uuid,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid)
  from public,anon,authenticated;
 
-grant execute on function public.pv_channel_discover(text,text,timestamptz,integer),
+grant execute on function public.pv_channel_discover(text,text,timestamptz,uuid,integer),
  public.pv_channel_list(text),public.pv_channel_update_profile(uuid,text,text,text,text),
  public.pv_channel_create_invite(uuid,timestamptz,integer),public.pv_channel_join_invite(text),
  public.pv_channel_toggle_subscription(uuid,boolean),public.pv_channel_revoke_invite(uuid),
@@ -666,12 +666,12 @@ grant execute on function public.pv_channel_discover(text,text,timestamptz,integ
  public.pv_group_create(text,text,text),public.pv_group_discover(text,timestamptz,integer),
  public.pv_group_join(uuid),public.pv_group_create_invite(uuid,timestamptz,integer),
  public.pv_group_join_invite(text),public.pv_group_send_message(uuid,text),
- public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
+ public.pv_group_messages_page(uuid,timestamptz,uuid,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid) to authenticated;
 
 -- Per-function ACL declarations for migration scanners and explicit least privilege.
-revoke execute on function public.pv_channel_discover(text,text,timestamptz,integer) from public,anon,authenticated;
-grant execute on function public.pv_channel_discover(text,text,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_channel_discover(text,text,timestamptz,uuid,integer) from public,anon,authenticated;
+grant execute on function public.pv_channel_discover(text,text,timestamptz,uuid,integer) to authenticated;
 revoke execute on function public.pv_channel_list(text) from public,anon,authenticated;
 grant execute on function public.pv_channel_list(text) to authenticated;
 revoke execute on function public.pv_channel_update_profile(uuid,text,text,text,text) from public,anon,authenticated;
@@ -704,8 +704,8 @@ revoke execute on function public.pv_group_join_invite(text) from public,anon,au
 grant execute on function public.pv_group_join_invite(text) to authenticated;
 revoke execute on function public.pv_group_send_message(uuid,text) from public,anon,authenticated;
 grant execute on function public.pv_group_send_message(uuid,text) to authenticated;
-revoke execute on function public.pv_group_messages_page(uuid,timestamptz,integer) from public,anon,authenticated;
-grant execute on function public.pv_group_messages_page(uuid,timestamptz,integer) to authenticated;
+revoke execute on function public.pv_group_messages_page(uuid,timestamptz,uuid,integer) from public,anon,authenticated;
+grant execute on function public.pv_group_messages_page(uuid,timestamptz,uuid,integer) to authenticated;
 revoke execute on function public.pv_group_set_member_role(uuid,uuid,text) from public,anon,authenticated;
 grant execute on function public.pv_group_set_member_role(uuid,uuid,text) to authenticated;
 revoke execute on function public.pv_group_leave(uuid) from public,anon,authenticated;
@@ -725,4 +725,4 @@ as $$
  limit greatest(1,least(coalesce(p_limit,30),50));
 $$;
 revoke execute on function public.pv_channel_posts_page(uuid,timestamptz,uuid,integer) from public,anon,authenticated;
-grant execute on function public.pv_channel_posts_page(uuid,timestamptz,integer) to authenticated;
+grant execute on function public.pv_channel_posts_page(uuid,timestamptz,uuid,integer) to authenticated;
