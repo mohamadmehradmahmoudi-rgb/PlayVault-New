@@ -2,7 +2,8 @@ from pathlib import Path
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-SQL=(ROOT/"supabase/migrations/20261230190000_pv_broadcast_channels.sql").read_text(encoding="utf-8").lower()\nPRO=(ROOT/"supabase/migrations/20261230200000_pv_channel_professional_features.sql").read_text(encoding="utf-8").lower()
+SQL=(ROOT/"supabase/migrations/20261230190000_pv_broadcast_channels.sql").read_text(encoding="utf-8").lower()
+PRO=(ROOT/"supabase/migrations/20261230200000_pv_channel_professional_features.sql").read_text(encoding="utf-8").lower()
 JS=(ROOT/"pv-channel-community.js").read_text(encoding="utf-8")
 INDEX=(ROOT/"index.html").read_text(encoding="utf-8")
 MOBILE=(ROOT/"apps/mobile/App.tsx").read_text(encoding="utf-8")
@@ -47,7 +48,15 @@ class BroadcastChannelContracts(unittest.TestCase):
  def test_mobile_wraps_same_website(self):
   self.assertIn('const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"',MOBILE)
   self.assertIn("source={{uri:SITE}}",MOBILE)
- def test_professional_capabilities_are_server_authorized_and_audited(self):\n  for token in ("pv_channel_pin_post","pv_channel_edit_post","pv_channel_record_view","pv_channel_record_views","pv_channel_set_notifications","pv_channel_get_notifications","pv_channel_create_poll","pv_channel_vote_poll","pv_channel_report_post","pv_channel_review_report"):\n   self.assertIn(token,PRO)\n  self.assertIn("enable row level security",PRO)\n  self.assertIn("revoke all on table",PRO)\n  self.assertIn("private.pv_channel_can_manage",PRO)\n  self.assertIn("pv_channel_audit_log",PRO)\n  self.assertIn("primary key(post_id,user_id)",PRO)\n def test_dynamic_content_is_escaped(self):
+ def test_professional_capabilities_are_server_authorized_and_audited(self):
+  for token in ("pv_channel_pin_post","pv_channel_edit_post","pv_channel_record_view","pv_channel_record_views","pv_channel_set_notifications","pv_channel_get_notifications","pv_channel_create_poll","pv_channel_vote_poll","pv_channel_report_post","pv_channel_review_report"):
+   self.assertIn(token,PRO)
+  self.assertIn("enable row level security",PRO)
+  self.assertIn("revoke all on table",PRO)
+  self.assertIn("private.pv_channel_can_manage",PRO)
+  self.assertIn("pv_channel_audit_log",PRO)
+  self.assertIn("primary key(post_id,user_id)",PRO)
+ def test_dynamic_content_is_escaped(self):
   self.assertIn("esc(p.body)",JS)
   self.assertIn("esc(c.title)",JS)
 
