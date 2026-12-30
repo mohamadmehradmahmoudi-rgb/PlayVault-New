@@ -68,4 +68,5 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230190000_pv_broadcast_channels.sql
           psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230200000_pv_channel_professional_features.sql
           psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230210000_pv_channels_groups_separation_and_controls.sql
+          psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230220000_pv_channel_read_rpc_actor_guard.sql
           psql -h 127.0.0.1 -U postgres -d playvault_test -v ON_ERROR_STOP=1 -f tests/broadcast_channels_smoke.sql
