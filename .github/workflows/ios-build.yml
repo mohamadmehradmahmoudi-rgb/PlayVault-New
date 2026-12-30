@@ -121,10 +121,13 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./app.json').expo.version")"
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
           BUILD_NUMBER="$(node -p "require('./app.json').expo.ios.buildNumber")"
           echo "Building PlayVault iOS $VERSION ($BUILD_NUMBER)"
-          test "$VERSION" = "2.1.0.0"
-          test "$BUILD_NUMBER" = "33"
+          test -n "$VERSION"
+          test "$VERSION" = "$PACKAGE_VERSION"
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]]
+          test "$BUILD_NUMBER" -gt 0
       - name: Build signed iOS IPA with EAS
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
