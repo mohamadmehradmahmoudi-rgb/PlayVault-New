@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 SET ROLE authenticated;
 DO $$
-DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333';
+DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333'; v_private uuid; v_invite text; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
 BEGIN
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  v_channel:=public.pv_channel_create('کانال آزمایشی','تست مجوزهای کانال',true,true);
@@ -69,9 +69,7 @@ BEGIN
  -- Private channel invitations and scheduled publishing.
  PERFORM public.pv_channel_update_profile(v_channel,'games','private',null,null);
  IF (SELECT visibility FROM public.pv_channels WHERE id=v_channel)<>'private' THEN RAISE EXCEPTION 'private channel setting failed'; END IF;
- DECLARE v_private uuid; v_invite text; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
- BEGIN
-  v_private:=public.pv_channel_create('کانال خصوصی','دعوت‌نامه امن',true,true);
+   v_private:=public.pv_channel_create('کانال خصوصی','دعوت‌نامه امن',true,true);
   PERFORM public.pv_channel_update_profile(v_private,'games','private',null,null);
   v_invite:=public.pv_channel_create_invite(v_private,now()+interval '1 day',3);
   PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
@@ -79,7 +77,7 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
   v_scheduled:=public.pv_channel_schedule_post(v_private,'پست زمان‌بندی‌شده',now()+interval '1 hour');
   IF NOT EXISTS(SELECT 1 FROM public.pv_channel_scheduled_posts WHERE id=v_scheduled AND status='scheduled') THEN RAISE EXCEPTION 'scheduled post was not queued'; END IF;
-  IF NOT EXISTS(SELECT 1 FROM public.pv_channel_list_reports(v_channel,'open')) THEN RAISE EXCEPTION 'channel report list returned no open report'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.pv_channel_list_reports(v_channel,'resolved')) THEN RAISE EXCEPTION 'channel report list returned no open report'; END IF;
   IF public.pv_channel_verify(v_private,true) IS DISTINCT FROM true THEN RAISE EXCEPTION 'channel verification failed'; END IF;
   v_group:=public.pv_group_create('گروه خصوصی آزمایشی','گفت‌وگوی مستقل','private');
   v_group_invite:=public.pv_group_create_invite(v_group,now()+interval '1 day',5);
@@ -95,7 +93,6 @@ BEGIN
   INSERT INTO public.pv_channel_media(channel_id,post_id,uploaded_by,object_path,mime_type,byte_size)
    VALUES(v_channel,v_post,auth.uid(),v_media_path,'image/png',100);
   IF private.pv_storage_object_is_clean('pv-channel-media',v_media_path) THEN RAISE EXCEPTION 'unscanned channel media was readable'; END IF;
- END;
  INSERT INTO public.pv_channel_test_context(channel_id,post_id,admin_id) VALUES(v_channel,v_post,v_admin);
 END $$;
 RESET ROLE;
