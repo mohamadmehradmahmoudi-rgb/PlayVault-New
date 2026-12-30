@@ -51,7 +51,7 @@ create table if not exists public.pv_channel_media (
   bucket_id text not null default 'pv-channel-media' check(bucket_id='pv-channel-media'),
   object_path text not null unique,
   mime_type text not null check(mime_type in ('image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf','text/plain','application/zip')),
-  byte_size bigint not null check(byte_size between 1 and 52428800),
+  byte_size bigint not null check(byte_size between 1 and 50000000),
   created_at timestamptz not null default now()
 );
 create index if not exists pv_channel_media_post_idx on public.pv_channel_media(post_id,created_at);
@@ -557,7 +557,7 @@ begin
 end; $$;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values('pv-channel-media','pv-channel-media',false,52428800,
+values('pv-channel-media','pv-channel-media',false,50000000,
  array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf','text/plain','application/zip'])
 on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 
@@ -593,7 +593,7 @@ create table if not exists public.pv_group_media (
  bucket_id text not null default 'pv-channel-media' check(bucket_id='pv-channel-media'),
  object_path text not null unique,
  mime_type text not null check(mime_type in ('image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf','text/plain','application/zip')),
- byte_size bigint not null check(byte_size between 1 and 52428800),
+ byte_size bigint not null check(byte_size between 1 and 50000000),
  created_at timestamptz not null default now()
 );
 create index if not exists pv_group_media_message_idx on public.pv_group_media(message_id,created_at);
