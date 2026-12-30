@@ -8,11 +8,21 @@
  const emojis=['👍','❤️','😂','😮','😢','🔥','👏','🎮','💯','😀','😎','🥳','🙏','✨','😍','🥰','😘','🤩','🤣','😊','😉','🙃','🤔','🤯','😴','😭','😡','🤬','🤗','🫡','🤝','👋','👌','✌️','🤟','🤘','🤙','👀','💪','🫶','💔','💕','💖','💘','💝','💗','💓','💞','💟','❤️‍🔥','💜','🖤','🤍','💛','💚','💙','🩵','🩷','🧡','💥','🎉','🎊','🏆','🥇','🚀','⚡','🌟','⭐','💫','🎯','🎵','🎧','🕹️','👑','🐱','🐶','🦊','🐼','🦄','🍕','🍔','☕','🌹','🌈','☀️','🌙','❄️','☔','💬','✅','❌','⚠️','🆒','🆗','🫠','🫣','🫢','🫨','🧠','🤖'];
  window.pvDmRenderBody=function(body){
   let source=String(body||'');
-  const gifs=[];
-  source=source.replace(/https:\/\/[^\s<>"']+/g,raw=>{
+  const gifs=[],profiles=[];
+  const profilePrefix='__PV_PROFILE_'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):String(Date.now())+Math.random().toString(36).slice(2))+'_';
+  source=source.replace(/\\[\\[PV_PROFILE:v1:([0-9a-fA-F-]{36}):([A-Za-z0-9%._~-]{1,240})\\]\\]/g,(raw,id,encoded)=>{
+   if(!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(id))return raw;
+   try{
+    const name=decodeURIComponent(encoded).replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,80)||'بازیکن';
+    const token=profilePrefix+profiles.length+'_END';
+    profiles.push({id,name,token});
+    return token;
+   }catch(_){return raw;}
+  });
+  source=source.replace(/https:\\/\\/[^\\s<>"']+/g,raw=>{
    try{
     const u=new URL(raw);
-    if(/^(?:media\d*|i)\.giphy\.com$/.test(u.hostname)&&/\.gif$/i.test(u.pathname)){
+    if(/^(?:media\\d*|i)\\.giphy\\.com$/.test(u.hostname)&&/\\.gif$/i.test(u.pathname)){
      const index=gifs.push(u.href)-1;
      return '__PV_GIPHY_'+index+'__';
     }
@@ -20,11 +30,15 @@
    return raw;
   });
   let s=esc(source);
-  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/_([^_\n]+)_/g,'<em>$1</em>').replace(/\n/g,'<br>');
-  s=s.replace(/__PV_GIPHY_(\d+)__/g,(_,n)=>{
+  s=s.replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/_([^_\\n]+)_/g,'<em>$1</em>').replace(/\\n/g,'<br>');
+  s=s.replace(/__PV_GIPHY_(\\d+)__/g,(_,n)=>{
    const url=gifs[Number(n)];
    return url?'<figure class="pv-dm-gif-message"><img class="pv-dm-inline-gif" src="'+esc(url)+'" alt="GIF via GIPHY" loading="lazy" referrerpolicy="no-referrer"><figcaption>GIF via GIPHY</figcaption></figure>':_;
   });
+  for(const profile of profiles){
+   const card='<div class="pv-dm-profile-card"><div><strong>'+esc(profile.name)+'</strong><small>پروفایل PlayVault · اشتراک‌گذاری‌شده با اجازهٔ صاحب حساب</small></div><button class="mini" type="button" onclick="pvDmOpenSharedProfile(\\''+esc(profile.id)+'\\')">شروع گفتگو</button></div>';
+   s=s.replaceAll(profile.token,card);
+  }
   return s;
  };
  window.pv22RenderDmRows=async function(rows){
@@ -834,6 +848,49 @@ const baseOpenConversation=window.pv23OpenConversation;
    await pv22LoadDm();
   }catch(error){if(status)status.textContent='تغییر دسترسی ناموفق بود: '+(error.message||'خطا');}
  };
+
+ window.pvDmOpenSharedProfile=function(userId){
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(userId||'')))return;
+  if(typeof window.pv23OpenConversation==='function')window.pv23OpenConversation(userId);
+  else if(typeof window.pv23SetDmTarget==='function')window.pv23SetDmTarget(userId);
+  else{const status=document.getElementById('pv22DmMsg');if(status)status.textContent='بازکردن گفتگو در این نسخه در دسترس نیست.';}
+ };
+ window.pvDmShareOwnContact=async function(){
+  const status=document.getElementById('pv22DmMsg');
+  try{
+   const user=await pv22Auth();
+   if(!user)throw Error('ابتدا وارد حساب شو.');
+   const receiver=document.getElementById('pv22DmTarget')?.value.trim();
+   if(!receiver||receiver===user.id)throw Error('ابتدا گفتگوی یک مخاطب دیگر را باز کن.');
+   const {data:profile,error}=await pvSupabase.from('pv21_profiles').select('display_name').eq('user_id',user.id).maybeSingle();
+   if(error)throw error;
+   const name=String(profile?.display_name||user.user_metadata?.display_name||'بازیکن').replace(/[\\r\\n\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,80)||'بازیکن';
+   if(!confirm('فقط نام نمایشی و شناسهٔ داخلی پروفایل PlayVault شما برای این مخاطب ارسال می‌شود؛ ایمیل و شماره تلفن ارسال نمی‌شود. ادامه می‌دهی؟'))return;
+   const input=document.getElementById('pv22DmText');
+   if(!input)throw Error('کادر پیام در دسترس نیست.');
+   const marker='[[PV_PROFILE:v1:'+user.id+':'+encodeURIComponent(name)+']]';
+   input.value=(input.value.trim()?input.value.trim()+'\\n':'')+marker;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   if(typeof window.pv22SendDm!=='function')throw Error('ارسال پیام در دسترس نیست.');
+   window.pv22SendDm();
+   if(status)status.textContent='کارت پروفایل با اجازهٔ شما برای ارسال آماده شد.';
+  }catch(error){if(status)status.textContent='اشتراک پروفایل انجام نشد: '+(error.message||'خطا');}
+ };
+ (function installProfileCardUi(){
+  const toolbar=document.querySelector('#dm .pv-dm-toolbar');
+  if(toolbar&&!document.getElementById('pvDmShareContactButton')){
+   const button=document.createElement('button');
+   button.id='pvDmShareContactButton';button.type='button';button.className='mini';
+   button.textContent='👤 اشتراک پروفایل من';
+   button.addEventListener('click',()=>window.pvDmShareOwnContact());
+   toolbar.appendChild(button);
+  }
+  if(!document.getElementById('pvDmProfileCardStyles')){
+   const style=document.createElement('style');style.id='pvDmProfileCardStyles';
+   style.textContent='.pv-dm-profile-card{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:360px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.pv-dm-profile-card>div{display:grid;gap:4px;min-width:0}.pv-dm-profile-card small{font-size:11px;color:var(--muted)}.pv-dm-profile-card button{white-space:nowrap}';
+   document.head.appendChild(style);
+  }
+ })();
  // Replace the one-shot Storage upload with resumable TUS chunks. The upload
  // session URL stays in memory and is always constrained to this Supabase origin.
  window.pv22UploadWithRetry=async function(path,file,onStatus){
