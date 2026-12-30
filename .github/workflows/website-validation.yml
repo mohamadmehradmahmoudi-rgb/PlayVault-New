@@ -204,6 +204,21 @@ jobs:
           assert.ok(dm.includes('filter(x=>!x.deleted_for_everyone_at)'), 'Deleted message attachments must not be signed');
           console.log('Resumable upload and attachment access contracts verified.');
           NODE
+      - name: Verify consent-based PlayVault profile sharing
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dm = fs.readFileSync('pv-dm-telegram.js', 'utf8');
+          assert.ok(dm.includes('pvDmShareOwnContact'), 'Profile share handler missing');
+          assert.ok(dm.includes("select('display_name')"), 'Profile share must only read display name');
+          assert.ok(dm.includes('ایمیل و شماره تلفن ارسال نمی‌شود'), 'Consent must disclose excluded private fields');
+          assert.ok(dm.includes('PV_PROFILE:v1:'), 'Versioned profile card marker missing');
+          assert.ok(dm.includes('pvDmOpenSharedProfile'), 'Shared profile conversation action missing');
+          assert.ok(dm.includes('#dm .pv-dm-format-tools'), 'Profile share control must mount in the composer toolbar');
+          assert.ok(dm.includes('اشتراک‌گذاری‌شده با اجازهٔ صاحب حساب'), 'Shared card must communicate consent');
+          console.log('Consent-based minimal PlayVault profile sharing contracts verified.');
+          NODE
       - name: Verify sender-controlled attachment access policy
         run: |
           node <<'NODE'
