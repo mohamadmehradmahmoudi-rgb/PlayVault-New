@@ -253,4 +253,158 @@ for update to authenticated
 using (invited_by = (select auth.uid()) or user_id = (select auth.uid()))
 with check (invited_by = (select auth.uid()) or user_id = (select auth.uid()));
 
+
+-- Include view-once objects in the existing ClamAV quarantine pipeline. Until the
+-- scanner marks an object clean, the delivery endpoint refuses to claim or return it.
+create or replace function private.pv_enqueue_storage_scan()
+returns trigger language plpgsql security definer
+set search_path = pg_catalog, private
+as $
+begin
+  if new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once') then
+    insert into private.pv_storage_scan_queue
+      (storage_object_id,bucket_id,object_name,status,sha256,scanner,scan_detail,attempts,scanned_at,updated_at)
+    values (new.id,new.bucket_id,new.name,'pending',null,null,null,0,null,now())
+    on conflict (bucket_id,object_name) do update
+      set storage_object_id=excluded.storage_object_id,status='pending',sha256=null,
+          scanner=null,scan_detail=null,attempts=0,scanned_at=null,updated_at=now();
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.pv_enqueue_storage_scan() from public, anon, authenticated;
+
+create or replace function public.pv_storage_scan_list_pending()
+returns table(id uuid,bucket_id text,object_name text,attempts integer)
+language sql stable security definer
+set search_path = pg_catalog, private
+as $
+ select q.id,q.bucket_id,q.object_name,q.attempts
+ from private.pv_storage_scan_queue q
+ where q.status in ('pending','error') and q.attempts<5
+   and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once')
+ order by q.created_at asc limit 50;
+$;
+
+create or replace function public.pv_storage_scan_record_result(
+ p_id uuid,p_status text,p_sha256 text,p_detail text,p_attempts integer
+) returns jsonb
+language plpgsql security definer
+set search_path = pg_catalog, private
+as $
+declare v_row private.pv_storage_scan_queue%rowtype;
+begin
+ if p_status not in ('clean','quarantined','error')
+    or p_attempts not between 1 and 5
+    or (p_status<>'error' and coalesce(p_sha256,'') !~ '^[a-f0-9]{64}
+)
+    or length(coalesce(p_detail,''))>500 then
+   raise exception 'invalid_scan_result';
+ end if;
+ update private.pv_storage_scan_queue q
+ set status=p_status,sha256=nullif(p_sha256,''),scanner='ClamAV',
+     scan_detail=nullif(p_detail,''),attempts=p_attempts,scanned_at=now(),updated_at=now()
+ where q.id=p_id and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once')
+ returning q.* into v_row;
+ if not found then return null; end if;
+ return jsonb_build_object('id',v_row.id,'bucket_id',v_row.bucket_id,
+   'object_name',v_row.object_name,'status',v_row.status,'scanned_at',v_row.scanned_at);
+end;
+$;
+
+create or replace function public.pv_view_once_is_clean(p_storage_path text)
+returns boolean language plpgsql security definer
+set search_path = pg_catalog, private
+as $
+begin
+ if current_setting('request.jwt.claim.role',true) <> 'service_role' then
+   raise exception 'service role required' using errcode='42501';
+ end if;
+ return exists(
+   select 1 from private.pv_storage_scan_queue q
+   where q.bucket_id='pv-view-once' and q.object_name=p_storage_path and q.status='clean'
+ );
+end;
+$;
+revoke all on function public.pv_view_once_is_clean(text) from public, anon, authenticated;
+grant execute on function public.pv_view_once_is_clean(text) to service_role;
+
+-- Extend the existing DM sender RPC only for a separately registered one-time
+-- attachment. Normal attachments retain the existing pv-dm-attachments path.
+create or replace function public.pv2647_send_dm_v2(
+ p_receiver_id uuid,p_message text,p_attachments jsonb default '[]'::jsonb,p_reply_to_message_id uuid default null
+) returns boolean language plpgsql security definer
+set search_path = pg_catalog, public, storage, private
+as $function$
+declare
+ v_sender uuid := auth.uid();
+ v_item jsonb;
+ v_path text;
+ v_count integer := 0;
+ v_ok boolean;
+ v_new_id uuid;
+ v_conversation_id uuid;
+ v_reply_conversation_id uuid;
+ v_bucket text;
+ v_view_once_id uuid;
+begin
+ if v_sender is null then raise exception 'authentication_required' using errcode='28000'; end if;
+ if not private.pv_emergency_access_allowed() then raise exception 'safe_mode_active' using errcode='42501'; end if;
+ if p_attachments is null or jsonb_typeof(p_attachments)<>'array' then raise exception 'invalid_attachments' using errcode='22023'; end if;
+ if jsonb_array_length(p_attachments)>5 then raise exception 'maximum_5_attachments' using errcode='22023'; end if;
+ for v_item in select value from jsonb_array_elements(p_attachments) loop
+   v_path:=v_item->>'path';
+   v_bucket:=case when v_item->>'kind'='view_once' then 'pv-view-once' else 'pv-dm-attachments' end;
+   if v_path is null or split_part(v_path,'/',1)<>v_sender::text
+      or split_part(v_path,'/',2)<>p_receiver_id::text or length(v_path)>500
+      or coalesce((v_item->>'size')::bigint,0)>26214400
+      or coalesce(v_item->>'mime','') not in (
+       'image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif',
+       'video/mp4','video/webm','video/quicktime','video/x-matroska','video/3gpp',
+       'audio/webm','audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/aac','audio/x-m4a',
+       'application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+       'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+       'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
+       'text/plain','application/zip','application/x-zip-compressed','application/x-7z-compressed','application/vnd.rar','application/x-rar-compressed'
+      ) then raise exception 'invalid_attachment_metadata' using errcode='22023'; end if;
+   select exists(select 1 from storage.objects o where o.bucket_id=v_bucket and o.name=v_path) into v_ok;
+   if not v_ok then raise exception 'attachment_upload_not_found' using errcode='22023'; end if;
+   if v_bucket='pv-view-once' then
+     begin v_view_once_id:=(v_item->>'view_once_id')::uuid;
+     exception when others then raise exception 'view_once_registration_required' using errcode='22023'; end;
+     if not exists(select 1 from public.pv_view_once_media m
+       where m.id=v_view_once_id and m.sender_id=v_sender and m.recipient_id=p_receiver_id
+         and m.storage_path=v_path and m.claimed_at is null) then
+       raise exception 'view_once_registration_mismatch' using errcode='42501';
+     end if;
+   end if;
+   v_count:=v_count+1;
+ end loop;
+ if p_reply_to_message_id is not null then
+   select m.conversation_id into v_reply_conversation_id from public.pv22_dm_messages m
+   where m.id=p_reply_to_message_id and (
+     (m.sender_id=v_sender and m.receiver_id=p_receiver_id) or
+     (m.sender_id=p_receiver_id and m.receiver_id=v_sender));
+   if not found then raise exception 'reply_target_not_in_conversation' using errcode='42501'; end if;
+ end if;
+ select c.message_id,c.conversation_id into v_new_id,v_conversation_id
+ from private.pv2647_send_dm_core(p_receiver_id,
+   coalesce(nullif(btrim(p_message),''),case when v_count>0 then '📎 پیوست' else '' end)) c;
+ if v_new_id is null then raise exception 'message_insert_failed'; end if;
+ if p_reply_to_message_id is not null and v_reply_conversation_id is distinct from v_conversation_id then
+   raise exception 'reply_target_not_in_active_conversation' using errcode='42501';
+ end if;
+ update public.pv22_dm_messages
+ set attachments=case when v_count>0 then p_attachments else attachments end,
+     reply_to_message_id=p_reply_to_message_id
+ where id=v_new_id and sender_id=v_sender and receiver_id=p_receiver_id;
+ if not found then raise exception 'message_update_failed'; end if;
+ return true;
+end;
+$function$;
+
+-- Keep the existing RPC's restricted execute grants; reassert the intended client grant.
+revoke all on function public.pv2647_send_dm_v2(uuid,text,jsonb,uuid) from public, anon;
+grant execute on function public.pv2647_send_dm_v2(uuid,text,jsonb,uuid) to authenticated;
+
 commit;
