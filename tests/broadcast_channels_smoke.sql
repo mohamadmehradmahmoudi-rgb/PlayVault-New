@@ -3,25 +3,25 @@
 -- Test-only SECURITY DEFINER probes: production tables remain inaccessible directly to API roles.
 CREATE OR REPLACE FUNCTION public.pv_test_channel_audit_count(p_channel uuid)
 RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $ SELECT count(*) FROM public.pv_channel_audit_log WHERE channel_id=p_channel $;
+AS $pvtest$ SELECT count(*) FROM public.pv_channel_audit_log WHERE channel_id=p_channel $pvtest$;
 CREATE OR REPLACE FUNCTION public.pv_test_scheduled_exists(p_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $ SELECT EXISTS(SELECT 1 FROM public.pv_channel_scheduled_posts WHERE id=p_id AND status='scheduled') $;
+AS $pvtest$ SELECT EXISTS(SELECT 1 FROM public.pv_channel_scheduled_posts WHERE id=p_id AND status='scheduled') $pvtest$;
 CREATE OR REPLACE FUNCTION public.pv_test_group_role(p_group uuid,p_user uuid)
 RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $ SELECT role FROM public.pv_group_members WHERE group_id=p_group AND user_id=p_user $;
+AS $pvtest$ SELECT role FROM public.pv_group_members WHERE group_id=p_group AND user_id=p_user $pvtest$;
 CREATE OR REPLACE FUNCTION public.pv_test_insert_unscanned_media(p_channel uuid,p_post uuid,p_user uuid,p_path text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
-AS $
+AS $pvtest$
 BEGIN
  INSERT INTO storage.objects(bucket_id,name) VALUES('pv-channel-media',p_path);
  INSERT INTO public.pv_channel_media(channel_id,post_id,uploaded_by,object_path,mime_type,byte_size)
  VALUES(p_channel,p_post,p_user,p_path,'image/png',100);
 END;
-$;
+$pvtest$;
 CREATE OR REPLACE FUNCTION public.pv_test_storage_clean(p_path text)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $ SELECT private.pv_storage_object_is_clean('pv-channel-media',p_path) $;
+AS $pvtest$ SELECT private.pv_storage_object_is_clean('pv-channel-media',p_path) $;
 REVOKE ALL ON FUNCTION public.pv_test_channel_audit_count(uuid),public.pv_test_scheduled_exists(uuid),
  public.pv_test_group_role(uuid,uuid),public.pv_test_insert_unscanned_media(uuid,uuid,uuid,text),
  public.pv_test_storage_clean(text) FROM public,anon;
