@@ -34,6 +34,8 @@ declare
   v_today_rows integer;
   v_yesterday_rows integer;
   v_analytics jsonb;
+  v_index_count integer;
+  v_wrapper_definer boolean;
 begin
   select count(*) into v_today_rows
   from private.pv246_daily_login_sessions
@@ -70,7 +72,33 @@ begin
   if has_table_privilege('authenticated', 'private.pv246_daily_login_sessions', 'SELECT') then
     raise exception 'Authenticated role must not read the private daily table directly';
   end if;
+
+  select count(*) into v_index_count
+  from pg_class
+  where relkind = 'i'
+    and relname in (
+      'pv22_dm_auto_delete_set_by_idx',
+      'pv22_dm_call_signals_sender_id_idx',
+      'pv22_dm_calls_caller_id_idx',
+      'pv22_dm_hidden_messages_user_id_idx',
+      'pv22_dm_message_reactions_user_id_idx',
+      'pv22_dm_messages_deleted_by_idx',
+      'pv22_dm_pins_message_id_idx',
+      'pv22_dm_pins_pinned_by_idx',
+      'pv22_dm_user_preferences_peer_id_idx'
+    );
+  if v_index_count <> 9 then
+    raise exception 'Expected 9 FK indexes, found %', v_index_count;
+  end if;
+
+  select p.prosecdef into v_wrapper_definer
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname='pv2647_send_dm_with_attachments';
+  if v_wrapper_definer is distinct from false then
+    raise exception 'Compatibility DM wrapper must be SECURITY INVOKER';
+  end if;
 end
 $$;
 
-select 'PASS: daily rollover, idempotency, online/device analytics and RLS' as result;
+select 'PASS: daily rollover, idempotency, online/device analytics, RLS, nine FK indexes and invoker wrapper' as result;
