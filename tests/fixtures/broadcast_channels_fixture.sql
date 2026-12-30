@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS storage.objects(
  name text not null,
  unique(bucket_id,name)
 );
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 CREATE TABLE IF NOT EXISTS storage.buckets(
  id text primary key,name text not null,public boolean not null default false,
  file_size_limit bigint,allowed_mime_types text[]
