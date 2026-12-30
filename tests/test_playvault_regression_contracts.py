@@ -7,6 +7,7 @@ INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 ASSISTANT = (ROOT / "assistant.html").read_text(encoding="utf-8")
 KING = (ROOT / "king.html").read_text(encoding="utf-8")
 MIGRATION = (ROOT / "supabase/migrations/20261230130000_pv246_daily_session_presence_tracking.sql").read_text(encoding="utf-8")
+INDEX_MIGRATION = (ROOT / "supabase/migrations/20261230132000_pv22_dm_foreign_key_indexes.sql").read_text(encoding="utf-8")
 
 
 class PlayVaultRegressionContracts(unittest.TestCase):
@@ -25,6 +26,22 @@ class PlayVaultRegressionContracts(unittest.TestCase):
         self.assertIn("create or replace function public.pv246_record_login", sql)
         self.assertIn("create or replace function public.pv246_touch_presence", sql)
         self.assertIn("on conflict (user_id, session_id, login_day) do update", sql)
+
+    def test_unindexed_dm_foreign_keys_get_covering_indexes_and_wrapper_is_invoker(self):
+        sql = INDEX_MIGRATION.lower()
+        for index_name in (
+            "pv22_dm_auto_delete_set_by_idx",
+            "pv22_dm_call_signals_sender_id_idx",
+            "pv22_dm_calls_caller_id_idx",
+            "pv22_dm_hidden_messages_user_id_idx",
+            "pv22_dm_message_reactions_user_id_idx",
+            "pv22_dm_messages_deleted_by_idx",
+            "pv22_dm_pins_message_id_idx",
+            "pv22_dm_pins_pinned_by_idx",
+            "pv22_dm_user_preferences_peer_id_idx",
+        ):
+            self.assertIn(index_name, sql)
+        self.assertIn("security invoker", sql)
 
     def test_daily_visit_is_recorded_on_existing_authenticated_site_sessions(self):
         self.assertIn("async function pv246recorddailyvisit()", INDEX.lower())
