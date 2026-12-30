@@ -78,7 +78,7 @@ async function sendExpoPush(token: string, version: string): Promise<boolean> {
       body: JSON.stringify({
         to: token,
         title: "خبر خبر 🎉🎮",
-        body: "نسخه جدید اپلیکیشن PlayVault رسید! 🚀\\nنسخه " + version + "\\nبرای دانلود زودتر وارد برنامه شو. ✨🔥",
+        body: "نسخه جدید اپلیکیشن PlayVault رسید! 🚀\nنسخه " + version + "\nبرای دانلود زودتر وارد برنامه شو. ✨🔥",
         sound: "default",
         priority: "high",
         channelId: "playvault-updates",
