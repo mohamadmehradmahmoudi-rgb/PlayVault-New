@@ -1,0 +1,30 @@
+name: PlayVault GIPHY Edge Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/playvault-dm-gif-search/**"
+      - ".github/workflows/giphy-edge-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/playvault-dm-gif-search/**"
+      - ".github/workflows/giphy-edge-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  giphy-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check GIPHY helper and edge function
+        run: deno check supabase/functions/playvault-dm-gif-search/index.ts supabase/functions/playvault-dm-gif-search/giphy.ts
+      - name: Run URL, query, pagination and payload security tests
+        run: deno test --no-check supabase/functions/playvault-dm-gif-search/giphy_test.ts
