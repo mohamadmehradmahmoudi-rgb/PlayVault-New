@@ -419,31 +419,25 @@ export default function App(){
    const previous=await FileSystem.getInfoAsync(targetUri);
    if(previous.exists)await FileSystem.deleteAsync(targetUri,{idempotent:true});
    let stallTimer:ReturnType<typeof setTimeout>|undefined;
-   let resetStallTimer:()=>void=()=>{};
    let download:ReturnType<typeof FileSystem.createDownloadResumable>;
-   const stalled=new Promise<never>((_resolve,reject)=>{
-    resetStallTimer=()=>{
-     if(stallTimer)clearTimeout(stallTimer);
-     stallTimer=setTimeout(()=>{
-      void download.cancelAsync().catch(()=>{});
-      reject(new Error("DOWNLOAD_STALLED_5_MIN"));
-     },300000);
-    };
+   const timedOut=new Promise<never>((_resolve,reject)=>{
+    stallTimer=setTimeout(()=>{
+     void download.cancelAsync().catch(()=>{});
+     reject(new Error("DOWNLOAD_TIMEOUT_5_MIN"));
+    },300000);
    });
    download=FileSystem.createDownloadResumable(
     updatePrompt.apkUrl,
     targetUri,
     {headers:{"Cache-Control":"no-cache"}},
     progress=>{
-     resetStallTimer();
      const total=progress.totalBytesExpectedToWrite;
      if(total>0)setApkDownloadProgress(Math.max(0,Math.min(100,Math.floor(progress.totalBytesWritten/total*100))));
     }
    );
-   resetStallTimer();
    let downloaded:Awaited<ReturnType<typeof download.downloadAsync>>;
    try{
-    downloaded=await Promise.race([download.downloadAsync(),stalled]);
+    downloaded=await Promise.race([download.downloadAsync(),timedOut]);
    }finally{
     if(stallTimer)clearTimeout(stallTimer);
    }
@@ -459,7 +453,7 @@ export default function App(){
    setUpdatePrompt(null);
   }catch(error){
    const code=String((error as Error)?.message||"UNKNOWN_UPDATE_ERROR");
-   const reason=code==="DOWNLOAD_STALLED_5_MIN"?"دانلود بیش از ۵ دقیقه بدون دریافت داده متوقف شد. احتمالاً اتصال اینترنت ناپایدار است یا سرور دانلود پاسخ نمی‌دهد. دوباره تلاش کن.":code==="APK_SIZE_MISMATCH"?"حجم فایل دریافت‌شده با اطلاعات انتشار برابر نیست؛ فایل ناقص یا خراب است.":code==="APK_CHECKSUM_MISMATCH"?"بررسی صحت فایل APK ناموفق بود؛ فایل نصب نمی‌شود.":code.startsWith("HTTP_")?"سرور دانلود خطای "+code.slice(5)+" برگرداند.":code==="NO_WRITABLE_DIRECTORY"?"فضای ذخیره‌سازی قابل نوشتن در دسترس نیست.":"عملیات به‌روزرسانی با خطا متوقف شد ("+code+"). نسخه فعلی دست‌نخورده باقی ماند.";
+   const reason=code==="DOWNLOAD_TIMEOUT_5_MIN"?"دانلود در بازه پنج دقیقه کامل نشد و به‌صورت امن متوقف شد. احتمالاً سرعت اینترنت پایین است یا سرور دانلود کند پاسخ می‌دهد؛ اتصال را بررسی کن و دوباره تلاش کن.":code==="APK_SIZE_MISMATCH"?"حجم فایل دریافت‌شده با اطلاعات انتشار برابر نیست؛ فایل ناقص یا خراب است.":code==="APK_CHECKSUM_MISMATCH"?"بررسی صحت فایل APK ناموفق بود؛ فایل نصب نمی‌شود.":code.startsWith("HTTP_")?"سرور دانلود خطای "+code.slice(5)+" برگرداند.":code==="NO_WRITABLE_DIRECTORY"?"فضای ذخیره‌سازی قابل نوشتن در دسترس نیست.":"عملیات به‌روزرسانی با خطا متوقف شد ("+code+"). نسخه فعلی دست‌نخورده باقی ماند.";
    setApkDownloadError(reason);
    setStatus(reason);
   }finally{setUpdateActionBusy(false);}
