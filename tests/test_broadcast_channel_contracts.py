@@ -14,7 +14,7 @@ class BroadcastChannelContracts(unittest.TestCase):
   self.assertIn("revoke all on table public.pv_channels",SQL)
   self.assertIn("public.pv_channel_publish(uuid,text)",SQL)
   self.assertIn("where auth.uid() is not null",SQL)
-  self.assertIn("if auth.uid() is null then raise exception",SQL)
+  self.assertIn("if not private.pv_channel_actor_allowed()",SQL)
   self.assertIn("فقط مالک یا مدیر کانال اجازه انتشار پست دارد",SQL)
  def test_followers_cannot_directly_insert_posts(self):
   self.assertIn("revoke all on table public.pv_channels",SQL)
