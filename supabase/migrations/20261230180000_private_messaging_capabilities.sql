@@ -407,4 +407,35 @@ $function$;
 revoke all on function public.pv2647_send_dm_v2(uuid,text,jsonb,uuid) from public, anon;
 grant execute on function public.pv2647_send_dm_v2(uuid,text,jsonb,uuid) to authenticated;
 
+
+-- Hourly cleanup uses the existing Vault-held webhook secret. No secret value is
+-- copied into the migration, repository, or frontend. The endpoint removes expired
+-- objects through the Storage API rather than deleting storage.objects directly.
+do $schedule$
+declare v_job bigint;
+begin
+  if exists(select 1 from vault.secrets where name='playvault_security_alert_webhook_secret') then
+    for v_job in select jobid from cron.job where jobname='pv-expired-story-cleanup' loop
+      perform cron.unschedule(v_job);
+    end loop;
+    perform cron.schedule(
+      'pv-expired-story-cleanup',
+      '15 * * * *',
+      $command$
+        select net.http_post(
+          url := 'https://cjtfzplxfbyqhqtwwjlv.supabase.co/functions/v1/pv-story-cleanup',
+          headers := jsonb_build_object(
+            'content-type','application/json',
+            'x-playvault-release-secret',
+            (select decrypted_secret from vault.decrypted_secrets where name='playvault_security_alert_webhook_secret' limit 1)
+          ),
+          body := '{}'::jsonb,
+          timeout_milliseconds := 10000
+        );
+      $command$
+    );
+  end if;
+end;
+$schedule$;
+
 commit;
