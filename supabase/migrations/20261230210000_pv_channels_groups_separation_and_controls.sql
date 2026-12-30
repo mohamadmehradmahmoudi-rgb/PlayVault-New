@@ -463,13 +463,13 @@ begin
  return v_id;
 end; $$;
 
-create or replace function public.pv_group_messages_page(p_group_id uuid,p_before timestamptz default null,p_limit integer default 40)
+create or replace function public.pv_group_messages_page(p_group_id uuid,p_before timestamptz default null,p_before_id uuid default null,p_limit integer default 40)
 returns table(id uuid,user_id uuid,body text,created_at timestamptz,edited_at timestamptz)
 language sql stable security definer set search_path=''
 as $$
  select m.id,m.user_id,m.body,m.created_at,m.edited_at from public.pv_group_messages m
  where m.group_id=p_group_id and private.pv_group_is_member(p_group_id)
-  and (p_before is null or m.created_at<p_before)
+  and (p_before is null or (m.created_at,m.id)<(p_before,p_before_id))
  order by m.created_at desc,m.id desc limit greatest(1,least(coalesce(p_limit,40),100));
 $$;
 
@@ -626,7 +626,7 @@ revoke all on function public.pv_channel_discover(text,text,timestamptz,uuid,int
  public.pv_channel_cancel_scheduled_post(uuid),public.pv_channel_publish_due_scheduled(integer),public.pv_channel_list_reports(uuid,text),
  public.pv_channel_verify(uuid,boolean),public.pv_group_create(text,text,text),public.pv_group_discover(text,timestamptz,integer),
  public.pv_group_join(uuid),public.pv_group_create_invite(uuid,timestamptz,integer),public.pv_group_join_invite(text),
- public.pv_group_send_message(uuid,text),public.pv_group_messages_page(uuid,timestamptz,integer),public.pv_group_set_member_role(uuid,uuid,text),
+ public.pv_group_send_message(uuid,text),public.pv_group_messages_page(uuid,timestamptz,uuid,integer),public.pv_group_set_member_role(uuid,uuid,text),
  public.pv_group_leave(uuid),public.pv_group_delete_message(uuid) from public,anon;
 grant execute on function public.pv_channel_discover(text,text,timestamptz,integer),
  public.pv_channel_update_profile(uuid,text,text,text,text),public.pv_channel_create_invite(uuid,timestamptz,integer),
