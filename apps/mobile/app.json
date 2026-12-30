@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "2.5.0.4",
+    "version": "2.5.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "39",
+      "buildNumber": "40",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically.",
         "NSCameraUsageDescription": "PlayVault needs camera access only when you start a private video call or record a round video.",
@@ -34,7 +34,7 @@
         "MODIFY_AUDIO_SETTINGS"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 39,
+      "versionCode": 40,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
@@ -54,13 +54,13 @@
       "expo-notifications"
     ],
     "owner": "mohamadmehradmahmoudis-team",
-    "runtimeVersion": "pv-shell-7",
+    "runtimeVersion": "pv-shell-8",
     "updates": {
       "url": "https://u.expo.dev/01416618-2c25-411d-a80c-a8762eeacce7",
       "enabled": true,
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault 2.5.0.4 — native messenger UI for private chats, groups, channels and GIFs"
+    "description": "PlayVault 2.5.1.0 — Telegram-style private messenger, shared secure auth and language support"
   }
 }
