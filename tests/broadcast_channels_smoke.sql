@@ -3,6 +3,46 @@ SET ROLE authenticated;
 DO $$
 DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333'; v_private uuid; v_invite text; v_notify_post uuid; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
 BEGIN
+ IF has_table_privilege('authenticated','public.pv_channel_post_views','SELECT')
+   OR has_table_privilege('authenticated','public.pv_channel_polls','SELECT')
+   OR has_table_privilege('authenticated','public.pv_channel_poll_votes','SELECT')
+   OR has_table_privilege('authenticated','public.pv_channel_reports','SELECT')
+   OR has_table_privilege('authenticated','public.pv_channel_audit_log','SELECT') THEN
+   RAISE EXCEPTION 'internal channel tables must not be directly readable by authenticated';
+ END IF;
+ IF has_table_privilege('anon','public.pv_channel_post_views','SELECT')
+   OR has_table_privilege('anon','public.pv_channel_polls','SELECT')
+   OR has_table_privilege('anon','public.pv_channel_poll_votes','SELECT')
+   OR has_table_privilege('anon','public.pv_channel_reports','SELECT')
+   OR has_table_privilege('anon','public.pv_channel_audit_log','SELECT') THEN
+   RAISE EXCEPTION 'internal channel tables must not be directly readable by anon';
+ END IF;
+ IF has_function_privilege('anon','public.pv_channel_record_view(uuid)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_pin_post(uuid,uuid)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_edit_post(uuid,text)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_set_notifications(uuid,boolean)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_create_poll(uuid,text,jsonb,timestamp with time zone)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_vote_poll(uuid,smallint)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_report_post(uuid,text)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_review_report(uuid,text)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_poll_results(uuid)','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_record_views(uuid,uuid[])','EXECUTE')
+   OR has_function_privilege('anon','public.pv_channel_post_stats(uuid)','EXECUTE') THEN
+   RAISE EXCEPTION 'anonymous role must not execute channel security-definer RPCs';
+ END IF;
+ IF NOT has_function_privilege('authenticated','public.pv_channel_record_view(uuid)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_pin_post(uuid,uuid)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_edit_post(uuid,text)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_set_notifications(uuid,boolean)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_create_poll(uuid,text,jsonb,timestamp with time zone)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_vote_poll(uuid,smallint)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_report_post(uuid,text)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_review_report(uuid,text)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_poll_results(uuid)','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_record_views(uuid,uuid[])','EXECUTE')
+   OR NOT has_function_privilege('authenticated','public.pv_channel_post_stats(uuid)','EXECUTE') THEN
+   RAISE EXCEPTION 'authenticated role must retain required channel RPC access';
+ END IF;
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  v_channel:=public.pv_channel_create('کانال آزمایشی','تست مجوزهای کانال',true,true);
  v_post:=public.pv_channel_publish(v_channel,'پست مالک');
@@ -89,7 +129,7 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
   IF public.pv_group_join_invite(v_group_invite) IS DISTINCT FROM v_group THEN RAISE EXCEPTION 'private group invite failed'; END IF;
   v_message:=public.pv_group_send_message(v_group,'سلام گروه');
-  IF NOT EXISTS(SELECT 1 FROM public.pv_group_messages_page(v_group,null,20) WHERE id=v_message) THEN RAISE EXCEPTION 'group message paging failed'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.pv_group_messages_page(v_group,null,null,20) WHERE id=v_message) THEN RAISE EXCEPTION 'group message paging failed'; END IF;
   PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
   PERFORM public.pv_group_set_member_role(v_group,'22222222-2222-4222-8222-222222222222','admin');
   IF NOT EXISTS(SELECT 1 FROM public.pv_group_members WHERE group_id=v_group AND user_id='22222222-2222-4222-8222-222222222222' AND role='admin') THEN RAISE EXCEPTION 'group admin role failed'; END IF;
