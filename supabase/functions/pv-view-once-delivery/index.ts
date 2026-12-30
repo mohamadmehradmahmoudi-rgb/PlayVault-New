@@ -28,6 +28,9 @@ Deno.serve(async (req) => {
   if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return json({error:"invalid_media_id"},400);
   const admin = createClient(url, service, {auth:{persistSession:false,autoRefreshToken:false}});
   // One UPDATE with claimed_at IS NULL is the atomic single-winner gate.
+  const {data:eligible,error:eligibleError} = await admin.rpc("pv_view_once_is_clean",{p_storage_path: (await admin.from("pv_view_once_media").select("storage_path").eq("id",id).eq("recipient_id",user.id).maybeSingle()).data?.storage_path ?? ""});
+  if (eligibleError) return json({error:"scan_status_unavailable"},503);
+  if (eligible !== true) return json({error:"media_pending_or_blocked_by_security_scan"},425);
   const {data:claim,error:claimError} = await admin.rpc("pv_claim_view_once_media",{p_media_id:id,p_recipient_id:user.id});
   if (claimError) return json({error:"claim_failed"},500);
   const row = Array.isArray(claim) ? claim[0] : null;
