@@ -167,6 +167,9 @@
   }
  }
  async function registerDevice(){
+  if(window.__pvDeviceRegistering)return;
+  window.__pvDeviceRegistering=true;
+  try{
   const c=client();if(!c)return;
   const u=await user();
   let stored=localStorage.getItem('pv_device_id');
@@ -185,6 +188,7 @@
     catch(_){}
    },180000);
   }
+  }finally{window.__pvDeviceRegistering=false;}
  }
  async function createGroupCall(){
   const c=client(),u=await user();
