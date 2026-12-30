@@ -336,3 +336,29 @@ grant execute on function public.pv_channel_record_view(uuid),public.pv_channel_
  public.pv_channel_review_report(uuid,text),public.pv_channel_poll_results(uuid),
  public.pv_channel_record_views(uuid,uuid[]),public.pv_channel_post_stats(uuid)
  to authenticated;
+
+-- Per-function ACL declarations for migration scanners and explicit least privilege.
+revoke execute on function public.pv_channel_record_view(uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_record_view(uuid) to authenticated;
+revoke execute on function public.pv_channel_pin_post(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_pin_post(uuid,uuid) to authenticated;
+revoke execute on function public.pv_channel_edit_post(uuid,text) from public,anon,authenticated;
+grant execute on function public.pv_channel_edit_post(uuid,text) to authenticated;
+revoke execute on function public.pv_channel_set_notifications(uuid,boolean) from public,anon,authenticated;
+grant execute on function public.pv_channel_set_notifications(uuid,boolean) to authenticated;
+revoke execute on function public.pv_channel_get_notifications(uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_get_notifications(uuid) to authenticated;
+revoke execute on function public.pv_channel_create_poll(uuid,text,jsonb,timestamptz) from public,anon,authenticated;
+grant execute on function public.pv_channel_create_poll(uuid,text,jsonb,timestamptz) to authenticated;
+revoke execute on function public.pv_channel_vote_poll(uuid,smallint) from public,anon,authenticated;
+grant execute on function public.pv_channel_vote_poll(uuid,smallint) to authenticated;
+revoke execute on function public.pv_channel_report_post(uuid,text) from public,anon,authenticated;
+grant execute on function public.pv_channel_report_post(uuid,text) to authenticated;
+revoke execute on function public.pv_channel_review_report(uuid,text) from public,anon,authenticated;
+grant execute on function public.pv_channel_review_report(uuid,text) to authenticated;
+revoke execute on function public.pv_channel_poll_results(uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_poll_results(uuid) to authenticated;
+revoke execute on function public.pv_channel_record_views(uuid,uuid[]) from public,anon,authenticated;
+grant execute on function public.pv_channel_record_views(uuid,uuid[]) to authenticated;
+revoke execute on function public.pv_channel_post_stats(uuid) from public,anon,authenticated;
+grant execute on function public.pv_channel_post_stats(uuid) to authenticated;
