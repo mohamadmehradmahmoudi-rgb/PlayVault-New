@@ -229,6 +229,26 @@ begin
 end; $$;
 
 
+
+create or replace function public.pv_channel_record_views(p_channel_id uuid,p_post_ids uuid[])
+returns integer language plpgsql security definer set search_path=''
+as $
+declare v_rows integer;
+begin
+ if auth.uid() is null or not private.pv_channel_actor_allowed() then raise exception 'حساب مجاز نیست یا Safe Mode فعال است.'; end if;
+ if not private.pv_channel_can_read(p_channel_id)
+   or (not exists(select 1 from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid())
+       and not private.pv_channel_can_manage(p_channel_id)) then
+   raise exception 'برای ثبت بازدید باید کانال را دنبال کنی.';
+ end if;
+ insert into public.pv_channel_post_views(post_id,user_id)
+ select p.id,auth.uid() from public.pv_channel_posts p
+ where p.channel_id=p_channel_id and p.id=any(coalesce(p_post_ids,'{}'::uuid[]))
+ on conflict(post_id,user_id) do nothing;
+ get diagnostics v_rows=row_count;
+ return v_rows;
+end; $;
+
 create or replace function public.pv_channel_post_stats(p_channel_id uuid)
 returns table(post_id uuid,view_count bigint,is_pinned boolean,edited_at timestamptz,poll_id uuid,poll_question text,poll_options jsonb)
 language sql stable security definer set search_path=''
@@ -243,12 +263,12 @@ as $
  order by p.created_at desc limit 50;
 $;
 
-revoke all on function public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
+revoke all on function public.pv_channel_record_views(uuid,uuid[]),public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
  public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),
  public.pv_channel_create_poll(uuid,text,jsonb,timestamptz),public.pv_channel_vote_poll(uuid,smallint),
  public.pv_channel_report_post(uuid,text),public.pv_channel_review_report(uuid,text),
  public.pv_channel_poll_results(uuid) from public,anon;
-grant execute on function public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
+grant execute on function public.pv_channel_record_views(uuid,uuid[]),public.pv_channel_post_stats(uuid),public.pv_channel_record_view(uuid),public.pv_channel_pin_post(uuid,uuid),
  public.pv_channel_edit_post(uuid,text),public.pv_channel_set_notifications(uuid,boolean),
  public.pv_channel_create_poll(uuid,text,jsonb,timestamptz),public.pv_channel_vote_poll(uuid,smallint),
  public.pv_channel_report_post(uuid,text),public.pv_channel_review_report(uuid,text),
