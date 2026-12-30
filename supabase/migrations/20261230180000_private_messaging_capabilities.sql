@@ -91,17 +91,25 @@ drop policy if exists pv_stories_storage_insert_owner on storage.objects;
 create policy pv_stories_storage_insert_owner on storage.objects
 for insert to authenticated
 with check (bucket_id = 'pv-stories' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create or replace function private.pv_story_object_is_readable(p_name text)
+returns boolean language sql stable security definer
+set search_path = pg_catalog, public, private
+as $
+ select exists(
+   select 1 from public.pv_stories s
+   join private.pv_storage_scan_queue q
+     on q.bucket_id='pv-stories' and q.object_name=s.media_path and q.status='clean'
+   where s.media_path=p_name and s.deleted_at is null and s.expires_at>now()
+     and (s.owner_id=(select auth.uid()) or (select auth.uid())=any(s.audience_user_ids))
+ );
+$;
+revoke all on function private.pv_story_object_is_readable(text) from public, anon;
+grant execute on function private.pv_story_object_is_readable(text) to authenticated;
+
 drop policy if exists pv_stories_storage_select_audience on storage.objects;
 create policy pv_stories_storage_select_audience on storage.objects
 for select to authenticated
-using (
- bucket_id = 'pv-stories' and exists (
-   select 1 from public.pv_stories s
-   where s.media_path = storage.objects.name
-     and s.deleted_at is null and s.expires_at > now()
-     and (s.owner_id = (select auth.uid()) or (select auth.uid()) = any(s.audience_user_ids))
- )
-);
+using (bucket_id='pv-stories' and private.pv_story_object_is_readable(name));
 drop policy if exists pv_stories_storage_delete_owner on storage.objects;
 create policy pv_stories_storage_delete_owner on storage.objects
 for delete to authenticated
@@ -236,7 +244,8 @@ create policy pv_group_rooms_host_insert on public.pv_group_call_rooms
 for insert to authenticated with check (host_id = (select auth.uid()) and provider = 'unconfigured');
 drop policy if exists pv_group_rooms_host_update on public.pv_group_call_rooms;
 create policy pv_group_rooms_host_update on public.pv_group_call_rooms
-for update to authenticated using (host_id = (select auth.uid())) with check (host_id = (select auth.uid()));
+for update to authenticated using (host_id = (select auth.uid()))
+with check (host_id = (select auth.uid()) and provider='unconfigured' and provider_room_id is null);
 drop policy if exists pv_group_participants_read_self_or_host on public.pv_group_call_participants;
 create policy pv_group_participants_read_self_or_host on public.pv_group_call_participants
 for select to authenticated
@@ -261,7 +270,7 @@ returns trigger language plpgsql security definer
 set search_path = pg_catalog, private
 as $
 begin
-  if new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once') then
+  if new.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories') then
     insert into private.pv_storage_scan_queue
       (storage_object_id,bucket_id,object_name,status,sha256,scanner,scan_detail,attempts,scanned_at,updated_at)
     values (new.id,new.bucket_id,new.name,'pending',null,null,null,0,null,now())
@@ -282,7 +291,7 @@ as $
  select q.id,q.bucket_id,q.object_name,q.attempts
  from private.pv_storage_scan_queue q
  where q.status in ('pending','error') and q.attempts<5
-   and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once')
+   and q.bucket_id in ('pv-game-files','pv24-payment-proofs','pv-dm-attachments','pv-view-once','pv-stories')
  order by q.created_at asc limit 50;
 $;
 
