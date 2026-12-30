@@ -62,3 +62,6 @@ CREATE OR REPLACE FUNCTION public.pv_emergency_is_owner_self() RETURNS boolean L
 $$;
 GRANT USAGE ON SCHEMA storage,extensions TO authenticated,anon;
 GRANT ALL ON ALL TABLES IN SCHEMA storage TO authenticated,anon;
+
+CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT coalesce(current_setting('request.jwt.claim.role',true),'authenticated') $$;
+GRANT EXECUTE ON FUNCTION auth.role() TO authenticated,anon,service_role;
