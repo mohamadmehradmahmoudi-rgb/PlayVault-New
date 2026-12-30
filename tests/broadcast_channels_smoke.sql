@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 SET ROLE authenticated;
 DO $$
-DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333'; v_private uuid; v_invite text; v_notify_post uuid; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
+DECLARE v_channel uuid; v_post uuid; v_admin uuid:='33333333-3333-4333-8333-333333333333'; v_private uuid; v_invite text; v_private_post uuid; v_notify_post uuid; v_group uuid; v_group_invite text; v_message uuid; v_scheduled uuid; v_media_path text;
 BEGIN
  IF has_table_privilege('authenticated','public.pv_channel_post_views','SELECT')
    OR has_table_privilege('authenticated','public.pv_channel_polls','SELECT')
@@ -118,6 +118,14 @@ BEGIN
  IF (SELECT visibility FROM public.pv_channels WHERE id=v_channel)<>'private' THEN RAISE EXCEPTION 'private channel setting failed'; END IF;
    v_private:=public.pv_channel_create('کانال خصوصی','دعوت‌نامه امن',true,true);
   PERFORM public.pv_channel_update_profile(v_private,'games','private',null,null);
+  v_private_post:=public.pv_channel_publish(v_private,'پست خصوصی آزمایشی');
+  PERFORM set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+  BEGIN
+   PERFORM public.pv_channel_report_post(v_private_post,'گزارش از غیرعضو');
+   RAISE EXCEPTION 'FAIL: non-member reported a private channel post';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
   v_invite:=public.pv_channel_create_invite(v_private,now()+interval '1 day',3);
   PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
   IF public.pv_channel_join_invite(v_invite) IS DISTINCT FROM v_private THEN RAISE EXCEPTION 'private channel invite failed'; END IF;
