@@ -6,6 +6,9 @@ on:
     paths:
       - "index.html"
       - "pv-dm-telegram.js"
+      - "pv-group-community.js"
+      - "pv-channel-community.js"
+      - "pv-private-features.js"
       - "supabase/migrations/**"
       - "supabase/functions/playvault-dm-gif-search/**"
       - ".github/workflows/playvault-storage-scan.yml"
@@ -18,6 +21,9 @@ on:
     paths:
       - "index.html"
       - "pv-dm-telegram.js"
+      - "pv-group-community.js"
+      - "pv-channel-community.js"
+      - "pv-private-features.js"
       - "supabase/migrations/**"
       - "supabase/functions/playvault-dm-gif-search/**"
       - ".github/workflows/playvault-storage-scan.yml"
@@ -83,8 +89,12 @@ jobs:
               raise SystemExit("No inline JavaScript blocks were validated.")
           print(f"Validated {checked} inline JavaScript blocks.")
           PY
-      - name: Validate private chat JavaScript syntax
-        run: node --check pv-dm-telegram.js
+      - name: Validate private chat and community JavaScript syntax
+        run: |
+          node --check pv-dm-telegram.js
+          node --check pv-private-features.js
+          node --check pv-channel-community.js
+          node --check pv-group-community.js
       - name: Verify private chat full-screen and avatar source contracts
         run: |
           node <<'NODE'
