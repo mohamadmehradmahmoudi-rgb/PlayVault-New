@@ -73,7 +73,7 @@ BEGIN
  PERFORM public.pv_channel_edit_post(v_post,'پست ویرایش‌شده توسط مالک');
  PERFORM public.pv_channel_create_poll(v_channel,'کدام بازی؟','["Minecraft","Sonic"]'::jsonb,null);
  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
- PERFORM public.pv_channel_vote_poll((SELECT id FROM public.pv_channel_polls WHERE channel_id=v_channel LIMIT 1),1);
+ PERFORM public.pv_channel_vote_poll((SELECT id FROM public.pv_channel_polls WHERE channel_id=v_channel LIMIT 1),1::smallint);
  PERFORM public.pv_channel_report_post(v_post,'گزارش آزمایشی برای بررسی');
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  PERFORM public.pv_channel_review_report((SELECT id FROM public.pv_channel_reports WHERE channel_id=v_channel LIMIT 1),'resolved');
