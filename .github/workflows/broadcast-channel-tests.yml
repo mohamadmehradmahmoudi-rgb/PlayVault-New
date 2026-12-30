@@ -1,0 +1,37 @@
+name: PlayVault Broadcast Channels
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "pv-channel-community.js"
+      - "supabase/migrations/**"
+      - "tests/test_broadcast_channel_contracts.py"
+      - ".github/workflows/broadcast-channel-tests.yml"
+  push:
+    branches:
+      - "feature/private-messaging-ultimate-2.2.0.0"
+    paths:
+      - "index.html"
+      - "pv-channel-community.js"
+      - "supabase/migrations/**"
+      - "tests/test_broadcast_channel_contracts.py"
+      - ".github/workflows/broadcast-channel-tests.yml"
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check channel client syntax
+        run: node --check pv-channel-community.js
+      - name: Run channel security contracts
+        run: python -m unittest tests/test_broadcast_channel_contracts.py

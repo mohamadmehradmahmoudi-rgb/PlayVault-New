@@ -1,0 +1,44 @@
+from pathlib import Path
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+SQL=(ROOT/"supabase/migrations/20261230190000_pv_broadcast_channels.sql").read_text(encoding="utf-8").lower()
+JS=(ROOT/"pv-channel-community.js").read_text(encoding="utf-8")
+INDEX=(ROOT/"index.html").read_text(encoding="utf-8")
+MOBILE=(ROOT/"apps/mobile/App.tsx").read_text(encoding="utf-8")
+
+class BroadcastChannelContracts(unittest.TestCase):
+ def test_server_enforces_owner_admin_publishing(self):
+  self.assertIn("private.pv_channel_can_manage(p_channel_id)",SQL)
+  self.assertIn("public.pv_channel_publish",SQL)
+  self.assertIn("revoke all on table public.pv_channels",SQL)
+  self.assertIn("grant execute on function public.pv_channel_publish",SQL)
+  self.assertIn("فقط مالک یا مدیر کانال اجازه انتشار پست دارد",SQL)
+ def test_followers_cannot_directly_insert_posts(self):
+  self.assertIn("revoke all on table public.pv_channels",SQL)
+  self.assertNotIn("grant insert on table public.pv_channel_posts",SQL)
+  self.assertIn("private.pv_channel_can_read(channel_id)",SQL)
+ def test_optional_comments_and_reactions(self):
+  for token in ("comments_enabled","reactions_enabled","pv_channel_add_comment","pv_channel_toggle_reaction"):
+   self.assertIn(token,SQL)
+  self.assertIn("pv_channel_add_comment",JS)
+  self.assertIn("pv_channel_toggle_reaction",JS)
+ def test_owner_scoped_admin_assignment(self):
+  self.assertIn("public.pv_channel_set_admin",SQL)
+  self.assertIn("auth.uid()<>v_owner",SQL)
+  self.assertIn("pv_channel_set_admin",JS)
+ def test_mutations_check_emergency_gate_and_auth(self):
+  self.assertIn("private.pv_emergency_access_allowed()",SQL)
+  self.assertIn("revoke all on function public.pv_channel_create",SQL)
+  self.assertIn("to authenticated",SQL)
+ def test_website_loads_shared_channel_client(self):
+  self.assertIn('<script src="./pv-channel-community.js" defer></script>',INDEX)
+  self.assertIn("pvBroadcastChannels",JS)
+ def test_mobile_wraps_same_website(self):
+  self.assertIn('const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"',MOBILE)
+  self.assertIn("source={{uri:SITE}}",MOBILE)
+ def test_dynamic_content_is_escaped(self):
+  self.assertIn("esc(p.body)",JS)
+  self.assertIn("esc(c.title)",JS)
+
+if __name__=="__main__": unittest.main()
