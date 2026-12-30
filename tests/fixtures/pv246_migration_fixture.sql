@@ -49,3 +49,26 @@ create table public.pv246_presence (
   last_seen_at timestamptz not null default now(),
   primary key (user_id, session_id)
 );
+
+create table public.pv22_dm_messages (
+  id uuid primary key,
+  deleted_by uuid references auth.users(id)
+);
+create table public.pv22_dm_auto_delete (set_by uuid references auth.users(id));
+create table public.pv22_dm_call_signals (sender_id uuid references auth.users(id));
+create table public.pv22_dm_calls (caller_id uuid references auth.users(id));
+create table public.pv22_dm_hidden_messages (user_id uuid references auth.users(id));
+create table public.pv22_dm_message_reactions (user_id uuid references auth.users(id));
+create table public.pv22_dm_pins (
+  message_id uuid references public.pv22_dm_messages(id),
+  pinned_by uuid references auth.users(id)
+);
+create table public.pv22_dm_user_preferences (peer_id uuid references auth.users(id));
+
+create or replace function public.pv2647_send_dm_with_attachments(
+  p_receiver_id uuid, p_message text, p_attachments jsonb
+)
+returns boolean
+language sql
+security definer
+as $$ select true $$;
