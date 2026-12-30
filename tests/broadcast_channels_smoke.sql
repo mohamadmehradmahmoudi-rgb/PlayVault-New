@@ -74,6 +74,8 @@ BEGIN
  PERFORM public.pv_channel_create_poll(v_channel,'کدام بازی؟','["Minecraft","Sonic"]'::jsonb,null);
  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
  PERFORM public.pv_channel_vote_poll((SELECT id FROM public.pv_channel_polls WHERE channel_id=v_channel LIMIT 1),1::smallint);
+ IF (public.pv_channel_poll_results((SELECT id FROM public.pv_channel_polls WHERE channel_id=v_channel LIMIT 1))->>'total')::integer<>1 THEN RAISE EXCEPTION 'active subscriber could not read poll results'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.pv_channel_post_stats(v_channel) WHERE post_id=v_post) THEN RAISE EXCEPTION 'active subscriber could not read post stats'; END IF;
  PERFORM public.pv_channel_report_post(v_post,'گزارش آزمایشی برای بررسی');
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
  PERFORM public.pv_channel_review_report((SELECT id FROM public.pv_channel_reports WHERE channel_id=v_channel LIMIT 1),'resolved');
