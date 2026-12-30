@@ -38,6 +38,9 @@ Deno.serve(async (req) => {
   const {data:file,error:fileError} = await admin.storage.from("pv-view-once").download(row.storage_path);
   if (fileError || !file) return json({error:"media_unavailable_after_claim"},410);
   if (file.size > 26_214_400) return json({error:"media_too_large"},413);
+  // Remove the stored object after a successful server-side fetch. A failed
+  // removal does not reopen delivery: claimed_at remains the atomic one-use gate.
+  await admin.storage.from("pv-view-once").remove([row.storage_path]).catch(() => undefined);
   const headers = new Headers({
     ...cors,
     "content-type": row.mime_type || "application/octet-stream",
