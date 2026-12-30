@@ -222,7 +222,7 @@ begin
  if coalesce(p_subscribe,false) then insert into public.pv_channel_subscribers(channel_id,user_id) values(p_channel_id,auth.uid()) on conflict do nothing;
  else delete from public.pv_channel_subscribers where channel_id=p_channel_id and user_id=auth.uid(); end if;
  return coalesce(p_subscribe,false);
-end; $;
+end; $$;
 
 create or replace function public.pv_channel_revoke_invite(p_invite_id uuid)
 returns boolean language plpgsql security definer set search_path=''
