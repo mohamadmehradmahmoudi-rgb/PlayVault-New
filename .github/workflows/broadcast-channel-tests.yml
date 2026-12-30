@@ -58,6 +58,8 @@ jobs:
         run: node --check pv-group-community.js
       - name: Run channel and group security contracts
         run: python tests/test_broadcast_channel_contracts.py
+      - name: Run VibeRaven static migration check
+        run: npx -y viberaven check
       - name: Apply migration and run PostgreSQL role smoke tests
         env:
           PGPASSWORD: postgres
