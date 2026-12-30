@@ -8063,43 +8063,5 @@ window.pvNextSearchPlayers=async function(){
 <script src="./pv-private-features.js" defer></script>
 <script src="./pv-channel-community.js" defer></script>
 <script src="./pv-group-community.js" defer></script>
-<script id="pv-language-engine">
-(function(){
- 'use strict';
- const select=document.getElementById('pvLang');
- if(!select)return;
- const langs=['fa','en','es','fr','de','zh-CN'];
- const setCookie=(v)=>{document.cookie='googtrans='+v+';path=/;SameSite=Lax;Secure';};
- const direction=(lang)=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';};
- window.pvGoogleTranslateReady=function(){
-  try{
-   new google.translate.TranslateElement({pageLanguage:'fa',includedLanguages:'en,es,fr,de,zh-CN',autoDisplay:false},'google_translate_element');
-   const lang=select.value;
-   const setCombo=()=>{const combo=document.querySelector('.goog-te-combo');if(!combo)return false;combo.value=lang;combo.dispatchEvent(new Event('change',{bubbles:true}));return true;};
-   if(lang!=='fa'&&!setCombo()){let tries=0;const timer=setInterval(()=>{if(setCombo()||++tries>24)clearInterval(timer);},250);}
-  }catch(error){console.warn('PlayVault translation engine unavailable:',error);}
- };
- const loadEngine=()=>{
-  if(window.google&&window.google.translate){window.pvGoogleTranslateReady();return;}
-  if(document.getElementById('pv-google-translate-script'))return;
-  const s=document.createElement('script');s.id='pv-google-translate-script';s.src='https://translate.google.com/translate_a/element.js?cb=pvGoogleTranslateReady';s.async=true;
-  s.onerror=()=>{select.title='موتور ترجمه بارگذاری نشد؛ زبان فارسی باقی می‌ماند.';};
-  document.head.appendChild(s);
- };
- let lang='fa';try{lang=localStorage.getItem('pv_language')||'fa';}catch(error){}
- if(!langs.includes(lang))lang='fa';
- select.value=lang;direction(lang);
- if(lang!=='fa')setCookie('/fa/'+lang);
- select.addEventListener('change',()=>{
-  const next=langs.includes(select.value)?select.value:'fa';
-  try{localStorage.setItem('pv_language',next);}catch(error){}
-  if(next==='fa')document.cookie='googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT;SameSite=Lax;Secure';
-  else setCookie('/fa/'+next);
-  location.reload();
- });
- const style=document.createElement('style');style.textContent='.goog-te-banner-frame,.skiptranslate iframe{display:none!important}body{top:0!important}.goog-te-gadget{font-size:0!important}#google_translate_element{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}.goog-te-combo{display:none!important}';document.head.appendChild(style);
- const mount=document.createElement('div');mount.id='google_translate_element';mount.setAttribute('aria-hidden','true');document.body.appendChild(mount);
- if(lang!=='fa')loadEngine();
-})();
-</script>
+
 </body></html>
