@@ -55,6 +55,10 @@ jobs:
           echo "Pending Storage objects: $total"
           jq -r '.files[] | @base64' "$response_file" > "$items_file"
           infected=0
+          scanned=0
+          total_download_ms=0
+          total_scan_ms=0
+          scan_started_ms="$(date +%s%3N)"
           while IFS= read -r encoded; do
             [[ -z "$encoded" ]] && continue
             item="$(printf '%s' "$encoded" | base64 -d)"
@@ -63,14 +67,24 @@ jobs:
             attempts=$((attempts+1))
             signed_url="$(jq -r '.signed_url' <<< "$item")"
             file="$(mktemp)"
+            file_started_ms="$(date +%s%3N)"
+            download_started_ms="$(date +%s%3N)"
+            download_ms=0
+            scan_ms=0
             result="error"
             detail="Download failed or could not be scanned."
             sha=""
             if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 120 --output "$file" "$signed_url" >/dev/null 2>&1; then
+              download_ms=$(( $(date +%s%3N) - download_started_ms ))
+              scan_started_ms_file="$(date +%s%3N)"
               set +e
               scan_output="$(timeout --signal=TERM --kill-after=10s 90s clamscan --infected --no-summary --alert-exceeds-max --max-filesize=50M --max-scansize=250M --max-files=10000 --max-recursion=17 --max-scantime=0 "$file" 2>&1)"
               scan_code=$?
               set -e
+              scan_ms=$(( $(date +%s%3N) - scan_started_ms_file ))
+              total_download_ms=$((total_download_ms+download_ms))
+              total_scan_ms=$((total_scan_ms+scan_ms))
+              scanned=$((scanned+1))
               sha="$(sha256sum "$file" | awk '{print $1}')"
               if [[ "$scan_code" -eq 0 ]]; then result="clean"; detail="ClamAV reported no detection.";
               elif [[ "$scan_code" -eq 1 ]]; then result="quarantined"; detail="ClamAV detection: $(printf '%s' "$scan_output" | tail -n 1 | cut -c1-350)"; infected=$((infected+1));
@@ -79,10 +93,14 @@ jobs:
             jq -n --arg id "$id" --arg status "$result" --arg sha256 "$sha" --arg detail "$detail" --argjson attempts "$attempts" '{action:"record_result",id:$id,status:$status,sha256:$sha256,detail:$detail,attempts:$attempts}' > "$request_file"
             if ! curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --output "$response_file" --request POST "$endpoint" --header "Content-Type: application/json" --header "x-playvault-release-secret: $PLAYVAULT_RELEASE_SECRET" --data-binary @"$request_file"; then rm -f "$file"; echo "Could not save Storage scan result."; exit 1; fi
             if ! jq -e '.ok == true' "$response_file" >/dev/null; then rm -f "$file"; echo "Storage scan result was rejected."; exit 1; fi
+            file_elapsed_ms=$(( $(date +%s%3N) - file_started_ms ))
+            echo "SCAN_TIMING id=$id status=$result download_ms=$download_ms scan_ms=$scan_ms total_ms=$file_elapsed_ms"
             echo "Recorded scan result: $result"
             rm -f "$file"
             if [[ "$result" == "error" ]]; then exit 1; fi
           done < "$items_file"
+          elapsed_ms=$(( $(date +%s%3N) - scan_started_ms ))
+          echo "SCAN_TIMING_SUMMARY scanned=$scanned quarantined=$infected download_ms=$total_download_ms scan_ms=$total_scan_ms workflow_scan_ms=$elapsed_ms"
           if [[ "$infected" -gt 0 ]]; then echo "::error::$infected file(s) quarantined after ClamAV detection."; exit 1; fi
 
   notify-owner:
