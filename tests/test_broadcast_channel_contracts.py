@@ -4,6 +4,8 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 SQL=(ROOT/"supabase/migrations/20261230190000_pv_broadcast_channels.sql").read_text(encoding="utf-8").lower()
 PRO=(ROOT/"supabase/migrations/20261230200000_pv_channel_professional_features.sql").read_text(encoding="utf-8").lower()
+CORE=(ROOT/"supabase/migrations/20261230210000_pv_channels_groups_separation_and_controls.sql").read_text(encoding="utf-8").lower()
+GROUPJS=(ROOT/"pv-group-community.js").read_text(encoding="utf-8").lower()
 JS=(ROOT/"pv-channel-community.js").read_text(encoding="utf-8")
 INDEX=(ROOT/"index.html").read_text(encoding="utf-8")
 MOBILE=(ROOT/"apps/mobile/App.tsx").read_text(encoding="utf-8")
@@ -44,6 +46,7 @@ class BroadcastChannelContracts(unittest.TestCase):
   self.assertIn('<script src="./pv-channel-community.js" defer></script>',INDEX)
   self.assertIn("pvBroadcastChannels",JS)
   self.assertIn("typeof pvSupabase",JS)
+  self.assertIn('<script src="./pv-group-community.js" defer></script>',INDEX)
   self.assertNotIn("window.pvSupabase",JS)
  def test_mobile_wraps_same_website(self):
   self.assertIn('const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"',MOBILE)
@@ -56,6 +59,17 @@ class BroadcastChannelContracts(unittest.TestCase):
   self.assertIn("private.pv_channel_can_manage",PRO)
   self.assertIn("pv_channel_audit_log",PRO)
   self.assertIn("primary key(post_id,user_id)",PRO)
+ def test_channels_and_groups_are_separate_and_server_guarded(self):
+  for token in ("create table if not exists public.pv_groups","pv_group_members","pv_group_messages","pv_group_invites","pv_group_create","pv_group_join_invite","pv_group_send_message","pv_group_messages_page","pv_group_set_member_role","pv_group_leave"):
+   self.assertIn(token,CORE)
+  self.assertIn("pv_group_create",GROUPJS)
+  self.assertIn("pv_group_send_message",GROUPJS)
+  self.assertIn("pv_channel_discover",JS)
+  self.assertIn("pv_channel_join_invite",JS)
+  self.assertIn("pv_channel_schedule_post",JS)
+  self.assertIn("pv_channel_list_reports",JS)
+  self.assertIn("pv-channel-media",CORE)
+  self.assertIn("private.pv_storage_object_is_clean",CORE)
  def test_dynamic_content_is_escaped(self):
   self.assertIn("esc(p.body)",JS)
   self.assertIn("esc(c.title)",JS)
