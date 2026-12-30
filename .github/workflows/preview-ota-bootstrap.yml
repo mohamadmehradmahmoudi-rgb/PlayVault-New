@@ -33,11 +33,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Setup Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -218,7 +218,7 @@ jobs:
           cp "$APK" "dist-preview-apk/$APK_NAME"
           sha256sum "dist-preview-apk/$APK_NAME"
       - name: Upload signed preview APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PlayVault-Preview-OTA-APK
           path: apps/mobile/dist-preview-apk/*.apk
