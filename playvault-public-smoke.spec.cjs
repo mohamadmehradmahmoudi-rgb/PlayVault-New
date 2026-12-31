@@ -276,7 +276,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForSelector('#pv-dm-fullpage-layout-v3012', { timeout: 20000 });
+    await page.waitForFunction(() => !!document.getElementById('pv-dm-fullpage-layout-v3012'), null, { timeout: 20000 });
     await page.evaluate(() => {
       document.body.classList.add('pv-authenticated');
       const dm = document.querySelector('#dm');
