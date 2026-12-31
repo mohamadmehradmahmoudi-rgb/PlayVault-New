@@ -49,6 +49,8 @@ for (const token of ['#dm.pv-dm-chat-open', '#pvGroupCommunity.pv-group-chat-ope
 assert.ok(dm.includes('pv-dm-chat-open'), 'Private conversation open/close state missing.');
 assert.ok(groups.includes('pv-group-chat-open'), 'Group conversation open/close state missing.');
 assert.ok(channels.includes('pv-broadcast-chat-open'), 'Channel detail open/close state missing.');
+assert.ok(groups.includes('pv-group-options') && groups.includes('<summary>⚙️ گزینه‌ها و مدیریت گروه</summary>'), 'Group management options must be collapsible.');
+assert.ok(channels.includes('pv-broadcast-options') && channels.includes('<summary>⚙️ گزینه‌ها و مدیریت کانال</summary>'), 'Channel management options must be collapsible.');
 assert.ok(html.includes('<details class="pv-dm-top-tools-wrap">') && html.includes('<details class="pv-dm-extra-tools">'),
   'Private-chat extra controls must be collapsible.');
 
