@@ -39,15 +39,32 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
+      - name: Require a successful Android APK build
+        id: build_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          BUILD_CONCLUSION="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/jobs" --paginate --jq '.jobs[] | select(.name == "build-android-apk") | .conclusion' | tail -n1)"
+          if [ "$BUILD_CONCLUSION" != "success" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Android APK job was not successful (conclusion: ${BUILD_CONCLUSION:-missing}); OTA update will be skipped."
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
       - name: Checkout exact successful build commit
+        if: steps.build_gate.outputs.publish == 'true'
         uses: actions/checkout@v5
         with:
           ref: ${{ env.SOURCE_REF }}
       - name: Setup Node
+        if: steps.build_gate.outputs.publish == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Prevent production OTA from feature branches
+        if: steps.build_gate.outputs.publish == 'true'
         env:
           UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
           SOURCE_BRANCH: ${{ env.SOURCE_BRANCH }}
@@ -58,6 +75,7 @@ jobs:
             exit 1
           fi
       - name: Require Expo token
+        if: steps.build_gate.outputs.publish == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
@@ -66,8 +84,10 @@ jobs:
             exit 1
           fi
       - name: Install dependencies
+        if: steps.build_gate.outputs.publish == 'true'
         run: npm install
       - name: Ensure EAS channel and matching branch exist
+        if: steps.build_gate.outputs.publish == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
@@ -88,8 +108,10 @@ jobs:
           npx eas-cli@latest channel:edit "$UPDATE_CHANNEL" --branch "$UPDATE_CHANNEL"
           echo "Verified $UPDATE_CHANNEL channel -> $UPDATE_CHANNEL branch mapping."
       - name: TypeScript validation
+        if: steps.build_gate.outputs.publish == 'true'
         run: npm run typecheck
       - name: Validate OTA profile mapping
+        if: steps.build_gate.outputs.publish == 'true'
         run: |
           set -euo pipefail
           for profile in preview production; do
@@ -101,8 +123,10 @@ jobs:
           fi
           echo "Unsupported OTA profile is correctly rejected."
       - name: Validate Android bundle
+        if: steps.build_gate.outputs.publish == 'true'
         run: npx expo export --platform android --output-dir dist-ota-android
       - name: Publish selected channel
+        if: steps.build_gate.outputs.publish == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
