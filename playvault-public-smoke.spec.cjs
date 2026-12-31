@@ -191,7 +191,7 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
     if(about){about.classList.add('active');about.style.display='block';}
     const eitaa = about?.querySelector('.pv-eitaa-local-icon');
     const eitaaLink = about?.querySelector('a[href="https://eitaa.com/play_vault_now"]');
-    const telegram = about?.querySelector('svg[aria-label="Telegram"]');
+    const telegram = about?.querySelector('.pv-social-contact-card[aria-label*="Telegram"] svg');
     const telegramLink = about?.querySelector('a[href="https://t.me/PlayVaultOfficial"]');
     const size = el => { const r=el?.getBoundingClientRect(); return r ? {width:r.width,height:r.height} : {width:0,height:0}; };
     return {eitaa:size(eitaa),telegram:size(telegram),eitaaLink:!!eitaaLink,telegramLink:!!telegramLink};
