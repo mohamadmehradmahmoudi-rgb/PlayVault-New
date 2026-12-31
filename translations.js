@@ -901,13 +901,30 @@ function setLanguage(code,source='user'){
  document.querySelectorAll('#pvLang,#pvLangProfile,[data-pv-lang-selector]').forEach(selector=>{if(selector.value!==code)selector.value=code;});
  document.dispatchEvent(new CustomEvent('pv:languagechange',{detail:{language:code,source}}));
 }
+function applyDeviceProfileConsent(){
+ let allowed=false;try{allowed=localStorage.getItem('pv_device_profile_consent')==='1';}catch(_){}
+ const root=document.documentElement,info=window.__pvNativeAppInfo||{};
+ ['pvDeviceBrand','pvDeviceManufacturer','pvDeviceModel','pvDeviceOsVersion'].forEach(key=>root.dataset[key]=allowed?String(info[key.replace(/^pvDevice/,'').replace(/^./,x=>x.toLowerCase())]||'').slice(0,80):'');
+ if(!allowed){['pvDeviceBrand','pvDeviceManufacturer','pvDeviceModel','pvDeviceOsVersion'].forEach(key=>delete root.dataset[key]);}
+ return allowed;
+}
+function ensureProfileDeviceInfoControl(){
+ const profile=document.getElementById('profile');if(!profile||profile.querySelector('#pvProfileDeviceInfoControl'))return;
+ const head=profile.querySelector('.section-head');if(!head)return;
+ const wrap=document.createElement('div');wrap.id='pvProfileDeviceInfoControl';wrap.className='pv-profile-device-info-control panel';wrap.style.cssText='display:grid;gap:7px;margin:12px 0;padding:12px 14px';
+ wrap.innerHTML='<label style="display:flex;align-items:center;gap:9px"><input id="pvDeviceInfoConsent" type="checkbox" style="width:auto;margin:0"> 📱 اجازه استفاده از مدل و برند دستگاه</label><small>مدل، برند و سازنده فقط روی همین دستگاه برای سازگاری نمایش استفاده می‌شوند و به سرور ارسال نمی‌شوند.</small>';
+ const checkbox=wrap.querySelector('#pvDeviceInfoConsent');checkbox.checked=applyDeviceProfileConsent();
+ checkbox.addEventListener('change',()=>{try{localStorage.setItem('pv_device_profile_consent',checkbox.checked?'1':'0');}catch(_){}applyDeviceProfileConsent();});
+ head.insertAdjacentElement('afterend',wrap);scan(wrap);
+}
 function ensureProfileLanguageControl(){const profile=document.getElementById('profile');if(!profile||profile.querySelector('#pvProfileLanguageControl'))return;const head=profile.querySelector('.section-head');if(!head)return;const wrap=document.createElement('div');wrap.id='pvProfileLanguageControl';wrap.className='pv-profile-language-control panel';wrap.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px';wrap.innerHTML='<label for="pvLangProfile">🌐 زبان PlayVault</label><select id="pvLangProfile" data-pv-lang-selector aria-label="زبان PlayVault"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option></select>';wrap.querySelector('select').addEventListener('change',event=>setLanguage(event.target.value));head.insertAdjacentElement('afterend',wrap);wrap.querySelector('select').value=current;scan(wrap);}
-window.PV_I18N={setLanguage,getLanguage:()=>current,detectLanguage,availableLanguages:['fa',...languages],translate:scan};
+window.PV_I18N={setLanguage,getLanguage:()=>current,detectLanguage,availableLanguages:['fa',...languages],translate:scan,applyDeviceProfileConsent};
 if(typeof window.__pvSetNativeAppInfo!=='function'){
  window.__pvSetNativeAppInfo=function(info){
   window.__pvNativeAppInfo=info||null;
   let userChoice=false;try{userChoice=localStorage.getItem('pv_lang_user_choice')==='1';}catch(_){}
   if(!userChoice&&info&&info.locale)setLanguage(detectLanguage(info.locale),'auto');
+  applyDeviceProfileConsent();
  };
 }
 function boot(){
@@ -917,7 +934,9 @@ function boot(){
  const nativeLocale=window.__pvNativeAppInfo?.locale;const detected=detectLanguage(nativeLocale||navigator.language||navigator.languages?.[0]);
  setLanguage(saved||detected,chosen?'user':'auto');
  ensureProfileLanguageControl();
- const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;ensureProfileLanguageControl();});
+ ensureProfileDeviceInfoControl();
+ applyDeviceProfileConsent();
+ const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;ensureProfileLanguageControl();ensureProfileDeviceInfoControl();});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
