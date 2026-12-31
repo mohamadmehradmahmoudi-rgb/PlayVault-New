@@ -1709,7 +1709,7 @@ function translateNode(node){
 }
 function translateAttributes(el){
  if(!el||el.nodeType!==1||el.closest('script,style,noscript,.notranslate,[translate="no"]'))return;
- ['placeholder','title','aria-label','alt'].forEach(key=>{
+ ['placeholder','title','aria-label','alt'].concat((el.matches('button,input[type=button],input[type=submit],input[type=reset]')?['value']:[])).forEach(key=>{
   if(!el.hasAttribute(key))return;let store=attrOriginals.get(el);if(!store){store={};attrOriginals.set(el,store);}
   const raw=el.getAttribute(key),saved=store[key],original=saved&&saved.rendered===raw?saved.original:sourceText(raw);
   if(!rows[original]&&!phraseKeys.some(phrase=>original.includes(phrase)))return;
@@ -1768,8 +1768,8 @@ function boot(){
  ensureProfileLanguageControl();
  ensureProfileDeviceInfoControl();
  applyDeviceProfileConsent();
- const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;ensureProfileLanguageControl();ensureProfileDeviceInfoControl();});
- observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;ensureProfileLanguageControl();ensureProfileDeviceInfoControl();});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt','value']});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
