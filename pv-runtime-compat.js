@@ -12,6 +12,7 @@
  #pvGroupCommunity.pv-group-chat-open #pvGroupDetail{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
  #pvGroupCommunity.pv-group-chat-open #pvGroupMessages{height:auto!important;flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
  #pvGroupCommunity.pv-group-chat-open #pvGroupSend{flex:0 0 auto!important;position:sticky!important;bottom:0!important;background:#080808!important;padding:8px!important}
+ #pvBroadcastChannels:not(.pv-broadcast-chat-open) .pv-broadcast-back{display:none!important}
  #pvBroadcastChannels.pv-broadcast-chat-open{position:fixed!important;inset:54px 0 calc(78px + env(safe-area-inset-bottom))!important;z-index:80!important;margin:0!important;padding:10px!important;border-radius:0!important;overflow:hidden!important;background:#050505!important;display:flex!important;flex-direction:column!important}
  #pvBroadcastChannels.pv-broadcast-chat-open>.pv-broadcast-head,#pvBroadcastChannels.pv-broadcast-chat-open>#pvBroadcastSearch,#pvBroadcastChannels.pv-broadcast-chat-open>#pvBroadcastList,#pvBroadcastChannels.pv-broadcast-chat-open>.pv-broadcast-create,#pvBroadcastChannels.pv-broadcast-chat-open>#pvBroadcastStatus{display:none!important}
  #pvBroadcastChannels.pv-broadcast-chat-open #pvBroadcastDetail{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:auto!important}
@@ -34,18 +35,21 @@
  }
  body.pv-native-app #dm.pv-dm-chat-open{inset:48px 0 calc(76px + env(safe-area-inset-bottom))!important}
  @media(min-width:761px){#dm .pv23-dm-layout{min-height:min(72vh,820px)}#dm .pv23-dm-layout>.panel:last-child{min-height:600px}}
+ body{font-size:calc(1rem * var(--pv-device-font-scale,1))}
  @media(prefers-reduced-motion:reduce){#dm *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
  `;
  document.head.appendChild(style);
  function setDevice(info){
   const value=info||{};
-  const width=Number(value.screenWidth)||window.innerWidth||root.clientWidth||0;
-  const height=Number(value.screenHeight)||window.innerHeight||root.clientHeight||0;
+  const width=Number(value.viewportWidth)||Number(value.screenWidth)||window.innerWidth||root.clientWidth||0;
+  const height=Number(value.viewportHeight)||Number(value.screenHeight)||window.innerHeight||root.clientHeight||0;
   const ratio=Number(value.pixelRatio)||window.devicePixelRatio||1;
+  const fontScale=Math.max(.85,Math.min(1.6,Number(value.fontScale)||1));
   const deviceClass=value.deviceClass||(width>=600?'tablet':'phone');
   root.style.setProperty('--pv-device-width',width+'px');
   root.style.setProperty('--pv-device-height',height+'px');
   root.style.setProperty('--pv-device-pixel-ratio',String(ratio));
+  root.style.setProperty('--pv-device-font-scale',String(fontScale));
   root.dataset.pvDeviceClass=deviceClass;
   root.dataset.pvDeviceOrientation=value.orientation||(width>height?'landscape':'portrait');
   if(value.brand)root.dataset.pvDeviceBrand=String(value.brand).slice(0,40);
