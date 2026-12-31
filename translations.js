@@ -771,6 +771,33 @@ Object.assign(rows,{
     "Das Erstellen von Gruppen wird ab 100 XP freigeschaltet.",
     "达到 100 XP 后即可创建群组。"
   ]
+  ,"از کجا شروع کنیم؟":["Where should we start?","¿Por dónde empezamos?","Par où commencer ?","Wo fangen wir an?","从哪里开始？"]
+  ,"انجمن بازیکنان":["Player community","Comunidad de jugadores","Communauté de joueurs","Spieler-Community","玩家社区"]
+  ,"گفت‌وگو و اشتراک تجربه":["Chat and share experiences","Chatea y comparte experiencias","Discutez et partagez vos expériences","Diskutiere und teile Erfahrungen","交流并分享体验"]
+  ,"پیام‌های خصوصی":["Private messages","Mensajes privados","Messages privés","Private Nachrichten","私信"]
+  ,"ارتباط مستقیم با کاربران":["Connect directly with users","Conecta directamente con usuarios","Communiquez directement avec les utilisateurs","Direkt mit Nutzern kommunizieren","与用户直接联系"]
+  ,"دستاوردها و امکانات":["Achievements and features","Logros y funciones","Succès et fonctionnalités","Erfolge und Funktionen","成就与功能"]
+  ,"پیشرفت و قابلیت‌های تازه":["Progress and new features","Progreso y nuevas funciones","Progression et nouvelles fonctionnalités","Fortschritt und neue Funktionen","进度与新功能"]
+  ,"مأموریت‌ها و رتبه‌بندی":["Missions and leaderboard","Misiones y clasificación","Missions et classement","Missionen und Rangliste","任务与排行榜"]
+  ,"پروفایل من":["My profile","Mi perfil","Mon profil","Mein Profil","我的个人资料"]
+  ,"حساب و فعالیت‌های شخصی":["Account and personal activity","Cuenta y actividad personal","Compte et activité personnelle","Konto und persönliche Aktivitäten","账户与个人活动"]
+  ,"دسترسی به موارد ذخیره‌شده":["Access saved items","Accede a los elementos guardados","Accéder aux éléments enregistrés","Auf gespeicherte Elemente zugreifen","访问已保存项目"]
+  ,"بات همیار":["PlayVault Assistant","Asistente de PlayVault","Assistant PlayVault","PlayVault-Assistent","PlayVault 助手"]
+  ,"گفت‌وگو و راهنمایی هوشمند PlayVault":["Smart PlayVault chat and guidance","Chat y ayuda inteligente de PlayVault","Discussion et conseils intelligents PlayVault","Intelligenter PlayVault-Chat und Hilfe","PlayVault 智能对话与指导"]
+  ,"سازنده هوشمند":["Smart builder","Creador inteligente","Créateur intelligent","Intelligenter Builder","智能构建器"]
+  ,"درباره PlayVault":["About PlayVault","Acerca de PlayVault","À propos de PlayVault","Über PlayVault","关于 PlayVault"]
+  ,"اطلاعات و معرفی پروژه":["Project information and overview","Información y presentación del proyecto","Informations et présentation du projet","Projektinformationen und Überblick","项目信息与介绍"]
+  ,"ورود یا خروج از حساب کاربری":["Sign in or out of your account","Inicia o cierra sesión","Connectez-vous ou déconnectez-vous","An- oder abmelden","登录或退出账户"]
+  ,"زبان سایت":["Site language","Idioma del sitio","Langue du site","Website-Sprache","网站语言"]
+  ,"انتخاب زبان نمایش PlayVault":["Choose the PlayVault display language","Elige el idioma de PlayVault","Choisissez la langue d’affichage de PlayVault","Wähle die Anzeigesprache von PlayVault","选择 PlayVault 显示语言"]
+  ,"دانلود اپلیکیشن PlayVault":["Download the PlayVault app","Descargar la aplicación PlayVault","Télécharger l’application PlayVault","PlayVault-App herunterladen","下载 PlayVault 应用"]
+  ,"نسخه مناسب دستگاهت را انتخاب کن.":["Choose the version for your device.","Elige la versión para tu dispositivo.","Choisissez la version adaptée à votre appareil.","Wähle die Version für dein Gerät.","选择适合你设备的版本。"]
+  ,"فعلاً فقط نسخه اندروید از این بخش قابل دریافت است؛ نسخه‌های iOS و Windows به‌زودی.":["Only the Android version is available here; iOS and Windows are coming soon.","Aquí solo está disponible Android; iOS y Windows llegarán pronto.","Seule la version Android est disponible ici ; iOS et Windows arrivent bientôt.","Hier ist nur Android verfügbar; iOS und Windows folgen bald.","此处目前仅提供 Android 版本；iOS 和 Windows 即将推出。"]
+  ,"آماده‌ای وارد بازی شوی؟":["Ready to jump into the game?","¿Listo para entrar al juego?","Prêt à entrer dans le jeu ?","Bereit, ins Spiel einzusteigen?","准备好进入游戏了吗？"]
+  ,"شروع کن":["Get started","Comenzar","Commencer","Loslegen","开始"]
+  ,"کانال رسمی PlayVault را در پیام‌رسان دلخواهت دنبال کن.":["Follow the official PlayVault channel on your preferred messenger.","Sigue el canal oficial de PlayVault en tu mensajero favorito.","Suivez la chaîne officielle PlayVault sur votre messagerie préférée.","Folge dem offiziellen PlayVault-Kanal in deinem bevorzugten Messenger.","在你喜欢的即时通讯应用中关注 PlayVault 官方频道。"]
+  ,"راه‌های ارتباطی PlayVault":["PlayVault contact channels","Canales de contacto de PlayVault","Moyens de contact PlayVault","PlayVault-Kontaktmöglichkeiten","PlayVault 联系方式"]
+
 });
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
