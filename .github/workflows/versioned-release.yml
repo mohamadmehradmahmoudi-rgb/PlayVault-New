@@ -19,12 +19,28 @@ jobs:
     if: github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     steps:
+      - name: Require a successful Android APK build
+        id: build_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          BUILD_CONCLUSION="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/jobs" --paginate --jq '.jobs[] | select(.name == "build-android-apk") | .conclusion' | tail -n1)"
+          if [ "$BUILD_CONCLUSION" != "success" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Android APK job was not successful (conclusion: ${BUILD_CONCLUSION:-missing}); no release will be created."
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
       - name: Checkout current main
+        if: steps.build_gate.outputs.publish == 'true'
         uses: actions/checkout@v5
         with:
           ref: main
 
       - name: Verify published Android APK against version metadata
+        if: steps.build_gate.outputs.publish == 'true'
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,6 +64,7 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Generate release manifest
+        if: steps.build_gate.outputs.publish == 'true'
         if: steps.verify.outputs.sha != ''
         run: |
           ANDROID_VERSION="${{ steps.verify.outputs.android_version }}" node <<'NODE'
@@ -64,6 +81,7 @@ jobs:
           NODE
 
       - name: Publish official PlayVault versioned release
+        if: steps.build_gate.outputs.publish == 'true'
         if: steps.verify.outputs.sha != ''
         uses: softprops/action-gh-release@v2
         with:
@@ -85,6 +103,7 @@ jobs:
           fail_on_unmatched_files: true
 
       - name: Send Android release announcement to registered app devices
+        if: steps.build_gate.outputs.publish == 'true'
         env:
           PLAYVAULT_RELEASE_SECRET: ${{ secrets.PLAYVAULT_RELEASE_SECRET }}
           RELEASE_VERSION: ${{ steps.verify.outputs.android_version }}
