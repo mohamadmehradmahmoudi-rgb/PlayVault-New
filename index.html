@@ -7455,7 +7455,7 @@ function pvInstallAboutAccordions(){
  panels.forEach((panel,index)=>{
   const details=document.createElement('details');
   details.className='pv-accordion pv-page-accordion';
-  if(index===0)details.open=true;
+  if(index===0||panel.querySelector('.pv-social-contact'))details.open=true;
   const summary=document.createElement('summary');
   const heading=panel.querySelector('h2,h3');
   const title=heading?heading.textContent.trim():'بخش اطلاعات';
