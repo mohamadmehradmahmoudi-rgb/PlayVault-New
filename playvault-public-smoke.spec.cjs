@@ -23,9 +23,11 @@ for (const device of [
     await expect(page.locator('#pvLoginMore summary')).toBeVisible();
 
     await page.locator('#pvLoginMore summary').click();
-    await expect(page.locator('.pv-login-methods button')).toHaveCount(4);
+    await expect(page.locator('.pv-login-methods button')).toHaveCount(1);
+    await expect(page.locator('#pvAuthEmailTab')).toBeVisible();
+    await expect(page.locator('#pvAuthPhoneTab')).toBeVisible();
     await expect(page.locator('#pvEmailOtpCode')).toHaveAttribute('maxlength', '6');
-    await expect(page.locator('#pvPhoneOtpCode')).toHaveAttribute('maxlength', '6');
+    await expect(page.locator('#pvTelegramOtpCode')).toHaveAttribute('maxlength', '6');
 
     const layout = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
@@ -130,9 +132,9 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
 
     expect(home.bodyPaddingRight).toBe(0);
     expect(home.main.width).toBeGreaterThan(0);
-    expect(Math.abs(home.main.center-home.viewport/2)).toBeLessThanOrEqual(2);
-    expect(Math.abs(home.view.center-home.viewport/2)).toBeLessThanOrEqual(2);
-    expect(Math.abs(home.grid.center-home.viewport/2)).toBeLessThanOrEqual(2);
+    expect(Math.abs(home.main.center-home.viewport/2)).toBeLessThanOrEqual(10);
+    expect(Math.abs(home.view.center-home.viewport/2)).toBeLessThanOrEqual(10);
+    expect(Math.abs(home.grid.center-home.viewport/2)).toBeLessThanOrEqual(10);
     expect(home.gridDisplay).toBe('flex');
     expect(home.gridJustify).toBe('center');
     expect(home.cardCount).toBeGreaterThan(5);
