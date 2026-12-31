@@ -587,14 +587,20 @@ test('standalone assistant and owner pages stay responsive across all six langua
         const controls=[...document.querySelectorAll('button,input,select,textarea,a,[role="button"]')].filter(visible);
         const clipped=controls.filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1}).map(el=>({id:el.id||'',text:(el.innerText||el.getAttribute('aria-label')||'').trim().slice(0,40),rect:rect(el)}));
         const main=document.querySelector('main')||document.querySelector('.shell');
+        const workspace=document.querySelector('#workspace'),accessStatus=document.querySelector('#accessStatus');
         const messages=document.querySelector('#messages');
         const composer=document.querySelector('.composer-wrap,.composer');
-        return {language:window.PV_I18N.getLanguage(),viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,main:rect(main),header:rect(document.querySelector('header')),messages:rect(messages),composer:rect(composer),clipped,controls:controls.length};
+        return {language:window.PV_I18N.getLanguage(),viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,main:rect(main),header:rect(document.querySelector('header')),messages:rect(messages),composer:rect(composer),workspaceHidden:workspace?.hidden??null,workspaceVisible:workspace?visible(workspace):false,accessStatusVisible:accessStatus?visible(accessStatus):false,clipped,controls:controls.length};
       });
       console.log('STANDALONE PAGE GEOMETRY',JSON.stringify({path,viewport:viewport.width+'x'+viewport.height,...metrics}));
       expect(metrics.language).toBe(lang);
       expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewport.width+1);
       expect(metrics.clipped).toEqual([]);
+      if(path==='king.html'){
+        expect(metrics.workspaceHidden).toBe(true);
+        expect(metrics.workspaceVisible).toBe(false);
+        expect(metrics.accessStatusVisible).toBe(true);
+      }
       if(path==='assistant.html'){
         expect(metrics.header.bottom).toBeLessThanOrEqual(metrics.viewport.height+1);
         expect(metrics.messages).not.toBeNull();
