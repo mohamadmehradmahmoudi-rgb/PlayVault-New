@@ -356,6 +356,19 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     !!document.getElementById('pv-broadcast-channels-css'), null, { timeout: 30000 });
 
   await page.evaluate(() => {
+    document.body.classList.add('pv-authenticated');
+    document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
+    const communityView=document.querySelector('#community');
+    if(communityView){
+      communityView.classList.add('active');
+      let node=communityView;
+      while(node&&node!==document.body){
+        node.hidden=false;
+        if(getComputedStyle(node).display==='none')node.style.setProperty('display','block','important');
+        if(getComputedStyle(node).visibility==='hidden')node.style.setProperty('visibility','visible','important');
+        node=node.parentElement;
+      }
+    }
     const group = document.querySelector('#pvGroupCommunity');
     const groupDetail = group.querySelector('#pvGroupDetail');
     groupDetail.innerHTML = '<button class="pv-group-back">بازگشت</button><h3>گروه آزمایشی</h3><details class="pv-group-status"><summary>وضعیت</summary><p>آزمایش</p></details><div id="pvGroupMessages" class="pv-group-messages"><p>پیام آزمایشی</p></div><form id="pvGroupSend" class="pv-group-send"><textarea rows="2"></textarea><input type="file"><button>ارسال</button></form>';
