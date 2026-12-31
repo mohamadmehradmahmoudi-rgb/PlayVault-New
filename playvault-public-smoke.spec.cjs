@@ -300,6 +300,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
         layoutDirection: layout ? getComputedStyle(layout).flexDirection : 'missing',
         inboxDisplay: inbox ? getComputedStyle(inbox).display : 'missing',
         chatDisplay: chat ? getComputedStyle(chat).display : 'missing',
+        chatPosition: chat ? getComputedStyle(chat).position : 'missing',
         root: rect(root), messages:m, composer:c,
         horizontalOverflow: document.documentElement.scrollWidth-innerWidth,
         messagesComposerOverlap: !!m && !!c && m.bottom > c.top + 2
@@ -323,6 +324,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
     expect(native.layoutDirection).toBe('column');
     expect(native.inboxDisplay).toBe('none');
     expect(native.chatDisplay).toBe('flex');
+    expect(native.chatPosition).toBe('relative');
     expect(native.messages?.height).toBeGreaterThan(80);
     expect(native.composer?.height).toBeGreaterThan(35);
     expect(native.messagesComposerOverlap).toBe(false);
