@@ -209,6 +209,568 @@ const rows = {
 "برای انجام این کار دسترسی کافی وجود ندارد؛ دوباره وارد حساب شو یا با مدیر تماس بگیر.":["You do not have permission to do this. Sign in again or contact an administrator.","No tienes permiso para hacerlo. Vuelve a iniciar sesión o contacta con un administrador.","Vous n’avez pas l’autorisation d’effectuer cette action. Reconnectez-vous ou contactez un administrateur.","Du hast keine Berechtigung dafür. Melde dich erneut an oder wende dich an einen Administrator.","你没有执行此操作的权限。请重新登录或联系管理员。"],
 "اطلاعات مرتبط با این درخواست دیگر در دسترس نیست؛ صفحه را تازه‌سازی کن و دوباره تلاش کن.":["The information related to this request is no longer available. Refresh and try again.","La información relacionada con esta solicitud ya no está disponible. Actualiza e inténtalo de nuevo.","Les informations liées à cette demande ne sont plus disponibles. Actualisez et réessayez.","Die zugehörigen Informationen sind nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut.","此请求相关的信息已不可用。请刷新页面后重试。"],
 "اطلاعات واردشده با شرایط این بخش سازگار نیست؛ ورودی‌ها را بررسی کن.":["The information entered does not meet this section's requirements. Check your input.","La información introducida no cumple los requisitos de esta sección. Revisa los datos.","Les informations saisies ne respectent pas les exigences de cette section. Vérifiez votre saisie.","Die eingegebenen Informationen erfüllen die Anforderungen dieses Bereichs nicht. Prüfe deine Eingaben.","输入的信息不符合此部分的要求。请检查输入内容。"],
+Object.assign(rows,{
+  "در حال بررسی اتصال امن": [
+    "Checking secure connection",
+    "Comprobando la conexión segura",
+    "Vérification de la connexion sécurisée",
+    "Sichere Verbindung wird geprüft",
+    "正在检查安全连接"
+  ],
+  "برای ورود به PlayVault، اتصال به سرویس‌های اصلی در حال بررسی است.": [
+    "PlayVault is checking its core services before sign-in.",
+    "PlayVault está comprobando sus servicios principales antes de iniciar sesión.",
+    "PlayVault vérifie ses services principaux avant la connexion.",
+    "PlayVault überprüft vor der Anmeldung seine Kerndienste.",
+    "PlayVault 正在登录前检查核心服务。"
+  ],
+  "در حال بررسی ارتباط با سرور…": [
+    "Checking server connection…",
+    "Comprobando la conexión con el servidor…",
+    "Vérification de la connexion au serveur…",
+    "Serververbindung wird geprüft…",
+    "正在检查服务器连接…"
+  ],
+  "بررسی دوباره اتصال": [
+    "Check connection again",
+    "Volver a comprobar la conexión",
+    "Vérifier à nouveau la connexion",
+    "Verbindung erneut prüfen",
+    "重新检查连接"
+  ],
+  "اطلاعات ذخیره‌شدهٔ محلی پاک نمی‌شوند. امکانات آنلاین پس از برقراری ارتباط دوباره فعال خواهند شد.": [
+    "Your locally saved data will not be deleted. Online features will return when the connection is restored.",
+    "Tus datos guardados localmente no se eliminarán. Las funciones en línea volverán cuando se restablezca la conexión.",
+    "Vos données enregistrées localement ne seront pas supprimées. Les fonctions en ligne reviendront une fois la connexion rétablie.",
+    "Lokal gespeicherte Daten werden nicht gelöscht. Online-Funktionen sind nach Wiederherstellung der Verbindung wieder verfügbar.",
+    "本地保存的数据不会删除。连接恢复后，在线功能将重新启用。"
+  ],
+  "بازی کن • کشف کن • نقد بنویس": [
+    "Play • Discover • Review",
+    "Juega • Descubre • Opina",
+    "Joue • Découvre • Évalue",
+    "Spiele • Entdecke • Bewerte",
+    "游玩 • 探索 • 评价"
+  ],
+  "ماجراجویی": [
+    "Adventure",
+    "Aventura",
+    "Aventure",
+    "Abenteuer",
+    "冒险"
+  ],
+  "بعدی تو": [
+    "Your next",
+    "Tu próxima",
+    "Ta prochaine",
+    "Dein nächstes",
+    "你的下一场"
+  ],
+  "چندسکویی": [
+    "Cross-platform",
+    "Multiplataforma",
+    "Multiplateforme",
+    "Plattformübergreifend",
+    "跨平台"
+  ],
+  "رایانه • کنسول • موبایل": [
+    "PC • Console • Mobile",
+    "PC • Consola • Móvil",
+    "PC • Console • Mobile",
+    "PC • Konsole • Mobil",
+    "电脑 • 主机 • 手机"
+  ],
+  "دنیای بازی‌ها،": [
+    "The world of games,",
+    "El mundo de los juegos,",
+    "Le monde du jeu,",
+    "Die Welt der Spiele,",
+    "游戏世界，"
+  ],
+  "در یک جا.": [
+    "all in one place.",
+    "todo en un solo lugar.",
+    "tout au même endroit.",
+    "alles an einem Ort.",
+    "尽在一处。"
+  ],
+  "بازی بعدی‌ات را کشف کن، با جامعه بازیکن‌ها ارتباط بگیر و مسیر بازی‌ات را ادامه بده.": [
+    "Discover your next game, connect with players, and continue your gaming journey.",
+    "Descubre tu próximo juego, conecta con otros jugadores y continúa tu aventura.",
+    "Découvre ton prochain jeu, échange avec la communauté et poursuis ton parcours.",
+    "Entdecke dein nächstes Spiel, vernetze dich mit Spielern und setze deinen Weg fort.",
+    "发现下一款游戏，与玩家社区交流，继续你的游戏旅程。"
+  ],
+  "ورود به انجمن": [
+    "Open community",
+    "Entrar en la comunidad",
+    "Accéder à la communauté",
+    "Community öffnen",
+    "进入社区"
+  ],
+  "خوش آمدی": [
+    "Welcome",
+    "Bienvenido",
+    "Bienvenue",
+    "Willkommen",
+    "欢迎"
+  ],
+  "مسیر بازی و فعالیت‌هایت را از اینجا دنبال کن.": [
+    "Track your games and activity from here.",
+    "Sigue tus juegos y tu actividad desde aquí.",
+    "Suis tes jeux et ton activité depuis ici.",
+    "Verfolge hier deine Spiele und Aktivitäten.",
+    "在这里查看你的游戏和活动。"
+  ],
+  "داشبورد شخصی": [
+    "Personal dashboard",
+    "Panel personal",
+    "Tableau de bord personnel",
+    "Persönliches Dashboard",
+    "个人面板"
+  ],
+  "بازی‌های دیده‌شده": [
+    "Viewed games",
+    "Juegos vistos",
+    "Jeux consultés",
+    "Angesehene Spiele",
+    "已查看的游戏"
+  ],
+  "بازی‌های کتابخانه": [
+    "Library games",
+    "Juegos de la biblioteca",
+    "Jeux de la bibliothèque",
+    "Spiele in der Bibliothek",
+    "游戏库中的游戏"
+  ],
+  "اعلان‌های خوانده‌نشده": [
+    "Unread notifications",
+    "Notificaciones sin leer",
+    "Notifications non lues",
+    "Ungelesene Benachrichtigungen",
+    "未读通知"
+  ],
+  "بازی‌های اخیر": [
+    "Recent games",
+    "Juegos recientes",
+    "Jeux récents",
+    "Zuletzt gespielte Spiele",
+    "最近游戏"
+  ],
+  "هنوز بازی‌ای باز نکرده‌ای.": [
+    "You haven't opened a game yet.",
+    "Aún no has abierto ningún juego.",
+    "Tu n’as encore ouvert aucun jeu.",
+    "Du hast noch kein Spiel geöffnet.",
+    "你还没有打开过游戏。"
+  ],
+  "پیشنهادهای هوشمند": [
+    "Smart recommendations",
+    "Recomendaciones inteligentes",
+    "Recommandations intelligentes",
+    "Intelligente Empfehlungen",
+    "智能推荐"
+  ],
+  "با ذخیره چند بازی، پیشنهادها دقیق‌تر می‌شوند.": [
+    "Save a few games to improve your recommendations.",
+    "Guarda algunos juegos para mejorar tus recomendaciones.",
+    "Enregistre quelques jeux pour améliorer tes recommandations.",
+    "Speichere einige Spiele, um Empfehlungen zu verbessern.",
+    "收藏几款游戏，让推荐更准确。"
+  ],
+  "خلاصه فعالیت": [
+    "Activity summary",
+    "Resumen de actividad",
+    "Résumé de l’activité",
+    "Aktivitätsübersicht",
+    "活动摘要"
+  ],
+  "فعالیت‌های حساب پس از ورود نمایش داده می‌شوند.": [
+    "Account activity appears after you sign in.",
+    "La actividad de la cuenta aparecerá después de iniciar sesión.",
+    "L’activité du compte s’affichera après la connexion.",
+    "Kontobewegungen werden nach der Anmeldung angezeigt.",
+    "登录后会显示账户活动。"
+  ],
+  "از کجا شروع کنیم؟": [
+    "Where should we start?",
+    "¿Por dónde empezamos?",
+    "Par où commencer ?",
+    "Wo fangen wir an?",
+    "从哪里开始？"
+  ],
+  "همه‌چیز با یک لمس در دسترس است.": [
+    "Everything is one tap away.",
+    "Todo está a un toque.",
+    "Tout est accessible en un geste.",
+    "Alles ist nur einen Fingertipp entfernt.",
+    "轻点一下即可访问所有内容。"
+  ],
+  "دنیای PlayVault": [
+    "The world of PlayVault",
+    "El mundo de PlayVault",
+    "L’univers PlayVault",
+    "Die Welt von PlayVault",
+    "PlayVault 世界"
+  ],
+  "کشف، جست‌وجو و بررسی بازی‌ها": [
+    "Discover, search, and review games",
+    "Descubre, busca y reseña juegos",
+    "Découvre, recherche et évalue des jeux",
+    "Entdecke, suche und bewerte Spiele",
+    "发现、搜索和评价游戏"
+  ],
+  "گفت‌وگو و اشتراک تجربه": [
+    "Chat and share experiences",
+    "Chatea y comparte experiencias",
+    "Discute et partage tes expériences",
+    "Chatte und teile Erfahrungen",
+    "交流并分享体验"
+  ],
+  "ارتباط مستقیم با کاربران": [
+    "Connect directly with users",
+    "Conecta directamente con usuarios",
+    "Échange directement avec les utilisateurs",
+    "Direkter Kontakt mit Nutzern",
+    "与用户直接交流"
+  ],
+  "پیشرفت و قابلیت‌های تازه": [
+    "Progress and new features",
+    "Progreso y nuevas funciones",
+    "Progression et nouvelles fonctionnalités",
+    "Fortschritt und neue Funktionen",
+    "进度与新功能"
+  ],
+  "XP، چالش‌ها و جدول بازیکنان": [
+    "XP, challenges, and player leaderboard",
+    "XP, desafíos y clasificación de jugadores",
+    "XP, défis et classement des joueurs",
+    "XP, Herausforderungen und Rangliste",
+    "经验值、挑战和玩家排行榜"
+  ],
+  "حساب و فعالیت‌های شخصی": [
+    "Personal account and activity",
+    "Cuenta y actividad personal",
+    "Compte et activité personnels",
+    "Persönliches Konto und Aktivitäten",
+    "个人账户和活动"
+  ],
+  "دسترسی به موارد ذخیره‌شده": [
+    "Access saved items",
+    "Accede a los elementos guardados",
+    "Accéder aux éléments enregistrés",
+    "Zugriff auf gespeicherte Elemente",
+    "访问已保存的项目"
+  ],
+  "پیش‌نمایش و همه اعلان‌ها": [
+    "Preview and all notifications",
+    "Vista previa y todas las notificaciones",
+    "Aperçu et toutes les notifications",
+    "Vorschau und alle Benachrichtigungen",
+    "预览和全部通知"
+  ],
+  "ارسال نظر و پیشنهاد برای PlayVault": [
+    "Send feedback and suggestions to PlayVault",
+    "Envía comentarios y sugerencias a PlayVault",
+    "Envoyez vos avis et suggestions à PlayVault",
+    "Sende Feedback und Vorschläge an PlayVault",
+    "向 PlayVault 发送反馈和建议"
+  ],
+  "ابزار تحلیل محتوای متنی": [
+    "Text content analysis tool",
+    "Herramienta de análisis de texto",
+    "Outil d’analyse de texte",
+    "Werkzeug zur Textanalyse",
+    "文本分析工具"
+  ],
+  "گفت‌وگو و راهنمایی هوشمند PlayVault": [
+    "Chat and smart guidance from PlayVault",
+    "Chat y asistencia inteligente de PlayVault",
+    "Discussion et assistance intelligente de PlayVault",
+    "Chat und intelligente Hilfe von PlayVault",
+    "PlayVault 智能对话与指导"
+  ],
+  "آمار، کاربران، امنیت، انتشار و ابزارهای اختصاصی": [
+    "Stats, users, security, releases, and exclusive tools",
+    "Estadísticas, usuarios, seguridad, lanzamientos y herramientas exclusivas",
+    "Statistiques, utilisateurs, sécurité, versions et outils exclusifs",
+    "Statistiken, Nutzer, Sicherheit, Releases und exklusive Werkzeuge",
+    "统计、用户、安全、发布和专属工具"
+  ],
+  "ساخت سایت و اپ با گفت‌وگوی فارسی و پیش‌نمایش زنده": [
+    "Build websites and apps with Persian chat and live preview",
+    "Crea sitios y aplicaciones con chat en persa y vista previa en vivo",
+    "Crée des sites et des applications avec un chat en persan et un aperçu en direct",
+    "Erstelle Websites und Apps mit persischem Chat und Live-Vorschau",
+    "通过波斯语对话和实时预览创建网站与应用"
+  ],
+  "اطلاعات و معرفی پروژه": [
+    "Project information and overview",
+    "Información y presentación del proyecto",
+    "Informations et présentation du projet",
+    "Projektinformationen und Überblick",
+    "项目信息与介绍"
+  ],
+  "پنل مدیریت PlayVault": [
+    "PlayVault admin panel",
+    "Panel de administración de PlayVault",
+    "Panneau d’administration PlayVault",
+    "PlayVault-Verwaltungsbereich",
+    "PlayVault 管理面板"
+  ],
+  "ورود یا خروج از حساب کاربری": [
+    "Sign in or out of your account",
+    "Inicia o cierra sesión",
+    "Se connecter ou se déconnecter",
+    "An- oder abmelden",
+    "登录或退出账户"
+  ],
+  "زبان سایت": [
+    "Site language",
+    "Idioma del sitio",
+    "Langue du site",
+    "Website-Sprache",
+    "网站语言"
+  ],
+  "انتخاب زبان نمایش PlayVault": [
+    "Choose the PlayVault display language",
+    "Elige el idioma de PlayVault",
+    "Choisissez la langue d’affichage de PlayVault",
+    "Wähle die Anzeigesprache von PlayVault",
+    "选择 PlayVault 显示语言"
+  ],
+  "فعلاً فقط نسخه اندروید از این بخش قابل دریافت است؛ نسخه‌های iOS و Windows به‌زودی.": [
+    "Only the Android version is available here for now; iOS and Windows are coming soon.",
+    "Por ahora, aquí solo está disponible Android; iOS y Windows llegarán pronto.",
+    "Pour le moment, seule la version Android est disponible ici ; iOS et Windows arrivent bientôt.",
+    "Derzeit ist hier nur die Android-Version verfügbar; iOS und Windows folgen in Kürze.",
+    "目前这里只提供 Android 版本；iOS 和 Windows 即将推出。"
+  ],
+  "آماده‌ای وارد بازی شوی؟": [
+    "Ready to jump in?",
+    "¿Listo para empezar?",
+    "Prêt à te lancer ?",
+    "Bereit loszulegen?",
+    "准备好开始了吗？"
+  ],
+  "کتابخانه PlayVault منتظر کشف بعدی توست.": [
+    "The PlayVault library is waiting for your next discovery.",
+    "La biblioteca de PlayVault espera tu próximo descubrimiento.",
+    "La bibliothèque PlayVault attend ta prochaine découverte.",
+    "Die PlayVault-Bibliothek wartet auf deine nächste Entdeckung.",
+    "PlayVault 游戏库期待你的下一次发现。"
+  ],
+  "شروع کن": [
+    "Get started",
+    "Comenzar",
+    "Commencer",
+    "Loslegen",
+    "开始"
+  ],
+  "به دنیای بازی‌ها": [
+    "Welcome to gaming",
+    "Bienvenido al mundo de los juegos",
+    "Bienvenue dans l’univers du jeu",
+    "Willkommen in der Spielewelt",
+    "欢迎来到游戏世界"
+  ],
+  "برای ورود به کتابخانه شخصی، ذخیره علاقه‌مندی‌ها، ثبت نقد و استفاده از امکانات انجمن، وارد حساب شو یا حساب جدید بساز.": [
+    "Sign in or create an account to use your personal library, save favorites, write reviews, and join the community.",
+    "Inicia sesión o crea una cuenta para usar tu biblioteca, guardar favoritos, escribir reseñas y participar en la comunidad.",
+    "Connecte-toi ou crée un compte pour utiliser ta bibliothèque, enregistrer des favoris, publier des avis et rejoindre la communauté.",
+    "Melde dich an oder erstelle ein Konto, um deine Bibliothek zu nutzen, Favoriten zu speichern, Bewertungen zu schreiben und der Community beizutreten.",
+    "登录或创建账户以使用个人游戏库、收藏游戏、撰写评价并加入社区。"
+  ],
+  "با ایمیل یا تلگرام وارد PlayVault شو؛ هر روش مسیر ورود مستقل خودش را دارد.": [
+    "Sign in to PlayVault with email or Telegram; each method has its own sign-in flow.",
+    "Inicia sesión en PlayVault con correo o Telegram; cada método tiene su propio proceso.",
+    "Connecte-toi à PlayVault par e-mail ou Telegram ; chaque méthode a son propre parcours.",
+    "Melde dich per E-Mail oder Telegram bei PlayVault an; jede Methode hat einen eigenen Anmeldeablauf.",
+    "使用邮箱或 Telegram 登录 PlayVault；每种方式都有独立的登录流程。"
+  ],
+  "ورود یا ساخت حساب": [
+    "Sign in or create an account",
+    "Iniciar sesión o crear cuenta",
+    "Connexion ou création de compte",
+    "Anmelden oder Konto erstellen",
+    "登录或创建账户"
+  ],
+  "✉️ ورود با ایمیل": [
+    "✉️ Sign in with email",
+    "✉️ Iniciar sesión con correo",
+    "✉️ Connexion par e-mail",
+    "✉️ Mit E-Mail anmelden",
+    "✉️ 邮箱登录"
+  ],
+  "ایمیل": [
+    "Email",
+    "Correo electrónico",
+    "E-mail",
+    "E-Mail",
+    "电子邮件"
+  ],
+  "رمز عبور": [
+    "Password",
+    "Contraseña",
+    "Mot de passe",
+    "Passwort",
+    "密码"
+  ],
+  "ورود دائمی در این دستگاه": [
+    "Stay signed in on this device",
+    "Mantener la sesión en este dispositivo",
+    "Rester connecté sur cet appareil",
+    "Auf diesem Gerät angemeldet bleiben",
+    "在此设备保持登录"
+  ],
+  "تأیید امنیتی Cloudflare": [
+    "Cloudflare security check",
+    "Verificación de seguridad de Cloudflare",
+    "Vérification de sécurité Cloudflare",
+    "Cloudflare-Sicherheitsprüfung",
+    "Cloudflare 安全验证"
+  ],
+  "جست‌وجو و فیلترها را با هم ترکیب کن.": [
+    "Combine search and filters.",
+    "Combina la búsqueda y los filtros.",
+    "Combinez la recherche et les filtres.",
+    "Kombiniere Suche und Filter.",
+    "组合使用搜索和筛选。"
+  ],
+  "همه قیمت‌ها": [
+    "All prices",
+    "Todos los precios",
+    "Tous les prix",
+    "Alle Preise",
+    "所有价格"
+  ],
+  "هر امتیازی": [
+    "Any rating",
+    "Cualquier valoración",
+    "Toute note",
+    "Jede Bewertung",
+    "任何评分"
+  ],
+  "محبوبیت سرور": [
+    "Server popularity",
+    "Popularidad del servidor",
+    "Popularité du serveur",
+    "Server-Beliebtheit",
+    "服务器热度"
+  ],
+  "کتابخانه یکپارچه در حال آماده‌سازی است…": [
+    "The unified library is being prepared…",
+    "La biblioteca unificada se está preparando…",
+    "La bibliothèque unifiée est en préparation…",
+    "Die einheitliche Bibliothek wird vorbereitet…",
+    "统一游戏库正在准备中…"
+  ],
+  "سطح بازی‌ات را": [
+    "Level up your game",
+    "Sube de nivel tu juego",
+    "Fais évoluer ton jeu",
+    "Bring dein Spielerlebnis auf das nächste Level",
+    "提升你的游戏体验"
+  ],
+  "ارتقا بده": [
+    "Level up",
+    "Sube de nivel",
+    "Passe au niveau supérieur",
+    "Steigere dein Level",
+    "升级"
+  ],
+  "امکانات بیشتر و تجربه‌ای یکپارچه در PlayVault.": [
+    "More features and a unified PlayVault experience.",
+    "Más funciones y una experiencia unificada en PlayVault.",
+    "Plus de fonctionnalités et une expérience unifiée sur PlayVault.",
+    "Mehr Funktionen und ein einheitliches PlayVault-Erlebnis.",
+    "更多功能与统一的 PlayVault 体验。"
+  ],
+  "وضعیت حساب: در حال بررسی…": [
+    "Account status: checking…",
+    "Estado de la cuenta: comprobando…",
+    "État du compte : vérification…",
+    "Kontostatus: wird geprüft…",
+    "账户状态：正在检查…"
+  ],
+  "قیمت‌ها پیشنهادی نسخه بتا هستند و مبلغ نهایی در سرور تعیین می‌شود.": [
+    "Beta prices are indicative; the final amount is determined by the server.",
+    "Los precios beta son orientativos; el importe final lo determina el servidor.",
+    "Les prix bêta sont indicatifs ; le montant final est déterminé par le serveur.",
+    "Beta-Preise sind Richtwerte; der endgültige Betrag wird vom Server festgelegt.",
+    "测试版价格仅供参考；最终金额由服务器确定。"
+  ],
+  "🌐 انجمن رسمی PlayVault": [
+    "🌐 Official PlayVault community",
+    "🌐 Comunidad oficial de PlayVault",
+    "🌐 Communauté officielle PlayVault",
+    "🌐 Offizielle PlayVault-Community",
+    "🌐 PlayVault 官方社区"
+  ],
+  "یک فضای عمومی برای گفت‌وگو؛ پیام‌ها در سرور ذخیره می‌شوند، پس اطلاعات خصوصی نفرست.": [
+    "A public discussion space; messages are stored on the server, so do not share private information.",
+    "Un espacio público de conversación; los mensajes se guardan en el servidor, así que no compartas información privada.",
+    "Un espace public de discussion ; les messages sont stockés sur le serveur, ne partage donc pas d’informations privées.",
+    "Ein öffentlicher Diskussionsbereich; Nachrichten werden auf dem Server gespeichert. Teile keine privaten Informationen.",
+    "公开讨论空间；消息会保存在服务器上，请勿分享私人信息。"
+  ],
+  "اتاق‌ها و گروه‌های بازی": [
+    "Game rooms and groups",
+    "Salas y grupos de juegos",
+    "Salons et groupes de jeu",
+    "Spielräume und Gruppen",
+    "游戏房间和群组"
+  ],
+  "وارد اتاق موردعلاقه‌ات شو یا گروه جدید بساز.": [
+    "Join your favorite room or create a new group.",
+    "Entra en tu sala favorita o crea un grupo nuevo.",
+    "Rejoins ton salon préféré ou crée un nouveau groupe.",
+    "Tritt deinem Lieblingsraum bei oder erstelle eine neue Gruppe.",
+    "加入喜欢的房间或创建新群组。"
+  ],
+  "یک اتاق انتخاب کن": [
+    "Choose a room",
+    "Elige una sala",
+    "Choisis un salon",
+    "Wähle einen Raum",
+    "选择一个房间"
+  ],
+  "پیام‌های اتاق اینجا نمایش داده می‌شوند.": [
+    "Room messages will appear here.",
+    "Los mensajes de la sala aparecerán aquí.",
+    "Les messages du salon apparaîtront ici.",
+    "Raumnachrichten werden hier angezeigt.",
+    "房间消息会显示在这里。"
+  ],
+  "ساخت گروه بازی جدید": [
+    "Create a new gaming group",
+    "Crear un nuevo grupo de juego",
+    "Créer un nouveau groupe de jeu",
+    "Neue Spielgruppe erstellen",
+    "创建新的游戏群组"
+  ],
+  "نام گروه": [
+    "Group name",
+    "Nombre del grupo",
+    "Nom du groupe",
+    "Gruppenname",
+    "群组名称"
+  ],
+  "توضیح کوتاه": [
+    "Short description",
+    "Descripción breve",
+    "Brève description",
+    "Kurzbeschreibung",
+    "简短说明"
+  ],
+  "ساخت گروه از ۱۰۰ XP باز می‌شود.": [
+    "Group creation unlocks at 100 XP.",
+    "La creación de grupos se desbloquea con 100 XP.",
+    "La création de groupe se débloque à 100 XP.",
+    "Das Erstellen von Gruppen wird ab 100 XP freigeschaltet.",
+    "达到 100 XP 后即可创建群组。"
+  ]
+});
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
@@ -226,7 +788,7 @@ function translateNode(node){
 }
 function translateAttributes(el){
  if(!el||el.nodeType!==1||el.closest('script,style,noscript,.notranslate,[translate="no"]'))return;
- ['placeholder','title','aria-label'].forEach(key=>{
+ ['placeholder','title','aria-label','alt'].forEach(key=>{
   if(!el.hasAttribute(key))return;let store=attrOriginals.get(el);if(!store){store={};attrOriginals.set(el,store);}
   const raw=el.getAttribute(key),saved=store[key],original=saved&&saved.rendered===raw?saved.original:sourceText(raw);if(!rows[original]&&original!==raw)return;
   const translated=(dictionaries[current]&&dictionaries[current][original])||original;store[key]={original,rendered:translated};
