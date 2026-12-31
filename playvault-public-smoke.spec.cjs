@@ -479,3 +479,57 @@ test('audit visible untranslated Persian UI labels across six languages and core
   console.log('Untranslated visible Persian UI audit:', JSON.stringify(report));
   await page.close();
 });
+
+
+test('diagnose all core view controls, clipping and fixed-dock collisions', async ({ browser }) => {
+  const views=['home','catalog','profile','notifications','community','dm','pv23Admin','plus','about'];
+  for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1365,height:900}]) {
+    const page=await browser.newPage({viewport});
+    await page.goto(BASE_URL,{waitUntil:'domcontentloaded',timeout:60000});
+    await page.evaluate(()=>document.body.classList.add('pv-authenticated'));
+    for (const id of views) {
+      const report=await page.evaluate(async id=>{
+        const pane=document.getElementById(id);
+        if(!pane)return {id,missing:true};
+        document.querySelectorAll('main>.view-pane').forEach(el=>{
+          const active=el===pane;
+          el.classList.toggle('active',active);
+          el.hidden=!active;
+          if(active){el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important')}
+          else el.style.setProperty('display','none','important');
+        });
+        pane.hidden=false;
+        window.scrollTo(0,0);
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const visible=el=>{
+          const cs=getComputedStyle(el),r=el.getBoundingClientRect();
+          return cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)!==0&&r.width>1&&r.height>1;
+        };
+        const controls=[...pane.querySelectorAll('button,input,select,textarea,a,[role="button"]')].filter(visible);
+        const clipped=controls.filter(el=>{
+          let p=el.parentElement,scrollable=false;
+          while(p&&p!==pane){const cs=getComputedStyle(p);if(/auto|scroll/.test(cs.overflowX)){scrollable=true;break}p=p.parentElement}
+          if(scrollable)return false;
+          const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1;
+        }).map(el=>({tag:el.tagName,id:el.id,text:(el.innerText||el.getAttribute('aria-label')||el.getAttribute('placeholder')||'').trim().slice(0,70),rect:(()=>{const r=el.getBoundingClientRect();return {l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom)}})()}));
+        const overlaps=[];
+        for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){
+          const a=controls[i],b=controls[j];if(a.contains(b)||b.contains(a))continue;
+          const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+          const w=Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left));
+          const h=Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));
+          const area=w*h,small=Math.min(x.width*x.height,y.width*y.height);
+          if(small>0&&area/small>.45)overlaps.push({a:(a.innerText||a.getAttribute('aria-label')||a.id||a.tagName).trim().slice(0,50),b:(b.innerText||b.getAttribute('aria-label')||b.id||b.tagName).trim().slice(0,50),ratio:Math.round(area/small*100)});
+        }
+        const dock=document.querySelector('.pv30-bottom-nav');
+        const dr=dock&&visible(dock)?dock.getBoundingClientRect():null;
+        const dockCollisions=dr?controls.filter(el=>!dock.contains(el)&&!el.contains(dock)).filter(el=>{
+          const r=el.getBoundingClientRect();return Math.min(r.right,dr.right)>Math.max(r.left,dr.left)&&Math.min(r.bottom,dr.bottom)>Math.max(r.top,dr.top)
+        }).map(el=>({text:(el.innerText||el.getAttribute('aria-label')||el.id||el.tagName).trim().slice(0,55),top:Math.round(el.getBoundingClientRect().top),bottom:Math.round(el.getBoundingClientRect().bottom)})):[];
+        return {id,exists:true,controls:controls.length,paneRect:(()=>{const r=pane.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),height:Math.round(r.height)}})(),scroll:{windowY:Math.round(scrollY),bodyHeight:Math.round(document.body.scrollHeight),paneScrollHeight:pane.scrollHeight,paneClientHeight:pane.clientHeight},clipped,overlaps:overlaps.slice(0,20),dockCollisions};
+      },id);
+      console.log('CORE VIEW GEOMETRY',JSON.stringify({viewport:viewport.width+'x'+viewport.height,...report}));
+    }
+    await page.close();
+  }
+});
