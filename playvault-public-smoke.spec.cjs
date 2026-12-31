@@ -339,3 +339,61 @@ test('private conversation layout does not overlap on mobile site or native WebV
     await page.close();
   }
 });
+
+
+test('group and broadcast conversations keep their controls inside the mobile viewport', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() =>
+    !!document.querySelector('#pvGroupCommunity') &&
+    !!document.querySelector('#pvBroadcastChannels') &&
+    !!document.getElementById('pvMessengerRefreshStyles') &&
+    !!document.getElementById('pv-broadcast-channels-css'), null, { timeout: 30000 });
+
+  await page.evaluate(() => {
+    const group = document.querySelector('#pvGroupCommunity');
+    const groupDetail = group.querySelector('#pvGroupDetail');
+    groupDetail.innerHTML = '<button class="pv-group-back">بازگشت</button><h3>گروه آزمایشی</h3><details class="pv-group-status"><summary>وضعیت</summary><p>آزمایش</p></details><div id="pvGroupMessages" class="pv-group-messages"><p>پیام آزمایشی</p></div><form id="pvGroupSend" class="pv-group-send"><textarea rows="2"></textarea><input type="file"><button>ارسال</button></form>';
+    group.classList.add('pv-group-chat-open');
+
+    const channel = document.querySelector('#pvBroadcastChannels');
+    const detail = channel.querySelector('#pvBroadcastDetail');
+    detail.innerHTML = '<button class="pv-broadcast-back">بازگشت</button><div class="pv-broadcast-channel-head"><h4>کانال آزمایشی</h4></div><div class="pv-broadcast-posts"><article class="pv-broadcast-post">پست آزمایشی</article></div><form class="pv-broadcast-compose"><textarea rows="2"></textarea><button>انتشار</button></form>';
+    channel.classList.add('pv-broadcast-chat-open');
+  });
+
+  const result = await page.evaluate(() => {
+    const rect = el => { const r=el.getBoundingClientRect(); return {top:r.top,bottom:r.bottom,height:r.height,left:r.left,right:r.right}; };
+    const group=document.querySelector('#pvGroupCommunity'), grid=group.querySelector('.pv-group-grid');
+    const groupDetail=group.querySelector('#pvGroupDetail'), groupMessages=group.querySelector('#pvGroupMessages'), groupSend=group.querySelector('#pvGroupSend');
+    const channel=document.querySelector('#pvBroadcastChannels'), channelDetail=channel.querySelector('#pvBroadcastDetail');
+    const channelPosts=channel.querySelector('.pv-broadcast-posts'), channelCompose=channel.querySelector('.pv-broadcast-compose');
+    return {
+      groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
+      groupHeader:getComputedStyle(group.firstElementChild).display,
+      groupList:getComputedStyle(grid.firstElementChild).display,
+      groupDetailDisplay:getComputedStyle(grid.lastElementChild).display,
+      groupMessages:rect(groupMessages),groupSend:rect(groupSend),
+      channelPosition:getComputedStyle(channel).position,channelList:getComputedStyle(channel.querySelector('.pv-broadcast-list')).display,
+      channelDetailDisplay:getComputedStyle(channelDetail).display,
+      channelPosts:rect(channelPosts),channelCompose:rect(channelCompose),
+      overflow:document.documentElement.scrollWidth-innerWidth,
+      viewport:innerHeight
+    };
+  });
+  console.log('Group/channel mobile geometry:', JSON.stringify(result));
+  expect(result.groupPosition).toBe('fixed');
+  expect(result.groupDisplay).toBe('flex');
+  expect(result.groupHeader).toBe('none');
+  expect(result.groupList).toBe('none');
+  expect(result.groupDetailDisplay).toBe('flex');
+  expect(result.groupMessages.height).toBeGreaterThan(100);
+  expect(result.groupSend.bottom).toBeLessThanOrEqual(result.viewport+1);
+  expect(result.channelPosition).toBe('fixed');
+  expect(result.channelList).toBe('none');
+  expect(result.channelDetailDisplay).toBe('flex');
+  expect(result.channelPosts.height).toBeGreaterThan(80);
+  expect(result.channelCompose.bottom).toBeLessThanOrEqual(result.viewport+1);
+  expect(result.overflow).toBeLessThanOrEqual(1);
+  await page.close();
+});
