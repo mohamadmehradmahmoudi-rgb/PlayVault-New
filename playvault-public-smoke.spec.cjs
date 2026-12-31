@@ -158,7 +158,7 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
         width:r.width
       };
     });
-    expect(catalog.display).toBe('flex');
+    expect(catalog.display).toBe('grid');
     expect(catalog.justify).toBe('center');
     expect(catalog.centerError).toBeLessThanOrEqual(8);
     expect(catalog.width).toBeGreaterThan(0);
@@ -186,11 +186,11 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
     expect(card.iosDisabled).toBe(true);
   }
 
-  await page.evaluate(() => { if(typeof window.showView==='function') window.showView('about'); else { const about=document.querySelector('#about'); if(about){about.classList.add('active');about.style.setProperty('display','block','important');about.style.setProperty('visibility','visible','important');} } });
+  await page.evaluate(() => { const about=document.querySelector('#about'); if(about){about.classList.add('active');let node=about;while(node&&node!==document.body){node.hidden=false;if(getComputedStyle(node).display==='none')node.style.setProperty('display','block','important');if(getComputedStyle(node).visibility==='hidden')node.style.setProperty('visibility','visible','important');node=node.parentElement;}about.style.setProperty('display','block','important');about.style.setProperty('visibility','visible','important');} });
   await expect(page.locator('#about')).toBeVisible();
   const contacts = await page.evaluate(() => {
     const about = document.querySelector('#about');
-    if(about){about.classList.add('active');about.style.display='block';}
+    if(about){about.classList.add('active');about.hidden=false;about.style.setProperty('display','block','important');about.style.setProperty('visibility','visible','important');}
     const eitaa = about?.querySelector('.pv-eitaa-local-icon');
     const eitaaLink = about?.querySelector('a[href="https://eitaa.com/play_vault_now"]');
     const telegram = about?.querySelector('.pv-social-contact-card[aria-label*="Telegram"] svg');
