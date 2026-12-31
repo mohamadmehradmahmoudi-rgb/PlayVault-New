@@ -902,6 +902,13 @@ function setLanguage(code,source='user'){
 }
 function ensureProfileLanguageControl(){const profile=document.getElementById('profile');if(!profile||profile.querySelector('#pvProfileLanguageControl'))return;const head=profile.querySelector('.section-head');if(!head)return;const wrap=document.createElement('div');wrap.id='pvProfileLanguageControl';wrap.className='pv-profile-language-control panel';wrap.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px';wrap.innerHTML='<label for="pvLangProfile">🌐 زبان PlayVault</label><select id="pvLangProfile" data-pv-lang-selector aria-label="زبان PlayVault"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option></select>';wrap.querySelector('select').addEventListener('change',event=>setLanguage(event.target.value));head.insertAdjacentElement('afterend',wrap);wrap.querySelector('select').value=current;scan(wrap);}
 window.PV_I18N={setLanguage,getLanguage:()=>current,detectLanguage,availableLanguages:['fa',...languages],translate:scan};
+if(typeof window.__pvSetNativeAppInfo!=='function'){
+ window.__pvSetNativeAppInfo=function(info){
+  window.__pvNativeAppInfo=info||null;
+  let userChoice=false;try{userChoice=localStorage.getItem('pv_lang_user_choice')==='1';}catch(_){}
+  if(!userChoice&&info&&info.locale)setLanguage(detectLanguage(info.locale),'auto');
+ };
+}
 function boot(){
  const selector=document.getElementById('pvLang');
  if(selector){selector.innerHTML='<option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option>';selector.addEventListener('change',()=>setLanguage(selector.value));}
