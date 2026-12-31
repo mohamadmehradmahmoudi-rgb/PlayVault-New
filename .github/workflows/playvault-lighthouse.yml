@@ -36,7 +36,7 @@ jobs:
           fi
           CHECK_URL="${URL}?pv-build-check=${GITHUB_SHA}"
           for attempt in $(seq 1 45); do
-            if curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' "$CHECK_URL" -o /tmp/playvault.html 2>/dev/null && grep -Fq "name=\\"pv-build\\" content=\\"$EXPECTED_BUILD\\"" /tmp/playvault.html; then
+            if curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' "$CHECK_URL" -o /tmp/playvault.html 2>/dev/null && grep -Fq "name=\"pv-build\" content=\"$EXPECTED_BUILD\"" /tmp/playvault.html; then
               echo "Published performance build marker is reachable (cache-busted)."
               exit 0
             fi
