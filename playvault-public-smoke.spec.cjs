@@ -567,3 +567,42 @@ test('diagnose all core view controls, clipping and fixed-dock collisions', asyn
     await page.close();
   }
 });
+
+
+test('standalone assistant and owner pages stay responsive across all six languages', async ({ browser }) => {
+  const pages=['assistant.html','king.html'];
+  const viewports=[{width:390,height:844},{width:768,height:1024},{width:1365,height:900}];
+  const languages=['fa','en','es','fr','de','zh-CN'];
+  for(const path of pages)for(const viewport of viewports){
+    const page=await browser.newPage({viewport});
+    await page.goto(new URL(path,BASE_URL).toString(),{waitUntil:'domcontentloaded',timeout:60000});
+    await page.waitForFunction(()=>!!window.PV_I18N?.getLanguage,{timeout:15000});
+    await expect(page.locator('#pvLang')).toBeVisible();
+    for(const lang of languages){
+      await page.locator('#pvLang').selectOption(lang);
+      await page.waitForTimeout(40);
+      const metrics=await page.evaluate(()=>{
+        const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),height:Math.round(r.height)}};
+        const visible=el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>1&&r.height>1};
+        const controls=[...document.querySelectorAll('button,input,select,textarea,a,[role="button"]')].filter(visible);
+        const clipped=controls.filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1}).map(el=>({id:el.id||'',text:(el.innerText||el.getAttribute('aria-label')||'').trim().slice(0,40),rect:rect(el)}));
+        const main=document.querySelector('main')||document.querySelector('.shell');
+        const messages=document.querySelector('#messages');
+        const composer=document.querySelector('.composer-wrap,.composer');
+        return {language:window.PV_I18N.getLanguage(),viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,main:rect(main),header:rect(document.querySelector('header')),messages:rect(messages),composer:rect(composer),clipped,controls:controls.length};
+      });
+      console.log('STANDALONE PAGE GEOMETRY',JSON.stringify({path,viewport:viewport.width+'x'+viewport.height,...metrics}));
+      expect(metrics.language).toBe(lang);
+      expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewport.width+1);
+      expect(metrics.clipped).toEqual([]);
+      if(path==='assistant.html'){
+        expect(metrics.header.bottom).toBeLessThanOrEqual(metrics.viewport.height+1);
+        expect(metrics.messages).not.toBeNull();
+        expect(metrics.composer).not.toBeNull();
+        expect(metrics.messages.bottom).toBeLessThanOrEqual(metrics.composer.top+2);
+        expect(metrics.composer.bottom).toBeLessThanOrEqual(metrics.viewport.height+1);
+      }
+    }
+    await page.close();
+  }
+});
