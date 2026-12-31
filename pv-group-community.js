@@ -36,7 +36,7 @@ async function openGroup(id){
  if(active.is_member)await loadMessages();
 }
 async function loadMessages(){const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:null,p_before_id:null,p_limit:40});if(error)throw error;messages=(data||[]).reverse();messageCursor=(data||[]).length?data[data.length-1].created_at:null;messageCursorId=(data||[]).length?data[data.length-1].id:null;await renderMessages(true)}
-async function loadOlderMessages(){if(!active||!messageCursor||busy)return;busy=true;try{const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:messageCursor,p_before_id:messageCursorId,p_limit:40});if(error)throw error;const older=(data||[]).reverse();if(older.length){messages=[...older,...messages];messageCursor=data[data.length-1].created_at;messageCursorId=data[data.length-1].id;await renderMessages(false)}else{messageCursor=null;await renderMessages(false)}}catch(e){say(e.message||'بارگذاری پیام‌های قدیمی‌تر ناموفق بود.')}finally{busy=false}}
+async function loadOlderMessages(){if(!active||!messageCursor||busy)return;busy=true;try{const {data,error}=await db().rpc('pv_group_messages_page',{p_group_id:active.id,p_before:messageCursor,p_before_id:messageCursorId,p_limit:40});if(error)throw error;const older=(data||[]).reverse();if(older.length){messages=[...older,...messages];messageCursor=data[data.length-1].created_at;messageCursorId=data[data.length-1].id;await renderMessages(false)}else{messageCursor=null;await renderMessages(false)}}catch(e){say(window.pvFriendlyError?.(e)||'خطای نامشخص'||'بارگذاری پیام‌های قدیمی‌تر ناموفق بود.')}finally{busy=false}}
 async function renderMessages(resetScroll){
  const box=el('pvGroupMessages');if(!box||!active)return;
  const ids=messages.map(x=>x.id),userIds=[...new Set(messages.map(x=>x.user_id).filter(Boolean))],mediaByMessage=new Map();
@@ -72,7 +72,7 @@ async function click(e){
   if(action==='load-older'){await loadOlderMessages();return;}
   if(action==='delete-message'){if(!confirm('این پیام حذف شود؟'))return;const r=await db().rpc('pv_group_delete_message',{p_message_id:id});if(r.error)throw r.error;await loadMessages();say('پیام حذف شد.');return;}
   if(action==='leave'){if(!confirm('از این گروه خارج شوی؟'))return;const r=await db().rpc('pv_group_leave',{p_group_id:active.id});if(r.error)throw r.error;active=null;await loadGroups();renderDetail();say('از گروه خارج شدی.');return;}
- }catch(err){say(err?.message||'عملیات انجام نشد.');}
+ }catch(err){say(window.pvFriendlyError?.(err)||'خطای نامشخص'||'عملیات انجام نشد.');}
 }
 async function submit(e){
  const f=e.target;if(!(f instanceof HTMLFormElement))return;
@@ -80,13 +80,13 @@ async function submit(e){
   if(f.id==='pvGroupSearch'){e.preventDefault();await loadGroups(new FormData(f).get('q')||'');return;}
   if(f.id==='pvGroupCreate'){e.preventDefault();await auth();const d=new FormData(f),r=await db().rpc('pv_group_create',{p_name:String(d.get('name')||'').trim(),p_description:String(d.get('description')||'').trim(),p_visibility:String(d.get('visibility')||'public')});if(r.error)throw r.error;f.reset();await loadGroups();const g=groups.find(x=>x.id===r.data);if(g)await openGroup(g.id);say('گروه ساخته شد.');return;}
   if(f.id==='pvGroupJoinInvite'){e.preventDefault();await auth();const r=await db().rpc('pv_group_join_invite',{p_token:String(new FormData(f).get('token')||'').trim()});if(r.error)throw r.error;f.reset();await loadGroups();const g=groups.find(x=>x.id===r.data);if(g)await openGroup(g.id);say('با دعوت‌نامه به گروه پیوستی.');return;}
-  if(f.id==='pvGroupSend'){e.preventDefault();await auth();if(!active)throw Error('گروهی انتخاب نشده است.');const d=new FormData(f),r=await db().rpc('pv_group_send_message',{p_group_id:active.id,p_body:String(d.get('body')||'').trim()});if(r.error)throw r.error;const file=f.querySelector('input[name="media"]')?.files?.[0];if(file){try{const path=await uploadGroupFile(file,active.id);const meta=await db().from('pv_group_media').insert({group_id:active.id,message_id:r.data,uploaded_by:currentUser.id,object_path:path,mime_type:file.type,byte_size:file.size});if(meta.error)throw meta.error;say('پیام ارسال شد؛ پیوست پس از اسکن نمایش داده می‌شود.')}catch(err){say('پیام ارسال شد، اما پیوست بارگذاری نشد: '+(err.message||'خطا'))}}f.reset();await loadMessages();return;}
- }catch(err){say(err?.message||'ثبت اطلاعات ناموفق بود.');}
+  if(f.id==='pvGroupSend'){e.preventDefault();await auth();if(!active)throw Error('گروهی انتخاب نشده است.');const d=new FormData(f),r=await db().rpc('pv_group_send_message',{p_group_id:active.id,p_body:String(d.get('body')||'').trim()});if(r.error)throw r.error;const file=f.querySelector('input[name="media"]')?.files?.[0];if(file){try{const path=await uploadGroupFile(file,active.id);const meta=await db().from('pv_group_media').insert({group_id:active.id,message_id:r.data,uploaded_by:currentUser.id,object_path:path,mime_type:file.type,byte_size:file.size});if(meta.error)throw meta.error;say('پیام ارسال شد؛ پیوست پس از اسکن نمایش داده می‌شود.')}catch(err){say('پیام ارسال شد، اما پیوست بارگذاری نشد: '+(window.pvFriendlyError?.(err)||'خطای نامشخص'||'خطا'))}}f.reset();await loadMessages();return;}
+ }catch(err){say(window.pvFriendlyError?.(err)||'خطای نامشخص'||'ثبت اطلاعات ناموفق بود.');}
 }
 async function init(){
  mount();if(!db())return;
- try{await auth();await loadGroups();}catch(e){say(e?.message||'برای دیدن گروه‌ها وارد حساب شو.');}
- db().auth.onAuthStateChange(event=>{if(['SIGNED_IN','TOKEN_REFRESHED'].includes(event))setTimeout(()=>loadGroups().catch(e=>say(e.message)),0);if(event==='SIGNED_OUT'){groups=[];active=null;messages=[];renderList();renderDetail();}});
+ try{await auth();await loadGroups();}catch(e){say(window.pvFriendlyError?.(e)||'خطای نامشخص'||'برای دیدن گروه‌ها وارد حساب شو.');}
+ db().auth.onAuthStateChange(event=>{if(['SIGNED_IN','TOKEN_REFRESHED'].includes(event))setTimeout(()=>loadGroups().catch(e=>say(window.pvFriendlyError?.(e)||'خطای نامشخص')),0);if(event==='SIGNED_OUT'){groups=[];active=null;messages=[];renderList();renderDetail();}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -219,7 +219,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return '<button type="button" data-pvm-user="'+id+'">'+avatar+'<span class="pvm-name">'+name+'</span><span class="muted">›</span></button>';
    }).join('');
    list.querySelectorAll('[data-pvm-user]').forEach(button=>button.addEventListener('click',()=>window.pv23OpenConversation(button.dataset.pvmUser)));
-  }catch(error){list.innerHTML='<small class="muted">فهرست کاربران بارگذاری نشد: '+esc(error?.message||'خطا')+'</small>';}
+  }catch(error){list.innerHTML='<small class="muted">فهرست کاربران بارگذاری نشد: '+esc(window.pvFriendlyError?.(error)||'خطای نامشخص'||'خطا')+'</small>';}
   finally{directoryBusy=false;}
  }
 
@@ -267,14 +267,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   msg.textContent='گفت‌وگو بارگذاری شد.';
   window.pvRefreshThreeStepScroll?.(box);
   if(!older){
-   pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target}).then(({error})=>{if(error)console.warn('DM read receipt:',error.message);}).catch(()=>{});
+   pvSupabase.rpc('pv22_mark_dm_read',{p_sender_id:target}).then(({error})=>{if(error)console.warn('DM read receipt:',window.pvFriendlyError?.(error)||'خطای نامشخص');}).catch(()=>{});
    if(typeof window.pvDmLoadPinned==='function')window.pvDmLoadPinned().catch(error=>console.warn('Pinned message unavailable:',error));
    if(typeof window.pv23LoadInbox==='function')window.pv23LoadInbox().catch(()=>{});
   }
   return true;
  }
 
- window.pv22LoadDm=async function(older){try{return await loadMessages(!!older);}catch(error){const msg=$('pv22DmMsg');if(msg)msg.textContent='گفت‌وگو بارگذاری نشد: '+(error?.message||'خطای نامشخص');return false;}};
+ window.pv22LoadDm=async function(older){try{return await loadMessages(!!older);}catch(error){const msg=$('pv22DmMsg');if(msg)msg.textContent='گفت‌وگو بارگذاری نشد: '+(window.pvFriendlyError?.(error)||'خطای نامشخص'||'خطای نامشخص');return false;}};
 
  window.pv23OpenConversation=async function(uid){
   const targetId=String(uid||'').trim(),token=++openingToken,status=$('pv22DmMsg'),title=$('pv23ChatTitle'),box=$('pv22DmMessages'),target=$('pv22DmTarget');
@@ -326,7 +326,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(status)status.textContent='گفت‌وگو آماده است.';
    return true;
   }catch(error){
-   if(status)status.textContent='گفت‌وگو باز نشد: '+(error?.message||'خطای نامشخص');
+   if(status)status.textContent='گفت‌وگو باز نشد: '+(window.pvFriendlyError?.(error)||'خطای نامشخص'||'خطای نامشخص');
    console.error('PlayVault messenger open:',error);
    return false;
   }
@@ -420,7 +420,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     });results.append(card);
    }
    if(!results.children.length)results.textContent='نتیجه‌ای پیدا نشد.';
-  }catch(error){results.textContent=error?.message||'جست‌وجوی GIF ناموفق بود.';}
+  }catch(error){results.textContent=window.pvFriendlyError?.(error)||'خطای نامشخص'||'جست‌وجوی GIF ناموفق بود.';}
  }
  document.addEventListener('click',event=>{
   const open=event.target.closest('[data-pvm-gif-open]');
