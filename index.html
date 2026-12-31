@@ -4247,7 +4247,7 @@ async function pv20PostAuth(data,kind){
 }
 
 // Cloud sync: requires an authenticated Supabase user and an already configured backend.
-const PV_CROSS_DEVICE_KEYS=['pv_theme','pv29_theme','pv24_display_mode','pv25_visual_settings','pv2552_settings'];
+const PV_CROSS_DEVICE_KEYS=['pv_theme','pv29_theme','pv24_display_mode','pv25_visual_settings','pv2552_settings','pv_lang','pv_lang_user_choice'];
 async function pvCrossDeviceSync(userId){
  if(!pvSupabase||!userId)throw new Error('حساب آنلاین معتبر نیست.');
  const {data:remote,error}=await pvSupabase.from('pv_user_sync_state').select('state_key,state_value').eq('user_id',userId).in('state_key',PV_CROSS_DEVICE_KEYS);
