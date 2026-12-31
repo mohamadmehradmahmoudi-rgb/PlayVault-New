@@ -1007,7 +1007,7 @@ const baseOpenConversation=window.pv23OpenConversation;
  const style=document.createElement('style');style.id='pv-dm-fullpage-layout-v3012';
  style.textContent=`
  #dm.pv-dm-chat-open{box-sizing:border-box;min-width:0;max-width:100%;height:calc(100dvh - 8px);max-height:calc(100dvh - 8px);overflow:hidden;overscroll-behavior:contain}
- #dm.pv-dm-chat-open .pv23-dm-layout{display:flex;min-width:0;min-height:0;height:100%;max-height:100%;gap:10px}
+ #dm.pv-dm-chat-open .pv23-dm-layout{display:flex!important;min-width:0;min-height:0;height:100%;max-height:100%;gap:10px}
  #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child:has(#pvDmComposer){box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;max-width:100%;min-height:0;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
  #dm.pv-dm-chat-open .pv23-chat-head{box-sizing:border-box;display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0;max-width:100%;padding:10px 12px}
  #dm.pv-dm-chat-open .pv23-chat-head>*{min-width:0}
@@ -1018,7 +1018,7 @@ const baseOpenConversation=window.pv23OpenConversation;
  #dm.pv-dm-chat-open .pv-dm-peer-avatar img{width:100%;height:100%;object-fit:cover}
  @media(max-width:850px){
   #dm.pv-dm-chat-open{position:fixed!important;inset:0!important;z-index:10020!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:8px!important;border-radius:0!important;background:#050505!important}
-  #dm.pv-dm-chat-open .pv23-dm-layout{display:flex;flex-direction:column;gap:0}
+  #dm.pv-dm-chat-open .pv23-dm-layout{display:flex!important;flex-direction:column!important;gap:0!important}
   #dm.pv-dm-chat-open .pv23-dm-layout>.panel:first-child{display:none!important}
   #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child:has(#pvDmComposer){height:100%;max-height:100%;padding:8px!important;border:0;border-radius:0;background:#080808}
   #dm.pv-dm-chat-open .pv23-chat-head{min-height:54px;padding:8px 5px}
