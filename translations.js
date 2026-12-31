@@ -1948,6 +1948,12 @@ Object.assign(rows,{
 "اتصال امن آماده نیست؛ دوباره وارد شو.":["Secure connection is not ready; sign in again.","La conexión segura no está lista; vuelve a iniciar sesión.","La connexion sécurisée n’est pas prête ; reconnectez-vous.","Sichere Verbindung nicht bereit; melde dich erneut an.","安全连接尚未就绪；请重新登录。"]
 });
 
+
+Object.assign(rows,{
+"گفتگو بارگذاری نشد: مشکل ارتباط با سرور":["Conversation could not be loaded: server connection problem","No se pudo cargar la conversación: problema de conexión con el servidor","La conversation n’a pas pu être chargée : problème de connexion au serveur","Chat konnte nicht geladen werden: Verbindungsproblem zum Server","无法加载聊天：服务器连接问题"],
+"گفتگو بارگذاری نشد:":["Conversation could not be loaded:","No se pudo cargar la conversación:","Impossible de charger la conversation :","Chat konnte nicht geladen werden:","无法加载对话："]
+});
+
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
