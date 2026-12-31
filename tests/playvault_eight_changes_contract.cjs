@@ -69,6 +69,13 @@ for (const token of ["function pvFriendlyError", "code==='23505'", "code==='42P0
   "code==='42501'", 'failed to fetch|network|connection|timeout', "Number(error?.status)===401"]) {
   assert.ok(html.includes(token), 'Friendly error mapping missing: ' + token);
 }
+for (const pattern of [
+  /\\.textContent\\s*=\\s*[^;\\n]{0,180}(?:e|error|err|fErr|rErr|deleteError)\\??\\.message[^;\\n]{0,180}/gi,
+  /\\.innerHTML\\s*=\\s*[^;\\n]{0,180}(?:e|error|err)\\??\\.message[^;\\n]{0,180}/gi,
+  /alert\\([^)]{0,180}(?:e|error|err|deleteError)\\??\\.message[^)]{0,180}\\)/gi
+]) {
+  assert.equal([...html.matchAll(pattern)].length, 0, 'Raw backend error details must not be displayed to users.');
+}
 
 // 8. Eitaa and Telegram have separate local vector marks and independent official links.
 assert.ok(html.includes('href="https://eitaa.com/play_vault_now"') && html.includes('class="pv-eitaa-local-icon"'),
