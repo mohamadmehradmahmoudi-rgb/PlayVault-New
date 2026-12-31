@@ -24,59 +24,41 @@ jobs:
         with:
           ref: main
 
-      - name: Verify published Android and Windows installers against version metadata
+      - name: Verify published Android APK against version metadata
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ANDROID_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/android-update.json")"
-          WINDOWS_META="$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/windows-update.json")"
-          WINDOWS_VERSION="$(node -p "require('./apps/windows/package.json').pvReleaseVersion")"
-
           ANDROID_VERSION="$(node -p "require('./apps/mobile/app.json').expo.version")"
           ANDROID_VERSION_CODE="$(node -p "require('./apps/mobile/app.json').expo.android.versionCode")"
           jq -e --arg version "$ANDROID_VERSION" --argjson versionCode "$ANDROID_VERSION_CODE" '.platform=="android" and .packageName=="com.playvault.mobile" and .version==$version and .versionCode==$versionCode and .available==true and (.sha256|test("^[0-9a-f]{64}$")) and (.md5|test("^[0-9a-f]{32}$")) and (.sizeBytes>1048576)' <<< "$ANDROID_META" >/dev/null
-          jq -e --arg version "$WINDOWS_VERSION" '.platform=="windows" and .architecture=="x64" and .version==$version and .available==true and (.sha256|test("^[0-9a-f]{64}$"))' <<< "$WINDOWS_META" >/dev/null
 
           mkdir -p dist
           gh release download android-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault-Android-Release.apk" --dir dist
-          gh release download windows-latest --repo "$GITHUB_REPOSITORY" --pattern "PlayVault.Setup.${WINDOWS_VERSION}.exe" --dir dist
 
           ACTUAL_ANDROID="$(sha256sum dist/PlayVault-Android-Release.apk | awk '{print $1}')"
-          ACTUAL_WINDOWS="$(sha256sum dist/PlayVault.Setup.${WINDOWS_VERSION}.exe | awk '{print $1}')"
           EXPECTED_ANDROID="$(jq -r '.sha256' <<< "$ANDROID_META")"
-          EXPECTED_WINDOWS="$(jq -r '.sha256' <<< "$WINDOWS_META")"
           test "$ACTUAL_ANDROID" = "$EXPECTED_ANDROID"
-          test "$ACTUAL_WINDOWS" = "$EXPECTED_WINDOWS"
 
           echo "Verified Android APK SHA-256: $ACTUAL_ANDROID"
-          echo "Verified Windows installer SHA-256: $ACTUAL_WINDOWS"
-          if [ "$(jq -r '.authenticodeSigned // false' <<< "$WINDOWS_META")" != "true" ]; then
-            echo "::warning::Windows installer is not Authenticode-signed. The release notes will clearly disclose this."
-            echo "windows_signed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "windows_signed=true" >> "$GITHUB_OUTPUT"
-          fi
           echo "android_version=$ANDROID_VERSION" >> "$GITHUB_OUTPUT"
-          echo "windows_version=$WINDOWS_VERSION" >> "$GITHUB_OUTPUT"
           echo "android_version_code=$ANDROID_VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Generate release manifest
         if: steps.verify.outputs.sha != ''
         run: |
-          ANDROID_VERSION="${{ steps.verify.outputs.android_version }}" WINDOWS_VERSION="${{ steps.verify.outputs.windows_version }}" node <<'NODE'
+          ANDROID_VERSION="${{ steps.verify.outputs.android_version }}" node <<'NODE'
           const fs=require('node:fs');
           const crypto=require('node:crypto');
           const files=fs.readdirSync('dist').filter(x=>!x.endsWith('-Manifest.json'));
           const androidVersion=process.env.ANDROID_VERSION;
-          const windowsVersion=process.env.WINDOWS_VERSION;
           const manifest={product:'PlayVault',version:androidVersion,releaseDate:new Date().toISOString().slice(0,10),platforms:{}};
           for(const name of files){
             const data=fs.readFileSync('dist/'+name);
-            const platform=name.endsWith('.apk')?'android':'windows';
-            manifest.platforms[platform]={version:platform==='android'?androidVersion:windowsVersion,file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
+            manifest.platforms.android={version:androidVersion,file:name,sizeBytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')};
           }
           fs.writeFileSync('dist/PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json',JSON.stringify(manifest,null,2)+'\\n');
           NODE
@@ -92,8 +74,8 @@ jobs:
             PlayVault ${{ steps.verify.outputs.android_version }} Android release.
 
             - Android: verified APK, package com.playvault.mobile, version ${{ steps.verify.outputs.android_version }}, versionCode ${{ steps.verify.outputs.android_version_code }}.
-            - Windows: verified x64 installer, version ${{ steps.verify.outputs.windows_version }}. ${{ steps.verify.outputs.windows_signed == 'true' && 'Authenticode signature verified.' || 'Warning: installer is not Authenticode-signed.' }}
-            - iOS: no signed production IPA is included in this release; the available iOS workflow is a simulator build only.
+            - Windows: Coming soon; no Windows installer is published.
+            - iOS: Coming soon; no iOS installer is published.
             - SHA-256 checksums are included in PlayVault-${{ steps.verify.outputs.android_version }}-Manifest.json.
           draft: false
           prerelease: false
