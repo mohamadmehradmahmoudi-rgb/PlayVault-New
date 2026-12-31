@@ -7510,7 +7510,43 @@ function previewDocument(source){
  let doc=String(source||"");
  const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
  if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);
- else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"</body></html>";
+ else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"
+<style id="pv-full-page-layout-hardening-v1">
+html,body{min-width:320px;max-width:100%;overflow-x:clip}
+body.pv-authenticated>main{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+body.pv-authenticated>main>.view-pane.active{min-width:0;max-width:100%;overflow-wrap:anywhere;scroll-margin-top:76px}
+body.pv-authenticated main .panel,body.pv-authenticated main .card,body.pv-authenticated main article,body.pv-authenticated main section{min-width:0;max-width:100%}
+body.pv-authenticated main input,body.pv-authenticated main select,body.pv-authenticated main textarea,body.pv-authenticated main button{max-width:100%;min-width:0}
+body.pv-authenticated main img,body.pv-authenticated main video,body.pv-authenticated main canvas{max-width:100%}
+body.pv-authenticated main :where(.section-head,.pv30-home-heading,.pv24-heading,.pv242-block-head){gap:12px;flex-wrap:wrap;min-width:0}
+body.pv-authenticated main :where(h1,h2,h3,p,small,label,button,a){overflow-wrap:anywhere}
+.pv30-bottom-nav{z-index:1200!important;max-width:calc(100vw - 20px)!important;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important}
+.pv30-bottom-nav .pv61-dock-item{min-width:0!important;white-space:normal;overflow-wrap:anywhere}
+#pv23Admin.active{overscroll-behavior:contain;scrollbar-gutter:stable}
+#pv23Admin.active>.section-head{position:sticky;top:0;z-index:20;padding:8px 0;background:linear-gradient(#050505 78%,transparent)}
+#pv23Admin.active .grid>*{min-width:0;max-width:100%}
+#dm.pv-dm-chat-open,#pvGroupCommunity.pv-group-chat-open,#pvBroadcastChannels.pv-broadcast-chat-open{overscroll-behavior:contain}
+#dm.pv-dm-chat-open .pv23-chat-messages,#pvGroupCommunity.pv-group-chat-open #pvGroupMessages,#pvBroadcastChannels.pv-broadcast-chat-open .pv-broadcast-posts{scrollbar-gutter:stable;overflow-wrap:anywhere}
+#dm.pv-dm-chat-open .pv23-message{width:fit-content;max-width:min(94%,760px);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+#pvDmComposer,#pvGroupSend,#pvBroadcastChannels .pv-broadcast-compose{max-width:100%;min-width:0}
+#pvDmComposer textarea,#pvGroupSend textarea,#pvBroadcastChannels .pv-broadcast-compose textarea{width:100%;min-width:0;max-width:100%;resize:vertical}
+#catalog .filters>*{min-width:0;max-width:100%}
+#catalog .grid>.card{min-width:0}
+@media(max-width:600px){
+ body.pv-authenticated>main{padding-left:10px!important;padding-right:10px!important;padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))!important}
+ .pv30-bottom-nav{width:calc(100vw - 20px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important}
+ .pv30-bottom-nav .pv61-dock-item{min-height:48px!important;padding:6px 2px!important;font-size:10px!important;line-height:1.25}
+ #pv23Admin.active{padding:12px!important}
+ #pv23Admin.active>.section-head{position:relative;top:auto}
+ #pv23Admin.active .grid{grid-template-columns:minmax(0,1fr)!important}
+ #dm.pv-dm-chat-open{padding:8px!important}
+ #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{padding:8px!important}
+ #dm.pv-dm-chat-open #pvDmComposer{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:601px) and (max-width:850px){body.pv-authenticated>main{padding-bottom:140px!important}}
+@media(prefers-reduced-motion:reduce){#pv23Admin.active *{scroll-behavior:auto!important}}
+</style>
+</body></html>";
  return doc;
 }
 })();
