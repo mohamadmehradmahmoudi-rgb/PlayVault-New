@@ -802,6 +802,9 @@ const baseOpenConversation=window.pv23OpenConversation;
   window.pvDmShowChatPage=function(open){
     const root=document.getElementById('dm');if(!root)return;
     root.classList.toggle('pv-dm-chat-open',!!open);
+    const messages=root.querySelector('.pv23-chat-messages');
+    if(open&&messages){messages.style.setProperty('min-height','120px','important');messages.style.setProperty('flex','1 1 0%','important');}
+    else if(messages){messages.style.removeProperty('min-height');messages.style.removeProperty('flex');}
     if(open){
       root.style.setProperty('position','fixed','important');
       root.style.setProperty('inset','0','important');
