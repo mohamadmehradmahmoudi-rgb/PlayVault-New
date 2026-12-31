@@ -1059,6 +1059,26 @@ const baseOpenConversation=window.pv23OpenConversation;
  #dm.pv-dm-chat-open #pvDmComposer #pv22DmSilent{width:auto!important;min-height:0!important}
  #dm.pv-dm-chat-open #pvDmComposer{max-height:44dvh;overflow-y:auto;overscroll-behavior:contain}
  @media(prefers-reduced-motion:reduce){#dm.pv-dm-chat-open *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+ /* V30.9.2.014: keep composer compact; toolbar scrolls horizontally rather than stacking. */
+ #dm.pv-dm-chat-open #pvDmComposer{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;max-height:42dvh!important;overflow-y:auto!important;min-height:0!important}
+ #dm.pv-dm-chat-open #pvDmComposer .pv-dm-format-tools{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;height:42px!important;max-height:42px!important;min-height:42px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;margin:0!important;padding:2px 0!important;scrollbar-width:none!important;overscroll-behavior-x:contain}
+ #dm.pv-dm-chat-open #pvDmComposer .pv-dm-format-tools::-webkit-scrollbar{display:none!important}
+ #dm.pv-dm-chat-open #pvDmComposer .pv-dm-format-tools>.mini{flex:0 0 auto!important;white-space:nowrap!important;min-height:34px!important;padding:6px 9px!important}
+ #dm.pv-dm-chat-open #pvDmComposer #pv22DmText{min-height:48px!important;height:72px!important;max-height:96px!important;resize:vertical!important}
+ #dm.pv-dm-chat-open #pvDmComposer #pv22DmFileInfo{font-size:11px!important;line-height:1.35!important}
+ #dm.pv-dm-chat-open #pvDmComposer label:has(#pv22DmFiles){min-height:36px!important;padding:6px 9px!important;margin:0!important}
+ #dm.pv-dm-chat-open #pvDmComposer label:has(#pv22DmSilent){min-height:36px!important;margin:0!important}
+ #dm.pv-dm-chat-open #pvDmComposer #pv22DmSendButton{min-height:40px!important}
+ #dm.pv-dm-chat-open #pvDmComposer [hidden]{display:none!important}
+ @media(max-width:850px){
+  #dm.pv-dm-chat-open{inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;box-sizing:border-box!important}
+  #dm.pv-dm-chat-open .pv23-dm-layout{height:100%!important;max-height:100%!important;min-height:0!important}
+  #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child:has(#pvDmComposer){height:100%!important;max-height:100%!important;min-height:0!important;padding:8px!important}
+  #dm.pv-dm-chat-open .pv23-chat-messages{flex:1 1 0!important;min-height:80px!important;max-height:none!important}
+  #dm.pv-dm-chat-open #pvDmComposer{max-height:42dvh!important}
+ }
+
  `;
  document.head.appendChild(style);
 })();
