@@ -5952,6 +5952,7 @@ const deviceBtn=document.getElementById('deviceFilter');if(deviceBtn)deviceBtn.t
       <div id="pv276Accounts"><h4>مدیریت حساب‌ها</h4><input id="pv276AccountSearch" placeholder="جست‌وجو با نام نمایشی یا ایمیل" style="width:100%;padding:10px;border-radius:10px" oninput="pv276FilterAccounts()"><div id="pv276AccountRows"></div></div>
       <div id="pv276Audit"></div>`;
       admin.appendChild(wrap);
+      window.PV_I18N?.translate(wrap);
     }
     const community=el('community')||el('catalog');
     if(community&&!el('pv276MyReports')){
