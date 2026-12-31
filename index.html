@@ -8201,4 +8201,37 @@ body.pv-authenticated main :where(h1,h2,h3,p,small,label,button,a){overflow-wrap
 @media(min-width:601px) and (max-width:850px){body.pv-authenticated>main{padding-bottom:140px!important}}
 @media(prefers-reduced-motion:reduce){#pv23Admin.active *{scroll-behavior:auto!important}}
 </style>
+
+<style id="pv-library-complete-layout-v1">
+#catalog>.section-head{display:block;min-width:0;margin:4px 0 16px}
+#catalog>.section-head .eyebrow{margin:0 0 5px;color:#999;font-size:10px;letter-spacing:1.5px}
+#catalog>.section-head h2{margin:0 0 7px;font-size:clamp(21px,3vw,28px);line-height:1.45}
+#catalog>.section-head .muted{max-width:68ch;margin:0;line-height:1.8}
+#catalog .pv-next-library-toolbar{margin:14px 0 10px;min-width:0}
+#catalog .pv-next-library-modes{max-width:100%;overscroll-behavior-x:contain}
+#catalog .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 18px;min-width:0}
+#catalog .filters>*{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#catalog .filters input{grid-column:1/-1}
+#catalog .filters button{min-height:42px}
+#catalog #pv2643-online-scan{max-width:100%;min-width:0;margin:14px 0 20px}
+#catalog #pv-app-download-card{max-width:100%;min-width:0}
+#catalog .pv-app-download-head,#catalog .pv-app-download-options{min-width:0}
+#catalog .pv-app-download-option{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#catalog .pv-app-platform-copy{min-width:0;overflow-wrap:anywhere}
+#catalog .pv-app-download-foot{line-height:1.8;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #catalog>.section-head{padding:0 2px}
+ #catalog .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #catalog .filters input{grid-column:1/-1}
+ #catalog .filters select,#catalog .filters button{font-size:12px;padding:10px 8px}
+ #catalog #pv2643-online-scan{margin:12px 0 16px;padding:12px}
+ #catalog .pv-next-library-toolbar{padding:10px}
+ #catalog .pv-app-download-options{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){
+ #catalog .filters{grid-template-columns:minmax(0,1fr)}
+ #catalog .filters input{grid-column:auto}
+}
+</style>
+
 </body></html>
