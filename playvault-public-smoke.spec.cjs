@@ -327,6 +327,8 @@ test('private conversation layout does not overlap on mobile site or native WebV
     await page.waitForTimeout(600);
     const siteAfterPaneAnimation = await measure();
     console.log('DM site layout after pane animation:', JSON.stringify(siteAfterPaneAnimation));
+    expect(site.rootAnimation).toBe('none');
+    expect(site.rootTransform).toBe('none');
     expect(site.layoutDisplay).toBe('flex');
     expect(site.layoutDirection).toBe('column');
     expect(site.inboxDisplay).toBe('none');
@@ -355,6 +357,8 @@ test('private conversation layout does not overlap on mobile site or native WebV
     native.nativeMount = nativeMount;
     native.composerWrapper = await page.locator('#pvDmComposer .pv-native-chat-composer').evaluate(el=>({height:Math.round(el.getBoundingClientRect().height),children:el.children.length,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
     console.log('DM native layout metrics:', JSON.stringify(native));
+    expect(native.rootAnimation).toBe('none');
+    expect(native.rootTransform).toBe('none');
     expect(native.layoutDisplay).toBe('flex');
     expect(native.layoutDirection).toBe('column');
     expect(native.inboxDisplay).toBe('none');
@@ -557,6 +561,8 @@ test('diagnose all core view controls, clipping and fixed-dock collisions', asyn
         return {id,exists:true,controls:controls.length,mainStack:getComputedStyle(document.querySelector('body>main')).zIndex,mainPosition:getComputedStyle(document.querySelector('body>main')).position,paneRect:(()=>{const r=pane.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),height:Math.round(r.height)}})(),scroll:{windowY:Math.round(scrollY),bodyHeight:Math.round(document.body.scrollHeight),paneScrollHeight:pane.scrollHeight,paneClientHeight:pane.clientHeight},dock:{z:dockStyle?.zIndex,rect:dr?{top:Math.round(dr.top),bottom:Math.round(dr.bottom)}:null},clipped,overlaps:overlaps.slice(0,20),dockCollisions,communityNodes};
       },id);
       console.log('CORE VIEW GEOMETRY',JSON.stringify({viewport:viewport.width+'x'+viewport.height,...report}));
+      if(id==='pv23Admin')expect(report.dockCollisions.filter(x=>x.dockIsTopLayer)).toEqual([]);
+      if(id==='community')expect(report.communityNodes.find(x=>x.sel==='.pv-next-create-group>label')?.style.display).toBe('none');
     }
     await page.close();
   }
