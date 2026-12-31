@@ -319,6 +319,8 @@ test('private conversation layout does not overlap on mobile site or native WebV
     expect(site.inboxDisplay).toBe('none');
     expect(site.chatDisplay).toBe('flex');
     expect(site.messages?.height).toBeGreaterThan(80);
+    expect(site.featuresPanel?.tag).toBe('details');
+    expect(site.featuresPanel?.open).toBe(false);
     expect(site.composer?.height).toBeGreaterThan(35);
     expect(site.messagesComposerOverlap).toBe(false);
     expect(site.horizontalOverflow).toBeLessThanOrEqual(1);
@@ -333,6 +335,8 @@ test('private conversation layout does not overlap on mobile site or native WebV
     expect(native.chatDisplay).toBe('flex');
     expect(native.chatPosition).toBe('relative');
     expect(native.messages?.height).toBeGreaterThan(80);
+    expect(native.featuresPanel?.tag).toBe('details');
+    expect(native.featuresPanel?.open).toBe(false);
     expect(native.composer?.height).toBeGreaterThan(35);
     expect(native.messagesComposerOverlap).toBe(false);
     expect(native.horizontalOverflow).toBeLessThanOrEqual(1);
