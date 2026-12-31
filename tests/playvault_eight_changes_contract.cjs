@@ -54,7 +54,7 @@ assert.ok(groups.includes('pv-group-options') && groups.includes('<summary>⚙�
 assert.ok(channels.includes('pv-broadcast-options') && channels.includes('<summary>⚙️ گزینه‌ها و مدیریت کانال</summary>'), 'Channel management options must be collapsible.');
 assert.ok(html.includes('window.pvFriendlyError=pvFriendlyError;'), 'Friendly error mapper must be available to feature modules.');
 for (const [name, source] of [['groups', groups], ['channels', channels], ['messaging', messaging]]) {
-  assert.equal([...source.matchAll(/(?<![\\w$.])[A-Za-z_$][\\w$]*\\??\\.message\\b/g)].length, 0,
+  assert.equal([...source.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*\??\.message\b/g)].length, 0,
     name + ' UI must not expose raw backend error messages.');
 }
 assert.ok(!html.includes('id="pvTelegramBotLink"'), 'Telegram login link must not create repeated IDs in dynamic login surfaces.');
@@ -79,9 +79,9 @@ for (const token of ["function pvFriendlyError", "code==='23505'", "code==='42P0
   assert.ok(html.includes(token), 'Friendly error mapping missing: ' + token);
 }
 for (const pattern of [
-  /\\.textContent\\s*=\\s*[^;\\n]{0,180}(?:e|error|err|fErr|rErr|deleteError)\\??\\.message[^;\\n]{0,180}/gi,
-  /\\.innerHTML\\s*=\\s*[^;\\n]{0,180}(?:e|error|err)\\??\\.message[^;\\n]{0,180}/gi,
-  /alert\\([^)]{0,180}(?:e|error|err|deleteError)\\??\\.message[^)]{0,180}\\)/gi
+  /\.textContent\\s*=\\s*[^;\\n]{0,180}(?:e|error|err|fErr|rErr|deleteError)\??\.message[^;\\n]{0,180}/gi,
+  /\.innerHTML\\s*=\\s*[^;\\n]{0,180}(?:e|error|err)\??\.message[^;\\n]{0,180}/gi,
+  /alert\\([^)]{0,180}(?:e|error|err|deleteError)\??\.message[^)]{0,180}\\)/gi
 ]) {
   assert.equal([...html.matchAll(pattern)].length, 0, 'Raw backend error details must not be displayed to users.');
 }
