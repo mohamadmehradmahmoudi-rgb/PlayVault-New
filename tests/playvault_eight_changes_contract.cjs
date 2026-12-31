@@ -50,6 +50,12 @@ for (const token of ['#dm.pv-dm-chat-open', '#pvGroupCommunity.pv-group-chat-ope
 assert.ok(dm.includes('pv-dm-chat-open'), 'Private conversation open/close state missing.');
 assert.ok(groups.includes('pv-group-chat-open'), 'Group conversation open/close state missing.');
 assert.ok(channels.includes('pv-broadcast-chat-open'), 'Channel detail open/close state missing.');
+
+assert.ok(dm.includes('#dm.pv-dm-chat-open .pv23-dm-layout{display:flex!important;'), 'Mobile DM flex layout must override legacy display:block!important rules.');
+assert.ok(dm.includes('#dm.pv-dm-chat-open .pv23-dm-layout{display:flex!important;flex-direction:column!important;'), 'Mobile DM must use a single-column full-screen layout.');
+assert.ok(dm.includes('#dm.pv-dm-chat-open .pv23-dm-layout>.panel:first-child{display:none!important}'), 'Mobile DM must hide the inbox panel while a conversation is open.');
+assert.ok(mobile.includes('body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout{') && mobile.includes('flex-direction:column!important;'), 'Native WebView must override the legacy two-column DM layout.');
+
 assert.ok(groups.includes('pv-group-options') && groups.includes('<summary>⚙️ گزینه‌ها و مدیریت گروه</summary>'), 'Group management options must be collapsible.');
 assert.ok(channels.includes('pv-broadcast-options') && channels.includes('<summary>⚙️ گزینه‌ها و مدیریت کانال</summary>'), 'Channel management options must be collapsible.');
 assert.ok(groups.includes('pv-group-status') && groups.includes('<summary>وضعیت و دسترسی گروه</summary>'), 'Group status must be collapsible.');
