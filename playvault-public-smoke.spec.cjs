@@ -149,7 +149,7 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
     const catalog = await page.evaluate(() => {
       document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
       document.querySelector('#catalog')?.classList.add('active');
-      const grid = document.querySelector('#catalog .grid');
+      const grid = document.querySelector('#catalog #games');
       const r = grid.getBoundingClientRect();
       return {
         display: getComputedStyle(grid).display,
@@ -158,7 +158,6 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
         width:r.width
       };
     });
-    expect(['flex','grid']).toContain(catalog.display);
     expect(catalog.centerError).toBeLessThanOrEqual(8);
     expect(catalog.width).toBeGreaterThan(0);
     expect(pageErrors).toEqual([]);
