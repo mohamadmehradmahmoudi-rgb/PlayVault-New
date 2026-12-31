@@ -5,7 +5,7 @@ import * as Location from "expo-location";
 import * as FileSystem from "expo-file-system/legacy";
 import * as IntentLauncher from "expo-intent-launcher";
 import * as Notifications from "expo-notifications";
-import{ActivityIndicator,BackHandler,Keyboard,Linking,Modal,Platform,Pressable,StatusBar,StyleSheet,Text,View}from"react-native";
+import{ActivityIndicator,BackHandler,Dimensions,Keyboard,Linking,Modal,PixelRatio,Platform,Pressable,StatusBar,StyleSheet,Text,View}from"react-native";
 import{SafeAreaProvider,SafeAreaView}from"react-native-safe-area-context";
 import{StatusBar as ExpoStatusBar}from"expo-status-bar";
 import WebView,{WebViewNavigation}from"react-native-webview";
@@ -555,7 +555,7 @@ export default function App(){
  },[updatePrompt,updateActionBusy]);
  
 
- const sendNativeAppInfo=useCallback(()=>{const info={version:installedVersion,versionCode:installedCode,platform:Platform.OS};[0,250,700,1400,2600,5000,9000].forEach(delay=>setTimeout(()=>ref.current?.injectJavaScript("window.__pvSetNativeAppInfo&&window.__pvSetNativeAppInfo("+JSON.stringify(info)+");true;"),delay))},[installedVersion,installedCode]);
+ const sendNativeAppInfo=useCallback(()=>{const dimensions=Dimensions.get('window');const info={version:installedVersion,versionCode:installedCode,platform:Platform.OS,locale:Intl.DateTimeFormat().resolvedOptions().locale||'fa',screenWidth:Math.round(dimensions.width),screenHeight:Math.round(dimensions.height),pixelRatio:PixelRatio.get(),model:String(Platform.constants?.Model||Platform.constants?.model||''),brand:String(Platform.constants?.Brand||Platform.constants?.brand||''),osVersion:String(Platform.Version||'')};[0,250,700,1400,2600,5000,9000].forEach(delay=>setTimeout(()=>ref.current?.injectJavaScript("window.__pvSetNativeAppInfo&&window.__pvSetNativeAppInfo("+JSON.stringify(info)+");true;"),delay))},[installedVersion,installedCode]);
 
  const reload=useCallback(()=>{setFailed(false);setLoading(true);ref.current?.reload()},[]);
  const check=useCallback(()=>ref.current?.injectJavaScript("window.__pvReadAuth&&window.__pvReadAuth();true;"),[]);
