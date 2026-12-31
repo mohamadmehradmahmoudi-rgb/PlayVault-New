@@ -5,6 +5,18 @@
  const style=document.createElement('style');
  style.id='pv-runtime-compat-styles';
  style.textContent=`
+ #pvGroupCommunity.pv-group-chat-open{position:fixed!important;inset:54px 0 calc(78px + env(safe-area-inset-bottom))!important;z-index:80!important;margin:0!important;padding:10px!important;border-radius:0!important;overflow:hidden!important;background:#050505!important}
+ #pvGroupCommunity.pv-group-chat-open .pv-group-grid{display:block!important;height:100%!important;min-height:0!important}
+ #pvGroupCommunity.pv-group-chat-open .pv-group-grid>.pv-group-box:first-child{display:none!important}
+ #pvGroupCommunity.pv-group-chat-open .pv-group-grid>.pv-group-box:last-child{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #pvGroupCommunity.pv-group-chat-open #pvGroupDetail{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #pvGroupCommunity.pv-group-chat-open #pvGroupMessages{height:auto!important;flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+ #pvGroupCommunity.pv-group-chat-open #pvGroupSend{flex:0 0 auto!important;position:sticky!important;bottom:0!important;background:#080808!important;padding:8px!important}
+ #pvBroadcastChannels.pv-broadcast-chat-open{position:fixed!important;inset:54px 0 calc(78px + env(safe-area-inset-bottom))!important;z-index:80!important;margin:0!important;padding:10px!important;border-radius:0!important;overflow:hidden!important;background:#050505!important;display:flex!important;flex-direction:column!important}
+ #pvBroadcastChannels.pv-broadcast-chat-open>.pv-broadcast-head,#pvBroadcastChannels.pv-broadcast-chat-open>#pvBroadcastSearch,#pvBroadcastChannels.pv-broadcast-chat-open>#pvBroadcastList,#pvBroadcastChannels.pv-broadcast-chat-open>.pv-broadcast-create,#pvBroadcastChannels.pv-broadcast-chat-open>#pvBroadcastStatus{display:none!important}
+ #pvBroadcastChannels.pv-broadcast-chat-open #pvBroadcastDetail{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:auto!important}
+ #pvBroadcastChannels.pv-broadcast-chat-open .pv-broadcast-posts{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+ #pvBroadcastChannels.pv-broadcast-chat-open .pv-broadcast-back{display:block!important;position:sticky!important;top:0!important;z-index:5!important;align-self:flex-start!important}
  .pv-eitaa-local-icon{width:58px;height:58px;display:inline-grid;place-items:center;flex:0 0 58px;border-radius:15px;overflow:hidden}
  .pv-eitaa-local-icon svg{width:58px;height:58px;display:block}
  #pv-home-app-download .pv-app-download-soon{cursor:default!important;pointer-events:none!important;opacity:.72}
