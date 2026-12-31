@@ -96,6 +96,18 @@ jobs:
               raise SystemExit("No inline JavaScript blocks were validated.")
           print(f"Validated {checked} inline JavaScript blocks.")
           PY
+      - name: Verify HTML anchor and escaped-newline structure
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const telegramLink = /<div id="pvTelegramBotLinkWrap"[^>]*>\s*<a\b[^>]*data-pv-telegram-bot-link[^>]*>[\s\S]*?<\/a>\s*<\/div>/;
+          assert.match(html, telegramLink, 'Telegram login link must close before its wrapper so it cannot capture the rest of the document.');
+          assert.doesNotMatch(html, /<\/style>\\n\s*<(?:style|\/head)/, 'Escaped newline text must not appear between document tags.');
+          assert.doesNotMatch(html, /<a\b[^>]*data-pv-telegram-bot-link[^>]*>[\s\S]*?<\/div>/, 'Telegram link must not remain open across a block wrapper.');
+          console.log('HTML anchor boundaries and markup separators verified.');
+          NODE
       - name: Verify all eight requested PlayVault change contracts
         run: node tests/playvault_eight_changes_contract.cjs
       - name: Validate private chat and community JavaScript syntax
