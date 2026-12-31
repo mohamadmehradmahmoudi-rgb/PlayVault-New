@@ -1801,6 +1801,62 @@ Object.assign(rows,{
 "مورد درخواستی پیدا نشد یا دیگر در دسترس نیست.":["The requested item was not found or is no longer available.","No se encontró el elemento solicitado o ya no está disponible.","L’élément demandé est introuvable ou n’est plus disponible.","Der angeforderte Eintrag wurde nicht gefunden oder ist nicht mehr verfügbar.","未找到请求的项目，或该项目已不可用。"]
 });
 
+
+Object.assign(rows,{
+"فایل انتخاب شده ·":["Selected file ·","Archivo seleccionado ·","Fichier sélectionné ·","Ausgewählte Datei ·","已选文件 ·"],
+"حداکثر ۵ فایل، هرکدام تا ۲۵ مگابایت":["Up to 5 files, each up to 25 MB","Máximo 5 archivos, hasta 25 MB cada uno","Jusqu’à 5 fichiers, 25 Mo chacun","Bis zu 5 Dateien mit jeweils maximal 25 MB","最多 5 个文件，每个最大 25 MB"],
+"آدرس پیش‌نمایش فایل معتبر نیست.":["The file preview URL is invalid.","La URL de vista previa del archivo no es válida.","L’URL d’aperçu du fichier n’est pas valide.","Die Vorschau-URL der Datei ist ungültig.","文件预览链接无效。"],
+"ثبت یک‌بارمشاهده ناموفق بود.":["Could not save view-once media.","No se pudo guardar el contenido de una sola visualización.","Impossible d’enregistrer le média à vue unique.","Einmalansicht-Medium konnte nicht gespeichert werden.","无法保存阅后即焚媒体。"],
+"رسانهٔ یک‌بارمشاهده ثبت شد؛ پس از اسکن امنیتی فقط یک‌بار از سرور تحویل می‌شود.":["View-once media was saved; after security scanning, it will be delivered from the server only once.","El contenido de una sola visualización se guardó; tras el análisis de seguridad, el servidor lo entregará una sola vez.","Le média à vue unique a été enregistré ; après l’analyse de sécurité, il ne sera livré qu’une seule fois par le serveur.","Einmalansicht-Medium gespeichert; nach der Sicherheitsprüfung wird es nur einmal vom Server bereitgestellt.","阅后即焚媒体已保存；安全扫描后，服务器只会交付一次。"],
+"پیام ثبت شد؛ رسانه پس از اسکن امنیتی برای طرفین قابل مشاهده می‌شود.":["Message saved; the media will be visible to both participants after security scanning.","Mensaje guardado; el contenido será visible para ambas partes después del análisis de seguridad.","Message enregistré ; le média sera visible par les deux participants après l’analyse de sécurité.","Nachricht gespeichert; das Medium ist nach der Sicherheitsprüfung für beide sichtbar.","消息已保存；媒体通过安全扫描后双方均可查看。"],
+"پیام در سرور ثبت شده، اما تازه‌سازی گفتگو ناموفق بود. دوباره گفتگو را بارگذاری کن.":["The message was saved on the server, but the conversation could not refresh. Reload the conversation.","El mensaje se guardó en el servidor, pero no se pudo actualizar la conversación. Vuelve a cargarla.","Le message a été enregistré sur le serveur, mais la discussion n’a pas pu être actualisée. Rechargez-la.","Die Nachricht wurde auf dem Server gespeichert, aber der Chat konnte nicht aktualisiert werden. Lade ihn erneut.","消息已保存到服务器，但聊天未能刷新。请重新加载聊天。"],
+"انتخاب واکنش":["Choose a reaction","Elegir una reacción","Choisir une réaction","Reaktion auswählen","选择回应"],
+"جست‌وجوی ایموجی":["Search emoji","Buscar emoji","Rechercher un emoji","Emoji suchen","搜索表情"],
+"ثبت واکنش ناموفق بود:":["Could not save reaction:","No se pudo guardar la reacción:","Impossible d’enregistrer la réaction :","Reaktion konnte nicht gespeichert werden:","无法保存回应："],
+"این پیام فقط از فهرست شما حذف شود؟":["Remove this message only from your list?","¿Eliminar este mensaje solo de tu lista?","Supprimer ce message uniquement de votre liste ?","Diese Nachricht nur aus deiner Liste entfernen?","仅从你的列表中移除此消息？"],
+"حذف پیام انجام نشد:":["Could not delete message:","No se pudo eliminar el mensaje:","Impossible de supprimer le message :","Nachricht konnte nicht gelöscht werden:","无法删除消息："],
+"جست‌وجوی گفت‌وگو یا نام بازیکن":["Search conversations or player names","Buscar conversaciones o nombres de jugadores","Rechercher des discussions ou des noms de joueurs","Chats oder Spielernamen suchen","搜索聊天或玩家名称"],
+"پیام بدون متن":["Message without text","Mensaje sin texto","Message sans texte","Nachricht ohne Text","无文字消息"],
+"فقط همین پیام انتخاب‌شده ارسال می‌شود.":["Only the selected message will be sent.","Solo se enviará el mensaje seleccionado.","Seul le message sélectionné sera envoyé.","Nur die ausgewählte Nachricht wird gesendet.","仅发送选中的消息。"],
+"فوروارد ناموفق بود:":["Forwarding failed:","Error al reenviar:","Échec du transfert :","Weiterleiten fehlgeschlagen:","转发失败："],
+"برداشتن سنجاق":["Unpin","Desfijar","Désépingler","Loslösen","取消置顶"],
+"برداشتن سنجاق ناموفق بود:":["Could not unpin:","No se pudo quitar la fijación:","Impossible de désépingler :","Konnte nicht gelöst werden:","取消置顶失败："],
+"گفتگو از سنجاق برداشته شد.":["Conversation unpinned.","Se quitó la conversación de los fijados.","Discussion désépinglée.","Chat wurde gelöst.","聊天已取消置顶。"],
+"گفتگو در بالای فهرست سنجاق شد.":["Conversation pinned to the top.","Conversación fijada en la parte superior.","Discussion épinglée en haut.","Chat oben angeheftet.","聊天已置顶。"],
+"سنجاق گفتگو ناموفق بود:":["Could not pin conversation:","No se pudo fijar la conversación:","Impossible d’épingler la discussion :","Chat konnte nicht angeheftet werden:","置顶聊天失败："],
+"ابتدا یک پیام در این گفتگو ارسال کن.":["Send a message in this conversation first.","Envía primero un mensaje en esta conversación.","Envoyez d’abord un message dans cette discussion.","Sende zuerst eine Nachricht in diesem Chat.","请先在此聊天中发送一条消息。"],
+"زمان حذف خودکار معتبر نیست.":["The auto-delete duration is invalid.","La duración de eliminación automática no es válida.","La durée de suppression automatique n’est pas valide.","Die automatische Löschdauer ist ungültig.","自动删除时长无效。"],
+"حذف خودکار خاموش شد.":["Auto-delete disabled.","Se desactivó la eliminación automática.","Suppression automatique désactivée.","Automatisches Löschen deaktiviert.","自动删除已关闭。"],
+"پیام‌های جدید این گفتگو پس از زمان انتخاب‌شده برای هر دو طرف حذف می‌شوند.":["New messages in this conversation will be deleted for both participants after the selected period.","Los mensajes nuevos de esta conversación se eliminarán para ambos participantes después del periodo seleccionado.","Les nouveaux messages de cette discussion seront supprimés pour les deux participants après la durée choisie.","Neue Nachrichten in diesem Chat werden nach dem ausgewählten Zeitraum für beide gelöscht.","此聊天的新消息将在所选时间后对双方删除。"],
+"تنظیم حذف خودکار ناموفق بود:":["Could not set auto-delete:","No se pudo configurar la eliminación automática:","Impossible de configurer la suppression automatique :","Automatisches Löschen konnte nicht eingestellt werden:","设置自动删除失败："],
+"آرشیو انجام نشد:":["Archiving failed:","No se pudo archivar:","Échec de l’archivage :","Archivieren fehlgeschlagen:","归档失败："],
+"ابتدا یک گفتگو را باز کن.":["Open a conversation first.","Abre primero una conversación.","Ouvrez d’abord une discussion.","Öffne zuerst einen Chat.","请先打开一个聊天。"],
+"تمام پیام‌های این گفتگو فقط از حساب تو مخفی شوند؟ برای طرف مقابل حذف نمی‌شوند. این کار قابل بازگردانی نیست.":["Hide all messages in this conversation from your account only? They will not be deleted for the other participant. This cannot be undone.","¿Ocultar todos los mensajes de esta conversación solo de tu cuenta? No se eliminarán para la otra persona. Esta acción no se puede deshacer.","Masquer tous les messages de cette discussion uniquement pour votre compte ? Ils ne seront pas supprimés pour l’autre participant. Cette action est irréversible.","Alle Nachrichten dieses Chats nur in deinem Konto ausblenden? Für die andere Person werden sie nicht gelöscht. Dies kann nicht rückgängig gemacht werden.","仅在你的账户中隐藏此聊天的所有消息？不会为对方删除。此操作无法撤销。"],
+"تاریخچه برای حساب تو پاک شد. پیام‌ها برای طرف مقابل باقی می‌مانند.":["History was cleared for your account. Messages remain for the other participant.","Se borró el historial de tu cuenta. Los mensajes permanecen para la otra persona.","L’historique a été effacé pour votre compte. Les messages restent visibles pour l’autre participant.","Der Verlauf wurde für dein Konto gelöscht. Die Nachrichten bleiben für die andere Person erhalten.","你的账户聊天记录已清除。对方仍可看到消息。"],
+"پاک‌کردن تاریخچه کامل نشد:":["Could not clear history:","No se pudo borrar el historial:","Impossible d’effacer l’historique :","Verlauf konnte nicht gelöscht werden:","清除记录失败："],
+"تغییر اعلان انجام نشد:":["Could not change notification settings:","No se pudo cambiar la configuración de notificaciones:","Impossible de modifier les notifications :","Benachrichtigungseinstellungen konnten nicht geändert werden:","更改通知设置失败："],
+"ضبط صوت در این مرورگر پشتیبانی نمی‌شود.":["Audio recording is not supported in this browser.","Este navegador no admite la grabación de audio.","L’enregistrement audio n’est pas pris en charge par ce navigateur.","Audioaufnahme wird in diesem Browser nicht unterstützt.","此浏览器不支持录音。"],
+"پیام صوتی آماده ارسال است.":["Voice message is ready to send.","El mensaje de voz está listo para enviarse.","Le message vocal est prêt à être envoyé.","Sprachnachricht kann gesendet werden.","语音消息已准备好发送。"],
+"دسترسی میکروفون یا ضبط صوت ممکن نشد:":["Microphone or audio recording access failed:","No se pudo acceder al micrófono o grabar audio:","Accès au microphone ou enregistrement audio impossible :","Zugriff auf Mikrofon oder Audioaufnahme fehlgeschlagen:","无法访问麦克风或录音："],
+"ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود.":["Video recording is not supported in this browser.","Este navegador no admite la grabación de vídeo.","L’enregistrement vidéo n’est pas pris en charge par ce navigateur.","Videoaufnahme wird in diesem Browser nicht unterstützt.","此浏览器不支持录像。"],
+"ویدئوی گرد آماده ارسال است.":["Round video is ready to send.","El vídeo circular está listo para enviarse.","La vidéo ronde est prête à être envoyée.","Rundvideo kann gesendet werden.","圆形视频已准备好发送。"],
+"دسترسی دوربین یا میکروفون ممکن نشد:":["Could not access the camera or microphone:","No se pudo acceder a la cámara o al micrófono:","Impossible d’accéder à la caméra ou au microphone :","Kamera oder Mikrofon konnten nicht verwendet werden:","无法访问摄像头或麦克风："],
+"بازیکن در حال تماس با تو است.":["A player is calling you.","Un jugador te está llamando.","Un joueur vous appelle.","Ein Spieler ruft dich an.","有玩家正在呼叫你。"],
+"تماس منقضی شد.":["The call expired.","La llamada ha caducado.","L’appel a expiré.","Der Anruf ist abgelaufen.","通话已过期。"],
+"برقراری تماس ناموفق بود:":["Could not start the call:","No se pudo iniciar la llamada:","Impossible de démarrer l’appel :","Anruf konnte nicht gestartet werden:","无法发起通话："],
+"تماس برقرار است.":["Call connected.","Llamada conectada.","Appel connecté.","Anruf verbunden.","通话已接通。"],
+"اتصال زنده ناپایدار است؛ تلاش پشتیبان فعال شد.":["The live connection is unstable; a fallback attempt has started.","La conexión en directo es inestable; se ha iniciado un intento alternativo.","La connexion en direct est instable ; une tentative de secours a été lancée.","Die Live-Verbindung ist instabil; ein Ersatzversuch wurde gestartet.","实时连接不稳定；已启动备用连接尝试。"],
+"برای دیدن تاریخچه وارد حساب شو.":["Sign in to view history.","Inicia sesión para ver el historial.","Connectez-vous pour voir l’historique.","Melde dich an, um den Verlauf anzuzeigen.","登录以查看记录。"],
+"بی‌پاسخ":["Missed","Sin respuesta","Sans réponse","Verpasst","未接"],
+"پاسخ داده‌شده":["Answered","Respondida","Répondu","Angenommen","已接听"],
+"ردشده":["Declined","Rechazada","Refusé","Abgelehnt","已拒绝"],
+"پایان‌یافته":["Ended","Finalizada","Terminé","Beendet","已结束"],
+"دریافت از سرور ناموفق بود.":["Could not retrieve from the server.","No se pudo obtener del servidor.","Impossible de récupérer depuis le serveur.","Abruf vom Server fehlgeschlagen.","无法从服务器获取。"],
+"در حال دریافت امن…":["Secure retrieval in progress…","Recuperación segura en curso…","Récupération sécurisée en cours…","Sicherer Abruf läuft…","正在安全获取…"],
+"بستن و پایان مشاهده":["Close and end viewing","Cerrar y finalizar la visualización","Fermer et terminer la consultation","Schließen und Anzeige beenden","关闭并结束查看"],
+"رسانهٔ یک‌بارمشاهده":["View-once media","Contenido de una sola visualización","Média à vue unique","Einmalansicht-Medium","阅后即焚媒体"]
+});
+
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
