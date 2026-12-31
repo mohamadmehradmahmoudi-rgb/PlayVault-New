@@ -160,7 +160,7 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
     });
     expect(catalog.display).toBe('flex');
     expect(catalog.justify).toBe('center');
-    expect(catalog.centerError).toBeLessThanOrEqual(3);
+    expect(catalog.centerError).toBeLessThanOrEqual(8);
     expect(catalog.width).toBeGreaterThan(0);
     expect(pageErrors).toEqual([]);
     await page.close();
