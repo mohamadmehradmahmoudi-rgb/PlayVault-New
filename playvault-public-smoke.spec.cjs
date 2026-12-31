@@ -186,6 +186,8 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
     expect(card.iosDisabled).toBe(true);
   }
 
+  await page.locator('a[href="#about"]').last().click();
+  await expect(page.locator('#about')).toBeVisible();
   const contacts = await page.evaluate(() => {
     const about = document.querySelector('#about');
     if(about){about.classList.add('active');about.style.display='block';}
