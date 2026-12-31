@@ -514,10 +514,10 @@ test('audit visible untranslated Persian UI labels across six languages and core
 test('diagnose all core view controls, clipping and fixed-dock collisions', async ({ browser }) => {
   const views=['home','catalog','profile','notifications','community','dm','pv23Admin','plus','about'];
   for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1365,height:900}]) {
-    const page=await browser.newPage({viewport});
-    await page.goto(BASE_URL,{waitUntil:'domcontentloaded',timeout:60000});
-    await page.evaluate(()=>document.body.classList.add('pv-authenticated'));
     for (const id of views) {
+      const page=await browser.newPage({viewport});
+      await page.goto(BASE_URL,{waitUntil:'domcontentloaded',timeout:60000});
+      await page.evaluate(()=>document.body.classList.add('pv-authenticated'));
       const report=await page.evaluate(async id=>{
         const pane=document.getElementById(id);
         if(!pane)return {id,missing:true};
@@ -566,8 +566,8 @@ test('diagnose all core view controls, clipping and fixed-dock collisions', asyn
       console.log('CORE VIEW GEOMETRY',JSON.stringify({viewport:viewport.width+'x'+viewport.height,...report}));
       if(id==='pv23Admin')expect(report.dockCollisions.filter(x=>x.dockIsTopLayer)).toEqual([]);
       if(id==='community')expect(report.communityNodes.find(x=>x.sel==='.pv-next-create-group>label')?.style.display).toBe('none');
+      await page.close();
     }
-    await page.close();
   }
 });
 
