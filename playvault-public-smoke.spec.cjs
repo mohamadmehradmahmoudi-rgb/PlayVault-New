@@ -23,6 +23,16 @@ for (const device of [
     await expect(page.locator('#pvPassword')).toHaveCount(1);
     await expect(page.locator('#pvLoginMore summary')).toBeVisible();
 
+    // Production acceptance tests must respect the server-enforced emergency lock.
+    // When it is active, verify its countdown instead of clicking through the overlay.
+    const emergencyLock = page.locator('#pvEmergencyLock');
+    if (await emergencyLock.isVisible().catch(() => false)) {
+      await expect(emergencyLock.locator('#pvEmergencyLockUntil')).toBeVisible();
+      expect(await emergencyLock.evaluate(el => getComputedStyle(el).pointerEvents)).not.toBe('none');
+      await page.close();
+      return;
+    }
+
     await page.locator('#pvLoginMore summary').click();
     await expect(page.locator('.pv-login-methods button')).toHaveCount(1);
     await expect(page.locator('#pvAuthEmailTab')).toBeVisible();
@@ -303,7 +313,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
         chatDisplay: chat ? getComputedStyle(chat).display : 'missing',
         chatPosition: chat ? getComputedStyle(chat).position : 'missing',
         featuresPanel: (() => { const el=document.querySelector('#pvPrivateFeaturesPanel'); return el ? { tag:el.tagName.toLowerCase(), open:el.open, height:rect(el)?.height } : null; })(),
-        root: rect(root), rootPosition: root ? getComputedStyle(root).position : 'missing', rootInset: root ? {top:getComputedStyle(root).top,bottom:getComputedStyle(root).bottom,left:getComputedStyle(root).left,right:getComputedStyle(root).right} : null, mainRect: rect(document.querySelector('body>main')), ancestorStyles: root ? [root.parentElement,root.parentElement?.parentElement,root.parentElement?.parentElement?.parentElement].filter(Boolean).map(el=>({tag:el.tagName,id:el.id,className:el.className,transform:getComputedStyle(el).transform,filter:getComputedStyle(el).filter,contain:getComputedStyle(el).contain,position:getComputedStyle(el).position,rect:rect(el)})) : [], messages:m, composer:c,
+        root: rect(root), rootPosition: root ? getComputedStyle(root).position : 'missing', rootAnimation: root ? getComputedStyle(root).animationName : 'missing', rootTransform: root ? getComputedStyle(root).transform : 'missing', rootFilter: root ? getComputedStyle(root).filter : 'missing', rootInset: root ? {top:getComputedStyle(root).top,bottom:getComputedStyle(root).bottom,left:getComputedStyle(root).left,right:getComputedStyle(root).right} : null, mainRect: rect(document.querySelector('body>main')), ancestorStyles: root ? [root.parentElement,root.parentElement?.parentElement,root.parentElement?.parentElement?.parentElement].filter(Boolean).map(el=>({tag:el.tagName,id:el.id,className:el.className,transform:getComputedStyle(el).transform,filter:getComputedStyle(el).filter,backdropFilter:getComputedStyle(el).backdropFilter,perspective:getComputedStyle(el).perspective,willChange:getComputedStyle(el).willChange,contentVisibility:getComputedStyle(el).contentVisibility,contain:getComputedStyle(el).contain,overflow:getComputedStyle(el).overflow,position:getComputedStyle(el).position,rect:rect(el)})) : [], windowScrollY:scrollY, visualViewport:window.visualViewport?{height:visualViewport.height,offsetTop:visualViewport.offsetTop,pageTop:visualViewport.pageTop}:null, messages:m, composer:c,
         horizontalOverflow: document.documentElement.scrollWidth-innerWidth,
         chatChildren: root?.querySelector('.pv23-dm-layout>.panel:last-child') ? [...root.querySelector('.pv23-dm-layout>.panel:last-child').children].map(el => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return {tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,display:cs.display,position:cs.position,height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
         composerChildren: composer ? [...composer.children].map(el => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return {tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,display:cs.display,position:cs.position,height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
@@ -314,6 +324,11 @@ test('private conversation layout does not overlap on mobile site or native WebV
 
     const site = await measure();
     console.log('DM site layout metrics:', JSON.stringify(site));
+    await page.waitForTimeout(600);
+    const siteAfterPaneAnimation = await measure();
+    console.log('DM site layout after pane animation:', JSON.stringify(siteAfterPaneAnimation));
+    expect(site.rootAnimation).toBe('none');
+    expect(site.rootTransform).toBe('none');
     expect(site.layoutDisplay).toBe('flex');
     expect(site.layoutDirection).toBe('column');
     expect(site.inboxDisplay).toBe('none');
@@ -326,9 +341,24 @@ test('private conversation layout does not overlap on mobile site or native WebV
     expect(site.horizontalOverflow).toBeLessThanOrEqual(1);
 
     await page.addStyleTag({ content: nativeCss });
-    await page.evaluate(() => document.body.classList.add('pv-native-app'));
+    const nativeMount = await page.evaluate(() => {
+      document.body.classList.add('pv-native-app');
+      const t=document.getElementById('pv22DmText');
+      if(!t||t.parentElement?.classList.contains('pv-native-chat-composer'))return {mounted:false,reason:'composer already wrapped or missing'};
+      const p=t.parentElement;if(!p)return {mounted:false,reason:'composer parent missing'};
+      const wrap=document.createElement('div');wrap.className='pv-native-chat-composer';p.insertBefore(wrap,t);
+      let n=t,guard=0;while(n&&guard++<8){const next=n.nextElementSibling;wrap.appendChild(n);if(n.id==='pv22DmMsg')break;n=next;}
+      return {mounted:true,children:wrap.children.length,containsText:wrap.contains(t),containsSend:wrap.contains(document.getElementById('pv22DmSendButton'))};
+    });
+    expect(nativeMount.mounted).toBe(true);
+    expect(nativeMount.containsText).toBe(true);
+    expect(nativeMount.containsSend).toBe(true);
     const native = await measure();
+    native.nativeMount = nativeMount;
+    native.composerWrapper = await page.locator('#pvDmComposer .pv-native-chat-composer').evaluate(el=>({height:Math.round(el.getBoundingClientRect().height),children:el.children.length,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
     console.log('DM native layout metrics:', JSON.stringify(native));
+    expect(native.rootAnimation).toBe('none');
+    expect(native.rootTransform).toBe('none');
     expect(native.layoutDisplay).toBe('flex');
     expect(native.layoutDirection).toBe('column');
     expect(native.inboxDisplay).toBe('none');
@@ -478,4 +508,114 @@ test('audit visible untranslated Persian UI labels across six languages and core
   }
   console.log('Untranslated visible Persian UI audit:', JSON.stringify(report));
   await page.close();
+});
+
+
+test('diagnose all core view controls, clipping and fixed-dock collisions', async ({ browser }) => {
+  const views=['home','catalog','profile','notifications','community','dm','pv23Admin','plus','about'];
+  for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1365,height:900}]) {
+    for (const id of views) {
+      const page=await browser.newPage({viewport});
+      await page.goto(BASE_URL,{waitUntil:'domcontentloaded',timeout:60000});
+      await page.evaluate(()=>document.body.classList.add('pv-authenticated'));
+      const report=await page.evaluate(async id=>{
+        const pane=document.getElementById(id);
+        if(!pane)return {id,missing:true};
+        document.querySelectorAll('main>.view-pane').forEach(el=>{
+          const active=el===pane;
+          el.classList.toggle('active',active);
+          el.hidden=!active;
+          if(active){el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important')}
+          else el.style.setProperty('display','none','important');
+        });
+        pane.hidden=false;
+        window.scrollTo(0,0);
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const visible=el=>{
+          const cs=getComputedStyle(el),r=el.getBoundingClientRect();
+          return cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)!==0&&r.width>1&&r.height>1;
+        };
+        const controls=[...pane.querySelectorAll('button,input,select,textarea,a,[role="button"]')].filter(visible);
+        const clipped=controls.filter(el=>{
+          let p=el.parentElement,scrollable=false;
+          while(p&&p!==pane){const cs=getComputedStyle(p);if(/auto|scroll/.test(cs.overflowX)){scrollable=true;break}p=p.parentElement}
+          if(scrollable)return false;
+          const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1;
+        }).map(el=>({tag:el.tagName,id:el.id,text:(el.innerText||el.getAttribute('aria-label')||el.getAttribute('placeholder')||'').trim().slice(0,70),rect:(()=>{const r=el.getBoundingClientRect();return {l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom)}})()}));
+        const overlaps=[];
+        for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){
+          const a=controls[i],b=controls[j];if(a.contains(b)||b.contains(a))continue;
+          const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+          const w=Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left));
+          const h=Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));
+          const area=w*h,small=Math.min(x.width*x.height,y.width*y.height);
+          if(small>0&&area/small>.45){const cx=Math.max(x.left,y.left)+w/2,cy=Math.max(x.top,y.top)+h/2,hit=document.elementFromPoint(cx,cy);overlaps.push({a:(a.innerText||a.getAttribute('aria-label')||a.id||a.tagName).trim().slice(0,50),aId:a.id,b:(b.innerText||b.getAttribute('aria-label')||b.id||b.tagName).trim().slice(0,50),bId:b.id,ratio:Math.round(area/small*100),aRect:{l:Math.round(x.left),r:Math.round(x.right),t:Math.round(x.top),b:Math.round(x.bottom)},bRect:{l:Math.round(y.left),r:Math.round(y.right),t:Math.round(y.top),b:Math.round(y.bottom)},aParent:a.parentElement?.className||a.parentElement?.tagName,bParent:b.parentElement?.className||b.parentElement?.tagName,aDetails:a.closest('details')?{open:a.closest('details').open,display:getComputedStyle(a.closest('details')).display,contentVisibility:getComputedStyle(a.closest('details')).contentVisibility}:null,bDetails:b.closest('details')?{open:b.closest('details').open,display:getComputedStyle(b.closest('details')).display,contentVisibility:getComputedStyle(b.closest('details')).contentVisibility}:null,hit:hit?.id||hit?.className||hit?.tagName,aHit:!!hit&&(hit===a||a.contains(hit)),bHit:!!hit&&(hit===b||b.contains(hit))});}
+        }
+        const idCounts=new Map();for(const el of document.querySelectorAll('[id]'))idCounts.set(el.id,(idCounts.get(el.id)||0)+1);
+        const duplicateIds=[...idCounts].filter(([,count])=>count>1).map(([id,count])=>({id,count}));
+        const hiddenLeaks=[...document.querySelectorAll('[hidden]')].filter(el=>{const r=el.getBoundingClientRect();return getComputedStyle(el).display!=='none'&&r.width>1&&r.height>1}).map(el=>({id:el.id||'',className:typeof el.className==='string'?el.className:'',tag:el.tagName}));
+        const dock=document.querySelector('.pv30-bottom-nav');
+        const dr=dock&&visible(dock)?dock.getBoundingClientRect():null;
+        const dockStyle=dock?getComputedStyle(dock):null;
+        const dockCollisions=dr?controls.filter(el=>!dock.contains(el)&&!el.contains(dock)).filter(el=>{
+          const r=el.getBoundingClientRect();return Math.min(r.right,dr.right)>Math.max(r.left,dr.left)&&Math.min(r.bottom,dr.bottom)>Math.max(r.top,dr.top)
+        }).map(el=>{const r=el.getBoundingClientRect(),x=Math.max(r.left,dr.left),y=Math.max(r.top,dr.top),hit=document.elementFromPoint(x+Math.max(1,Math.min(r.right,dr.right)-x)/2,y+Math.max(1,Math.min(r.bottom,dr.bottom)-y)/2);return {text:(el.innerText||el.getAttribute('aria-label')||el.id||el.tagName).trim().slice(0,55),top:Math.round(r.top),bottom:Math.round(r.bottom),left:Math.round(r.left),right:Math.round(r.right),elementZ:getComputedStyle(el).zIndex,topLayer:hit?.className||hit?.id||hit?.tagName,dockIsTopLayer:!!hit&&(hit===dock||dock.contains(hit))}}):[];
+        const homeNodes=id==='home'?['.pv30-home-hero','#pvNextDashboard','#pvNextDashboard .pv-next-dashboard-head','#pvNextDashboard .pv-next-stats','#pvNextDashboard .pv-next-recent','#pvNextDashboard .pv-next-recent .pv-next-panel-head button','.pv30-home-heading','.pv30-home-grid'].map(sel=>{const el=pane.querySelector(sel);if(!el)return {sel,missing:true};const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return {sel,rect:{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height)},style:{display:cs.display,position:cs.position,margin:cs.margin,padding:cs.padding,minHeight:cs.minHeight}}}):[];
+        const communityNodes=id==='community'?['.pv-next-create-group','.pv-next-create-group>label','#pvNextGroupDescription','.pv-next-player-discovery','.pv-next-player-search','#pvNextPlayerQuery','.pv-next-player-search button','#pvBroadcastJoinInvite','textarea#pv22CommunityText'].map(sel=>{const el=pane.querySelector(sel);if(!el)return {sel,missing:true};const r=el.getBoundingClientRect(),cs=getComputedStyle(el),d=el.closest('details');return {sel,rect:{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height)},style:{display:cs.display,position:cs.position,margin:cs.margin,transform:cs.transform,overflow:cs.overflow,gridArea:cs.gridArea,contentVisibility:cs.contentVisibility},detailsOpen:d?.open??null,detailsSelector:d?d.matches('details:not([open]) > :not(summary)'):null,parent:el.parentElement?.className||el.parentElement?.tagName,parentDisplay:el.parentElement?getComputedStyle(el.parentElement).display:null}}):[];
+        return {id,exists:true,controls:controls.length,mainStack:getComputedStyle(document.querySelector('body>main')).zIndex,mainPosition:getComputedStyle(document.querySelector('body>main')).position,mainRect:(()=>{const m=document.querySelector('body>main'),r=m.getBoundingClientRect(),s=getComputedStyle(m);return {top:Math.round(r.top),bottom:Math.round(r.bottom),height:Math.round(r.height),scrollHeight:m.scrollHeight,clientHeight:m.clientHeight,scrollTop:m.scrollTop,overflowY:s.overflowY,paddingBottom:s.paddingBottom}})(),paneRect:(()=>{const r=pane.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),height:Math.round(r.height)}})(),scroll:{windowY:Math.round(scrollY),bodyHeight:Math.round(document.body.scrollHeight),paneScrollHeight:pane.scrollHeight,paneClientHeight:pane.clientHeight},dock:{z:dockStyle?.zIndex,rect:dr?{top:Math.round(dr.top),bottom:Math.round(dr.bottom)}:null},clipped,overlaps:overlaps.slice(0,20),dockCollisions,communityNodes,homeNodes,duplicateIds,hiddenLeaks};
+      },id);
+      console.log('CORE VIEW GEOMETRY',JSON.stringify({viewport:viewport.width+'x'+viewport.height,...report}));
+      if(id==='pv23Admin')expect(report.dockCollisions.filter(x=>x.dockIsTopLayer)).toEqual([]);
+      if(id==='community')expect(report.communityNodes.find(x=>x.sel==='.pv-next-create-group>label')?.style.display).toBe('none');
+      await page.close();
+    }
+  }
+});
+
+
+test('standalone assistant and owner pages stay responsive across all six languages', async ({ browser }) => {
+  const pages=['assistant.html','king.html'];
+  const viewports=[{width:390,height:844},{width:768,height:1024},{width:1365,height:900}];
+  const languages=['fa','en','es','fr','de','zh-CN'];
+  for(const path of pages)for(const viewport of viewports){
+    const page=await browser.newPage({viewport});
+    await page.goto(new URL(path,BASE_URL).toString(),{waitUntil:'domcontentloaded',timeout:60000});
+    await page.waitForFunction(()=>!!window.PV_I18N?.getLanguage,{timeout:15000});
+    await expect(page.locator('#pvLang')).toBeVisible();
+    for(const lang of languages){
+      await page.locator('#pvLang').selectOption(lang);
+      await page.waitForTimeout(40);
+      const metrics=await page.evaluate(()=>{
+        const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),height:Math.round(r.height)}};
+        const visible=el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>1&&r.height>1};
+        const controls=[...document.querySelectorAll('button,input,select,textarea,a,[role="button"]')].filter(visible);
+        const clipped=controls.filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1}).map(el=>({id:el.id||'',text:(el.innerText||el.getAttribute('aria-label')||'').trim().slice(0,40),rect:rect(el)}));
+        const main=document.querySelector('main')||document.querySelector('.shell');
+        const workspace=document.querySelector('#workspace'),accessStatus=document.querySelector('#accessStatus');
+        const idCounts=new Map();for(const el of document.querySelectorAll('[id]'))idCounts.set(el.id,(idCounts.get(el.id)||0)+1);
+        const duplicateIds=[...idCounts].filter(([,count])=>count>1).map(([id,count])=>({id,count}));
+        const hiddenLeaks=[...document.querySelectorAll('[hidden]')].filter(el=>{const r=el.getBoundingClientRect();return getComputedStyle(el).display!=='none'&&r.width>1&&r.height>1}).map(el=>({id:el.id||'',className:typeof el.className==='string'?el.className:'',tag:el.tagName}));
+        const messages=document.querySelector('#messages');
+        const composer=document.querySelector('.composer-wrap,.composer');
+        return {language:window.PV_I18N.getLanguage(),viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,main:rect(main),header:rect(document.querySelector('header')),messages:rect(messages),composer:rect(composer),workspaceHidden:workspace?.hidden??null,workspaceVisible:workspace?visible(workspace):false,accessStatusVisible:accessStatus?visible(accessStatus):false,duplicateIds,hiddenLeaks,clipped,controls:controls.length};
+      });
+      console.log('STANDALONE PAGE GEOMETRY',JSON.stringify({path,viewport:viewport.width+'x'+viewport.height,...metrics}));
+      expect(metrics.language).toBe(lang);
+      expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewport.width+1);
+      expect(metrics.clipped).toEqual([]);
+      if(path==='king.html'){
+        expect(metrics.workspaceHidden).toBe(true);
+        expect(metrics.workspaceVisible).toBe(false);
+        expect(metrics.accessStatusVisible).toBe(true);
+      }
+      if(path==='assistant.html'){
+        expect(metrics.header.bottom).toBeLessThanOrEqual(metrics.viewport.height+1);
+        expect(metrics.messages).not.toBeNull();
+        expect(metrics.composer).not.toBeNull();
+        expect(metrics.messages.bottom).toBeLessThanOrEqual(metrics.composer.top+2);
+        expect(metrics.composer.bottom).toBeLessThanOrEqual(metrics.viewport.height+1);
+      }
+    }
+    await page.close();
+  }
 });
