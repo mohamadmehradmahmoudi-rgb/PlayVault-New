@@ -39,7 +39,8 @@ textarea{width:100%;min-height:58px;max-height:180px;resize:vertical;background:
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><div class="crown">♛</div><div><h1>King PlayVault</h1><p>مرکز فرماندهی و دستیار ارشد مالک</p></div></div><a class="btn" href="index.html">بازگشت به خانه</a></header>
+<style id="pv-king-language-control-style">.king-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.king-header-actions select{min-width:110px;max-width:150px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#171717;color:var(--text)}@media(max-width:560px){header{align-items:flex-start;flex-direction:column}.king-header-actions{width:100%;justify-content:space-between}.king-header-actions .btn{margin-inline-start:auto}}</style>
+<header><div class="brand"><div class="crown">♛</div><div><h1>King PlayVault</h1><p>مرکز فرماندهی و دستیار ارشد مالک</p></div></div><div class="king-header-actions"><label for="pvLang">🌐</label><select id="pvLang" aria-label="زبان PlayVault"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option></select><a class="btn" href="index.html">بازگشت به خانه</a></div></header>
 <section class="hero"><div class="orb">K</div><div><h2>گزارش‌ها و حافظهٔ مرکزی PlayVault</h2><p>با موتور محلی PlayVault، گزارش‌های عملیاتی و فایل‌های کد عمومی GitHub را فقط‌خواندنی دسته‌بندی و تحلیل می‌کنم؛ بدون اتصال به OpenAI و Groq.</p></div></section>
 <div id="accessStatus" class="panel">در حال بررسی نشست و مالکیت حساب…</div>
 <section id="mfaBox" class="mfa" hidden><h3>تأیید دومرحله‌ای مالک</h3><p class="side">برای دیدن گزارش‌های خصوصی، تأیید TOTP لازم است. کد برنامهٔ Authenticator را وارد کن.</p><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد یک‌بارمصرف"><button class="btn" id="mfaVerify">تأیید و ورود</button><div id="mfaStatus" class="status"></div></section>
@@ -97,4 +98,5 @@ document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click"
 ownerCheck().catch(e=>status("بررسی دسترسی انجام نشد: "+(e?.message||"خطای اتصال")));
 })();
 </script>
+<script src="./translations.js"></script>
 </body></html>
