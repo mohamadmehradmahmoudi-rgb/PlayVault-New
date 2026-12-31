@@ -35,9 +35,6 @@ jobs:
       SOURCE_BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
       SOURCE_REF: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       UPDATE_MESSAGE: ${{ github.event_name == 'workflow_run' && 'Automatic production OTA after successful Mobile CI' || inputs.message }}
-    defaults:
-      run:
-        working-directory: apps/mobile
     steps:
       - name: Require a successful Android APK build
         id: build_gate
@@ -68,6 +65,7 @@ jobs:
         env:
           UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
           SOURCE_BRANCH: ${{ env.SOURCE_BRANCH }}
+        working-directory: apps/mobile
         run: |
           set -euo pipefail
           if [ "$UPDATE_CHANNEL" = "production" ] && [ "$SOURCE_BRANCH" != "main" ]; then
@@ -85,12 +83,14 @@ jobs:
           fi
       - name: Install dependencies
         if: steps.build_gate.outputs.publish == 'true'
+        working-directory: apps/mobile
         run: npm install
       - name: Ensure EAS channel and matching branch exist
         if: steps.build_gate.outputs.publish == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
+        working-directory: apps/mobile
         run: |
           set -euo pipefail
           if ! npx eas-cli@latest channel:view "$UPDATE_CHANNEL" >/tmp/eas-channel.txt 2>&1; then
@@ -109,9 +109,11 @@ jobs:
           echo "Verified $UPDATE_CHANNEL channel -> $UPDATE_CHANNEL branch mapping."
       - name: TypeScript validation
         if: steps.build_gate.outputs.publish == 'true'
+        working-directory: apps/mobile
         run: npm run typecheck
       - name: Validate OTA profile mapping
         if: steps.build_gate.outputs.publish == 'true'
+        working-directory: apps/mobile
         run: |
           set -euo pipefail
           for profile in preview production; do
@@ -124,6 +126,7 @@ jobs:
           echo "Unsupported OTA profile is correctly rejected."
       - name: Validate Android bundle
         if: steps.build_gate.outputs.publish == 'true'
+        working-directory: apps/mobile
         run: npx expo export --platform android --output-dir dist-ota-android
       - name: Publish selected channel
         if: steps.build_gate.outputs.publish == 'true'
@@ -131,6 +134,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           UPDATE_CHANNEL: ${{ env.UPDATE_CHANNEL }}
           UPDATE_MESSAGE: ${{ env.UPDATE_MESSAGE }}
+        working-directory: apps/mobile
         run: |
           set -euo pipefail
           npx eas-cli@latest update --platform android --channel "$UPDATE_CHANNEL" --message "$UPDATE_MESSAGE" --non-interactive
