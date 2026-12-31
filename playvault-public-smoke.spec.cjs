@@ -466,7 +466,8 @@ test('audit visible untranslated Persian UI labels across six languages and core
           if(style.display==='none'||style.visibility==='hidden'||parent.getClientRects().length===0)continue;
           values.push(value.replace(/\s+/g,' ').slice(0,120));
         }
-        return [...new Set(values)].slice(0,18);
+        const unique=[...new Set(values)];
+        return {count:unique.length,examples:unique.slice(0,18)};
       },{language,view});
       report[language][view]=leftovers;
     }
