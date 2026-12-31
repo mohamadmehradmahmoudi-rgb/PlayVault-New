@@ -428,6 +428,66 @@ body.pv-native-app #dm .pv-dm-format-tools .mini{flex:0 0 auto!important}
 /* Release build trigger: native shell stays on the existing runtime contract. */
 @media(max-width:760px){body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child,body.pv-native-app #dm.pv-dm-conversation-open .pv23-dm-layout>.panel:last-child{position:fixed!important;inset:0!important;z-index:9990!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;box-sizing:border-box!important}body.pv-native-app #dm.pv-dm-chat-open .pv23-chat-messages,body.pv-native-app #dm.pv-dm-conversation-open .pv23-chat-messages{flex:1 1 auto!important;min-height:0!important;max-height:none!important}}
 
+/* V30.9.2.013 — fix native WebView chat layout cascade.
+   The previous grid !important rule kept the peer list beside the chat on phones,
+   overriding the website's full-screen flex layout and causing overlapping panels. */
+@media(max-width:850px){
+ body.pv-native-app #dm.pv-dm-chat-open{
+  position:fixed!important;inset:0!important;z-index:10020!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  min-width:0!important;max-width:100vw!important;margin:0!important;
+  padding:8px!important;overflow:hidden!important;box-sizing:border-box!important;
+  display:block!important;background:#050505!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;max-height:100%!important;
+  min-width:0!important;min-height:0!important;gap:0!important;overflow:hidden!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout>.panel:first-child{
+  display:none!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;max-height:100%!important;
+  min-width:0!important;min-height:0!important;overflow:hidden!important;
+  padding:8px!important;margin:0!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open .pv23-chat-head{
+  display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;
+  align-items:center!important;gap:7px!important;min-width:0!important;max-width:100%!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open .pv23-chat-messages,
+ body.pv-native-app #dm.pv-dm-chat-open #pv22DmMessages{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;
+  width:100%!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open #pvDmComposer,
+ body.pv-native-app #dm.pv-dm-chat-open .pv-native-chat-composer{
+  position:relative!important;inset:auto!important;z-index:25!important;
+  display:grid!important;flex:0 0 auto!important;min-width:0!important;
+  width:100%!important;max-width:100%!important;margin:0!important;
+  box-sizing:border-box!important;overflow:visible!important;
+  padding:8px 4px max(8px,env(safe-area-inset-bottom))!important;
+ }
+ body.pv-native-app #dm.pv-dm-chat-open #pvDmComposer textarea,
+ body.pv-native-app #dm.pv-dm-chat-open #pvDmComposer input,
+ body.pv-native-app #dm.pv-dm-chat-open .pv-native-chat-composer textarea{
+  min-width:0!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow-wrap:anywhere!important;
+ }
+}
+body.pv-native-app .view-pane :is(.section-head,.pv30-home-heading,.pv23-chat-head,.pv-group-head,.pv-broadcast-head){
+ min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;gap:9px!important;
+}
+body.pv-native-app .view-pane :is(h1,h2,h3,p,small,label,a,button){
+ min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+body.pv-native-app .view-pane :is(.card,.panel,article,section,form,fieldset){
+ min-width:0;max-width:100%;box-sizing:border-box;
+}
 
 `;
 const APP_THEME_SCRIPT = `(function(){try{document.documentElement.classList.add(\'pv-native-app\');if(document.body)document.body.classList.add(\'pv-native-app\');var css=${JSON.stringify(APP_THEME_CSS)};var add=function(){if(!document.body)return;document.body.classList.add(\'pv-native-app\');if(!document.getElementById(\'pv-native-app-theme\')){var s=document.createElement(\'style\');s.id=\'pv-native-app-theme\';s.textContent=css;(document.head||document.documentElement).appendChild(s)}};add();document.addEventListener(\\'DOMContentLoaded\\',add,{once:true});var mountChatComposer=function(){var t=document.getElementById("pv22DmText");if(!t||t.parentElement?.classList.contains("pv-native-chat-composer"))return;var p=t.parentElement;if(!p)return;var wrap=document.createElement("div");wrap.className="pv-native-chat-composer";p.insertBefore(wrap,t);var n=t,guard=0;while(n&&guard++<8){var next=n.nextElementSibling;wrap.appendChild(n);if(n.id==="pv22DmMsg")break;n=next}};mountChatComposer();var chatObserver=new MutationObserver(function(){mountChatComposer()});chatObserver.observe(document.documentElement,{childList:true,subtree:true});var decorateNotifications=function(){try{var list=document.getElementById("pv20NotifList");if(!list)return;var items=typeof window.pv20Notifs==="function"?window.pv20Notifs():[];Array.prototype.forEach.call(list.querySelectorAll(".pv20-notice-row"),function(row,index){var item=items[index]||{};row.setAttribute("data-read",item.read?"true":"false");row.setAttribute("data-category",String(item.type||"system"));var content=row.firstElementChild;if(!content)return;var chip=content.querySelector(".pv-native-notif-category");if(!chip){chip=document.createElement("span");chip.className="pv-native-notif-category";content.insertBefore(chip,content.firstChild)}var type=String(item.type||"system").toLowerCase();chip.textContent=type==="message"?"پیام":type==="community"?"انجمن":type==="update"?"به‌روزرسانی":type==="security"?"امنیتی":"سیستم";});var count=document.getElementById("pv20NotifCount");if(count){count.classList.toggle("pv-native-has-unread",Number(count.textContent||0)>0)}}catch(e){}};var bindNotifList=function(){var list=document.getElementById("pv20NotifList");if(!list||list.dataset.pvNativeObserved)return;list.dataset.pvNativeObserved="1";var observer=new MutationObserver(function(){decorateNotifications()});observer.observe(list,{childList:true,subtree:true});decorateNotifications()};var notifRootObserver=new MutationObserver(bindNotifList);notifRootObserver.observe(document.documentElement,{childList:true,subtree:true});bindNotifList();var activeField=null;var reveal=function(el){if(!el)return;activeField=el;try{el.style.scrollMarginBottom="150px";if(!el.getAttribute("aria-label")&&!el.labels?.length){var hint=el.getAttribute("placeholder")||el.getAttribute("name");if(hint)el.setAttribute("aria-label",hint)}}catch(e){}setTimeout(function(){try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},320)};document.addEventListener("focusin",function(e){var el=e.target;if(el&&el.matches&&el.matches("input,textarea,select,[contenteditable=true]"))reveal(el)},true);document.addEventListener("focusout",function(e){if(e.target===activeField)activeField=null},true);if(window.visualViewport){window.visualViewport.addEventListener("resize",function(){if(activeField)setTimeout(function(){reveal(activeField)},80)})}}catch(e){}})();true;`;
