@@ -1,10 +1,12 @@
 {
   "sha256": "0d56c2c118ed01be46e3777507c9cae7080ec7ecfe312517dacc00991c286352",
-  "available": true,
-  "installerUrl": "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/PlayVault.Setup.2.5.1.0.exe",
+  "available": false,
+  "installerUrl": "",
   "architecture": "x64",
   "generatedAt": "2026-12-30T20:36:50.2698640Z",
   "platform": "windows",
   "authenticodeSigned": false,
-  "version": "2.5.1.0"
+  "version": "2.5.1.0",
+  "comingSoon": true,
+  "reason": "Windows downloads are temporarily paused."
 }
