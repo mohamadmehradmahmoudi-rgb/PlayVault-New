@@ -52,7 +52,7 @@ for (const device of [
     expect(layout.mainPosition).toBe('fixed');
     expect(layout.loginPosition).toBe('absolute');
     expect(layout.bodyAnimation).toBe('none');
-    expect(layout.grayscale).toContain('grayscale(1)');
+    expect(layout.grayscale).toBe('none');
     expect(layout.duplicateIds).toBe(0);
     expect(layout.assistantCard).toBe(true);
     expect(layout.fireOrbs).toBe(5);
@@ -357,9 +357,17 @@ test('group and broadcast conversations keep their controls inside the mobile vi
 
   await page.evaluate(() => {
     document.body.classList.add('pv-authenticated');
-    document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
     const communityView=document.querySelector('#community');
+    if(typeof window.showView==='function')window.showView('community');
+    document.querySelectorAll('main > .view-pane').forEach(el=>{
+      const active=el===communityView;
+      el.classList.toggle('active',active);
+      el.hidden=!active;
+      if(!active)el.style.setProperty('display','none','important');
+    });
     if(communityView){
+      communityView.hidden=false;
+      communityView.style.removeProperty('display');
       communityView.classList.add('active');
       window.scrollTo(0,0);
       let node=communityView;
@@ -388,7 +396,7 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     const channel=document.querySelector('#pvBroadcastChannels'), channelDetail=channel.querySelector('#pvBroadcastDetail');
     const channelPosts=channel.querySelector('.pv-broadcast-posts'), channelCompose=channel.querySelector('.pv-broadcast-compose');
     return {
-      htmlFilter:getComputedStyle(document.documentElement).filter,groupTop:getComputedStyle(group).top,groupLeft:getComputedStyle(group).left,groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
+      htmlFilter:getComputedStyle(document.documentElement).filter,htmlTransform:getComputedStyle(document.documentElement).transform,htmlBackdrop:getComputedStyle(document.documentElement).backdropFilter,bodyFilter:getComputedStyle(document.body).filter,bodyTransform:getComputedStyle(document.body).transform,bodyBackdrop:getComputedStyle(document.body).backdropFilter,windowScrollY:window.scrollY,mainScrollTop:document.querySelector('main')?.scrollTop,groupTop:getComputedStyle(group).top,groupLeft:getComputedStyle(group).left,groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
       groupRect:rect(group),gridRect:rect(grid),detailRect:rect(groupDetail),
       groupAncestors:(()=>{const out=[];let n=group.parentElement;while(n){const r=rect(n),cs=getComputedStyle(n);out.push({tag:n.tagName,id:n.id,cls:String(n.className).slice(0,120),position:cs.position,transform:cs.transform,filter:cs.filter,backdropFilter:cs.backdropFilter,contain:cs.contain,willChange:cs.willChange,contentVisibility:cs.contentVisibility,overflow:cs.overflow,overflowY:cs.overflowY,rect:r,scrollTop:n.scrollTop});if(n===document.documentElement)break;n=n.parentElement;}return out;})(),scrollY:window.scrollY,
       groupHeader:getComputedStyle(group.querySelector(':scope > div:first-of-type')).display,
