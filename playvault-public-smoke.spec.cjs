@@ -303,6 +303,8 @@ test('private conversation layout does not overlap on mobile site or native WebV
         chatPosition: chat ? getComputedStyle(chat).position : 'missing',
         root: rect(root), messages:m, composer:c,
         horizontalOverflow: document.documentElement.scrollWidth-innerWidth,
+        composerChildren: composer ? [...composer.children].map(el => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return {tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,display:cs.display,position:cs.position,height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
+        formatButtons: composer ? [...composer.querySelectorAll('.pv-dm-format-tools button')].map(el => { const r=el.getBoundingClientRect(); return {text:el.textContent.trim(),height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
         messagesComposerOverlap: !!m && !!c && m.bottom > c.top + 2
       };
     });
