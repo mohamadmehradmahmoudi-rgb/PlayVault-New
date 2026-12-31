@@ -40,7 +40,7 @@ for (const device of [
         const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
         return ids.length - new Set(ids).size;
       })(),
-      duplicateIdValues: (() => { const ids=[...document.querySelectorAll('[id]')].map(el=>el.id); return [...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))].map(id=>({id,count:ids.filter(x=>x===id).length})); })(),
+      duplicateIdValues: (() => { const els=[...document.querySelectorAll('[id]')]; const ids=els.map(el=>el.id); return [...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))].map(id=>({id,count:ids.filter(x=>x===id).length,examples:els.filter(el=>el.id===id).slice(0,3).map(el=>({tag:el.tagName,parent:el.parentElement?.id||el.parentElement?.className,html:el.outerHTML.slice(0,260)}))})); })(),
       assistantCard: !!document.querySelector('.pv30-card-assistant'),
       fireOrbs: document.querySelectorAll('.pv30-fire-orb').length,
       planetOrbits: document.querySelectorAll('.pv30-planet-orbit').length
@@ -188,7 +188,7 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
 
   const contacts = await page.evaluate(() => {
     const about = document.querySelector('#about');
-    about?.classList.add('active');
+    if(about){about.classList.add('active');about.style.display='block';}
     const eitaa = about?.querySelector('.pv-eitaa-local-icon');
     const eitaaLink = about?.querySelector('a[href="https://eitaa.com/play_vault_now"]');
     const telegram = about?.querySelector('svg[aria-label="Telegram"]');
