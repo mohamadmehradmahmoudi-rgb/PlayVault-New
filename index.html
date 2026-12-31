@@ -7545,34 +7545,7 @@ function previewDocument(source){
  let doc=String(source||"");
  const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
  if(/<head[^>]*>/i.test(doc))doc=doc.replace(/<head([^>]*)>/i,"<head$1>"+policy);
- else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"
-<style id="pv-mobile-login-scroll-webview-fix-v1">
-/* A fixed, overflow-hidden main containing an absolutely positioned login pane
-   prevents Android WebView from handing vertical gestures to its document scroller. */
-@media(max-width:850px){
- html,body{
-  height:auto!important;min-height:100%!important;
-  overflow-x:hidden!important;overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
- }
- body:not(.pv-authenticated)>main{
-  position:relative!important;inset:auto!important;
-  width:100%!important;height:auto!important;
-  min-height:100vh!important;min-height:100dvh!important;
-  margin:0!important;padding:0!important;
-  overflow:visible!important;overflow-y:visible!important;
- }
- body:not(.pv-authenticated)>main>#login{
-  position:relative!important;inset:auto!important;
-  width:100%!important;height:auto!important;
-  min-height:100vh!important;min-height:100dvh!important;
-  margin:0!important;overflow:visible!important;overflow-y:visible!important;
-  touch-action:pan-y!important;
-  padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))!important;
- }
-}
-</style>
-</body></html>";
+ else doc="<!doctype html><html><head><meta charset=utf-8>"+policy+"</head><body>"+doc+"</body></html>";
  return doc;
 }
 })();
@@ -8309,5 +8282,32 @@ body:has(#pv23Admin.active)>main{z-index:1301!important}
 body:has(#pv23Admin.active) .pv30-bottom-nav{display:none!important}
 /* Preserve native disclosure semantics even if component styles override browser defaults. */
 details:not([open])>:not(summary){display:none!important}
+</style>
+
+<style id="pv-mobile-login-scroll-webview-fix-v1">
+/* A fixed, overflow-hidden main containing an absolutely positioned login pane
+   prevents Android WebView from handing vertical gestures to its document scroller. */
+@media(max-width:850px){
+ html,body{
+  height:auto!important;min-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+ body:not(.pv-authenticated)>main{
+  position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;
+  overflow:visible!important;overflow-y:visible!important;
+ }
+ body:not(.pv-authenticated)>main>#login{
+  position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  margin:0!important;overflow:visible!important;overflow-y:visible!important;
+  touch-action:pan-y!important;
+  padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
 </style>
 </body></html>
