@@ -1919,6 +1919,35 @@ Object.assign(rows,{
 "گفت‌وگوی تازه آماده است.":["New chat is ready.","El nuevo chat está listo.","La nouvelle discussion est prête.","Neuer Chat ist bereit.","新聊天已准备就绪。"]
 });
 
+
+Object.assign(rows,{
+"رایگان":["Free","Gratis","Gratuit","Kostenlos","免费"],
+"پولی":["Paid","De pago","Payant","Kostenpflichtig","付费"],
+"حداقل ۳ از ۵":["At least 3 out of 5","Al menos 3 de 5","Au moins 3 sur 5","Mindestens 3 von 5","至少 3/5"],
+"حداقل ۴ از ۵":["At least 4 out of 5","Al menos 4 de 5","Au moins 4 sur 5","Mindestens 4 von 5","至少 4/5"],
+"حداقل ۴٫۵ از ۵":["At least 4.5 out of 5","Al menos 4,5 de 5","Au moins 4,5 sur 5","Mindestens 4,5 von 5","至少 4.5/5"],
+"هر امتیازی":["Any rating","Cualquier puntuación","Toutes les notes","Jede Bewertung","任何评分"],
+"نام":["Name","Nombre","Nom","Name","名称"],
+"ژانر":["Genre","Género","Genre","Genre","类型"],
+"امتیاز کاربران":["User rating","Valoración de usuarios","Note des utilisateurs","Nutzerbewertung","用户评分"],
+"محبوبیت سرور":["Server popularity","Popularidad del servidor","Popularité sur le serveur","Serverbeliebtheit","服务器热度"],
+"فقط دستگاه من":["My device only","Solo mi dispositivo","Mon appareil uniquement","Nur mein Gerät","仅我的设备"],
+"همه":["All","Todos","Tous","Alle","全部"],
+"خوانده‌نشده":["Unread","No leído","Non lu","Ungelesen","未读"],
+"جدیدترین":["Newest","Más recientes","Plus récents","Neueste","最新"],
+"سنجاق‌شده":["Pinned","Fijado","Épinglé","Angeheftet","已置顶"],
+"← گفتگوها":["← Conversations","← Conversaciones","← Discussions","← Chats","← 聊天"],
+"حذف پیام":["Delete message","Eliminar mensaje","Supprimer le message","Nachricht löschen","删除消息"],
+"ارسال":["Send","Enviar","Envoyer","Senden","发送"],
+"پیام عمومی...":["Public message…","Mensaje público…","Message public…","Öffentliche Nachricht…","公开消息…"],
+"بارگذاری پیام‌ها":["Load messages","Cargar mensajes","Charger les messages","Nachrichten laden","加载消息"],
+"دسته:":["Category:","Categoría:","Catégorie :","Kategorie:","类别："],
+"حذف پست":["Delete post","Eliminar publicación","Supprimer la publication","Beitrag löschen","删除帖子"],
+"پیوستن با دعوت‌نامه":["Join by invitation","Unirse por invitación","Rejoindre sur invitation","Per Einladung beitreten","通过邀请加入"],
+"جست‌وجو: خنده، سلام، بازی…":["Search: laugh, hello, game…","Buscar: risa, hola, juego…","Rechercher : rire, salut, jeu…","Suchen: Lachen, Hallo, Spiel…","搜索：笑声、你好、游戏…"],
+"اتصال امن آماده نیست؛ دوباره وارد شو.":["Secure connection is not ready; sign in again.","La conexión segura no está lista; vuelve a iniciar sesión.","La connexion sécurisée n’est pas prête ; reconnectez-vous.","Sichere Verbindung nicht bereit; melde dich erneut an.","安全连接尚未就绪；请重新登录。"]
+});
+
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
