@@ -238,6 +238,18 @@ test('language detection and Home/Profile language controls', async ({ browser }
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   expect(await page.evaluate(() => localStorage.getItem('pv_lang_user_choice'))).toBe('1');
 
+  const phraseTranslation = await page.evaluate(() => {
+    window.PV_I18N.setLanguage('en','auto');
+    const holder=document.createElement('span');
+    holder.textContent='گفتگو بارگذاری نشد: مشکل ارتباط با سرور';
+    document.body.appendChild(holder);
+    window.PV_I18N.translate(holder);
+    const result=holder.textContent;
+    holder.remove();
+    return result;
+  });
+  expect(phraseTranslation.startsWith('Conversation could not be loaded:')).toBe(true);
+
   const profileSelector = await page.evaluate(() => {
     const profile=document.getElementById('profile');
     profile?.classList.add('active');
