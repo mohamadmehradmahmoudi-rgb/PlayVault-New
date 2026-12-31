@@ -355,7 +355,7 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     !!document.getElementById('pvMessengerRefreshStyles') &&
     !!document.getElementById('pv-broadcast-channels-css'), null, { timeout: 30000 });
 
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     document.body.classList.add('pv-authenticated');
     const communityView=document.querySelector('#community');
     if(typeof window.showView==='function')window.showView('community');
@@ -389,6 +389,8 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     detail.innerHTML = '<button class="pv-broadcast-back">بازگشت</button><div class="pv-broadcast-channel-head"><h4>کانال آزمایشی</h4></div><div class="pv-broadcast-posts"><article class="pv-broadcast-post">پست آزمایشی</article></div><form class="pv-broadcast-compose"><textarea rows="2"></textarea><button>انتشار</button></form>';
     document.body.appendChild(channel);
     channel.classList.add('pv-broadcast-chat-open');
+    window.pvSyncCommunityOverlayViewport?.();
+    await new Promise(resolve=>setTimeout(resolve,60));
   });
 
   const result = await page.evaluate(() => {
