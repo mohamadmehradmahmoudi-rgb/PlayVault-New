@@ -83,7 +83,7 @@ test('standalone AI assistant: desktop and mobile layout', async ({ browser }) =
       grayscale: getComputedStyle(document.documentElement).filter
     }));
     expect(layout.width).toBeLessThanOrEqual(layout.viewport + 1);
-    expect(layout.grayscale).toContain('grayscale(1)');
+    expect(layout.grayscale).toBe('none');
     expect(pageErrors).toEqual([]);
     await page.close();
   }
