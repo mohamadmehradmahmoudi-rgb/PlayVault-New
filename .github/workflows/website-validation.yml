@@ -15,6 +15,7 @@ on:
       - ".github/workflows/playvault-storage-scan.yml"
       - "docs/PRIVATE-MESSAGING-92-IMPLEMENTATION.md"
       - "translations.js"
+      - "tests/playvault_eight_changes_contract.cjs"
       - "android-update.json"
       - "windows-update.json"
       - ".github/workflows/website-validation.yml"
@@ -91,6 +92,8 @@ jobs:
               raise SystemExit("No inline JavaScript blocks were validated.")
           print(f"Validated {checked} inline JavaScript blocks.")
           PY
+      - name: Verify all eight requested PlayVault change contracts
+        run: node tests/playvault_eight_changes_contract.cjs
       - name: Validate private chat and community JavaScript syntax
         run: |
           node --check pv-dm-telegram.js
