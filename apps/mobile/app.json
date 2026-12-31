@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "2.5.3.4",
+    "version": "2.5.3.5",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "45",
+      "buildNumber": "46",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically.",
         "NSCameraUsageDescription": "PlayVault needs camera access only when you start a private video call or record a round video.",
@@ -35,7 +35,7 @@
         "MODIFY_AUDIO_SETTINGS"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 47,
+      "versionCode": 48,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
@@ -55,13 +55,13 @@
       "expo-notifications"
     ],
     "owner": "mohamadmehradmahmoudis-team",
-    "runtimeVersion": "pv-shell-12",
+    "runtimeVersion": "pv-shell-13",
     "updates": {
       "url": "https://u.expo.dev/01416618-2c25-411d-a80c-a8762eeacce7",
       "enabled": true,
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault 2.5.3.4 — expanded native device profile and responsive layout metadata"
+    "description": "PlayVault 2.5.3.5 — native WebView full-screen chat layout and responsive overflow fixes"
   }
 }
