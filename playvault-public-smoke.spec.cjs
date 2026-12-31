@@ -46,7 +46,7 @@ for (const device of [
       planetOrbits: document.querySelectorAll('.pv30-planet-orbit').length
     }));
 
-    console.log('PlayVault runtime duplicate IDs:', layout.duplicateIdValues);
+    console.log('PlayVault runtime duplicate IDs:', JSON.stringify(layout.duplicateIdValues));
     expect(layout.width).toBeLessThanOrEqual(layout.viewport + 1);
     expect(layout.mainPosition).toBe('fixed');
     expect(layout.loginPosition).toBe('absolute');
@@ -193,7 +193,7 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
     const eitaaLink = about?.querySelector('a[href="https://eitaa.com/play_vault_now"]');
     const telegram = about?.querySelector('.pv-social-contact-card[aria-label*="Telegram"] svg');
     const telegramLink = about?.querySelector('a[href="https://t.me/PlayVaultOfficial"]');
-    const size = el => { const r=el?.getBoundingClientRect(); return r ? {width:r.width,height:r.height} : {width:0,height:0}; };
+    const size = el => { const r=el?.getBoundingClientRect(); return r ? {width:r.width,height:r.height,display:el?getComputedStyle(el).display:'missing',parent:el?.parentElement?.outerHTML?.slice(0,300)} : {width:0,height:0}; };
     return {eitaa:size(eitaa),telegram:size(telegram),eitaaLink:!!eitaaLink,telegramLink:!!telegramLink};
   });
   expect(contacts.eitaaLink).toBe(true);
