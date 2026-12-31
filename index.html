@@ -3736,7 +3736,7 @@ $('#loginOpen').onclick=()=>showView('login');$('#pv254Preview').addEventListene
 // PlayVault : top-bar notification center and Plus presentation.
 function pv21ToggleBell(force){const p=document.getElementById('pvBellPanel');if(!p)return;const open=force===undefined?p.classList.contains('hidden'):!force;p.classList.toggle('hidden',open);pv21RenderBell();}
 function pv21RenderBell(){
- const items=pv20Notifs(),unread=items.filter(x=>!x.read).length;
+ const items=typeof pv20Notifs==='function'?pv20Notifs():[],unread=items.filter(x=>!x.read).length;
  const count=document.getElementById('pvBellCount');
  if(count){count.textContent=unread>99?'99+':(unread||'');count.style.display=unread?'grid':'none';}
  const preview=document.getElementById('pvBellPreview');
