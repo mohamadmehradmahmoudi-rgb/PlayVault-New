@@ -55,7 +55,7 @@ jobs:
           echo "publish=true" >> "$GITHUB_OUTPUT"
       - name: Checkout exact successful build commit
         if: steps.build_gate.outputs.publish == 'true'
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ env.SOURCE_REF }}
       - name: Setup Node
