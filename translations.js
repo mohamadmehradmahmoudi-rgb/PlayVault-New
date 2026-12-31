@@ -828,7 +828,7 @@ function scan(root){
  if(root.nodeType===3){translateNode(root);return;}
  if(root.nodeType===1)translateAttributes(root);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))translateNode(node);
- if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(translateAttributes);
+ if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(translateAttributes);
 }
 function detectLanguage(value){const raw=String(value||'').trim().toLowerCase();if(raw.startsWith('fa')||raw.startsWith('prs'))return 'fa';if(raw.startsWith('zh'))return 'zh-CN';if(raw.startsWith('es'))return 'es';if(raw.startsWith('fr'))return 'fr';if(raw.startsWith('de'))return 'de';if(raw.startsWith('en'))return 'en';return 'fa';}
 function setLanguage(code,source='user'){
