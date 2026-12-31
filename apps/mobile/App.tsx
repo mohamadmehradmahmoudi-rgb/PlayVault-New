@@ -555,6 +555,7 @@ export default function App(){
  },[updatePrompt,updateActionBusy]);
  
 
+ // Native display metrics stay local to the WebView; no device identifier is uploaded.
  const sendNativeAppInfo=useCallback(()=>{const dimensions=Dimensions.get('window');const info={version:installedVersion,versionCode:installedCode,platform:Platform.OS,locale:Intl.DateTimeFormat().resolvedOptions().locale||'fa',screenWidth:Math.round(dimensions.width),screenHeight:Math.round(dimensions.height),pixelRatio:PixelRatio.get(),fontScale:PixelRatio.getFontScale(),deviceClass:dimensions.width>=600?'tablet':'phone',orientation:dimensions.width>dimensions.height?'landscape':'portrait',model:String((Platform.constants as any)?.Model||(Platform.constants as any)?.model||''),brand:String((Platform.constants as any)?.Brand||(Platform.constants as any)?.brand||''),osVersion:String(Platform.Version||'')};[0,250,700,1400].forEach(delay=>setTimeout(()=>ref.current?.injectJavaScript("window.__pvSetNativeAppInfo&&window.__pvSetNativeAppInfo("+JSON.stringify(info)+");true;"),delay))},[installedVersion,installedCode]);
 
  useEffect(()=>{const subscription=Dimensions.addEventListener("change",()=>sendNativeAppInfo());sendNativeAppInfo();return()=>subscription.remove()},[sendNativeAppInfo]);
