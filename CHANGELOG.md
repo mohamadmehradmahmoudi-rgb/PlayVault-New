@@ -1,3 +1,19 @@
+## 2.5.3.10 — Android login scrolling and quick dock
+
+### Fixed
+- Restored normal document-level vertical scrolling on the unauthenticated mobile login screen so Android WebView gestures are not trapped by a fixed, overflow-hidden parent.
+- Enabled explicit WebView scrolling and Android nested-scroll support.
+- Restored the native quick dock to six actions: Home, Library, Community, Notifications, Account, and Messages; Plus and Admin remain outside the mobile quick dock.
+
+### Changed
+- Android version 2.5.3.10 (versionCode 53); iOS buildNumber 51.
+
+### Validation
+- Added mobile login scroll and native six-item dock regression checks to the Playwright suite.
+- Website and Android CI must pass before this release is considered verified.
+
+---
+
 ## 2.5.0.1 — Android release notifications\n\n- Added native Android push notifications for new PlayVault releases.\n- Tapping a release notification opens PlayVault and displays the update prompt.\n- Registered device tokens are tied to the authenticated account and can be re-associated when the account changes.\n\n# PlayVault changelog
 
 ## [2.1.1.0] - 2026-12-29

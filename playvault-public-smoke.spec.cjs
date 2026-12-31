@@ -59,8 +59,13 @@ for (const device of [
 
     console.log('PlayVault runtime duplicate IDs:', JSON.stringify(layout.duplicateIdValues));
     expect(layout.width).toBeLessThanOrEqual(layout.viewport + 1);
-    expect(layout.mainPosition).toBe('fixed');
-    expect(layout.loginPosition).toBe('absolute');
+    if (device.name === 'mobile') {
+      expect(layout.mainPosition).toBe('relative');
+      expect(layout.loginPosition).toBe('relative');
+    } else {
+      expect(layout.mainPosition).toBe('fixed');
+      expect(layout.loginPosition).toBe('absolute');
+    }
     expect(layout.bodyAnimation).toBe('none');
     expect(layout.grayscale).toBe('none');
     expect(layout.duplicateIds).toBe(0);
@@ -618,4 +623,40 @@ test('standalone assistant and owner pages stay responsive across all six langua
     }
     await page.close();
   }
+});
+
+
+test('mobile login remains vertically scrollable and native quick dock has exactly six actions', async ({ browser }) => {
+  const appSource = fs.readFileSync('apps/mobile/App.tsx', 'utf8');
+  const cssMatch = appSource.match(/const APP_THEME_CSS = String\\.raw\\x60([\\s\\S]*?)\\x60;/);
+  expect(cssMatch, 'Native WebView stylesheet must be extractable').not.toBeNull();
+
+  const page = await browser.newPage({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await expect(page.locator('#login')).toBeVisible({ timeout: 25000 });
+  await page.addStyleTag({ content: cssMatch[1] });
+  await page.evaluate(() => document.body.classList.add('pv-native-app'));
+
+  await page.locator('#pvLoginMore summary').click();
+  const beforeScroll = await page.evaluate(() => ({
+    mainPosition: getComputedStyle(document.querySelector('body>main')).position,
+    mainOverflowY: getComputedStyle(document.querySelector('body>main')).overflowY,
+    loginPosition: getComputedStyle(document.querySelector('#login')).position,
+    documentHeight: document.documentElement.scrollHeight,
+    viewportHeight: window.innerHeight,
+    dockTargets: [...document.querySelectorAll('.pv30-bottom-nav .pv61-dock-item')]
+      .filter(el => !el.hidden && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden')
+      .map(el => el.dataset.target)
+  }));
+  expect(beforeScroll.mainPosition).toBe('relative');
+  expect(beforeScroll.loginPosition).toBe('relative');
+  expect(beforeScroll.documentHeight).toBeGreaterThan(beforeScroll.viewportHeight + 40);
+  expect(beforeScroll.dockTargets).toEqual(['home','catalog','community','notifications','profile','dm']);
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(pageErrors).toEqual([]);
+  await page.close();
 });
