@@ -339,8 +339,21 @@ test('private conversation layout does not overlap on mobile site or native WebV
     expect(site.horizontalOverflow).toBeLessThanOrEqual(1);
 
     await page.addStyleTag({ content: nativeCss });
-    await page.evaluate(() => document.body.classList.add('pv-native-app'));
+    const nativeMount = await page.evaluate(() => {
+      document.body.classList.add('pv-native-app');
+      const t=document.getElementById('pv22DmText');
+      if(!t||t.parentElement?.classList.contains('pv-native-chat-composer'))return {mounted:false,reason:'composer already wrapped or missing'};
+      const p=t.parentElement;if(!p)return {mounted:false,reason:'composer parent missing'};
+      const wrap=document.createElement('div');wrap.className='pv-native-chat-composer';p.insertBefore(wrap,t);
+      let n=t,guard=0;while(n&&guard++<8){const next=n.nextElementSibling;wrap.appendChild(n);if(n.id==='pv22DmMsg')break;n=next;}
+      return {mounted:true,children:wrap.children.length,containsText:wrap.contains(t),containsSend:wrap.contains(document.getElementById('pv22DmSendButton'))};
+    });
+    expect(nativeMount.mounted).toBe(true);
+    expect(nativeMount.containsText).toBe(true);
+    expect(nativeMount.containsSend).toBe(true);
     const native = await measure();
+    native.nativeMount = nativeMount;
+    native.composerWrapper = await page.locator('#pvDmComposer .pv-native-chat-composer').evaluate(el=>({height:Math.round(el.getBoundingClientRect().height),children:el.children.length,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
     console.log('DM native layout metrics:', JSON.stringify(native));
     expect(native.layoutDisplay).toBe('flex');
     expect(native.layoutDirection).toBe('column');
