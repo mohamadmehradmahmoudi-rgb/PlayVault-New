@@ -440,6 +440,52 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const style=document.createElement('style');style.id='pvmCommunityGifStyles';style.textContent='.pvm-community-gif-picker{margin:10px 0;padding:12px;border:1px solid #333;border-radius:15px;background:#101010;color:#eee}.pvm-community-gif-picker[hidden]{display:none!important}.pvm-community-gif-head,.pvm-community-gif-search{display:flex;align-items:center;gap:7px;justify-content:space-between;margin-bottom:8px}.pvm-community-gif-search input{flex:1;min-width:0;background:#171717;color:#fff;border:1px solid #383838;border-radius:9px;padding:8px}.pvm-community-gif-search select,.pvm-community-gif-picker button{background:#202020;color:#eee;border:1px solid #3b3b3b;border-radius:9px;padding:7px}.pvm-community-gif-quick{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.pvm-community-gif-quick button{border-radius:99px;font-size:11px}.pvm-community-gif-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:300px;overflow:auto}.pvm-community-gif-card{padding:0;overflow:hidden}.pvm-community-gif-card img{display:block;width:100%;height:90px;object-fit:cover}.pvm-inline-gif{margin:8px 0}.pvm-inline-gif img{display:block;max-width:min(260px,100%);max-height:220px;border-radius:12px}.pvm-inline-gif figcaption{font-size:10px;color:#999;margin-top:3px}.pv-broadcast-post-body .pvm-inline-gif img{max-width:min(340px,100%)}@media(max-width:520px){.pvm-community-gif-results{grid-template-columns:repeat(2,minmax(0,1fr))}}';
   document.head.appendChild(style);
  }
+ function syncCommunityOverlayViewport(){
+  const body=document.body;if(!body)return;
+  const nodes=[
+   {el:document.getElementById('pvGroupCommunity'),cls:'pv-group-chat-open'},
+   {el:document.getElementById('pvBroadcastChannels'),cls:'pv-broadcast-chat-open'}
+  ];
+  const active=nodes.filter(x=>x.el&&x.el.classList.contains(x.cls));
+  if(active.length){
+   if(body.dataset.pvOverlayOverflowSaved!=='1'){
+    body.dataset.pvOverlayOverflowSaved='1';
+    body.dataset.pvOverlayPrevOverflow=body.style.getPropertyValue('overflow');
+    body.dataset.pvOverlayPrevOverflowPriority=body.style.getPropertyPriority('overflow');
+   }
+   body.style.setProperty('overflow','hidden','important');
+   active.forEach(({el})=>{
+    const parent=el.parentElement;
+    const r=parent?.getBoundingClientRect();
+    if(!r)return;
+    el.style.setProperty('top',(-r.top)+'px','important');
+    el.style.setProperty('left',(-r.left)+'px','important');
+    el.style.setProperty('right','auto','important');
+    el.style.setProperty('bottom','auto','important');
+    el.style.setProperty('width','100vw','important');
+    el.style.setProperty('height','100dvh','important');
+   });
+  }else{
+   nodes.forEach(({el})=>{
+    if(!el)return;
+    ['top','left','right','bottom','width','height'].forEach(k=>el.style.removeProperty(k));
+   });
+   if(body.dataset.pvOverlayOverflowSaved==='1'){
+    const prev=body.dataset.pvOverlayPrevOverflow||'';
+    const priority=body.dataset.pvOverlayPrevOverflowPriority||'';
+    if(prev)body.style.setProperty('overflow',prev,priority);else body.style.removeProperty('overflow');
+    delete body.dataset.pvOverlayOverflowSaved;
+    delete body.dataset.pvOverlayPrevOverflow;
+    delete body.dataset.pvOverlayPrevOverflowPriority;
+   }
+  }
+ }
+ window.pvSyncCommunityOverlayViewport=syncCommunityOverlayViewport;
+ const overlayClassObserver=new MutationObserver(syncCommunityOverlayViewport);
+ if(document.body)overlayClassObserver.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
+ window.addEventListener('resize',syncCommunityOverlayViewport,{passive:true});
+ window.addEventListener('scroll',syncCommunityOverlayViewport,{passive:true});
+ syncCommunityOverlayViewport();
  const observer=new MutationObserver(mount);if(document.body)observer.observe(document.body,{childList:true,subtree:true});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else setTimeout(mount,120);
  window.addEventListener('pv:supabase-ready',()=>setTimeout(mount,0));
