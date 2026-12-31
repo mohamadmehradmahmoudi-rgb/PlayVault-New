@@ -1790,6 +1790,17 @@ Object.assign(rows,{
 "دریافت یک‌باره ناموفق بود.":["One-time retrieval failed.","La recuperación única falló.","La récupération unique a échoué.","Einmaliger Abruf fehlgeschlagen.","一次性获取失败。"]
 });
 
+
+Object.assign(rows,{
+"دریافت آمار یا گزارش‌ها ناموفق بود:":["Could not load statistics or reports:","No se pudieron cargar las estadísticas o los informes:","Impossible de charger les statistiques ou les rapports :","Statistiken oder Berichte konnten nicht geladen werden:","无法加载统计数据或报告："],
+"کل گزارش‌های قابل مشاهده:":["Total visible reports:","Total de informes visibles:","Total des rapports visibles :","Sichtbare Berichte insgesamt:","可见报告总数："],
+"فهرست زیر شامل":["The list below contains","La lista siguiente contiene","La liste ci-dessous contient","Die folgende Liste enthält","下面的列表包含"],
+"گزارشی برای نمایش وجود ندارد.":["There are no reports to display.","No hay informes para mostrar.","Aucun rapport à afficher.","Keine Berichte zum Anzeigen vorhanden.","没有可显示的报告。"],
+"پاسخ سرور بیش از حد طول کشید؛ اتصال را بررسی کن و دوباره تلاش کن.":["The server took too long to respond. Check your connection and try again.","El servidor tardó demasiado en responder. Comprueba tu conexión e inténtalo de nuevo.","Le serveur a mis trop de temps à répondre. Vérifiez votre connexion et réessayez.","Der Server hat zu lange gebraucht. Prüfe deine Verbindung und versuche es erneut.","服务器响应超时。请检查网络连接后重试。"],
+"سرویس PlayVault موقتاً با مشکل روبه‌رو شده است؛ چند لحظه بعد دوباره تلاش کن.":["PlayVault is temporarily experiencing an issue. Please try again shortly.","PlayVault tiene un problema temporal. Vuelve a intentarlo en unos instantes.","PlayVault rencontre un problème temporaire. Veuillez réessayer dans un instant.","Bei PlayVault ist vorübergehend ein Problem aufgetreten. Bitte versuche es gleich erneut.","PlayVault 暂时出现问题，请稍后重试。"],
+"مورد درخواستی پیدا نشد یا دیگر در دسترس نیست.":["The requested item was not found or is no longer available.","No se encontró el elemento solicitado o ya no está disponible.","L’élément demandé est introuvable ou n’est plus disponible.","Der angeforderte Eintrag wurde nicht gefunden oder ist nicht mehr verfügbar.","未找到请求的项目，或该项目已不可用。"]
+});
+
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
