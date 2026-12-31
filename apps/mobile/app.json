@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "43",
+      "buildNumber": "44",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically.",
         "NSCameraUsageDescription": "PlayVault needs camera access only when you start a private video call or record a round video.",
@@ -62,6 +62,6 @@
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault 2.5.3.1 — multilingual initialization repair and adaptive mobile experience"
+    "description": "PlayVault 2.5.3.1 — Eitaa icon and full-screen mobile conversation layout"
   }
 }
