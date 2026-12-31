@@ -425,6 +425,7 @@ body.pv-native-app #dm .pv-dm-format-tools{display:flex!important;overflow-x:aut
 body.pv-native-app #dm .pv-dm-format-tools .mini{flex:0 0 auto!important}
 @media(max-width:760px){body.pv-native-app #dm .section-head{display:none!important}}
 /* v2.5.3.1: edge-to-edge private conversation on compact native screens. */
+/* Release build trigger: native shell stays on the existing runtime contract. */
 @media(max-width:760px){body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child,body.pv-native-app #dm.pv-dm-conversation-open .pv23-dm-layout>.panel:last-child{position:fixed!important;inset:0!important;z-index:9990!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;box-sizing:border-box!important}body.pv-native-app #dm.pv-dm-chat-open .pv23-chat-messages,body.pv-native-app #dm.pv-dm-conversation-open .pv23-chat-messages{flex:1 1 auto!important;min-height:0!important;max-height:none!important}}
 
 
