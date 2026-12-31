@@ -457,7 +457,7 @@ async function requestAnswer(){
  let pvContext="";try{pvContext=await Promise.race([buildPlayVaultContext(session),new Promise(resolve=>setTimeout(()=>resolve("[زمینه تکمیلی بارگذاری نشد؛ درخواست اصلی بدون آن ادامه یافت.]"),7000))]);}catch(error){console.warn("PlayVault assistant context fallback:",error?.message||error);setStatus("زمینه تکمیلی در دسترس نبود؛ درخواست اصلی ادامه پیدا می‌کند.");}if(requestMessages.length){
   const lastRequest=requestMessages[requestMessages.length-1];
   const userText=String(lastRequest.content||"").slice(0,3000);
-  const contextMarker="\\n\\n[زمینه تکمیلی PlayVault]\\n";
+  const contextMarker="\n\n[زمینه تکمیلی PlayVault]\n";
   const contextBudget=Math.max(0,3000-userText.length-contextMarker.length);
   const contextText=String(pvContext||"").slice(0,contextBudget);
   lastRequest.content=userText+(contextText?contextMarker+contextText:"");
