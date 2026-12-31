@@ -388,6 +388,8 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     const channelPosts=channel.querySelector('.pv-broadcast-posts'), channelCompose=channel.querySelector('.pv-broadcast-compose');
     return {
       groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
+      groupRect:rect(group),gridRect:rect(grid),detailRect:rect(groupDetail),
+      groupAncestors:(()=>{const out=[];let n=group.parentElement;while(n&&n!==document.body){const r=rect(n);out.push({tag:n.tagName,id:n.id,cls:String(n.className).slice(0,120),position:getComputedStyle(n).position,transform:getComputedStyle(n).transform,filter:getComputedStyle(n).filter,contain:getComputedStyle(n).contain,rect:r});n=n.parentElement;}return out;})(),
       groupHeader:getComputedStyle(group.firstElementChild).display,
       groupList:getComputedStyle(grid.firstElementChild).display,
       groupDetailDisplay:getComputedStyle(grid.lastElementChild).display,
