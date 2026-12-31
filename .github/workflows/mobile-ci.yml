@@ -163,6 +163,22 @@ jobs:
           node -e 'const c=require("./app.config"); const expected=process.env.EAS_BUILD_PROFILE; const actual=c.updates?.requestHeaders?.["expo-channel-name"]; console.log({expected,actual}); if(actual!==expected) process.exit(1)'
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Validate generated Android WebView injection script
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const source = fs.readFileSync('App.tsx', 'utf8');
+          const match = source.match(/const APP_THEME_SCRIPT = (\`[\s\S]*?\`);/);
+          if (!match) throw new Error('APP_THEME_SCRIPT template was not found.');
+          const factory = new Function('APP_THEME_CSS', 'return ' + match[1] + ';');
+          const generated = factory('/* PlayVault native CSS test fixture */');
+          new vm.Script(generated, { filename: 'APP_THEME_SCRIPT.generated.js' });
+          if (!generated.includes("document.addEventListener('DOMContentLoaded',add")) {
+            throw new Error('DOMContentLoaded listener did not survive template interpolation.');
+          }
+          console.log('Generated Android WebView injection JavaScript parses successfully.');
+          NODE
       - name: Expo Android bundle validation
         run: npx expo export --platform android --output-dir dist-android
       - name: Generate Android native project
