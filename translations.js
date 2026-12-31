@@ -209,6 +209,26 @@ const rows = {
 "برای انجام این کار دسترسی کافی وجود ندارد؛ دوباره وارد حساب شو یا با مدیر تماس بگیر.":["You do not have permission to do this. Sign in again or contact an administrator.","No tienes permiso para hacerlo. Vuelve a iniciar sesión o contacta con un administrador.","Vous n’avez pas l’autorisation d’effectuer cette action. Reconnectez-vous ou contactez un administrateur.","Du hast keine Berechtigung dafür. Melde dich erneut an oder wende dich an einen Administrator.","你没有执行此操作的权限。请重新登录或联系管理员。"],
 "اطلاعات مرتبط با این درخواست دیگر در دسترس نیست؛ صفحه را تازه‌سازی کن و دوباره تلاش کن.":["The information related to this request is no longer available. Refresh and try again.","La información relacionada con esta solicitud ya no está disponible. Actualiza e inténtalo de nuevo.","Les informations liées à cette demande ne sont plus disponibles. Actualisez et réessayez.","Die zugehörigen Informationen sind nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut.","此请求相关的信息已不可用。请刷新页面后重试。"],
 "اطلاعات واردشده با شرایط این بخش سازگار نیست؛ ورودی‌ها را بررسی کن.":["The information entered does not meet this section's requirements. Check your input.","La información introducida no cumple los requisitos de esta sección. Revisa los datos.","Les informations saisies ne respectent pas les exigences de cette section. Vérifiez votre saisie.","Die eingegebenen Informationen erfüllen die Anforderungen dieses Bereichs nicht. Prüfe deine Eingaben.","输入的信息不符合此部分的要求。请检查输入内容。"]
+,"وضعیت و دسترسی گروه":["Group status and access","Estado y acceso del grupo","État et accès du groupe","Gruppenstatus und Zugriff","群组状态与访问"]
+,"وضعیت کانال و تعامل‌ها":["Channel status and interactions","Estado e interacciones del canal","État et interactions de la chaîne","Kanalstatus und Interaktionen","频道状态与互动"]
+,"⚙️ گزینه‌ها و مدیریت گروه":["⚙️ Group options and management","⚙️ Opciones y gestión del grupo","⚙️ Options et gestion du groupe","⚙️ Gruppenoptionen und Verwaltung","⚙️ 群组选项与管理"]
+,"⚙️ گزینه‌ها و مدیریت کانال":["⚙️ Channel options and management","⚙️ Opciones y gestión del canal","⚙️ Options et gestion de la chaîne","⚙️ Kanaloptionen und Verwaltung","⚙️ 频道选项与管理"]
+,"وضعیت و ایمنی گفتگو":["Conversation status and safety","Estado y seguridad de la conversación","État et sécurité de la conversation","Chatstatus und Sicherheit","对话状态与安全"]
+,"عضو هستی":["You are a member","Eres miembro","Vous êtes membre","Du bist Mitglied","你已加入"]
+,"هنوز عضو نیستی":["You are not a member yet","Aún no eres miembro","Vous n’êtes pas encore membre","Du bist noch kein Mitglied","你尚未加入"]
+,"دنبال می‌کنی":["Following","Siguiendo","Abonné","Abonniert","已关注"]
+,"دنبال نمی‌کنی":["Not following","No sigues","Non abonné","Nicht abonniert","未关注"]
+,"دانلود اپلیکیشن PlayVault":["Download the PlayVault app","Descargar la aplicación PlayVault","Télécharger l’application PlayVault","PlayVault-App herunterladen","下载 PlayVault 应用"]
+,"نسخه مناسب دستگاهت را انتخاب کن.":["Choose the version for your device.","Elige la versión para tu dispositivo.","Choisissez la version adaptée à votre appareil.","Wähle die Version für dein Gerät.","选择适合你设备的版本。"]
+,"نسخه دسکتاپ هنوز منتشر نشده است":["The desktop version is not released yet","La versión de escritorio aún no está disponible","La version de bureau n’est pas encore publiée","Die Desktop-Version ist noch nicht veröffentlicht","桌面版尚未发布"]
+,"فعلاً فقط نسخه اندروید از این بخش قابل دریافت است؛ نسخه‌های iOS و Windows به‌زودی.":["Only the Android version is available here for now; iOS and Windows are coming soon.","Por ahora, aquí solo está disponible Android; iOS y Windows llegarán pronto.","Pour le moment, seule la version Android est disponible ici ; iOS et Windows arrivent bientôt.","Derzeit ist hier nur die Android-Version verfügbar; iOS und Windows folgen bald.","目前这里只提供 Android 版本；iOS 和 Windows 即将推出。"]
+,"ساخت دعوت‌نامه":["Create invitation","Crear invitación","Créer une invitation","Einladung erstellen","创建邀请"]
+,"خروج از گروه":["Leave group","Salir del grupo","Quitter le groupe","Gruppe verlassen","退出群组"]
+,"ارسال پیام":["Send message","Enviar mensaje","Envoyer un message","Nachricht senden","发送消息"]
+,"مسدودسازی":["Block","Bloquear","Bloquer","Blockieren","屏蔽"]
+,"گزارش کاربر":["Report user","Reportar usuario","Signaler l’utilisateur","Benutzer melden","举报用户"]
+,"تنظیمات و ابزارهای گفتگو":["Conversation settings and tools","Configuración y herramientas de conversación","Paramètres et outils de conversation","Chat-Einstellungen und Werkzeuge","对话设置与工具"]
+
 };
 Object.assign(rows,{
   "در حال بررسی اتصال امن": [
