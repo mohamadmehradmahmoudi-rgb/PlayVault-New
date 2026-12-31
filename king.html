@@ -16,6 +16,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hero .orb{width:70px;height:70px;flex:0 0 70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#555,#111 65%);border:1px solid #555;font-size:30px}
 .hero h2{margin:0 0 7px;font-size:22px}.hero p{margin:0;color:#bbb;font-size:13px;line-height:1.9}
 .grid{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
+/* Hidden owner-only workspace and status panels must never be exposed by layout display rules. */
+#workspace[hidden],#accessStatus[hidden],#mfaBox[hidden]{display:none!important}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
 .chat{display:flex;flex-direction:column;min-height:60vh}.messages{flex:1;display:flex;flex-direction:column;gap:11px;overflow:auto;max-height:58vh;padding:4px 2px 14px}
 .msg{max-width:92%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;unicode-bidi:plaintext;text-align:start;letter-spacing:normal;word-spacing:normal;line-height:1.9;font-size:14px}
