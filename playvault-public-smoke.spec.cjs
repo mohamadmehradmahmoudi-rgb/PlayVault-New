@@ -381,11 +381,13 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     const group = document.querySelector('#pvGroupCommunity');
     const groupDetail = group.querySelector('#pvGroupDetail');
     groupDetail.innerHTML = '<button class="pv-group-back">بازگشت</button><h3>گروه آزمایشی</h3><details class="pv-group-status"><summary>وضعیت</summary><p>آزمایش</p></details><div id="pvGroupMessages" class="pv-group-messages"><p>پیام آزمایشی</p></div><form id="pvGroupSend" class="pv-group-send"><textarea rows="2"></textarea><input type="file"><button>ارسال</button></form>';
+    document.body.appendChild(group);
     group.classList.add('pv-group-chat-open');
 
     const channel = document.querySelector('#pvBroadcastChannels');
     const detail = channel.querySelector('#pvBroadcastDetail');
     detail.innerHTML = '<button class="pv-broadcast-back">بازگشت</button><div class="pv-broadcast-channel-head"><h4>کانال آزمایشی</h4></div><div class="pv-broadcast-posts"><article class="pv-broadcast-post">پست آزمایشی</article></div><form class="pv-broadcast-compose"><textarea rows="2"></textarea><button>انتشار</button></form>';
+    document.body.appendChild(channel);
     channel.classList.add('pv-broadcast-chat-open');
   });
 
@@ -396,7 +398,7 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     const channel=document.querySelector('#pvBroadcastChannels'), channelDetail=channel.querySelector('#pvBroadcastDetail');
     const channelPosts=channel.querySelector('.pv-broadcast-posts'), channelCompose=channel.querySelector('.pv-broadcast-compose');
     return {
-      htmlFilter:getComputedStyle(document.documentElement).filter,htmlTransform:getComputedStyle(document.documentElement).transform,htmlBackdrop:getComputedStyle(document.documentElement).backdropFilter,bodyFilter:getComputedStyle(document.body).filter,bodyTransform:getComputedStyle(document.body).transform,bodyBackdrop:getComputedStyle(document.body).backdropFilter,windowScrollY:window.scrollY,mainScrollTop:document.querySelector('main')?.scrollTop,groupTop:getComputedStyle(group).top,groupLeft:getComputedStyle(group).left,groupTransform:getComputedStyle(group).transform,groupPerspective:getComputedStyle(group).perspective,groupContain:getComputedStyle(group).contain,groupContainerType:getComputedStyle(group).containerType,groupOffsetParent:group.offsetParent?.tagName+'#'+(group.offsetParent?.id||''),groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
+      groupPortal:group.parentElement===document.body,channelPortal:channel.parentElement===document.body,htmlFilter:getComputedStyle(document.documentElement).filter,htmlTransform:getComputedStyle(document.documentElement).transform,htmlBackdrop:getComputedStyle(document.documentElement).backdropFilter,bodyFilter:getComputedStyle(document.body).filter,bodyTransform:getComputedStyle(document.body).transform,bodyBackdrop:getComputedStyle(document.body).backdropFilter,windowScrollY:window.scrollY,mainScrollTop:document.querySelector('main')?.scrollTop,groupTop:getComputedStyle(group).top,groupLeft:getComputedStyle(group).left,groupTransform:getComputedStyle(group).transform,groupPerspective:getComputedStyle(group).perspective,groupContain:getComputedStyle(group).contain,groupContainerType:getComputedStyle(group).containerType,groupOffsetParent:group.offsetParent?.tagName+'#'+(group.offsetParent?.id||''),groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
       groupRect:rect(group),gridRect:rect(grid),detailRect:rect(groupDetail),
       groupAncestors:(()=>{const out=[];let n=group.parentElement;while(n){const r=rect(n),cs=getComputedStyle(n);out.push({tag:n.tagName,id:n.id,cls:String(n.className).slice(0,120),position:cs.position,transform:cs.transform,filter:cs.filter,backdropFilter:cs.backdropFilter,contain:cs.contain,willChange:cs.willChange,contentVisibility:cs.contentVisibility,overflow:cs.overflow,overflowY:cs.overflowY,rect:r,scrollTop:n.scrollTop});if(n===document.documentElement)break;n=n.parentElement;}return out;})(),scrollY:window.scrollY,
       groupHeader:getComputedStyle(group.querySelector(':scope > div:first-of-type')).display,
@@ -411,6 +413,8 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     };
   });
   console.log('Group/channel mobile geometry:', JSON.stringify(result));
+  expect(result.groupPortal).toBe(true);
+  expect(result.channelPortal).toBe(true);
   expect(result.htmlFilter).toBe('none');
   expect(result.groupPosition).toBe('fixed');
   expect(result.groupRect.top).toBeLessThanOrEqual(1);
