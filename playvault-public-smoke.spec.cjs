@@ -23,6 +23,16 @@ for (const device of [
     await expect(page.locator('#pvPassword')).toHaveCount(1);
     await expect(page.locator('#pvLoginMore summary')).toBeVisible();
 
+    // Production acceptance tests must respect the server-enforced emergency lock.
+    // When it is active, verify its countdown instead of clicking through the overlay.
+    const emergencyLock = page.locator('#pvEmergencyLock');
+    if (await emergencyLock.isVisible().catch(() => false)) {
+      await expect(emergencyLock.locator('#pvEmergencyLockUntil')).toBeVisible();
+      expect(await emergencyLock.evaluate(el => getComputedStyle(el).pointerEvents)).not.toBe('none');
+      await page.close();
+      return;
+    }
+
     await page.locator('#pvLoginMore summary').click();
     await expect(page.locator('.pv-login-methods button')).toHaveCount(1);
     await expect(page.locator('#pvAuthEmailTab')).toBeVisible();
