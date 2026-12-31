@@ -308,6 +308,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
     });
 
     const site = await measure();
+    console.log('DM site layout metrics:', JSON.stringify(site));
     expect(site.layoutDisplay).toBe('flex');
     expect(site.layoutDirection).toBe('column');
     expect(site.inboxDisplay).toBe('none');
@@ -320,6 +321,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
     await page.addStyleTag({ content: nativeCss });
     await page.evaluate(() => document.body.classList.add('pv-native-app'));
     const native = await measure();
+    console.log('DM native layout metrics:', JSON.stringify(native));
     expect(native.layoutDisplay).toBe('flex');
     expect(native.layoutDirection).toBe('column');
     expect(native.inboxDisplay).toBe('none');
