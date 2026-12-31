@@ -52,6 +52,9 @@ assert.ok(groups.includes('pv-group-chat-open'), 'Group conversation open/close 
 assert.ok(channels.includes('pv-broadcast-chat-open'), 'Channel detail open/close state missing.');
 assert.ok(groups.includes('pv-group-options') && groups.includes('<summary>⚙️ گزینه‌ها و مدیریت گروه</summary>'), 'Group management options must be collapsible.');
 assert.ok(channels.includes('pv-broadcast-options') && channels.includes('<summary>⚙️ گزینه‌ها و مدیریت کانال</summary>'), 'Channel management options must be collapsible.');
+assert.ok(groups.includes('pv-group-status') && groups.includes('<summary>وضعیت و دسترسی گروه</summary>'), 'Group status must be collapsible.');
+assert.ok(channels.includes('pv-broadcast-status') && channels.includes('<summary>وضعیت کانال و تعامل‌ها</summary>'), 'Channel status must be collapsible.');
+assert.ok(html.includes('pv-dm-safety-tools') && html.includes('<summary>وضعیت و ایمنی گفتگو</summary>'), 'Private chat safety/block controls must be collapsible.');
 assert.ok(html.includes('window.pvFriendlyError=pvFriendlyError;'), 'Friendly error mapper must be available to feature modules.');
 for (const [name, source] of [['groups', groups], ['channels', channels], ['messaging', messaging]]) {
   assert.equal([...source.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*\??\.message\b/g)].length, 0,
