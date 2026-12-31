@@ -87,16 +87,3 @@ jobs:
       - name: Windows publishing disabled by platform policy
         if: always() && github.event_name == 'push'
         run: echo 'Windows is Coming soon; no public installer is published.'
-          $temp = Join-Path $env:RUNNER_TEMP "windows-update.json"
-          [System.IO.File]::WriteAllText($temp, $data + "`n", [System.Text.UTF8Encoding]::new($false))
-          git -C $env:GITHUB_WORKSPACE fetch origin main
-          git -C $env:GITHUB_WORKSPACE checkout -B main origin/main
-          Copy-Item $temp (Join-Path $env:GITHUB_WORKSPACE "windows-update.json") -Force
-          git -C $env:GITHUB_WORKSPACE config user.name "github-actions[bot]"
-          git -C $env:GITHUB_WORKSPACE config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C $env:GITHUB_WORKSPACE add windows-update.json
-          git -C $env:GITHUB_WORKSPACE diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-            git -C $env:GITHUB_WORKSPACE commit -m "Publish Windows v2.5.1.0 update metadata"
-            git -C $env:GITHUB_WORKSPACE push origin main
-          }
