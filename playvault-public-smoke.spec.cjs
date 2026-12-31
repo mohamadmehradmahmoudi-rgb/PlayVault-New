@@ -444,7 +444,7 @@ test('audit visible untranslated Persian UI labels across six languages and core
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => !!window.PV_I18N, null, { timeout: 30000 });
   const report = {};
-  for (const language of ['en','es','fr','de','zh-CN']) {
+  for (const language of ['fa','en','es','fr','de','zh-CN']) {
     report[language] = {};
     for (const view of ['home','catalog','profile','notifications','community','dm','pv23Admin','plus','about']) {
       const leftovers = await page.evaluate(async ({language,view}) => {
@@ -454,20 +454,20 @@ test('audit visible untranslated Persian UI labels across six languages and core
         if(pane)pane.classList.add('active');
         window.PV_I18N.setLanguage(language,'auto');
         await new Promise(resolve=>setTimeout(resolve,80));
-        const skip='script,style,noscript,textarea,input,select,option,[contenteditable="true"],.notranslate,[translate="no"],.pv23-message,.pv-group-message,.pv-broadcast-post,.pv-broadcast-comment,.pv-user-generated,.pv-user-name,.pv-avatar';
+        const skip='script,style,noscript,textarea,input,select,option,[contenteditable="true"],.notranslate,[translate="no"],.pv23-message,.pv-group-message,.pv-broadcast-post,.pv-broadcast-comment,.pv-user-generated,.pv-user-name,.pv-avatar,.device-chip,#deviceLabel,.pv-device-info,.pv-device-metrics';
         const walker=document.createTreeWalker(pane||document.body,NodeFilter.SHOW_TEXT);
         const values=[];
         let node;
         while((node=walker.nextNode())){
           const value=(node.nodeValue||'').trim();
           const parent=node.parentElement;
-          if(!value||!parent||!/[\u0600-\u06FF]/.test(value)||parent.closest(skip))continue;
+          if(!value||!parent||!/[\u0600-\u06FF]/.test(value)||parent.closest(skip)||/^[0-9۰-۹٠-٩\s.,٬%٪×x/+:-]+$/.test(value))continue;
           const style=getComputedStyle(parent);
           if(style.display==='none'||style.visibility==='hidden'||parent.getClientRects().length===0)continue;
-          values.push(value.replace(/\s+/g,' ').slice(0,120));
+          values.push(value.replace(/\s+/g,' '));
         }
         const unique=[...new Set(values)];
-        return {count:unique.length,examples:unique.slice(0,18)};
+        return {count:unique.length,examples:unique.slice(0,(language==='fa'?100:30))};
       },{language,view});
       report[language][view]=leftovers;
     }
