@@ -472,6 +472,10 @@ test('audit visible untranslated Persian UI labels across six languages and core
       report[language][view]=leftovers;
     }
   }
+  for (const language of ['en','es','fr','de','zh-CN']) {
+    const remaining=Object.entries(report[language]).filter(([,result])=>result.count>0);
+    expect(remaining,language+' has untranslated visible Persian UI: '+JSON.stringify(remaining)).toEqual([]);
+  }
   console.log('Untranslated visible Persian UI audit:', JSON.stringify(report));
   await page.close();
 });
