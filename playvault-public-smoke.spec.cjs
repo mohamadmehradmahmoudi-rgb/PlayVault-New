@@ -313,7 +313,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
         chatDisplay: chat ? getComputedStyle(chat).display : 'missing',
         chatPosition: chat ? getComputedStyle(chat).position : 'missing',
         featuresPanel: (() => { const el=document.querySelector('#pvPrivateFeaturesPanel'); return el ? { tag:el.tagName.toLowerCase(), open:el.open, height:rect(el)?.height } : null; })(),
-        root: rect(root), rootPosition: root ? getComputedStyle(root).position : 'missing', rootInset: root ? {top:getComputedStyle(root).top,bottom:getComputedStyle(root).bottom,left:getComputedStyle(root).left,right:getComputedStyle(root).right} : null, mainRect: rect(document.querySelector('body>main')), ancestorStyles: root ? [root.parentElement,root.parentElement?.parentElement,root.parentElement?.parentElement?.parentElement].filter(Boolean).map(el=>({tag:el.tagName,id:el.id,className:el.className,transform:getComputedStyle(el).transform,filter:getComputedStyle(el).filter,contain:getComputedStyle(el).contain,position:getComputedStyle(el).position,rect:rect(el)})) : [], messages:m, composer:c,
+        root: rect(root), rootPosition: root ? getComputedStyle(root).position : 'missing', rootAnimation: root ? getComputedStyle(root).animationName : 'missing', rootTransform: root ? getComputedStyle(root).transform : 'missing', rootFilter: root ? getComputedStyle(root).filter : 'missing', rootInset: root ? {top:getComputedStyle(root).top,bottom:getComputedStyle(root).bottom,left:getComputedStyle(root).left,right:getComputedStyle(root).right} : null, mainRect: rect(document.querySelector('body>main')), ancestorStyles: root ? [root.parentElement,root.parentElement?.parentElement,root.parentElement?.parentElement?.parentElement].filter(Boolean).map(el=>({tag:el.tagName,id:el.id,className:el.className,transform:getComputedStyle(el).transform,filter:getComputedStyle(el).filter,backdropFilter:getComputedStyle(el).backdropFilter,perspective:getComputedStyle(el).perspective,willChange:getComputedStyle(el).willChange,contentVisibility:getComputedStyle(el).contentVisibility,contain:getComputedStyle(el).contain,overflow:getComputedStyle(el).overflow,position:getComputedStyle(el).position,rect:rect(el)})) : [], windowScrollY:scrollY, visualViewport:window.visualViewport?{height:visualViewport.height,offsetTop:visualViewport.offsetTop,pageTop:visualViewport.pageTop}:null, messages:m, composer:c,
         horizontalOverflow: document.documentElement.scrollWidth-innerWidth,
         chatChildren: root?.querySelector('.pv23-dm-layout>.panel:last-child') ? [...root.querySelector('.pv23-dm-layout>.panel:last-child').children].map(el => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return {tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,display:cs.display,position:cs.position,height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
         composerChildren: composer ? [...composer.children].map(el => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return {tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,display:cs.display,position:cs.position,height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
@@ -324,6 +324,9 @@ test('private conversation layout does not overlap on mobile site or native WebV
 
     const site = await measure();
     console.log('DM site layout metrics:', JSON.stringify(site));
+    await page.waitForTimeout(600);
+    const siteAfterPaneAnimation = await measure();
+    console.log('DM site layout after pane animation:', JSON.stringify(siteAfterPaneAnimation));
     expect(site.layoutDisplay).toBe('flex');
     expect(site.layoutDirection).toBe('column');
     expect(site.inboxDisplay).toBe('none');
