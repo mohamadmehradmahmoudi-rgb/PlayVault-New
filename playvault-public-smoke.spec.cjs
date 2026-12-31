@@ -149,7 +149,7 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
     const catalog = await page.evaluate(() => {
       document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
       document.querySelector('#catalog')?.classList.add('active');
-      const grid = document.querySelector('#catalog #games');
+      const grid = document.querySelector('#catalog .section-head');
       const r = grid.getBoundingClientRect();
       return {
         display: getComputedStyle(grid).display,
