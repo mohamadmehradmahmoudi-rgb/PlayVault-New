@@ -628,15 +628,19 @@ test('standalone assistant and owner pages stay responsive across all six langua
 
 test('mobile login remains vertically scrollable and native quick dock has exactly six actions', async ({ browser }) => {
   const appSource = fs.readFileSync('apps/mobile/App.tsx', 'utf8');
-  const cssMatch = appSource.match(/const APP_THEME_CSS = String\\.raw\\x60([\\s\\S]*?)\\x60;/);
-  expect(cssMatch, 'Native WebView stylesheet must be extractable').not.toBeNull();
+  const cssMarker = "const APP_THEME_CSS = String.raw`";
+  const cssStart = appSource.indexOf(cssMarker);
+  const cssEnd = cssStart < 0 ? -1 : appSource.indexOf("`;", cssStart + cssMarker.length);
+  expect(cssStart, 'Native WebView stylesheet must be present').toBeGreaterThanOrEqual(0);
+  expect(cssEnd, 'Native WebView stylesheet must have a closing template delimiter').toBeGreaterThan(cssStart);
+  const nativeCss = appSource.slice(cssStart + cssMarker.length, cssEnd);
 
   const page = await browser.newPage({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await expect(page.locator('#login')).toBeVisible({ timeout: 25000 });
-  await page.addStyleTag({ content: cssMatch[1] });
+  await page.addStyleTag({ content: nativeCss });
   await page.evaluate(() => document.body.classList.add('pv-native-app'));
 
   await page.locator('#pvLoginMore summary').click();
