@@ -388,7 +388,7 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     const channel=document.querySelector('#pvBroadcastChannels'), channelDetail=channel.querySelector('#pvBroadcastDetail');
     const channelPosts=channel.querySelector('.pv-broadcast-posts'), channelCompose=channel.querySelector('.pv-broadcast-compose');
     return {
-      groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
+      htmlFilter:getComputedStyle(document.documentElement).filter,groupTop:getComputedStyle(group).top,groupLeft:getComputedStyle(group).left,groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
       groupRect:rect(group),gridRect:rect(grid),detailRect:rect(groupDetail),
       groupAncestors:(()=>{const out=[];let n=group.parentElement;while(n&&n!==document.body){const r=rect(n);out.push({tag:n.tagName,id:n.id,cls:String(n.className).slice(0,120),position:getComputedStyle(n).position,transform:getComputedStyle(n).transform,filter:getComputedStyle(n).filter,contain:getComputedStyle(n).contain,rect:r});n=n.parentElement;}return out;})(),
       groupHeader:getComputedStyle(group.querySelector(':scope > div:first-of-type')).display,
@@ -403,6 +403,7 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     };
   });
   console.log('Group/channel mobile geometry:', JSON.stringify(result));
+  expect(result.htmlFilter).toBe('none');
   expect(result.groupPosition).toBe('fixed');
   expect(result.groupRect.top).toBeLessThanOrEqual(1);
   expect(result.groupRect.bottom).toBeLessThanOrEqual(result.viewport+1);
