@@ -301,7 +301,7 @@ test('private conversation layout does not overlap on mobile site or native WebV
         inboxDisplay: inbox ? getComputedStyle(inbox).display : 'missing',
         chatDisplay: chat ? getComputedStyle(chat).display : 'missing',
         chatPosition: chat ? getComputedStyle(chat).position : 'missing',
-        root: rect(root), messages:m, composer:c,
+        root: rect(root), rootPosition: root ? getComputedStyle(root).position : 'missing', rootInset: root ? {top:getComputedStyle(root).top,bottom:getComputedStyle(root).bottom,left:getComputedStyle(root).left,right:getComputedStyle(root).right} : null, mainRect: rect(document.querySelector('body>main')), ancestorStyles: root ? [root.parentElement,root.parentElement?.parentElement,root.parentElement?.parentElement?.parentElement].filter(Boolean).map(el=>({tag:el.tagName,id:el.id,className:el.className,transform:getComputedStyle(el).transform,filter:getComputedStyle(el).filter,contain:getComputedStyle(el).contain,position:getComputedStyle(el).position,rect:rect(el)})) : [], messages:m, composer:c,
         horizontalOverflow: document.documentElement.scrollWidth-innerWidth,
         composerChildren: composer ? [...composer.children].map(el => { const r=el.getBoundingClientRect(); const cs=getComputedStyle(el); return {tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,display:cs.display,position:cs.position,height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
         formatButtons: composer ? [...composer.querySelectorAll('.pv-dm-format-tools button')].map(el => { const r=el.getBoundingClientRect(); return {text:el.textContent.trim(),height:Math.round(r.height),width:Math.round(r.width)}; }) : [],
