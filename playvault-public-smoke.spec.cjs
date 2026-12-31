@@ -461,10 +461,10 @@ test('audit visible untranslated Persian UI labels across six languages and core
         while((node=walker.nextNode())){
           const value=(node.nodeValue||'').trim();
           const parent=node.parentElement;
-          if(!value||!parent||!/[\\u0600-\\u06FF]/.test(value)||parent.closest(skip))continue;
+          if(!value||!parent||!/[\u0600-\u06FF]/.test(value)||parent.closest(skip))continue;
           const style=getComputedStyle(parent);
           if(style.display==='none'||style.visibility==='hidden'||parent.getClientRects().length===0)continue;
-          values.push(value.replace(/\\s+/g,' ').slice(0,120));
+          values.push(value.replace(/\s+/g,' ').slice(0,120));
         }
         return [...new Set(values)].slice(0,18);
       },{language,view});
