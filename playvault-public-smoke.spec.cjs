@@ -186,7 +186,7 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
     expect(card.iosDisabled).toBe(true);
   }
 
-  await page.evaluate(() => { const about=document.querySelector('#about'); if(about){about.classList.add('active');about.style.setProperty('display','block','important');about.style.setProperty('visibility','visible','important');} });
+  await page.evaluate(() => { if(typeof window.showView==='function') window.showView('about'); else { const about=document.querySelector('#about'); if(about){about.classList.add('active');about.style.setProperty('display','block','important');about.style.setProperty('visibility','visible','important');} } });
   await expect(page.locator('#about')).toBeVisible();
   const contacts = await page.evaluate(() => {
     const about = document.querySelector('#about');
