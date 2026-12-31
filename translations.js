@@ -225,21 +225,25 @@ function scan(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))translateNode(node);
  if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(translateAttributes);
 }
-function setLanguage(code){
+function detectLanguage(value){const raw=String(value||'').trim().toLowerCase();if(raw.startsWith('fa')||raw.startsWith('prs'))return 'fa';if(raw.startsWith('zh'))return 'zh-CN';if(raw.startsWith('es'))return 'es';if(raw.startsWith('fr'))return 'fr';if(raw.startsWith('de'))return 'de';if(raw.startsWith('en'))return 'en';return 'fa';}
+function setLanguage(code,source='user'){
  if(!dictionaries[code])code='fa';const previous=current;current=code;
- try{localStorage.setItem('pv_lang',code);}catch(_){}
+ try{localStorage.setItem('pv_lang',code);if(source==='user')localStorage.setItem('pv_lang_user_choice','1');}catch(_){}
  document.documentElement.lang=code;document.documentElement.dir=code==='fa'?'rtl':'ltr';
- if(code!=='fa'||previous!=='fa'){scan(document.body);translateAttributes(document.documentElement);}
- const selector=document.getElementById('pvLang');if(selector&&selector.value!==code)selector.value=code;
- document.dispatchEvent(new CustomEvent('pv:languagechange',{detail:{language:code}}));
+ if(code!==previous||code!=='fa'){scan(document.body);translateAttributes(document.documentElement);}
+ document.querySelectorAll('#pvLang,#pvLangProfile,[data-pv-lang-selector]').forEach(selector=>{if(selector.value!==code)selector.value=code;});
+ document.dispatchEvent(new CustomEvent('pv:languagechange',{detail:{language:code,source}}));
 }
-window.PV_I18N={setLanguage,getLanguage:()=>current,availableLanguages:['fa',...languages],translate:scan};
+function ensureProfileLanguageControl(){const profile=document.getElementById('profile');if(!profile||profile.querySelector('#pvProfileLanguageControl'))return;const head=profile.querySelector('.section-head');if(!head)return;const wrap=document.createElement('div');wrap.id='pvProfileLanguageControl';wrap.className='pv-profile-language-control panel';wrap.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px';wrap.innerHTML='<label for="pvLangProfile">🌐 زبان PlayVault</label><select id="pvLangProfile" data-pv-lang-selector aria-label="زبان PlayVault"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option></select>';wrap.querySelector('select').addEventListener('change',event=>setLanguage(event.target.value));head.insertAdjacentElement('afterend',wrap);wrap.querySelector('select').value=current;scan(wrap);}
+window.PV_I18N={setLanguage,getLanguage:()=>current,detectLanguage,availableLanguages:['fa',...languages],translate:scan};
 function boot(){
  const selector=document.getElementById('pvLang');
  if(selector){selector.innerHTML='<option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-CN">中文</option>';selector.addEventListener('change',()=>setLanguage(selector.value));}
- const saved=(()=>{try{return localStorage.getItem('pv_lang')||'fa';}catch(_){return 'fa';}})();
- setLanguage(saved);
- const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;});
+ let saved='',chosen=false;try{saved=localStorage.getItem('pv_lang')||'';chosen=localStorage.getItem('pv_lang_user_choice')==='1';}catch(_){}
+ const nativeLocale=window.__pvNativeAppInfo?.locale;const detected=detectLanguage(nativeLocale||navigator.language||navigator.languages?.[0]);
+ setLanguage(saved||detected,chosen?'user':'auto');
+ ensureProfileLanguageControl();
+ const observer=new MutationObserver(records=>{if(applying)return;applying=true;for(const record of records){if(record.type==='characterData')translateNode(record.target);else record.addedNodes.forEach(n=>scan(n));}applying=false;ensureProfileLanguageControl();});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
