@@ -8267,4 +8267,18 @@ body.pv-authenticated main :where(h1,h2,h3,p,small,label,button,a){overflow-wrap
 }
 </style>
 
+
+<style id="pv30-responsive-root-cause-fixes-v1">
+/* Full-screen panes must not animate transforms: they shift fixed children during entry. */
+#dm.pv-dm-chat-open.view-pane.active,
+#pv23Admin.view-pane.active{
+ animation:none!important;transition:none!important;transform:none!important;
+ filter:none!important;will-change:auto!important;
+}
+/* The admin workspace is a full-screen layer; raise its parent stacking context above the fixed dock. */
+body:has(#pv23Admin.active)>main{z-index:1301!important}
+body:has(#pv23Admin.active) .pv30-bottom-nav{display:none!important}
+/* Preserve native disclosure semantics even if component styles override browser defaults. */
+details:not([open])>:not(summary){display:none!important}
+</style>
 </body></html>
