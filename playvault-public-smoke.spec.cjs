@@ -280,7 +280,8 @@ test('private conversation layout does not overlap on mobile site or native WebV
     await page.evaluate(() => {
       document.body.classList.add('pv-authenticated');
       const dm = document.querySelector('#dm');
-      dm.classList.add('active', 'pv-dm-chat-open');
+      dm.classList.add('active');
+      window.pvDmShowChatPage(true);
     });
 
     const measure = async () => page.evaluate(() => {
