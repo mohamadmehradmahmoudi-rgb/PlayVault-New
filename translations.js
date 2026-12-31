@@ -885,15 +885,24 @@ Object.assign(rows,{"اجازه استفاده از مدل و برند دستگ�
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
+const phraseKeys=Object.keys(rows).filter(key=>/\s/.test(key)&&key.length>=8).sort((a,b)=>b.length-a.length);
 const nodeOriginals=new WeakMap(), attrOriginals=new WeakMap();
 let current='fa', applying=false;
 function sourceText(value){if(rows[value]!==undefined)return value;for(const lang of languages){const found=reverse[lang][value];if(found)return found;}return value;}
+function translateText(original){
+ let result=(dictionaries[current]&&dictionaries[current][original])||original;
+ if(result===original&&current!=='fa'){
+  for(const phrase of phraseKeys){const translated=dictionaries[current]?.[phrase];if(translated&&result.includes(phrase))result=result.split(phrase).join(translated);}
+ }
+ return result;
+}
 function translateNode(node){
  if(!node||node.nodeType!==3)return;
  const raw=node.nodeValue||'', trimmed=raw.trim(); if(!trimmed)return;
  const parent=node.parentElement;if(!parent||parent.closest('script,style,noscript,textarea,[contenteditable="true"],.notranslate,[translate="no"]'))return;
- const saved=nodeOriginals.get(node);const original=saved&&saved.rendered===trimmed?saved.original:sourceText(trimmed);if(!rows[original]&&original!==trimmed)return;
- const translated=(dictionaries[current]&&dictionaries[current][original])||original;
+ const saved=nodeOriginals.get(node);const original=saved&&saved.rendered===trimmed?saved.original:sourceText(trimmed);
+ if(!rows[original]&&!phraseKeys.some(phrase=>original.includes(phrase)))return;
+ const translated=translateText(original);
  const lead=raw.match(/^\s*/)?.[0]||'',tail=raw.match(/\s*$/)?.[0]||'';
  const next=lead+translated+tail;nodeOriginals.set(node,{original,rendered:translated});if(node.nodeValue!==next)node.nodeValue=next;
 }
