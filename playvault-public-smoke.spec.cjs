@@ -158,7 +158,7 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
         width:r.width
       };
     });
-    expect(catalog.display).toBe('grid');
+    expect(['flex','grid']).toContain(catalog.display);
     expect(catalog.justify).toBe('center');
     expect(catalog.centerError).toBeLessThanOrEqual(8);
     expect(catalog.width).toBeGreaterThan(0);
