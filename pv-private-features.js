@@ -95,7 +95,7 @@
    if(article.querySelector('.pv-translate-message'))return;
    const body=article.querySelector('.pv-dm-message-body');if(!body||!body.textContent.trim())return;
    const button=document.createElement('button');button.type='button';button.className='mini pv-translate-message';button.textContent='ترجمه';
-   button.addEventListener('click',()=>translateMessage(button).catch(e=>status(e.message||'ترجمه ناموفق بود.')));
+   button.addEventListener('click',()=>translateMessage(button).catch(e=>status(window.pvFriendlyError?.(e)||'ترجمه ناموفق بود.')));
    const actions=article.querySelector('.pv-dm-action-wrap');(actions||article).appendChild(button);
   });
  }
@@ -106,15 +106,15 @@
   const panel=document.createElement('section');panel.id='pvPrivateFeaturesPanel';panel.className='pv-private-panel';
   panel.innerHTML='<strong>قابلیت‌های پیشرفتهٔ پیام‌رسان</strong><div class="pv-private-tools"><button id="pvShareAddressContact" type="button">اشتراک مخاطب</button><button id="pvToggleOneTime" type="button" aria-pressed="false">یک‌بارمشاهده: خاموش</button><select id="pvDmTranslateLanguage" aria-label="زبان ترجمه"><option value="fa">فارسی</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="ru">Русский</option></select><button id="pvOpenStories" type="button">استوری‌ها</button><button id="pvOpenDevices" type="button">دستگاه‌ها</button><button id="pvCreateGroupCall" type="button">تماس گروهی</button></div><div class="pv-private-muted">تماس گروهی تا اتصال SFU فعال نیست. رمزنگاری سرتاسری نیز تا تکمیل پروتکل و ممیزی خاموش است.</div><div id="pvPrivateFeatureStatus" role="status" aria-live="polite"></div><div id="pvPrivateSubPanel"></div>';
   anchor.appendChild(panel);
-  $('pvShareAddressContact').addEventListener('click',()=>shareContact().catch(e=>status(e.message)));
+  $('pvShareAddressContact').addEventListener('click',()=>shareContact().catch(e=>status(window.pvFriendlyError?.(e)||'این عملیات انجام نشد؛ دوباره تلاش کن.')));
   $('pvToggleOneTime').addEventListener('click',()=>{
    window.__pvDmOneTimeMode=!window.__pvDmOneTimeMode;
    const on=!!window.__pvDmOneTimeMode;$('pvToggleOneTime').textContent='یک‌بارمشاهده: '+(on?'روشن':'خاموش');$('pvToggleOneTime').setAttribute('aria-pressed',String(on));
    status(on?'فایل‌های بعدی با تحویل یک‌بارهٔ سرور ارسال می‌شوند؛ پس از اسکن امنیتی.':'حالت یک‌بارمشاهده خاموش شد.');
   });
-  $('pvOpenStories').addEventListener('click',()=>openStories().catch(e=>status(e.message)));
-  $('pvOpenDevices').addEventListener('click',()=>openDevices().catch(e=>status(e.message)));
-  $('pvCreateGroupCall').addEventListener('click',()=>createGroupCall().catch(e=>status(e.message)));
+  $('pvOpenStories').addEventListener('click',()=>openStories().catch(e=>status(window.pvFriendlyError?.(e)||'این عملیات انجام نشد؛ دوباره تلاش کن.')));
+  $('pvOpenDevices').addEventListener('click',()=>openDevices().catch(e=>status(window.pvFriendlyError?.(e)||'این عملیات انجام نشد؛ دوباره تلاش کن.')));
+  $('pvCreateGroupCall').addEventListener('click',()=>createGroupCall().catch(e=>status(window.pvFriendlyError?.(e)||'این عملیات انجام نشد؛ دوباره تلاش کن.')));
  }
  async function openStories(){
   const c=client(),u=await user(),host=$('pvPrivateSubPanel');host.replaceChildren();
@@ -215,7 +215,7 @@
    if(blob.type.startsWith('video/')){const media=document.createElement('video');media.src=url;media.controls=true;media.playsInline=true;box.append(media);}else if(blob.type.startsWith('image/')){const media=document.createElement('img');media.src=url;media.alt='رسانهٔ یک‌بارمشاهده';box.append(media);}else{const note=document.createElement('p');note.textContent='فایل یک‌بارمشاهده دریافت شد. پیش‌نمایش این نوع فایل درون برنامه پشتیبانی نمی‌شود.';box.append(note);}
    const disclaimer=document.createElement('small');disclaimer.textContent='سرور فقط یک بار تحویل را مجاز کرد؛ اما جلوگیری قطعی از عکس‌گرفتن از صفحه یا کپی پس از دریافت ممکن نیست.';box.append(disclaimer);modal.append(box);document.body.append(modal);
    button.textContent='مشاهده‌شده';button.disabled=true;
-  }catch(e){button.disabled=false;button.textContent='👁️ مشاهدهٔ یک‌باره';status(e.message||'دریافت ناموفق بود.');}
+  }catch(e){button.disabled=false;button.textContent='👁️ مشاهدهٔ یک‌باره';status(window.pvFriendlyError?.(e)||'دریافت ناموفق بود.');}
  }
  window.pvViewOnceOpen=viewOnceOpen;
  function boot(){
@@ -226,11 +226,11 @@
   const c=client();
   if(c&&!window.__pvDeviceInitialCheck){
    window.__pvDeviceInitialCheck=true;
-   c.auth.getSession().then(({data})=>{if(data?.session?.user?.id)registerDevice().catch(e=>status(e.message));}).catch(()=>{});
+   c.auth.getSession().then(({data})=>{if(data?.session?.user?.id)registerDevice().catch(e=>status(window.pvFriendlyError?.(e)||'این عملیات انجام نشد؛ دوباره تلاش کن.'));}).catch(()=>{});
   }
   if(c&&!window.__pvPrivateAuthHook&&typeof pvAuthOnChange==='function'){
    window.__pvPrivateAuthHook=true;
-   pvAuthOnChange((event,session)=>{if(session?.user?.id&&['SIGNED_IN','TOKEN_REFRESHED','INITIAL_SESSION'].includes(event))registerDevice().catch(e=>status(e.message));});
+   pvAuthOnChange((event,session)=>{if(session?.user?.id&&['SIGNED_IN','TOKEN_REFRESHED','INITIAL_SESSION'].includes(event))registerDevice().catch(e=>status(window.pvFriendlyError?.(e)||'این عملیات انجام نشد؛ دوباره تلاش کن.'));});
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
