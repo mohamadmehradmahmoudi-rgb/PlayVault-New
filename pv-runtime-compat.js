@@ -6,6 +6,13 @@
  style.id='pv-runtime-compat-styles';
  style.textContent=`
  #pvGroupCommunity.pv-group-chat-open{position:fixed!important;inset:54px 0 calc(78px + env(safe-area-inset-bottom))!important;z-index:80!important;margin:0!important;padding:10px!important;border-radius:0!important;overflow:hidden!important;background:#050505!important}
+ /* Private conversations use the full viewport on desktop and mobile, not a narrow card. */
+ #dm.pv-dm-chat-open{position:fixed!important;inset:54px 0 calc(78px + env(safe-area-inset-bottom))!important;z-index:80!important;margin:0!important;padding:10px!important;overflow:hidden!important;background:#050505!important;display:flex!important;flex-direction:column!important}
+ #dm.pv-dm-chat-open .pv23-dm-layout{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;gap:0!important}
+ #dm.pv-dm-chat-open .pv23-dm-layout>aside{display:none!important}
+ #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;border-radius:0!important}
+ #dm.pv-dm-chat-open .pv23-chat-messages,#dm.pv-dm-chat-open #pv22DmMessages{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+ #dm.pv-dm-chat-open #pvDmComposer{flex:0 0 auto!important;position:sticky!important;bottom:0!important}
  #pvGroupCommunity.pv-group-chat-open .pv-group-grid{display:block!important;height:100%!important;min-height:0!important}
  #pvGroupCommunity.pv-group-chat-open .pv-group-grid>.pv-group-box:first-child{display:none!important}
  #pvGroupCommunity.pv-group-chat-open .pv-group-grid>.pv-group-box:last-child{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
