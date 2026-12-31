@@ -390,11 +390,11 @@ test('group and broadcast conversations keep their controls inside the mobile vi
       groupPosition:getComputedStyle(group).position,groupDisplay:getComputedStyle(group).display,
       groupRect:rect(group),gridRect:rect(grid),detailRect:rect(groupDetail),
       groupAncestors:(()=>{const out=[];let n=group.parentElement;while(n&&n!==document.body){const r=rect(n);out.push({tag:n.tagName,id:n.id,cls:String(n.className).slice(0,120),position:getComputedStyle(n).position,transform:getComputedStyle(n).transform,filter:getComputedStyle(n).filter,contain:getComputedStyle(n).contain,rect:r});n=n.parentElement;}return out;})(),
-      groupHeader:getComputedStyle(group.firstElementChild).display,
+      groupHeader:getComputedStyle(group.querySelector(':scope > div:first-of-type')).display,
       groupList:getComputedStyle(grid.firstElementChild).display,
       groupDetailDisplay:getComputedStyle(grid.lastElementChild).display,
       groupMessages:rect(groupMessages),groupSend:rect(groupSend),
-      channelPosition:getComputedStyle(channel).position,channelList:getComputedStyle(channel.querySelector('.pv-broadcast-list')).display,
+      channelPosition:getComputedStyle(channel).position,channelRect:rect(channel),channelList:getComputedStyle(channel.querySelector('.pv-broadcast-list')).display,
       channelDetailDisplay:getComputedStyle(channelDetail).display,
       channelPosts:rect(channelPosts),channelCompose:rect(channelCompose),
       overflow:document.documentElement.scrollWidth-innerWidth,
@@ -403,6 +403,8 @@ test('group and broadcast conversations keep their controls inside the mobile vi
   });
   console.log('Group/channel mobile geometry:', JSON.stringify(result));
   expect(result.groupPosition).toBe('fixed');
+  expect(result.groupRect.top).toBeLessThanOrEqual(1);
+  expect(result.groupRect.bottom).toBeLessThanOrEqual(result.viewport+1);
   expect(result.groupDisplay).toBe('flex');
   expect(result.groupHeader).toBe('none');
   expect(result.groupList).toBe('none');
@@ -410,6 +412,8 @@ test('group and broadcast conversations keep their controls inside the mobile vi
   expect(result.groupMessages.height).toBeGreaterThan(100);
   expect(result.groupSend.bottom).toBeLessThanOrEqual(result.viewport+1);
   expect(result.channelPosition).toBe('fixed');
+  expect(result.channelRect.top).toBeLessThanOrEqual(1);
+  expect(result.channelRect.bottom).toBeLessThanOrEqual(result.viewport+1);
   expect(result.channelList).toBe('none');
   expect(result.channelDetailDisplay).toBe('flex');
   expect(result.channelPosts.height).toBeGreaterThan(80);
