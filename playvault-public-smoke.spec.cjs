@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
 
 const BASE_URL = process.env.PLAYVAULT_BASE_URL || 'https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/';
 
@@ -261,4 +262,72 @@ test('language detection and Home/Profile language controls', async ({ browser }
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await context.close();
+});
+
+
+test('private conversation layout does not overlap on mobile site or native WebView', async ({ browser }) => {
+  const appSource = fs.readFileSync('apps/mobile/App.tsx', 'utf8');
+  const cssMatch = appSource.match(/const APP_THEME_CSS = String\.raw\x60([\s\S]*?)\x60;/);
+  expect(cssMatch, 'Native WebView stylesheet must be extractable for regression testing').not.toBeNull();
+  const nativeCss = cssMatch[1];
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
+    const page = await browser.newPage({ viewport });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForSelector('#pv-dm-fullpage-layout-v3012', { timeout: 20000 });
+    await page.evaluate(() => {
+      document.body.classList.add('pv-authenticated');
+      const dm = document.querySelector('#dm');
+      dm.classList.add('active', 'pv-dm-chat-open');
+    });
+
+    const measure = async () => page.evaluate(() => {
+      const root = document.querySelector('#dm');
+      const layout = root?.querySelector('.pv23-dm-layout');
+      const inbox = layout?.firstElementChild;
+      const chat = layout?.lastElementChild;
+      const messages = root?.querySelector('.pv23-chat-messages');
+      const composer = root?.querySelector('#pvDmComposer');
+      const rect = el => {
+        const r = el?.getBoundingClientRect();
+        return r ? { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height } : null;
+      };
+      const m = rect(messages), c = rect(composer);
+      return {
+        layoutDisplay: layout ? getComputedStyle(layout).display : 'missing',
+        layoutDirection: layout ? getComputedStyle(layout).flexDirection : 'missing',
+        inboxDisplay: inbox ? getComputedStyle(inbox).display : 'missing',
+        chatDisplay: chat ? getComputedStyle(chat).display : 'missing',
+        root: rect(root), messages:m, composer:c,
+        horizontalOverflow: document.documentElement.scrollWidth-innerWidth,
+        messagesComposerOverlap: !!m && !!c && m.bottom > c.top + 2
+      };
+    });
+
+    const site = await measure();
+    expect(site.layoutDisplay).toBe('flex');
+    expect(site.layoutDirection).toBe('column');
+    expect(site.inboxDisplay).toBe('none');
+    expect(site.chatDisplay).toBe('flex');
+    expect(site.messages?.height).toBeGreaterThan(80);
+    expect(site.composer?.height).toBeGreaterThan(35);
+    expect(site.messagesComposerOverlap).toBe(false);
+    expect(site.horizontalOverflow).toBeLessThanOrEqual(1);
+
+    await page.addStyleTag({ content: nativeCss });
+    await page.evaluate(() => document.body.classList.add('pv-native-app'));
+    const native = await measure();
+    expect(native.layoutDisplay).toBe('flex');
+    expect(native.layoutDirection).toBe('column');
+    expect(native.inboxDisplay).toBe('none');
+    expect(native.chatDisplay).toBe('flex');
+    expect(native.messages?.height).toBeGreaterThan(80);
+    expect(native.composer?.height).toBeGreaterThan(35);
+    expect(native.messagesComposerOverlap).toBe(false);
+    expect(native.horizontalOverflow).toBeLessThanOrEqual(1);
+    expect(pageErrors).toEqual([]);
+    await page.close();
+  }
 });
