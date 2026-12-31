@@ -24,8 +24,9 @@ function renderList(){
 }
 function renderDetail(){
  const box=el('pvGroupDetail');if(!box)return;
- if(!active){box.innerHTML='<p class="pv-group-muted">برای شروع یک گروه انتخاب کن.</p>';return;}
- box.innerHTML='<h3>'+esc(active.name)+'</h3><p>'+esc(active.description||'بدون توضیحات')+'</p><p class="pv-group-muted">'+esc(active.member_count)+' عضو · '+(active.visibility==='private'?'خصوصی':'عمومی')+'</p>'+
+ if(!active){document.getElementById('pvGroupCommunity')?.classList.remove('pv-group-chat-open');box.innerHTML='<p class="pv-group-muted">برای شروع یک گروه انتخاب کن.</p>';return;}
+ document.getElementById('pvGroupCommunity')?.classList.add('pv-group-chat-open');
+ box.innerHTML='<button type="button" class="pv-group-back mini" data-action="back">← بازگشت به گروه‌ها</button><h3>'+esc(active.name)+'</h3><p>'+esc(active.description||'بدون توضیحات')+'</p><p class="pv-group-muted">'+esc(active.member_count)+' عضو · '+(active.visibility==='private'?'خصوصی':'عمومی')+'</p>'+
  (active.is_member?'<div style="display:flex;gap:7px;flex-wrap:wrap">'+(['owner','admin'].includes(active.my_role)?'<button type="button" data-action="invite">ساخت دعوت‌نامه</button>':'')+'<button type="button" data-action="leave">خروج از گروه</button></div><div id="pvGroupMessages" class="pv-group-messages"><p class="pv-group-muted">در حال بارگذاری پیام‌ها…</p></div><form id="pvGroupSend" class="pv-group-send"><textarea name="body" maxlength="4000" rows="2" required placeholder="پیام گروه…"></textarea><input type="file" name="media" aria-label="پیوست گروه" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,text/plain,application/zip"><button>ارسال</button></form><small>پیوست‌ها پس از اسکن ClamAV نمایش داده می‌شوند.</small>':'<button type="button" data-action="join">عضویت در گروه</button>')+
  '<div id="pvGroupInviteOutput" class="pv-group-muted"></div>';
 }
@@ -63,6 +64,7 @@ async function click(e){
  const b=e.target.closest('[data-action]');if(!b)return;
  const action=b.dataset.action,id=b.dataset.id;
  try{
+  if(action==='back'){active=null;document.getElementById('pvGroupCommunity')?.classList.remove('pv-group-chat-open');renderDetail();return;}
   if(action==='open'){await auth();await openGroup(id);return;}
   await auth();
   if(action==='join'){const r=await db().rpc('pv_group_join',{p_group_id:active.id});if(r.error)throw r.error;await loadGroups();active=groups.find(g=>g.id===active.id);await openGroup(active.id);say('به گروه پیوستی.');return;}
