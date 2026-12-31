@@ -415,3 +415,40 @@ test('group and broadcast conversations keep their controls inside the mobile vi
   expect(result.overflow).toBeLessThanOrEqual(1);
   await page.close();
 });
+
+
+test('audit visible untranslated Persian UI labels across six languages and core views', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() => !!window.PV_I18N, null, { timeout: 30000 });
+  const report = {};
+  for (const language of ['en','es','fr','de','zh-CN']) {
+    report[language] = {};
+    for (const view of ['home','catalog','profile','notifications','community','dm','pv23Admin','plus','about']) {
+      const leftovers = await page.evaluate(async ({language,view}) => {
+        document.body.classList.add('pv-authenticated');
+        document.querySelectorAll('.view-pane').forEach(p=>p.classList.remove('active'));
+        const pane=document.getElementById(view);
+        if(pane)pane.classList.add('active');
+        window.PV_I18N.setLanguage(language,'auto');
+        await new Promise(resolve=>setTimeout(resolve,80));
+        const skip='script,style,noscript,textarea,input,select,option,[contenteditable="true"],.notranslate,[translate="no"],.pv23-message,.pv-group-message,.pv-broadcast-post,.pv-broadcast-comment,.pv-user-generated,.pv-user-name,.pv-avatar';
+        const walker=document.createTreeWalker(pane||document.body,NodeFilter.SHOW_TEXT);
+        const values=[];
+        let node;
+        while((node=walker.nextNode())){
+          const value=(node.nodeValue||'').trim();
+          const parent=node.parentElement;
+          if(!value||!parent||!/[\\u0600-\\u06FF]/.test(value)||parent.closest(skip))continue;
+          const style=getComputedStyle(parent);
+          if(style.display==='none'||style.visibility==='hidden'||parent.getClientRects().length===0)continue;
+          values.push(value.replace(/\\s+/g,' ').slice(0,120));
+        }
+        return [...new Set(values)].slice(0,18);
+      },{language,view});
+      report[language][view]=leftovers;
+    }
+  }
+  console.log('Untranslated visible Persian UI audit:', JSON.stringify(report));
+  await page.close();
+});
