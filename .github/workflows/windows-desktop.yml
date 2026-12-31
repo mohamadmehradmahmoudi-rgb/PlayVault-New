@@ -1,13 +1,10 @@
 name: PlayVault Windows Desktop
 on:
-  push:
-    branches: [main]
-    paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
   pull_request:
     paths: ["apps/windows/**", ".github/workflows/windows-desktop.yml"]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -87,38 +84,9 @@ jobs:
           path: apps/windows/dist/*.exe
           if-no-files-found: error
           retention-days: 30
-      - name: Publish stable Windows installer
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: windows-latest
-          name: PlayVault Windows
-          body: PlayVault Windows x64 desktop installer, version 2.5.1.0.
-          prerelease: true
-          draft: false
-          make_latest: false
-          files: apps/windows/dist/*.exe
-          overwrite_files: true
-          fail_on_unmatched_files: true
-      - name: Publish Windows update metadata
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        shell: pwsh
-        run: |
-          $package = Get-Content package.json -Raw | ConvertFrom-Json
-          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
-          if (-not $installer) { throw "Windows installer is missing." }
-          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          $assetName = "PlayVault.Setup.$($package.pvReleaseVersion).exe"
-          $data = @{
-            platform = "windows"
-            version = $package.pvReleaseVersion
-            architecture = "x64"
-            available = $true
-            authenticodeSigned = ((Get-AuthenticodeSignature $installer.FullName).Status -eq "Valid")
-            installerUrl = "https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/windows-latest/$assetName"
-            sha256 = $hash
-            generatedAt = (Get-Date).ToUniversalTime().ToString("o")
-          } | ConvertTo-Json -Depth 4
+      - name: Windows publishing disabled by platform policy
+        if: always() && github.event_name == 'push'
+        run: echo 'Windows is Coming soon; no public installer is published.'
           $temp = Join-Path $env:RUNNER_TEMP "windows-update.json"
           [System.IO.File]::WriteAllText($temp, $data + "`n", [System.Text.UTF8Encoding]::new($false))
           git -C $env:GITHUB_WORKSPACE fetch origin main
