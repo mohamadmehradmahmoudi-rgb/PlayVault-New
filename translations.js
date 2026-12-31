@@ -229,6 +229,25 @@ const rows = {
 ,"گزارش کاربر":["Report user","Reportar usuario","Signaler l’utilisateur","Benutzer melden","举报用户"]
 ,"تنظیمات و ابزارهای گفتگو":["Conversation settings and tools","Configuración y herramientas de conversación","Paramètres et outils de conversation","Chat-Einstellungen und Werkzeuge","对话设置与工具"]
 
+,"اطلاعات حساب":["Account information","Información de la cuenta","Informations du compte","Kontoinformationen","账户信息"]
+,"تأیید دومرحله‌ای":["Two-factor authentication","Autenticación en dos pasos","Authentification à deux facteurs","Zwei-Faktor-Authentifizierung","双重身份验证"]
+,"راه‌اندازی تأیید دومرحله‌ای":["Set up two-factor authentication","Configurar autenticación en dos pasos","Configurer l’authentification à deux facteurs","Zwei-Faktor-Authentifizierung einrichten","设置双重身份验证"]
+,"کد شش‌رقمی برنامه":["Six-digit authenticator code","Código de seis dígitos","Code d’authentification à six chiffres","Sechsstelliger Authentifizierungscode","六位身份验证代码"]
+,"وضعیت تأیید دومرحله‌ای بررسی نشده است.":["Two-factor authentication status has not been checked.","Aún no se ha comprobado el estado de la autenticación en dos pasos.","L’état de l’authentification à deux facteurs n’a pas été vérifié.","Der Status der Zwei-Faktor-Authentifizierung wurde noch nicht geprüft.","尚未检查双重身份验证状态。"]
+,"مدیریت حساب، امنیت و فعالیت‌های PlayVault در یک نگاه.":["Manage your PlayVault account, security, and activity at a glance.","Administra tu cuenta, seguridad y actividad de PlayVault de un vistazo.","Gérez votre compte, votre sécurité et votre activité PlayVault en un coup d’œil.","Verwalte dein PlayVault-Konto, Sicherheit und Aktivitäten auf einen Blick.","一览管理 PlayVault 账户、安全与活动。"]
+,"مدیریت دریافت‌ها":["Manage downloads","Administrar descargas","Gérer les téléchargements","Downloads verwalten","管理下载"]
+,"مأموریت‌ها و دستاوردها":["Missions and achievements","Misiones y logros","Missions et succès","Missionen und Erfolge","任务与成就"]
+,"همه بازی‌ها":["All games","Todos los juegos","Tous les jeux","Alle Spiele","全部游戏"]
+,"پیشنهاد من":["Recommended for me","Recomendados para mí","Recommandés pour moi","Meine Empfehlungen","为我推荐"]
+,"محبوب‌ها":["Popular","Populares","Populaires","Beliebt","热门"]
+,"اخیراً دیده‌شده":["Recently viewed","Vistos recientemente","Récemment consultés","Kürzlich angesehen","最近浏览"]
+,"وضعیت زنده کاتالوگ":["Live catalog status","Estado del catálogo en vivo","État du catalogue en direct","Live-Katalogstatus","目录实时状态"]
+,"اسکن آنلاین":["Online scan","Escaneo en línea","Analyse en ligne","Online-Scan","在线扫描"]
+,"آخرین بررسی: هنوز انجام نشده":["Last checked: not yet","Última revisión: aún no realizada","Dernière vérification : pas encore effectuée","Zuletzt geprüft: noch nicht","上次检查：尚未执行"]
+,"برای استفاده از بات، ابتدا وارد حساب آنلاین شو.":["Log in to your online account to use the bot.","Inicia sesión en tu cuenta para usar el bot.","Connectez-vous à votre compte pour utiliser le bot.","Melde dich an, um den Bot zu verwenden.","登录账户后即可使用机器人。"]
+,"گفتگو بارگذاری نشد:":["Conversation could not be loaded:","No se pudo cargar la conversación:","Impossible de charger la conversation :","Chat konnte nicht geladen werden:","无法加载对话："]
+,"این نام نمایشی قبلاً انتخاب شده است؛ نام دیگری انتخاب کن.":["This display name is already taken. Choose another.","Este nombre visible ya está en uso. Elige otro.","Ce nom affiché est déjà utilisé. Choisissez-en un autre.","Dieser Anzeigename ist bereits vergeben. Wähle einen anderen.","此显示名称已被使用，请选择其他名称。"]
+
 };
 Object.assign(rows,{
   "در حال بررسی اتصال امن": [
