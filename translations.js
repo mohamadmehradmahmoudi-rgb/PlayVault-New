@@ -1904,6 +1904,21 @@ Object.assign(rows,{
 "ترجمه ناموفق بود.":["Translation failed.","La traducción falló.","La traduction a échoué.","Übersetzung fehlgeschlagen.","翻译失败。"]
 });
 
+
+Object.assign(rows,{
+"مرکز فرماندهی و دستیار ارشد مالک":["Owner command center and senior assistant","Centro de mando y asistente principal del propietario","Centre de commande et assistant principal du propriétaire","Eigentümer-Kommandozentrale und leitender Assistent","所有者指挥中心与高级助手"],
+"گزارش‌ها و حافظهٔ مرکزی PlayVault":["PlayVault reports and central memory","Informes y memoria central de PlayVault","Rapports et mémoire centrale de PlayVault","PlayVault-Berichte und zentrales Gedächtnis","PlayVault 报告与中央记忆"],
+"با موتور محلی PlayVault، گزارش‌های عملیاتی و فایل‌های کد عمومی GitHub را فقط‌خواندنی دسته‌بندی و تحلیل می‌کنم؛ بدون اتصال به OpenAI و Groq.":["Using PlayVault’s local engine, I organize and analyze operational reports and public GitHub code files in read-only mode, without connecting to OpenAI or Groq.","Con el motor local de PlayVault, organizo y analizo en modo de solo lectura los informes operativos y los archivos de código público de GitHub, sin conectarme a OpenAI ni Groq.","Avec le moteur local de PlayVault, je classe et analyse en lecture seule les rapports opérationnels et les fichiers de code publics de GitHub, sans connexion à OpenAI ni Groq.","Mit der lokalen PlayVault-Engine ordne und analysiere ich Betriebsberichte und öffentliche GitHub-Code-Dateien schreibgeschützt, ohne Verbindung zu OpenAI oder Groq.","使用 PlayVault 本地引擎，以只读方式整理和分析运行报告及 GitHub 公开代码文件，不连接 OpenAI 或 Groq。"],
+"در حال بررسی نشست و مالکیت حساب…":["Checking account session and ownership…","Comprobando la sesión y la titularidad de la cuenta…","Vérification de la session et de la propriété du compte…","Kontositzung und Eigentümerstatus werden geprüft…","正在检查账户会话和所有权…"],
+"تأیید دومرحله‌ای مالک":["Owner two-factor verification","Verificación en dos pasos del propietario","Vérification en deux étapes du propriétaire","Zwei-Faktor-Bestätigung des Eigentümers","所有者双重验证"],
+"برای دیدن گزارش‌های خصوصی، تأیید TOTP لازم است. کد برنامهٔ Authenticator را وارد کن.":["TOTP verification is required to view private reports. Enter the code from your authenticator app.","Se requiere verificación TOTP para ver informes privados. Introduce el código de tu aplicación de autenticación.","Une vérification TOTP est nécessaire pour consulter les rapports privés. Saisissez le code de votre application d’authentification.","Zum Anzeigen privater Berichte ist eine TOTP-Bestätigung erforderlich. Gib den Code deiner Authenticator-App ein.","查看私人报告需要 TOTP 验证。请输入身份验证器应用中的代码。"],
+"کد یک‌بارمصرف":["One-time code","Código de un solo uso","Code à usage unique","Einmalcode","一次性验证码"],
+"تأیید و ورود":["Verify and sign in","Verificar e iniciar sesión","Vérifier et se connecter","Bestätigen und anmelden","验证并登录"],
+"گزارش:":["Report:","Informe:","Rapport :","Bericht:","报告："],
+"گفت‌وگوی تازه شروع شد. تاریخچهٔ قبلی این مرورگر پاک شد.":["A new chat has started. Previous browser history was cleared.","Se inició un nuevo chat. Se borró el historial anterior de este navegador.","Une nouvelle discussion a commencé. L’historique précédent de ce navigateur a été effacé.","Ein neuer Chat wurde gestartet. Der vorherige Browserverlauf wurde gelöscht.","新聊天已开始。此浏览器中的旧记录已清除。"],
+"گفت‌وگوی تازه آماده است.":["New chat is ready.","El nuevo chat está listo.","La nouvelle discussion est prête.","Neuer Chat ist bereit.","新聊天已准备就绪。"]
+});
+
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
