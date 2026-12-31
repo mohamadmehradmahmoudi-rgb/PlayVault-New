@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           URL="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/"
-          EXPECTED_BUILD="$(grep -oE 'name="pv-build" content="[^"]+"' index.html | head -n1 | sed -E 's/.*content="([^"]+)".*/\\1/')"
+          EXPECTED_BUILD="$(grep -oE 'name="pv-build" content="[^"]+"' index.html | head -n1 | sed -E 's/.*content="([^"]+)".*/\1/')"
           if [[ -z "$EXPECTED_BUILD" ]]; then
             echo "Could not read pv-build marker from checked-out source."
             exit 1
