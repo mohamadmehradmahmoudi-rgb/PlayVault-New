@@ -4730,7 +4730,40 @@ async function pv31AdminLoadArchive(){
  }catch(e){out.textContent='بارگذاری بایگانی انجام نشد: '+(pvFriendlyError(e,'خطا'));}
 }
 
-async function pv22AdminReports(){const out=document.getElementById('pv22Reports');if(!out)return;if(!pvSupabase)pvInit();if(!pvSupabase){out.textContent=pvFriendlyError(new Error('اتصال در دسترس نیست'),'اتصال در دسترس نیست');return}out.textContent='در حال دریافت آمار و گزارش‌ها…';try{const [r,c,d]=await Promise.all([pvSupabase.from('pv22_reports').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(100),pvSupabase.from('pv22_community_messages').select('id',{count:'exact',head:true}),pvSupabase.from('pv22_dm_messages').select('id',{count:'exact',head:true})]);if(r.error)throw r.error;if(c.error)throw c.error;if(d.error)throw d.error;const reportRows=Array.isArray(r.data)?r.data:[];const totalReports=Math.max(Number(r.count||0),reportRows.length);const reportMarkup=reportRows.map(x=>`<div class="pv20-notice-row"><b>${pv22Esc(x.target_type)}</b><span>شناسه محتوا: ${pv22Esc(x.target_id||'—')} · ${pv22Esc(x.reason)}</span><small>${pv22Esc(x.status||'ثبت‌شده')} · ${new Date(x.created_at).toLocaleString('fa-IR')}</small></div>`).join('');out.innerHTML=`<div class="pv20-notice-row"><b>آمار واقعی دیتابیس</b><span>پیام‌های انجمن: ${Number(c.count||0).toLocaleString('fa-IR')} · پیام‌های خصوصی: ${Number(d.count||0).toLocaleString('fa-IR')} · کل گزارش‌های قابل مشاهده: ${totalReports.toLocaleString('fa-IR')}</span><small>فهرست زیر شامل ${reportRows.length.toLocaleString('fa-IR')} مورد اخیر است؛ مجموع گزارش‌ها از شمارش سرور و ردیف‌های قابل مشاهده کمتر نخواهد بود.</small></div>`+(reportMarkup||'<p class="muted">گزارشی برای نمایش وجود ندارد.</p>')}catch(e){out.textContent='دریافت آمار یا گزارش‌ها ناموفق بود: '+pvFriendlyError(e,'خطای نامشخص')}}
+async function pv22AdminReports(){
+ const out=document.getElementById('pv22Reports');if(!out)return;
+ if(!pvSupabase)pvInit();
+ if(!pvSupabase){out.textContent='اتصال امن به سرور برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کن.';return;}
+ out.setAttribute('role','status');out.setAttribute('aria-live','polite');
+ out.textContent='در حال دریافت گزارش‌های ثبت‌شده از سرور…';
+ try{
+  const reportResult=await pvSupabase.from('pv22_reports').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(100);
+  if(reportResult.error){
+   console.warn('PlayVault admin reports request failed:',pvFriendlyError(reportResult.error,'خطای دریافت گزارش‌ها'));
+   out.textContent='گزارش‌ها از سرور دریافت نشدند. دسترسی حساب مدیر و اتصال سرور را بررسی کن و دوباره تلاش کن.';
+   return;
+  }
+  const reportRows=Array.isArray(reportResult.data)?reportResult.data:[];
+  const totalReports=Math.max(Number(reportResult.count||0),reportRows.length);
+  const [communityResult,privateResult]=await Promise.allSettled([
+   pvSupabase.from('pv22_community_messages').select('id',{count:'exact',head:true}),
+   pvSupabase.from('pv22_dm_messages').select('id',{count:'exact',head:true})
+  ]);
+  const communityCount=communityResult.status==='fulfilled'&&!communityResult.value.error?Number(communityResult.value.count||0):null;
+  const privateCount=privateResult.status==='fulfilled'&&!privateResult.value.error?Number(privateResult.value.count||0):null;
+  const stats=[
+   communityCount===null?'آمار پیام‌های انجمن در دسترس نیست.':'پیام‌های انجمن: '+communityCount.toLocaleString('fa-IR'),
+   privateCount===null?'آمار پیام‌های خصوصی در دسترس نیست.':'پیام‌های خصوصی: '+privateCount.toLocaleString('fa-IR'),
+   'کل گزارش‌های قابل مشاهده: '+totalReports.toLocaleString('fa-IR')
+  ].join(' · ');
+  const reportMarkup=reportRows.map(x=>'<article class="pv20-notice-row"><b>'+pv22Esc(x.target_type||'گزارش')+'</b><span>شناسه محتوا: '+pv22Esc(x.target_id||'—')+' · دلیل: '+pv22Esc(x.reason||'ثبت نشده')+'</span><small>'+pv22Esc(x.status||'ثبت‌شده')+' · '+(x.created_at?new Date(x.created_at).toLocaleString('fa-IR'):'زمان نامشخص')+'</small></article>').join('');
+  out.innerHTML='<div class="pv20-notice-row"><b>وضعیت گزارش‌های ثبت‌شده</b><span>'+pv22Esc(stats)+'</span><small>فهرست زیر حداکثر ۱۰۰ گزارش اخیر را نشان می‌دهد.</small></div>'+
+   (reportMarkup||'<p class="muted">در حال حاضر هیچ گزارشی برای نمایش وجود ندارد.</p>');
+ }catch(e){
+  console.warn('PlayVault admin reports unexpected failure:',pvFriendlyError(e,'خطای دریافت گزارش‌ها'));
+  out.textContent='دریافت گزارش‌ها کامل نشد. چند لحظه دیگر دوباره تلاش کن.';
+ }
+}
 
 // : server-verified admin visibility. This UI flag is not a substitute for RLS.
 function pv30SetOwnerHomeCards(isOwner){
