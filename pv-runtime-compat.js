@@ -82,7 +82,7 @@
    const old=anchor.querySelector('img[alt*="Eitaa"]');
    if(!old||anchor.querySelector('.pv-eitaa-local-icon'))return;
    const icon=document.createElement('span');icon.className='pv-eitaa-local-icon';icon.setAttribute('role','img');icon.setAttribute('aria-label','Eitaa');
-   icon.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="18" fill="#18a66a"/><path d="M17 18h30a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H32L21 53v-8h-4a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5Z" fill="#fff"/><path d="M23 28h18M23 35h13" stroke="#18a66a" stroke-width="4" stroke-linecap="round"/></svg>';
+   icon.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="18" fill="#838383"/><path d="M17 18h30a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H32L21 53v-8h-4a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5Z" fill="#fff"/><path d="M23 28h18M23 35h13" stroke="#838383" stroke-width="4" stroke-linecap="round"/></svg>';
    old.replaceWith(icon);
   });
  }
