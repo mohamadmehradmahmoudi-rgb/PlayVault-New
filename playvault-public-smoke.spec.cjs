@@ -361,6 +361,7 @@ test('group and broadcast conversations keep their controls inside the mobile vi
     const communityView=document.querySelector('#community');
     if(communityView){
       communityView.classList.add('active');
+      window.scrollTo(0,0);
       let node=communityView;
       while(node&&node!==document.body){
         node.hidden=false;
