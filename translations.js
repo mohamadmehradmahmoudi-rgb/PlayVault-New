@@ -1857,6 +1857,53 @@ Object.assign(rows,{
 "رسانهٔ یک‌بارمشاهده":["View-once media","Contenido de una sola visualización","Média à vue unique","Einmalansicht-Medium","阅后即焚媒体"]
 });
 
+
+Object.assign(rows,{
+"شروع گفتگو":["Start chat","Iniciar chat","Démarrer la discussion","Chat starten","开始聊天"],
+"فوروارد همین پیام":["Forward this message","Reenviar este mensaje","Transférer ce message","Diese Nachricht weiterleiten","转发此消息"],
+"حذف برای همه":["Delete for everyone","Eliminar para todos","Supprimer pour tout le monde","Für alle löschen","为所有人删除"],
+"گفت‌وگویی پیدا نشد.":["No conversation found.","No se encontró ninguna conversación.","Aucune discussion trouvée.","Keine Unterhaltung gefunden.","未找到聊天。"],
+"رفتن به پیام":["Go to message","Ir al mensaje","Aller au message","Zur Nachricht","转到消息"],
+"از دست‌رفته":["Missed","Perdida","Manqué","Verpasst","未接"],
+"↗ خروجی":["↗ Outgoing","↗ Saliente","↗ Sortant","↗ Ausgehend","↗ 呼出"],
+"↙ ورودی":["↙ Incoming","↙ Entrante","↙ Entrant","↙ Eingehend","↙ 呼入"],
+"آخرین":["Last","Último","Dernier","Letzter","最近"],
+"تماس":["Call","Llamada","Appel","Anruf","通话"],
+"بارگذاری تاریخچه ناموفق بود:":["Could not load history:","No se pudo cargar el historial:","Impossible de charger l’historique :","Verlauf konnte nicht geladen werden:","无法加载记录："],
+"ابتدا یک گفت‌وگو باز کن.":["Open a conversation first.","Abre primero una conversación.","Ouvrez d’abord une discussion.","Öffne zuerst einen Chat.","请先打开一个聊天。"],
+"تماس در این مرورگر پشتیبانی نمی‌شود.":["Calls are not supported in this browser.","Este navegador no admite llamadas.","Les appels ne sont pas pris en charge par ce navigateur.","Anrufe werden in diesem Browser nicht unterstützt.","此浏览器不支持通话。"],
+"در انتظار پاسخ بازیکن…":["Waiting for the player to answer…","Esperando a que responda el jugador…","En attente de la réponse du joueur…","Warte auf die Antwort des Spielers…","等待玩家接听…"],
+"شروع تماس ممکن نشد:":["Could not start the call:","No se pudo iniciar la llamada:","Impossible de démarrer l’appel :","Anruf konnte nicht gestartet werden:","无法开始通话："],
+"اشتراک صفحه متوقف شد.":["Screen sharing stopped.","Se detuvo la pantalla compartida.","Le partage d’écran est arrêté.","Bildschirmfreigabe gestoppt.","屏幕共享已停止。"],
+"جریان تصویر صفحه دریافت نشد.":["No screen video stream was received.","No se recibió el flujo de vídeo de pantalla.","Aucun flux vidéo de l’écran n’a été reçu.","Es wurde kein Bildschirm-Videostream empfangen.","未收到屏幕视频流。"],
+"اشتراک صفحه پایان یافت.":["Screen sharing ended.","Finalizó la pantalla compartida.","Le partage d’écran est terminé.","Bildschirmfreigabe beendet.","屏幕共享已结束。"],
+"اشتراک صفحه فعال است؛ برای توقف دوباره دکمه را بزن.":["Screen sharing is active. Press the button again to stop.","La pantalla se está compartiendo. Pulsa el botón de nuevo para detenerla.","Le partage d’écran est actif. Appuyez à nouveau sur le bouton pour l’arrêter.","Bildschirmfreigabe ist aktiv. Drücke die Taste erneut, um sie zu beenden.","屏幕共享已开启；再次点击按钮即可停止。"],
+"اشتراک صفحه انجام نشد:":["Screen sharing failed:","No se pudo compartir la pantalla:","Échec du partage d’écran :","Bildschirmfreigabe fehlgeschlagen:","屏幕共享失败："],
+"تنظیم حریم خصوصی در دسترس نیست":["Privacy settings are unavailable","La configuración de privacidad no está disponible","Les paramètres de confidentialité sont indisponibles","Datenschutzeinstellungen sind nicht verfügbar","隐私设置不可用"],
+"تغییر حریم خصوصی ناموفق بود:":["Could not change privacy settings:","No se pudo cambiar la privacidad:","Impossible de modifier les paramètres de confidentialité :","Datenschutzeinstellungen konnten nicht geändert werden:","更改隐私设置失败："],
+"فقط فرستنده می‌تواند دسترسی پیوست را تغییر دهد.":["Only the sender can change attachment access.","Solo el remitente puede cambiar el acceso al archivo adjunto.","Seul l’expéditeur peut modifier l’accès à la pièce jointe.","Nur der Absender kann den Anhangszugriff ändern.","只有发送者可以更改附件访问权限。"],
+"دسترسی همه گیرندگان به فایل‌های این پیام لغو شود؟ لینک‌های قبلی حداکثر تا ۶۰ ثانیه دیگر منقضی می‌شوند.":["Revoke all recipients’ access to this message’s files? Previous links will expire within 60 seconds.","¿Revocar el acceso de todos los destinatarios a los archivos de este mensaje? Los enlaces anteriores caducarán en un máximo de 60 segundos.","Révoquer l’accès de tous les destinataires aux fichiers de ce message ? Les anciens liens expireront dans les 60 secondes.","Den Zugriff aller Empfänger auf die Dateien dieser Nachricht widerrufen? Frühere Links laufen innerhalb von 60 Sekunden ab.","撤销所有收件人对该消息文件的访问权限？之前的链接将在最多 60 秒内失效。"],
+"سرور تغییر دسترسی را تأیید نکرد.":["The server did not confirm the access change.","El servidor no confirmó el cambio de acceso.","Le serveur n’a pas confirmé la modification d’accès.","Der Server hat die Zugriffsänderung nicht bestätigt.","服务器未确认访问权限更改。"],
+"دسترسی پیوست دوباره فعال شد.":["Attachment access was restored.","Se restableció el acceso al archivo adjunto.","L’accès à la pièce jointe a été rétabli.","Der Anhangszugriff wurde wieder aktiviert.","附件访问权限已恢复。"],
+"دسترسی پیوست برای همه لغو شد.":["Attachment access was revoked for everyone.","Se revocó el acceso al archivo adjunto para todos.","L’accès à la pièce jointe a été révoqué pour tous.","Der Anhangszugriff wurde für alle widerrufen.","已撤销所有人的附件访问权限。"],
+"تغییر دسترسی ناموفق بود:":["Could not change access:","No se pudo cambiar el acceso:","Impossible de modifier l’accès :","Zugriff konnte nicht geändert werden:","更改访问权限失败："],
+"پیکربندی امن بارگذاری در دسترس نیست.":["Secure upload configuration is unavailable.","La configuración de carga segura no está disponible.","La configuration de téléversement sécurisé est indisponible.","Die sichere Upload-Konfiguration ist nicht verfügbar.","安全上传配置不可用。"],
+"اتصال امن بارگذاری الزامی است.":["A secure upload connection is required.","Se requiere una conexión de carga segura.","Une connexion de téléversement sécurisée est requise.","Eine sichere Upload-Verbindung ist erforderlich.","必须使用安全上传连接。"],
+"نام مخاطبی که می‌خواهی با رضایت خودت به اشتراک بگذاری:":["Contact name you want to share with, with your consent:","Nombre del contacto con quien deseas compartirlo, con tu consentimiento:","Nom du contact avec qui vous souhaitez partager, avec son accord :","Name des Kontakts, mit dem du es freiwillig teilen möchtest:","你希望在自愿同意下分享给的联系人姓名："],
+"فایل‌های بعدی با تحویل یک‌بارهٔ سرور ارسال می‌شوند؛ پس از اسکن امنیتی.":["Future files will use one-time server delivery after security scanning.","Los próximos archivos se entregarán una sola vez desde el servidor tras el análisis de seguridad.","Les prochains fichiers seront livrés une seule fois par le serveur après analyse de sécurité.","Künftige Dateien werden nach der Sicherheitsprüfung einmalig vom Server bereitgestellt.","后续文件将在安全扫描后由服务器一次性交付。"],
+"شناسهٔ کاربرها، جداشده با ویرگول":["User IDs, separated by commas","IDs de usuario, separados por comas","Identifiants utilisateur, séparés par des virgules","Benutzer-IDs, durch Kommas getrennt","用户 ID，以逗号分隔"],
+"· پایان":["· End","· Fin","· Fin","· Ende","· 结束"],
+"استوری":["Story","Historia","Story","Story","动态"],
+"· آخرین فعالیت":["· Last activity","· Última actividad","· Dernière activité","· Letzte Aktivität","· 最近活动"],
+"لغو دسترسی":["Revoke access","Revocar acceso","Révoquer l’accès","Zugriff widerrufen","撤销访问权限"],
+"دسترسی این دستگاه در PlayVault لغو شود؟":["Revoke this device’s access to PlayVault?","¿Revocar el acceso de este dispositivo a PlayVault?","Révoquer l’accès de cet appareil à PlayVault ?","Den Zugriff dieses Geräts auf PlayVault widerrufen?","撤销此设备对 PlayVault 的访问权限？"],
+"دستگاه فعلی لغو شد؛ دوباره وارد شو.":["This device was revoked. Sign in again.","Se revocó este dispositivo. Inicia sesión de nuevo.","Cet appareil a été révoqué. Reconnectez-vous.","Dieses Gerät wurde widerrufen. Melde dich erneut an.","当前设备已撤销，请重新登录。"],
+"این دستگاه قبلاً لغو شده است؛ برای امنیت از مالک بخواه دوباره مجازش کند.":["This device was already revoked. For security, ask the owner to authorize it again.","Este dispositivo ya fue revocado. Por seguridad, pide al propietario que lo autorice de nuevo.","Cet appareil a déjà été révoqué. Pour votre sécurité, demandez au propriétaire de l’autoriser à nouveau.","Dieses Gerät wurde bereits widerrufen. Bitte den Eigentümer aus Sicherheitsgründen um erneute Freigabe.","此设备已被撤销。为安全起见，请联系所有者重新授权。"],
+"دسترسی این دستگاه فعال نیست.":["This device does not have active access.","Este dispositivo no tiene acceso activo.","Cet appareil ne dispose pas d’un accès actif.","Dieses Gerät hat keinen aktiven Zugriff.","此设备没有有效访问权限。"],
+"دسترسی این دستگاه لغو شد؛ از حساب خارج شدی.":["This device’s access was revoked; you have been signed out.","Se revocó el acceso de este dispositivo; se cerró tu sesión.","L’accès de cet appareil a été révoqué ; vous avez été déconnecté.","Der Zugriff dieses Geräts wurde widerrufen; du wurdest abgemeldet.","此设备的访问权限已撤销；你已退出账户。"],
+"ترجمه ناموفق بود.":["Translation failed.","La traducción falló.","La traduction a échoué.","Übersetzung fehlgeschlagen.","翻译失败。"]
+});
+
 const languages=['en','es','fr','de','zh-CN'];
 const dictionaries={fa:{}}; for(const [fa,values] of Object.entries(rows)){dictionaries.fa[fa]=fa;languages.forEach((lang,i)=>{(dictionaries[lang]||(dictionaries[lang]={}))[fa]=values[i];});}
 const reverse={}; for(const lang of Object.keys(dictionaries)){reverse[lang]={};for(const [fa,value] of Object.entries(dictionaries[lang]))reverse[lang][value]=fa;}
