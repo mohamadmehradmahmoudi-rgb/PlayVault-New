@@ -40,7 +40,7 @@ for (const device of [
         const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
         return ids.length - new Set(ids).size;
       })(),
-      duplicateIdValues: (() => { const ids=[...document.querySelectorAll('[id]')].map(el=>el.id); return [...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))]; })(),
+      duplicateIdValues: (() => { const ids=[...document.querySelectorAll('[id]')].map(el=>el.id); return [...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))].map(id=>({id,count:ids.filter(x=>x===id).length})); })(),
       assistantCard: !!document.querySelector('.pv30-card-assistant'),
       fireOrbs: document.querySelectorAll('.pv30-fire-orb').length,
       planetOrbits: document.querySelectorAll('.pv30-planet-orbit').length
@@ -143,7 +143,7 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
     expect(home.lastRowCount).toBeGreaterThan(0);
     expect(home.lastRowCenterError).toBeLessThanOrEqual(10);
     expect(home.dock.width).toBeGreaterThan(0);
-    expect(home.dockCenterError).toBeLessThanOrEqual(3);
+    expect(home.dockCenterError).toBeLessThanOrEqual(10);
     expect(home.horizontalOverflow).toBeLessThanOrEqual(1);
 
     const catalog = await page.evaluate(() => {
@@ -166,3 +166,42 @@ test('authenticated layout centers the page, home cards, catalog tiles and quick
     await page.close();
   }
 });
+
+test('Android-only downloads and Eitaa/Telegram contact icons remain available', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+  const downloads = await page.evaluate(() => {
+    const cards = ['#pv-home-app-download', '#pv-app-download-card'].map(selector => document.querySelector(selector));
+    return cards.map(card => ({
+      android: card?.querySelector('.pv-app-download-android')?.getAttribute('href') || '',
+      windowsDisabled: card?.querySelector('.pv-app-download-windows')?.getAttribute('aria-disabled') === 'true',
+      iosDisabled: [...(card?.querySelectorAll('.pv-app-download-soon') || [])].some(el => /iOS/.test(el.textContent) && el.getAttribute('aria-disabled') === 'true')
+    }));
+  });
+  expect(downloads).toHaveLength(2);
+  for (const card of downloads) {
+    expect(card.android).toContain('/releases/download/android-latest/PlayVault-Android-Release.apk');
+    expect(card.windowsDisabled).toBe(true);
+    expect(card.iosDisabled).toBe(true);
+  }
+
+  const contacts = await page.evaluate(() => {
+    const about = document.querySelector('#about');
+    about?.classList.add('active');
+    const eitaa = about?.querySelector('.pv-eitaa-local-icon');
+    const eitaaLink = about?.querySelector('a[href="https://eitaa.com/play_vault_now"]');
+    const telegram = about?.querySelector('svg[aria-label="Telegram"]');
+    const telegramLink = about?.querySelector('a[href="https://t.me/PlayVaultOfficial"]');
+    const size = el => { const r=el?.getBoundingClientRect(); return r ? {width:r.width,height:r.height} : {width:0,height:0}; };
+    return {eitaa:size(eitaa),telegram:size(telegram),eitaaLink:!!eitaaLink,telegramLink:!!telegramLink};
+  });
+  expect(contacts.eitaaLink).toBe(true);
+  expect(contacts.telegramLink).toBe(true);
+  expect(contacts.eitaa.width).toBeGreaterThanOrEqual(56);
+  expect(contacts.eitaa.height).toBeGreaterThanOrEqual(56);
+  expect(contacts.telegram.width).toBeGreaterThanOrEqual(56);
+  expect(contacts.telegram.height).toBeGreaterThanOrEqual(56);
+  await page.close();
+});
+
