@@ -604,7 +604,6 @@ window.pvDmToggleReaction=async function(messageId,emoji){
    status.textContent='آخرین '+calls.length+' تماس';
   }catch(e){status.textContent='بارگذاری تاریخچه ناموفق بود: '+(window.pvFriendlyError?.(e)||'خطای نامشخص'||'خطا');}
  };
- window.pvDmRefreshPresencePrivacy();
  window.pvDmStartCall=async function(type){
   let createdCallId=null;
   try{const u=await pv22Auth(),target=$('pv22DmTarget')?.value;if(!u||!target)throw Error('ابتدا یک گفت‌وگو باز کن.');if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('تماس در این مرورگر پشتیبانی نمی‌شود.');
@@ -648,6 +647,7 @@ window.pvDmToggleReaction=async function(messageId,emoji){
    const visible=data?.show_presence!==false;button.textContent=visible?'👁️ وضعیت آنلاین: روشن':'🙈 وضعیت آنلاین: مخفی';button.setAttribute('aria-pressed',String(visible));
   }catch(e){button.textContent='تنظیم حریم خصوصی در دسترس نیست';button.disabled=true;console.warn('Presence privacy read:',window.pvFriendlyError?.(e)||'خطای نامشخص'||e);}
  };
+ void window.pvDmRefreshPresencePrivacy();
  window.pvDmTogglePresencePrivacy=async function(){
   const button=$('pvDmPresencePrivacyButton');if(!button)return;
   button.disabled=true;
