@@ -62,6 +62,6 @@
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault 2.5.3.7 — compact native WebView private chat composer"
+    "description": "PlayVault 2.5.3.7 — native DM layout and composer sizing hardening"
   }
 }
