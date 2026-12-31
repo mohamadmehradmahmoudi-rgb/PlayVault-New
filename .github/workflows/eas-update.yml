@@ -102,8 +102,6 @@ jobs:
           echo "Unsupported OTA profile is correctly rejected."
       - name: Validate Android bundle
         run: npx expo export --platform android --output-dir dist-ota-android
-      - name: Validate iOS bundle
-        run: npx expo export --platform ios --output-dir dist-ota-ios
       - name: Publish selected channel
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -111,4 +109,4 @@ jobs:
           UPDATE_MESSAGE: ${{ env.UPDATE_MESSAGE }}
         run: |
           set -euo pipefail
-          npx eas-cli@latest update --channel "$UPDATE_CHANNEL" --message "$UPDATE_MESSAGE" --non-interactive
+          npx eas-cli@latest update --platform android --channel "$UPDATE_CHANNEL" --message "$UPDATE_MESSAGE" --non-interactive
