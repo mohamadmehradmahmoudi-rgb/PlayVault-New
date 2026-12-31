@@ -442,3 +442,29 @@ jobs:
             git commit -m "Publish Android v${VERSION} update metadata"
             git push origin main
           fi
+  retire-windows-release-assets:
+    name: Remove retired Windows installers from public releases
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Remove Windows installer assets from every published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ASSET_IDS < <(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+              --jq '.[].assets[]? | select(.name | test("\\.(exe|msi|msix|appx)$"; "i")) | .id'
+          )
+          if [ "${#ASSET_IDS[@]}" -eq 0 ]; then
+            echo "No retired Windows installer assets found."
+            exit 0
+          fi
+          for ASSET_ID in "${ASSET_IDS[@]}"; do
+            echo "Removing Windows installer asset ID ${ASSET_ID} from public releases."
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${ASSET_ID}"
+          done
+          echo "Windows installers have been removed from all published releases."
