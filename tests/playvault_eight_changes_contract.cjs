@@ -9,6 +9,7 @@ const runtime = read('pv-runtime-compat.js');
 const dm = read('pv-dm-telegram.js');
 const groups = read('pv-group-community.js');
 const channels = read('pv-channel-community.js');
+const messaging = read('pv-dm-telegram.js');
 const release = read('.github/workflows/versioned-release.yml');
 const displayNameMigration = read('supabase/migrations/20261231064946_prevent_new_duplicate_display_names.sql');
 
@@ -51,6 +52,12 @@ assert.ok(groups.includes('pv-group-chat-open'), 'Group conversation open/close 
 assert.ok(channels.includes('pv-broadcast-chat-open'), 'Channel detail open/close state missing.');
 assert.ok(groups.includes('pv-group-options') && groups.includes('<summary>⚙️ گزینه‌ها و مدیریت گروه</summary>'), 'Group management options must be collapsible.');
 assert.ok(channels.includes('pv-broadcast-options') && channels.includes('<summary>⚙️ گزینه‌ها و مدیریت کانال</summary>'), 'Channel management options must be collapsible.');
+assert.ok(html.includes('window.pvFriendlyError=pvFriendlyError;'), 'Friendly error mapper must be available to feature modules.');
+for (const [name, source] of [['groups', groups], ['channels', channels], ['messaging', messaging]]) {
+  assert.equal([...source.matchAll(/(?<![\\w$.])[A-Za-z_$][\\w$]*\\??\\.message\\b/g)].length, 0,
+    name + ' UI must not expose raw backend error messages.');
+}
+assert.ok(!html.includes('id="pvTelegramBotLink"'), 'Telegram login link must not create repeated IDs in dynamic login surfaces.');
 assert.ok(html.includes('<details class="pv-dm-top-tools-wrap">') && html.includes('<details class="pv-dm-extra-tools">'),
   'Private-chat extra controls must be collapsible.');
 
