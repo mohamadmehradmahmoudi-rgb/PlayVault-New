@@ -448,6 +448,7 @@ body.pv-native-app #dm .pv-dm-format-tools .mini{flex:0 0 auto!important}
   display:none!important;
  }
  body.pv-native-app #dm.pv-dm-chat-open .pv23-dm-layout>.panel:last-child{
+  position:relative!important;inset:auto!important;
   display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
   width:100%!important;height:100%!important;max-height:100%!important;
   min-width:0!important;min-height:0!important;overflow:hidden!important;
