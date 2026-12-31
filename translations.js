@@ -940,7 +940,7 @@ function applyDeviceProfileConsent(){
 }
 function ensureProfileDeviceInfoControl(){
  const profile=document.getElementById('profile');if(!profile||profile.querySelector('#pvProfileDeviceInfoControl'))return;
- const head=profile.querySelector('.section-head');if(!head)return;
+ const head=profile.querySelector('.section-head,.pv30-profile-hero')||profile.firstElementChild;if(!head)return;
  const wrap=document.createElement('div');wrap.id='pvProfileDeviceInfoControl';wrap.className='pv-profile-device-info-control panel';wrap.style.cssText='display:grid;gap:7px;margin:12px 0;padding:12px 14px';
  wrap.innerHTML='<label style="display:flex;align-items:center;gap:9px"><input id="pvDeviceInfoConsent" type="checkbox" style="width:auto;margin:0"> 📱 اجازه استفاده از مدل و برند دستگاه</label><small>مدل، برند و سازنده فقط روی همین دستگاه برای سازگاری نمایش استفاده می‌شوند و به سرور ارسال نمی‌شوند.</small>';
  const checkbox=wrap.querySelector('#pvDeviceInfoConsent');checkbox.checked=applyDeviceProfileConsent();
