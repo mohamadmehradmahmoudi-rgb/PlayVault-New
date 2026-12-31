@@ -207,3 +207,29 @@ test('Android-only downloads and Eitaa/Telegram contact icons remain available',
   await page.close();
 });
 
+
+test('language detection and Home/Profile language controls', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() => !!window.PV_I18N && !!document.getElementById('pvLang'));
+  await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('fr');
+  const available = await page.evaluate(() => window.PV_I18N.availableLanguages);
+  expect(available).toEqual(['fa','en','es','fr','de','zh-CN']);
+
+  await page.locator('#pvLang').selectOption('zh-CN');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  expect(await page.evaluate(() => localStorage.getItem('pv_lang_user_choice'))).toBe('1');
+
+  await page.evaluate(() => {
+    document.querySelectorAll('main > .view-pane').forEach(el => el.classList.remove('active'));
+    document.querySelector('#profile')?.classList.add('active');
+  });
+  await expect(page.locator('#pvLangProfile')).toBeAttached();
+  await page.locator('#pvLangProfile').selectOption('fa');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await context.close();
+});
+
