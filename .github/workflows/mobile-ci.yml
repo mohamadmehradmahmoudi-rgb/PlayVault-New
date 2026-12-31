@@ -122,6 +122,33 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm install
+      - name: Report resolved Expo and React Native dependency tree
+        run: |
+          npm ls expo expo-asset react-native --all || true
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = path.join(process.cwd(), 'node_modules');
+          const seen = new Set();
+          function walk(dir, depth) {
+            if (depth > 7 || !fs.existsSync(dir)) return;
+            let entries = [];
+            try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+            for (const entry of entries) {
+              if (!entry.isDirectory() || entry.name === '.bin') continue;
+              const full = path.join(dir, entry.name);
+              if (entry.name === 'expo' || entry.name === 'expo-asset' || entry.name === 'react-native') {
+                const manifest = path.join(full, 'package.json');
+                if (fs.existsSync(manifest) && !seen.has(manifest)) {
+                  seen.add(manifest);
+                  try { const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8')); console.log(pkg.name, pkg.version, path.relative(root, full)); } catch {}
+                }
+              }
+              if (entry.name === 'node_modules') walk(full, depth + 1);
+            }
+          }
+          walk(root, 0);
+          NODE
       - name: Apply non-breaking high-severity dependency fixes
         run: npm audit fix --audit-level=high || true
       - name: Verify high-severity dependency audit (reported separately)
