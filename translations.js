@@ -1312,7 +1312,7 @@ Object.assign(rows,{
 "بارگذاری فایل ناموفق بود.":["File upload failed.","No se pudo cargar el archivo.","Échec du téléversement du fichier.","Datei-Upload fehlgeschlagen.","文件上传失败。"],
 "ابتدا یک گیرنده معتبر انتخاب کن.":["Select a valid recipient first.","Primero selecciona un destinatario válido.","Sélectionnez d’abord un destinataire valide.","Wähle zuerst einen gültigen Empfänger aus.","请先选择有效的接收者。"],
 "نوع فایل پشتیبانی نمی‌شود:":["Unsupported file type:","Tipo de archivo no compatible:","Type de fichier non pris en charge :","Nicht unterstützter Dateityp:","不支持的文件类型："],
-"هر فایل باید حداکثر ۲۵ مگابایت و غیرخالی باشد:":["Each file must be non-empty and no larger than 25 MB:","Cada archivo debe estar vacío no y tener un máximo de 25 MB:","Chaque fichier doit être non vide et ne pas dépasser 25 Mo :","Jede Datei muss nicht leer sein und darf höchstens 25 MB groß sein:","每个文件必须非空且不超过 25 MB："]
+"هر فایل باید حداکثر ۲۵ مگابایت و غیرخالی باشد:":["Each file must be non-empty and no larger than 25 MB:","Cada archivo no debe estar vacío y debe tener un máximo de 25 MB:","Chaque fichier doit être non vide et ne pas dépasser 25 Mo :","Jede Datei muss nicht leer sein und darf höchstens 25 MB groß sein:","每个文件必须非空且不超过 25 MB："]
 });
 
 const languages=['en','es','fr','de','zh-CN'];
