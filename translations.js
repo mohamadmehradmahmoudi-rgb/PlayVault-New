@@ -193,7 +193,7 @@ const rows = {
 ,"بازیکن":["Player","Jugador","Joueur","Spieler","玩家"]
 ,"کاربر":["User","Usuario","Utilisateur","Benutzer","用户"]
 ,"پیام ارسال‌شده":["Sent message","Mensaje enviado","Message envoyé","Gesendete Nachricht","已发送消息"]
-};
+,
 "ورود با رمز فعلی":["Sign in with your current password","Inicia sesión con tu contraseña actual","Connectez-vous avec votre mot de passe actuel","Melde dich mit deinem bisherigen Passwort an","使用当前密码登录"],
 "حداقل ۱۲ کاراکتر فقط برای ثبت‌نام است.":["The 12-character minimum applies to new registrations only.","El mínimo de 12 caracteres solo se aplica a los nuevos registros.","Le minimum de 12 caractères s’applique uniquement aux nouvelles inscriptions.","Die Mindestlänge von 12 Zeichen gilt nur für neue Registrierungen.","12 个字符的最低要求仅适用于新注册。"],
 "به‌زودی":["Coming soon","Próximamente","Bientôt disponible","Demnächst","即将推出"],
@@ -208,7 +208,8 @@ const rows = {
 "برای ورود با لینک ایمیل باید حساب از قبل ساخته شده باشد؛ اگر حساب نداری، ابتدا «ساخت حساب جدید» را انتخاب کن.":["Email-link sign-in requires an existing account. If you do not have one, choose Create new account first.","El acceso por enlace de correo requiere una cuenta existente. Si no tienes una, elige primero Crear una cuenta nueva.","La connexion par lien e-mail nécessite un compte existant. Si vous n’en avez pas, choisissez d’abord Créer un compte.","Die Anmeldung per E-Mail-Link erfordert ein bestehendes Konto. Wenn du keines hast, wähle zuerst Neues Konto erstellen.","邮箱链接登录需要已有账户。如果还没有账户，请先选择创建新账户。"],
 "برای انجام این کار دسترسی کافی وجود ندارد؛ دوباره وارد حساب شو یا با مدیر تماس بگیر.":["You do not have permission to do this. Sign in again or contact an administrator.","No tienes permiso para hacerlo. Vuelve a iniciar sesión o contacta con un administrador.","Vous n’avez pas l’autorisation d’effectuer cette action. Reconnectez-vous ou contactez un administrateur.","Du hast keine Berechtigung dafür. Melde dich erneut an oder wende dich an einen Administrator.","你没有执行此操作的权限。请重新登录或联系管理员。"],
 "اطلاعات مرتبط با این درخواست دیگر در دسترس نیست؛ صفحه را تازه‌سازی کن و دوباره تلاش کن.":["The information related to this request is no longer available. Refresh and try again.","La información relacionada con esta solicitud ya no está disponible. Actualiza e inténtalo de nuevo.","Les informations liées à cette demande ne sont plus disponibles. Actualisez et réessayez.","Die zugehörigen Informationen sind nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut.","此请求相关的信息已不可用。请刷新页面后重试。"],
-"اطلاعات واردشده با شرایط این بخش سازگار نیست؛ ورودی‌ها را بررسی کن.":["The information entered does not meet this section's requirements. Check your input.","La información introducida no cumple los requisitos de esta sección. Revisa los datos.","Les informations saisies ne respectent pas les exigences de cette section. Vérifiez votre saisie.","Die eingegebenen Informationen erfüllen die Anforderungen dieses Bereichs nicht. Prüfe deine Eingaben.","输入的信息不符合此部分的要求。请检查输入内容。"],
+"اطلاعات واردشده با شرایط این بخش سازگار نیست؛ ورودی‌ها را بررسی کن.":["The information entered does not meet this section's requirements. Check your input.","La información introducida no cumple los requisitos de esta sección. Revisa los datos.","Les informations saisies ne respectent pas les exigences de cette section. Vérifiez votre saisie.","Die eingegebenen Informationen erfüllen die Anforderungen dieses Bereichs nicht. Prüfe deine Eingaben.","输入的信息不符合此部分的要求。请检查输入内容。"]
+};
 Object.assign(rows,{
   "در حال بررسی اتصال امن": [
     "Checking secure connection",
