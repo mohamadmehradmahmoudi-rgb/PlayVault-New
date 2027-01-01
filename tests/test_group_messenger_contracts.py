@@ -57,6 +57,9 @@ class GroupMessengerContracts(unittest.TestCase):
         self.assertIn("pvGroupTopics", GROUPJS)
         self.assertIn("pv_group_topic_create", GROUPJS)
         self.assertIn("pv_group_message_toggle_reaction", GROUPJS)
+        self.assertIn("pvGroupMembersPanel", GROUPJS)
+        self.assertIn("pv_group_remove_member", GROUPJS)
+        self.assertIn("pv_group_set_admin_permissions", GROUPJS)
         self.assertIn("pv_group_pin_message", GROUPJS)
 
 if __name__ == "__main__":
