@@ -332,7 +332,7 @@ as $
   group by r.message_id,r.emoji;
 $;
 
-revoke all on function public.pv_group_topics_list(uuid),
+revoke all on function public.pv_group_remove_member(uuid,uuid),\n  public.pv_group_topics_list(uuid),
   public.pv_group_topic_create(uuid,text,text),
   public.pv_group_topic_update(uuid,text,text,boolean),
   public.pv_group_send_message_in_topic(uuid,uuid,text),
@@ -345,7 +345,7 @@ revoke all on function public.pv_group_topics_list(uuid),
   public.pv_group_pinned_messages(uuid),
   public.pv_group_set_admin_permissions(uuid,uuid,jsonb)
 from public,anon;
-grant execute on function public.pv_group_topics_list(uuid),
+grant execute on function public.pv_group_remove_member(uuid,uuid),\n  public.pv_group_topics_list(uuid),
   public.pv_group_topic_create(uuid,text,text),
   public.pv_group_topic_update(uuid,text,text,boolean),
   public.pv_group_send_message_in_topic(uuid,uuid,text),
