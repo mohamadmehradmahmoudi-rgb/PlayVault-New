@@ -1,3 +1,18 @@
+## 2.5.3.11 — Android WebView touch dispatch
+
+### Fixed
+- Made the native loading skeleton transparent to touch input so it cannot intercept taps intended for the WebView, even if the loading state lingers.
+- Removed unnecessary Android nested-scroll interception from the WebView; normal scrolling remains enabled.
+- Added regression assertions for loader touch pass-through and a real login disclosure click.
+
+### Changed
+- Android version 2.5.3.11 (versionCode 54); iOS buildNumber 52; native runtime pv-shell-16.
+
+### Validation
+- Website browser interaction and Android native wrapper checks must pass before this release is considered verified.
+
+---
+
 ## 2.5.3.10 — Android login scrolling and quick dock
 
 ### Fixed

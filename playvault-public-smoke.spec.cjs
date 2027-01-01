@@ -34,6 +34,8 @@ for (const device of [
     }
 
     await page.locator('#pvLoginMore summary').click();
+  await expect(page.locator('#pvLoginMore')).toHaveAttribute('open', '');
+
     await expect(page.locator('.pv-login-methods button')).toHaveCount(1);
     await expect(page.locator('#pvAuthEmailTab')).toBeVisible();
     await expect(page.locator('#pvAuthPhoneTab')).toBeVisible();
@@ -282,6 +284,9 @@ test('language detection and Home/Profile language controls', async ({ browser }
 
 test('private conversation layout does not overlap on mobile site or native WebView', async ({ browser }) => {
   const appSource = fs.readFileSync('apps/mobile/App.tsx', 'utf8');
+  expect(appSource).toContain('pointerEvents="none" style={s.loader}');
+  expect(appSource).not.toContain('nestedScrollEnabled={Platform.OS==="android"}');
+
   const cssMatch = appSource.match(/const APP_THEME_CSS = String\.raw\x60([\s\S]*?)\x60;/);
   expect(cssMatch, 'Native WebView stylesheet must be extractable for regression testing').not.toBeNull();
   const nativeCss = cssMatch[1];
