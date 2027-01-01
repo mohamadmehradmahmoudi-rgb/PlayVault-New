@@ -135,7 +135,7 @@ $$;
 
 create or replace function public.pv_group_remove_member(p_group_id uuid,p_user_id uuid)
 returns boolean language plpgsql security definer set search_path=''
-as $
+as $pv$
 declare v_owner uuid;
 begin
   select owner_id into v_owner from public.pv_groups where id=p_group_id and is_active;
@@ -151,7 +151,7 @@ begin
   values(p_group_id,auth.uid(),'member_removed',jsonb_build_object('target_user',p_user_id));
   return true;
 end;
-$;
+$pv$;
 
 create or replace function public.pv_group_topics_list(p_group_id uuid)
 returns table(id uuid,title text,icon text,position integer,is_closed boolean,created_at timestamptz)
@@ -322,7 +322,7 @@ $$;
 create or replace function public.pv_group_message_reactions_page(p_group_id uuid,p_message_ids uuid[])
 returns table(message_id uuid,emoji text,reaction_count bigint,reacted_by_me boolean)
 language sql stable security definer set search_path=''
-as $
+as $pv$
   select r.message_id,r.emoji,count(*)::bigint,bool_or(r.user_id=auth.uid())
   from public.pv_group_message_reactions r
   where r.group_id=p_group_id
@@ -330,7 +330,7 @@ as $
     and coalesce(cardinality(p_message_ids),0) between 1 and 100
     and private.pv_group_is_member(p_group_id)
   group by r.message_id,r.emoji;
-$;
+$pv$;
 
 revoke all on function public.pv_group_remove_member(uuid,uuid),\n  public.pv_group_topics_list(uuid),
   public.pv_group_topic_create(uuid,text,text),
