@@ -737,3 +737,23 @@ test('Winter Festival automatically removes decorations and restores normal pric
   expect(expired.firstPrice).toContain('۴۹٬۰۰۰');
   await page.close();
 });
+
+test('Winter Festival content follows the selected site language', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.evaluate(() => window.PV_I18N?.setLanguage('en', 'user'));
+  await page.waitForTimeout(150);
+  const copy = await page.evaluate(() => ({
+    home: document.querySelector('#pvWinterHomeBanner')?.innerText || '',
+    plus: document.querySelector('#pvWinterPlusNote')?.innerText || '',
+    timer: document.querySelector('[data-pv-winter-countdown]')?.textContent || '',
+    prices: [...document.querySelectorAll('.pv24-plans .pv24-price')].map(x => x.innerText)
+  }));
+  expect(copy.home).toContain('A new year, a fresh look in PlayVault');
+  expect(copy.plus).toContain('20% off new Plus purchases');
+  expect(copy.timer).toContain('days');
+  expect(copy.prices[0]).toContain('49,000');
+  expect(copy.prices[0]).toContain('39,200');
+  expect((copy.home + copy.plus + copy.timer + copy.prices.join(' '))).not.toMatch(/[\\u0600-\\u06FF]/);
+  await page.close();
+});

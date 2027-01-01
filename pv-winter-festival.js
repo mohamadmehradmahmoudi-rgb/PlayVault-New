@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const START=Date.parse('2027-01-01T00:00:00+03:30'),END=Date.parse('2027-01-04T00:00:00+03:30');
-const PRICES=[49000,129000,229000,399000],fa=n=>Number(n).toLocaleString('fa-IR');
+const PRICES=[49000,129000,229000,399000];const currentLanguage=()=>window.PV_I18N?.getLanguage?.()||document.documentElement.lang||'fa';const formatNumber=n=>Number(n).toLocaleString(currentLanguage()==='fa'?'fa-IR':currentLanguage());
 let timer=null,expired=false;
 const status=m=>document.querySelectorAll('[data-pv-winter-status]').forEach(x=>x.textContent=m);
 function styles(){
@@ -42,8 +42,8 @@ function banners(){
  const plans=document.querySelector('.pv24-plans');
  if(plans&&!document.getElementById('pvWinterPlusNote')){const n=document.createElement('aside');n.id='pvWinterPlusNote';n.className='pv-winter-plus-note';n.innerHTML='<div class="pv-winter-copy"><span class="pv-winter-kicker">WINTER SALE · PLUS</span><h3>۲۰٪ تخفیف روی خریدهای جدید Plus</h3><p>مبلغ نهایی سفارش در سرور محاسبه می‌شود؛ سفارش‌های باز قبلی مبلغ ثبت‌شده خود را حفظ می‌کنند.</p><p>خرید Pro هنوز فعال نیست؛ تخفیف ۳۰٪ آن تا راه‌اندازی مسیر خرید Pro قابل اعمال نیست.</p><span class="pv-winter-countdown">⏳ <b data-pv-winter-countdown>…</b></span><small class="pv-winter-status" data-pv-winter-status role="status" aria-live="polite"></small></div><button type="button" data-pv-winter-claim>🎁 دریافت هدیهٔ ۳ روزه Plus</button>';plans.insertAdjacentElement('afterend',n);}
 }
-function prices(){document.querySelectorAll('.pv24-plans .pv24-plan').forEach((card,i)=>{const el=card.querySelector('.pv24-price'),base=PRICES[i];if(!el||!base)return;if(!el.dataset.pvWinterOriginal)el.dataset.pvWinterOriginal=el.innerHTML;el.innerHTML='<div class="pv-winter-sale-price"><del>'+fa(base)+' تومان</del><strong>'+fa(Math.round(base*.8))+'</strong><small>تومان</small><span class="pv-winter-sale-chip">۲۰٪ تخفیف</span></div>';});}
-function tick(){const ms=END-Date.now();if(ms<=0){cleanup();return;}const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),lang=window.PV_I18N?.getLanguage?.()||document.documentElement.lang||'fa',isFa=lang==='fa',fmt=n=>isFa?fa(n):String(n).padStart(2,'0'),day={fa:'روز',en:'days',es:'días',fr:'jours',de:'Tage','zh-CN':'天'}[lang]||'days',label=fmt(d)+' '+day+' · '+fmt(h)+':'+fmt(m)+':'+fmt(s);document.querySelectorAll('[data-pv-winter-countdown]').forEach(x=>x.textContent=label);}
+function prices(){document.querySelectorAll('.pv24-plans .pv24-plan').forEach((card,i)=>{const el=card.querySelector('.pv24-price'),base=PRICES[i];if(!el||!base)return;if(!el.dataset.pvWinterOriginal)el.dataset.pvWinterOriginal=el.innerHTML;el.innerHTML='<div class="pv-winter-sale-price"><del>'+formatNumber(base)+' <small>تومان</small></del><strong>'+formatNumber(Math.round(base*.8))+'</strong><small>تومان</small><span class="pv-winter-sale-chip">۲۰٪ تخفیف</span></div>';});}
+function tick(){const ms=END-Date.now();if(ms<=0){cleanup();return;}const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),lang=currentLanguage(),day={fa:'روز',en:'days',es:'días',fr:'jours',de:'Tage','zh-CN':'天'}[lang]||'days',label=formatNumber(d)+' '+day+' · '+formatNumber(h).padStart(2,lang==='fa'?'۰':'0')+':'+formatNumber(m).padStart(2,lang==='fa'?'۰':'0')+':'+formatNumber(s).padStart(2,lang==='fa'?'۰':'0');document.querySelectorAll('[data-pv-winter-countdown]').forEach(x=>x.textContent=label);}
 async function claim(){
  const buttons=[...document.querySelectorAll('[data-pv-winter-claim]')];buttons.forEach(b=>b.disabled=true);status('در حال بررسی حساب و ثبت هدیه…');
  try{
