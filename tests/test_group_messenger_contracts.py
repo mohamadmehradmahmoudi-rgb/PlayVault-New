@@ -67,6 +67,7 @@ class GroupMessengerContracts(unittest.TestCase):
         self.assertIn("pv_group_remove_member", GROUPJS)
         self.assertIn("currentUser=data.user", GROUPJS)
         self.assertIn("pv_group_set_admin_permissions", GROUPJS)
+        self.assertIn("PGRST205", GROUPJS)
         self.assertIn("pv_group_pin_message", GROUPJS)
 
 if __name__ == "__main__":
