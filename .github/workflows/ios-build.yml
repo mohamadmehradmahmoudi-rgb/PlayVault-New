@@ -146,7 +146,7 @@ jobs:
           test -s "$IPA"
           test "$(stat -f%z "$IPA")" -gt 1000000
       - name: Publish signed iOS IPA
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ios-latest
           name: PlayVault iOS
