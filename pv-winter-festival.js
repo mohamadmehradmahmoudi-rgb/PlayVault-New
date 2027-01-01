@@ -27,7 +27,7 @@ function styles(){
  'body.pv-winter-paused #pv-winter-festival-layer span{animation-play-state:paused!important}',
  '@media(max-width:650px){.pv-winter-banner,.pv-winter-plus-note{align-items:stretch;flex-direction:column;gap:12px;padding:16px}.pv-winter-banner button,.pv-winter-plus-note button{width:100%}}',
  '@media(prefers-reduced-motion:reduce){#pv-winter-festival-layer{display:none!important}body.pv-winter-festival .pv24-plan{transition:none!important;transform:none!important}}'
- ].join('\\n');document.head.appendChild(s);
+ ].join('\n');document.head.appendChild(s);
 }
 function snow(){
  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
