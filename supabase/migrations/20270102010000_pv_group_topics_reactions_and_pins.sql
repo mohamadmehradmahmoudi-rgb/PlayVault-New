@@ -299,6 +299,19 @@ as $$
   order by p.created_at desc limit 50;
 $$;
 
+create or replace function public.pv_group_message_reactions_page(p_group_id uuid,p_message_ids uuid[])
+returns table(message_id uuid,emoji text,reaction_count bigint,reacted_by_me boolean)
+language sql stable security definer set search_path=''
+as $
+  select r.message_id,r.emoji,count(*)::bigint,bool_or(r.user_id=auth.uid())
+  from public.pv_group_message_reactions r
+  where r.group_id=p_group_id
+    and r.message_id=any(coalesce(p_message_ids,'{}'::uuid[]))
+    and coalesce(cardinality(p_message_ids),0) between 1 and 100
+    and private.pv_group_is_member(p_group_id)
+  group by r.message_id,r.emoji;
+$;
+
 revoke all on function public.pv_group_topics_list(uuid),
   public.pv_group_topic_create(uuid,text,text),
   public.pv_group_topic_update(uuid,text,text,boolean),
@@ -306,6 +319,7 @@ revoke all on function public.pv_group_topics_list(uuid),
   public.pv_group_topic_messages_page(uuid,uuid,timestamptz,uuid,integer),
   public.pv_group_message_toggle_reaction(uuid,text),
   public.pv_group_message_reactions_list(uuid),
+  public.pv_group_message_reactions_page(uuid,uuid[]),
   public.pv_group_pin_message(uuid),
   public.pv_group_unpin_message(uuid),
   public.pv_group_pinned_messages(uuid),
@@ -318,6 +332,7 @@ grant execute on function public.pv_group_topics_list(uuid),
   public.pv_group_topic_messages_page(uuid,uuid,timestamptz,uuid,integer),
   public.pv_group_message_toggle_reaction(uuid,text),
   public.pv_group_message_reactions_list(uuid),
+  public.pv_group_message_reactions_page(uuid,uuid[]),
   public.pv_group_pin_message(uuid),
   public.pv_group_unpin_message(uuid),
   public.pv_group_pinned_messages(uuid),
