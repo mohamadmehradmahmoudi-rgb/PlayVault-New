@@ -2,7 +2,7 @@
   "expo": {
     "name": "PlayVault",
     "slug": "playvault-mobile",
-    "version": "2.5.3.11",
+    "version": "2.5.3.12",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "playvault",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.playvault.mobile",
-      "buildNumber": "52",
+      "buildNumber": "53",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "PlayVault uses your location only when you tap Get Location. It is not uploaded automatically.",
         "NSCameraUsageDescription": "PlayVault needs camera access only when you start a private video call or record a round video.",
@@ -35,7 +35,7 @@
         "MODIFY_AUDIO_SETTINGS"
       ],
       "edgeToEdgeEnabled": true,
-      "versionCode": 54,
+      "versionCode": 55,
       "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
@@ -62,6 +62,6 @@
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
     },
-    "description": "PlayVault 2.5.3.11 — Android WebView touch dispatch regression fix"
+    "description": "PlayVault 2.5.3.12 — Winter Festival 2027 native presentation and offline cache improvements"
   }
 }
