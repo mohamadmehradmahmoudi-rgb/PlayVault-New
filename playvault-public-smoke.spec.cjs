@@ -766,3 +766,14 @@ test('native shell has a time-limited Winter Festival theme and prefers offline 
  expect(source).toContain('pv-native-winter');expect(source).toContain('2027-01-04T00:00:00+03:30');
  expect(source).toContain('LOAD_CACHE_ELSE_NETWORK');expect(source).toContain('pv23-message.mine');
 });
+
+test('offline service worker caches public shell and serves saved home after disconnect',async({browser})=>{
+ const context=await browser.newContext({serviceWorkers:'allow'}),page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(BASE_URL,{waitUntil:'domcontentloaded',timeout:60000});
+ await page.evaluate(async()=>{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready});
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000});
+ const cached=await page.evaluate(async()=>{const keys=await caches.keys(),cache=await caches.open(keys.find(x=>x.startsWith('playvault-shell-')));return{home:!!await cache.match('./index.html'),assistant:!!await cache.match('./assistant.html'),offline:!!await cache.match('./offline.html'),winter:!!await cache.match('./pv-winter-festival.js')}});
+ expect(cached).toEqual({home:true,assistant:true,offline:true,winter:true});
+ await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#login')).toBeVisible({timeout:15000});expect(errors).toEqual([]);await context.close();
+});
