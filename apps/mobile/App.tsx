@@ -10,6 +10,7 @@ import{SafeAreaProvider,SafeAreaView}from"react-native-safe-area-context";
 import{StatusBar as ExpoStatusBar}from"expo-status-bar";
 import WebView,{WebViewNavigation}from"react-native-webview";
 
+// Winter Festival 2027 native styling is time-gated; offline WebView prefers cached content.
 Notifications.setNotificationHandler({handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false})});
 const SITE="https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/";
 const APK_URL="https://github.com/mohamadmehradmahmoudi-rgb/PlayVault-New/releases/download/android-latest/PlayVault-Android-Release.apk";
