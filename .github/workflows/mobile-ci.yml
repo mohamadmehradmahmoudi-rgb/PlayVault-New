@@ -395,6 +395,15 @@ jobs:
           fi
           mkdir -p dist-release
           cp "$APK" dist-release/PlayVault-Android-Release.apk
+      - name: Build and verify offline website backup
+        working-directory: .
+        run: |
+          set -euo pipefail
+          node scripts/build-offline-backup.mjs
+          mkdir -p apps/mobile/dist-release
+          (cd apps/mobile/dist-release/offline-site && zip -qr ../PlayVault-Offline-Backup.zip .)
+          unzip -t apps/mobile/dist-release/PlayVault-Offline-Backup.zip | tail -n 2
+          test -s apps/mobile/dist-release/PlayVault-Offline-Backup.zip
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
         with:
@@ -412,7 +421,9 @@ jobs:
           prerelease: true
           draft: false
           make_latest: false
-          files: apps/mobile/dist-release/PlayVault-Android-Release.apk
+          files: |
+            apps/mobile/dist-release/PlayVault-Android-Release.apk
+            apps/mobile/dist-release/PlayVault-Offline-Backup.zip
           overwrite_files: true
           fail_on_unmatched_files: true
       - name: Publish verified Android update metadata
