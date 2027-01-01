@@ -12,6 +12,7 @@ on:
       - "pv-private-features.js"
       - "pv-messenger-v1.js"
       - "tests/messenger_navigation_contract.cjs"
+      - "tests/test_group_messenger_contracts.py"
       - "supabase/migrations/**"
       - "supabase/functions/playvault-dm-gif-search/**"
       - ".github/workflows/playvault-storage-scan.yml"
@@ -118,6 +119,7 @@ jobs:
         run: |
           node --check pv-messenger-v1.js
           node tests/messenger_navigation_contract.cjs
+          python3 tests/test_group_messenger_contracts.py
       - name: Validate private chat and community JavaScript syntax
         run: |
           node --check pv-dm-telegram.js
