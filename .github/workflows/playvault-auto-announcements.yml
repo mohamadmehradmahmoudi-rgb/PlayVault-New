@@ -86,7 +86,7 @@ jobs:
           fi
       - name: Checkout exact pushed revision
         if: steps.gate.outputs.announce == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
