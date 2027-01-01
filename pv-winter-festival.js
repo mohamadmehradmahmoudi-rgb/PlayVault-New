@@ -8,6 +8,15 @@ function styles(){
  if(document.getElementById('pv-winter-festival-style'))return;
  const s=document.createElement('style');s.id='pv-winter-festival-style';
  s.textContent=[
+ 'body.pv-winter-festival{background-color:#07090d!important;background-image:radial-gradient(ellipse at 12% 0%,rgba(118,145,168,.17),transparent 38%),radial-gradient(ellipse at 92% 18%,rgba(132,91,101,.13),transparent 34%),linear-gradient(180deg,#080b10,#050608 72%)!important}',
+ 'body.pv-winter-festival :is(h1,h2,h3,h4,.pv30-kicker,.section-head){font-family:Vazirmatn,"Trebuchet MS",Tahoma,sans-serif!important;text-shadow:0 1px 14px #dceeff18}',
+ 'body.pv-winter-festival .top,body.pv-winter-festival .pv30-bottom-nav,body.pv-winter-festival .pv-bell-panel{background:linear-gradient(145deg,#121a23f5,#090d13f5)!important;border-color:#637789!important;box-shadow:0 8px 24px #0008,inset 0 1px #dceeff18!important}',
+ 'body.pv-winter-festival .pv30-home-hero,body.pv-winter-festival .pv30-home-card,body.pv-winter-festival .pv30-home-foot,body.pv-winter-festival .card,body.pv-winter-festival .panel,body.pv-winter-festival .about,body.pv-winter-festival .pv24-plan,body.pv-winter-festival .modal-box,body.pv-winter-festival .pv-login-form,body.pv-winter-festival .pv-login-screen{background:linear-gradient(145deg,#17212b,#0b1017 76%)!important;border-color:#71869a!important;box-shadow:0 12px 30px #0007,inset 0 1px #fff2!important}',
+ 'body.pv-winter-festival :is(button,.btn,input,textarea,select,.pv-chat-input,.pv23-chat-composer){border-color:#657b90!important}',
+ 'body.pv-winter-festival :is(.pv23-message,.pv2644-chat-row .pv2644-chat-body,.pv20-notice-row,.pv-chat-message){border:1px solid #61778b!important;border-radius:16px 16px 5px 16px!important;background:linear-gradient(145deg,#1c2b38,#101820)!important;box-shadow:inset 0 1px #fff2,0 5px 15px #0004!important}',
+ 'body.pv-winter-festival :is(.pv23-message.mine,.pv-chat-message.mine){background:linear-gradient(145deg,#34495a,#192b38)!important;border-color:#a0b7c9!important}',
+ 'body.pv-winter-festival :is(.pv23-message.theirs,.pv-chat-message.theirs){background:linear-gradient(145deg,#251c24,#151116)!important;border-color:#866c79!important}',
+ 'body.pv-winter-festival .pv30-home-emblem,body.pv-winter-festival .pv30-card-icon{border-color:#8da4b7!important;box-shadow:0 0 25px #b6d8f01c,inset 0 1px #fff3!important}',
  'body.pv-winter-festival .pv24-plan{border-color:#777!important;box-shadow:inset 0 1px #ffffff12,0 12px 28px #0008!important}',
  'body.pv-winter-festival .pv24-plan-featured{border-color:#e5e5e5!important}',
  '.pv-winter-banner,.pv-winter-plus-note{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0;padding:clamp(16px,3vw,24px);border:1px solid #777;border-radius:20px;background:radial-gradient(ellipse at 85% 0%,#ffffff16,transparent 48%),linear-gradient(145deg,#171717,#080808 78%);color:#f5f5f5;box-shadow:inset 0 1px #ffffff12,0 12px 28px #0007;overflow:hidden}',
