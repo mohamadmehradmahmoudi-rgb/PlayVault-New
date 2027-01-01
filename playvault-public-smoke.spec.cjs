@@ -684,6 +684,7 @@ test('Winter Festival 2027 renders safely across desktop and mobile', async ({ b
       timers: document.querySelectorAll('[data-pv-winter-countdown]').length,
       particles: document.querySelectorAll('#pv-winter-festival-layer span').length,
       pointer: getComputedStyle(document.querySelector('#pv-winter-festival-layer')).pointerEvents,
+      cssRules: (() => { const style = document.querySelector('#pv-winter-festival-style'); try { return style?.sheet?.cssRules?.length || 0; } catch (_) { return -1; } })(),
       prices: [...document.querySelectorAll('.pv24-plans .pv24-price')].map(x => x.textContent.replace(/\s+/g, ' '))
     }));
     expect(state.active).toBe(true);
@@ -693,6 +694,7 @@ test('Winter Festival 2027 renders safely across desktop and mobile', async ({ b
     expect(state.buttons).toBe(2);
     expect(state.timers).toBe(2);
     expect(state.pointer).toBe('none');
+    expect(state.cssRules).toBeGreaterThan(0);
     expect(state.particles).toBeGreaterThan(0);
     expect(state.particles).toBeLessThanOrEqual(14);
     expect(state.prices[0]).toContain('۳۹٬۲۰۰');
@@ -713,5 +715,25 @@ test('Winter Festival snow respects reduced-motion preference', async ({ browser
   }));
   expect(state.active).toBe(true);
   expect(state.particles).toBe(0);
+  await page.close();
+});
+
+
+test('Winter Festival automatically removes decorations and restores normal prices at expiry', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.clock.install({ time: new Date('2027-01-03T23:59:59+03:30') });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  expect(await page.locator('#pvWinterHomeBanner').count()).toBe(1);
+  await page.clock.fastForward(2500);
+  const expired = await page.evaluate(() => ({
+    active: document.body.classList.contains('pv-winter-festival'),
+    banner: !!document.querySelector('#pvWinterHomeBanner'),
+    layer: !!document.querySelector('#pv-winter-festival-layer'),
+    firstPrice: document.querySelector('.pv24-plans .pv24-price')?.textContent || ''
+  }));
+  expect(expired.active).toBe(false);
+  expect(expired.banner).toBe(false);
+  expect(expired.layer).toBe(false);
+  expect(expired.firstPrice).toContain('۴۹٬۰۰۰');
   await page.close();
 });
