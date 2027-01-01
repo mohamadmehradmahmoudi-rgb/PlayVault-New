@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mohamadmehradmahmoudi-rgb.github.io/PlayVault-New/pv-sitemap.xml
