@@ -41,6 +41,12 @@ class GroupMessengerContracts(unittest.TestCase):
         self.assertIn("admin_permissions_changed", SQL)
         self.assertIn("pv_group_admin_permissions", SQL)
 
+    def test_member_removal_rpc_is_not_public(self):
+        self.assertIn("revoke all on function public.pv_group_remove_member(uuid,uuid)", SQL)
+        self.assertIn("grant execute on function public.pv_group_remove_member(uuid,uuid)", SQL)
+        self.assertIn("pv_group_has_permission(p_group_id,'manage_members')", SQL)
+        self.assertIn("member_removed", SQL)
+
     def test_group_rpc_authorization_remains_server_side(self):
         self.assertIn("security definer set search_path=''", SQL)
         self.assertIn("revoke all on public.pv_group_topics", SQL)
