@@ -669,3 +669,49 @@ test('mobile login remains vertically scrollable and native quick dock has exact
   expect(pageErrors).toEqual([]);
   await page.close();
 });
+
+test('Winter Festival 2027 renders safely across desktop and mobile', async ({ browser }) => {
+  for (const viewport of [{ width: 1365, height: 900 }, { width: 390, height: 844 }]) {
+    const page = await browser.newPage({ viewport });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const state = await page.evaluate(() => ({
+      active: document.body.classList.contains('pv-winter-festival'),
+      banner: !!document.querySelector('#pvWinterHomeBanner'),
+      note: document.querySelector('#pvWinterPlusNote')?.textContent || '',
+      buttons: document.querySelectorAll('[data-pv-winter-claim]').length,
+      timers: document.querySelectorAll('[data-pv-winter-countdown]').length,
+      particles: document.querySelectorAll('#pv-winter-festival-layer span').length,
+      pointer: getComputedStyle(document.querySelector('#pv-winter-festival-layer')).pointerEvents,
+      prices: [...document.querySelectorAll('.pv24-plans .pv24-price')].map(x => x.textContent.replace(/\s+/g, ' '))
+    }));
+    expect(state.active).toBe(true);
+    expect(state.banner).toBe(true);
+    expect(state.note).toContain('۲۰٪');
+    expect(state.note).toContain('Pro');
+    expect(state.buttons).toBe(2);
+    expect(state.timers).toBe(2);
+    expect(state.pointer).toBe('none');
+    expect(state.particles).toBeGreaterThan(0);
+    expect(state.particles).toBeLessThanOrEqual(14);
+    expect(state.prices[0]).toContain('۳۹٬۲۰۰');
+    expect(state.prices[1]).toContain('۱۰۳٬۲۰۰');
+    expect(state.prices[2]).toContain('۱۸۳٬۲۰۰');
+    expect(state.prices[3]).toContain('۳۱۹٬۲۰۰');
+    expect(pageErrors).toEqual([]);
+    await page.close();
+  }
+});
+test('Winter Festival snow respects reduced-motion preference', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const state = await page.evaluate(() => ({
+    active: document.body.classList.contains('pv-winter-festival'),
+    particles: document.querySelectorAll('#pv-winter-festival-layer span').length
+  }));
+  expect(state.active).toBe(true);
+  expect(state.particles).toBe(0);
+  await page.close();
+});

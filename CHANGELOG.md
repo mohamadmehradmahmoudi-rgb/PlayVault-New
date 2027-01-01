@@ -1,3 +1,17 @@
+## Website V30.9.2.017 — Winter Festival 2027
+
+### Added
+- Temporary black-and-silver winter styling with optional lightweight snow/star particles, a live Tehran-time countdown, and automatic expiry.
+- One-time, server-validated three-day Plus gift for eligible signed-in accounts.
+- Server-calculated 20% discount on new Plus orders through January 3, 2027 (Tehran time), with original and discounted amounts stored per order.
+- Clear notice that Pro checkout is not enabled; no unsupported Pro discount is advertised as purchasable.
+
+### Validation
+- SQL syntax checked in a rolled-back transaction; the server discount and one-time gift RPC were exercised in rolled-back test transactions.
+- Public smoke tests added for desktop/mobile pricing and reduced-motion behavior.
+
+---
+
 ## 2.5.3.11 — Android WebView touch dispatch
 
 ### Fixed
