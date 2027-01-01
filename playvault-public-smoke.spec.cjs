@@ -676,6 +676,7 @@ test('Winter Festival 2027 renders safely across desktop and mobile', async ({ b
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.evaluate(() => window.PV_I18N?.setLanguage('fa', 'user'));
     const state = await page.evaluate(() => ({
       active: document.body.classList.contains('pv-winter-festival'),
       banner: !!document.querySelector('#pvWinterHomeBanner'),
@@ -723,6 +724,7 @@ test('Winter Festival automatically removes decorations and restores normal pric
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.clock.install({ time: new Date('2027-01-03T23:59:59+03:30') });
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.evaluate(() => window.PV_I18N?.setLanguage('fa', 'user'));
   expect(await page.locator('#pvWinterHomeBanner').count()).toBe(1);
   await page.clock.fastForward(2500);
   const expired = await page.evaluate(() => ({
@@ -754,6 +756,6 @@ test('Winter Festival content follows the selected site language', async ({ brow
   expect(copy.timer).toContain('days');
   expect(copy.prices[0]).toContain('49,000');
   expect(copy.prices[0]).toContain('39,200');
-  expect((copy.home + copy.plus + copy.timer + copy.prices.join(' '))).not.toMatch(/[\\u0600-\\u06FF]/);
+  expect((copy.home + copy.plus + copy.timer + copy.prices.join(' '))).not.toMatch(/[\u0600-\u06FF]/);
   await page.close();
 });
