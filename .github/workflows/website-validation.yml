@@ -9,7 +9,7 @@ on:
       - "pv-dm-telegram.js"
       - "pv-group-community.js"
       - "pv-channel-community.js"
-      - "pv-private-features.js"
+      - "pv-private-features.js"\n      - "pv-messenger-v1.js"\n      - "tests/messenger_navigation_contract.cjs"
       - "supabase/migrations/**"
       - "supabase/functions/playvault-dm-gif-search/**"
       - ".github/workflows/playvault-storage-scan.yml"
