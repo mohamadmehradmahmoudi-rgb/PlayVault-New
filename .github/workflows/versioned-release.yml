@@ -81,7 +81,7 @@ jobs:
 
       - name: Publish official PlayVault versioned release
         if: steps.build_gate.outputs.publish == 'true' && steps.verify.outputs.sha != ''
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.verify.outputs.android_version }}
           target_commitish: ${{ steps.verify.outputs.sha }}
