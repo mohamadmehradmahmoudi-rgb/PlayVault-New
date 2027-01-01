@@ -6,6 +6,7 @@ SQL = (ROOT / "supabase/migrations/20270102010000_pv_group_topics_reactions_and_
 BASE = (ROOT / "supabase/migrations/20261230210000_pv_channels_groups_separation_and_controls.sql").read_text(encoding="utf-8").lower()
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 SHELL = (ROOT / "pv-messenger-v1.js").read_text(encoding="utf-8")
+GROUPJS = (ROOT / "pv-group-community.js").read_text(encoding="utf-8")
 
 class GroupMessengerContracts(unittest.TestCase):
     def test_existing_group_data_is_extended_not_replaced(self):
@@ -25,6 +26,7 @@ class GroupMessengerContracts(unittest.TestCase):
         self.assertIn("pv_group_message_reactions", SQL)
         self.assertIn("private.pv_group_is_member(v_group)", SQL)
         self.assertIn("pv_group_message_toggle_reaction", SQL)
+        self.assertIn("pv_group_message_reactions_page", SQL)
         self.assertIn("pv_group_message_reactions_list", SQL)
 
     def test_pinning_requires_explicit_permission(self):
@@ -52,6 +54,10 @@ class GroupMessengerContracts(unittest.TestCase):
         self.assertIn("source={{uri:SITE}}", mobile)
         self.assertIn("pv-messenger-v1.js", INDEX)
         self.assertIn("pvMessengerSwitcher-community", SHELL)
+        self.assertIn("pvGroupTopics", GROUPJS)
+        self.assertIn("pv_group_topic_create", GROUPJS)
+        self.assertIn("pv_group_message_toggle_reaction", GROUPJS)
+        self.assertIn("pv_group_pin_message", GROUPJS)
 
 if __name__ == "__main__":
     unittest.main()
