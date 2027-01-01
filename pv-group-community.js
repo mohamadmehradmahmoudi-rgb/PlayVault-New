@@ -6,7 +6,7 @@ const db=()=>typeof pvSupabase!=='undefined'?pvSupabase:null;
 const el=id=>document.getElementById(id);
 let groups=[],active=null,messages=[],busy=false,currentUser=null,messageCursor=null,messageCursorId=null,groupHost=null,groupMarker=null,activeTopic=null,groupTopics=[];
 const say=t=>{const n=el('pvGroupStatus');if(n)n.textContent=t||'';};
-async function auth(){if(!db())throw Error('اتصال سرور آماده نیست.');const {data,error}=await db().auth.getUser();if(error)throw error;if(!data?.user)throw Error('برای استفاده از گروه‌ها وارد حساب شو.');return data.user;}
+async function auth(){if(!db())throw Error('اتصال سرور آماده نیست.');const {data,error}=await db().auth.getUser();if(error)throw error;if(!data?.user){currentUser=null;throw Error('برای استفاده از گروه‌ها وارد حساب شو.');}currentUser=data.user;return currentUser;}
 function mount(){
  const host=el('community');if(!host||el('pvGroupCommunity'))return;
  const section=document.createElement('section');section.id='pvGroupCommunity';section.className='pv-group-community';groupHost=host;groupMarker=document.createComment('pv-group-community-anchor');host.appendChild(groupMarker);
@@ -160,7 +160,7 @@ async function submit(e){
 async function init(){
  mount();if(!db())return;
  try{await auth();await loadGroups();}catch(e){say(window.pvFriendlyError?.(e)||'خطای نامشخص'||'برای دیدن گروه‌ها وارد حساب شو.');}
- db().auth.onAuthStateChange(event=>{if(['SIGNED_IN','TOKEN_REFRESHED'].includes(event))setTimeout(()=>loadGroups().catch(e=>say(window.pvFriendlyError?.(e)||'خطای نامشخص')),0);if(event==='SIGNED_OUT'){groups=[];active=null;messages=[];renderList();renderDetail();}});
+ db().auth.onAuthStateChange(event=>{if(['SIGNED_IN','TOKEN_REFRESHED'].includes(event))setTimeout(()=>loadGroups().catch(e=>say(window.pvFriendlyError?.(e)||'خطای نامشخص')),0);if(event==='SIGNED_OUT'){currentUser=null;groups=[];active=null;messages=[];renderList();renderDetail();}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
