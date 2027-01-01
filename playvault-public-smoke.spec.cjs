@@ -759,3 +759,10 @@ test('Winter Festival content follows the selected site language', async ({ brow
   expect((copy.home + copy.plus + copy.timer + copy.prices.join(' '))).not.toMatch(/[\u0600-\u06FF]/);
   await page.close();
 });
+
+test('native shell has a time-limited Winter Festival theme and prefers offline WebView cache',async()=>{
+ const source=fs.readFileSync('apps/mobile/App.tsx','utf8'),config=JSON.parse(fs.readFileSync('apps/mobile/app.json','utf8'));
+ expect(config.expo.version).toBe('2.5.3.12');expect(config.expo.android.versionCode).toBe(55);
+ expect(source).toContain('pv-native-winter');expect(source).toContain('2027-01-04T00:00:00+03:30');
+ expect(source).toContain('LOAD_CACHE_ELSE_NETWORK');expect(source).toContain('pv23-message.mine');
+});
