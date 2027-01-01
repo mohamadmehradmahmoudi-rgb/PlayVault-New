@@ -133,6 +133,26 @@ begin
 end;
 $$;
 
+create or replace function public.pv_group_remove_member(p_group_id uuid,p_user_id uuid)
+returns boolean language plpgsql security definer set search_path=''
+as $
+declare v_owner uuid;
+begin
+  select owner_id into v_owner from public.pv_groups where id=p_group_id and is_active;
+  if not found or not private.pv_group_has_permission(p_group_id,'manage_members') then
+    raise exception 'اجازه مدیریت اعضای این گروه را نداری.' using errcode='42501';
+  end if;
+  if p_user_id=v_owner or p_user_id=auth.uid() then
+    raise exception 'مالک را نمی‌توان حذف کرد؛ برای خروج از گروه از گزینه خروج استفاده کن.';
+  end if;
+  delete from public.pv_group_members where group_id=p_group_id and user_id=p_user_id;
+  if not found then raise exception 'عضو موردنظر پیدا نشد.'; end if;
+  insert into public.pv_group_audit_log(group_id,actor_id,action,details)
+  values(p_group_id,auth.uid(),'member_removed',jsonb_build_object('target_user',p_user_id));
+  return true;
+end;
+$;
+
 create or replace function public.pv_group_topics_list(p_group_id uuid)
 returns table(id uuid,title text,icon text,position integer,is_closed boolean,created_at timestamptz)
 language sql stable security definer set search_path=''
