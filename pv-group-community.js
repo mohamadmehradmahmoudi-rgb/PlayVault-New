@@ -77,7 +77,7 @@ async function loadMembersPanel(){
   db().from('pv_group_admin_permissions').select('user_id,permissions').eq('group_id',active.id)
  ]);
  if(profiles.error)throw profiles.error;
- if(permissions.error&&permissions.error.code!=='42501')throw permissions.error;
+ if(permissions.error&&!['42501','PGRST205','42P01'].includes(permissions.error.code))throw permissions.error;
  const names=new Map((profiles.data||[]).map(x=>[x.user_id,x.display_name||'بازیکن']));
  const perms=new Map((permissions.data||[]).map(x=>[x.user_id,x.permissions||{}]));
  box.innerHTML=(data||[]).map(member=>{
